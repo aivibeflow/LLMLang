@@ -56,7 +56,33 @@ def check_reuse(row):
                 assert stats["generation_disk"]["hits"] > 0, row
 
 
-def run(binary, archives, work, names, store="sqlite", reapply=False):
+COMPILER = "bootstrap_rust_compiller"
+
+
+def wave6_sources(inventory):
+    """Keep the historical profile separate from the six published Linux roots."""
+    draft = CATALOG.parents[1]
+    report = json.loads((CATALOG.parent / "implementation-073-075-integration-wave6.json").read_bytes())
+    roots = report["inventory"]["unified"]
+    fixture = json.loads(Path(__file__).with_name("fixtures").joinpath("compiler_publication.json").read_bytes())
+    paths = {Path(path).name: draft / path for path in roots}
+    assert len(paths) == len(roots) == 6
+    for table, expected in fixture["tables"].items():
+        assert sha256((paths[COMPILER] / (table + ".dump")).read_bytes()).hexdigest() == expected["dump"]
+    pins = sorted(row["implementation"] for row in fixture["rows"].values())
+    assert len(set(pins)) == len(pins) == 35
+    assert fixture["version"] != inventory[COMPILER]["version"]
+    inventory[COMPILER] = dict(
+        version=fixture["version"], imports=fixture["imports"],
+        rows=len(pins), selected=len(pins), bindings=digest(pins),
+        # Raw inspect_spg functions projection for the four checked dumps.
+        functions="482598e9974222db4beae5dddb15c16e29fc3aac4aaa1002b8e355232208ad55",
+    )
+    return paths, roots, fixture["rows"]
+
+
+def run(binary, archives, work, names, store="sqlite", reapply=False, wave6=False,
+        import_libm=False, catalog_only=False):
     work.mkdir(parents=True)
     journal = work / "timing"
     os.environ["LLMLANG_TIMING_JOURNAL"] = str(journal)
@@ -64,6 +90,16 @@ def run(binary, archives, work, names, store="sqlite", reapply=False):
     inventory = json.loads(CATALOG.read_bytes())["packages"]
     image = sha256(binary.read_bytes()).hexdigest()
     loaded = set()
+    if catalog_only:
+        assert not (reapply or import_libm) and set(names) == inventory.keys()
+    if import_libm:
+        assert wave6 and set(names) == inventory.keys() - {"libm"}
+    if wave6:
+        paths, roots, compiler_rows = wave6_sources(inventory)
+    else:
+        paths = {}
+    identities = {}
+    sources = {}
 
     def record(name, phase, operation, arguments):
         journal.write_text("")
@@ -82,6 +118,10 @@ def run(binary, archives, work, names, store="sqlite", reapply=False):
             timing[1] += event["elapsed_ns"]
         row = dict(package=name, phase=phase, operation=operation, wall_ns=elapsed, cpu_ns=cpu,
                    events=events, server=image, store=store)
+        if wave6 or catalog_only:
+            row["archive_digest"] = sources[name]
+            if name in identities:
+                row["identity_digest"] = digest(identities[name])
         if operation == "apply_change_set":
             row["apply_digest"] = digest({k: reply[k] for k in (
                 "revision", "identities", "affected_functions", "diagnostics")})
@@ -111,16 +151,40 @@ def run(binary, archives, work, names, store="sqlite", reapply=False):
         assert data["version_hash"] == expected["version"] and data["imports"] == expected["imports"]
         tables = data["tables"]
         assert len(tables["functions"]) == expected["rows"]
-        assert digest(tables["functions"]) == expected["functions"], name
+        functions = tables["functions"]
+        if name in paths:
+            root = roots[paths[name].relative_to(CATALOG.parents[1]).as_posix()]
+            assert root == {"pins": digest(sorted(functions)), "rows": len(functions)}
+        if wave6 and name == COMPILER:
+            # Compare every selected compiler binding directly with the
+            # independent current fixture, never the historical launcher.
+            assert len(tables["bindings"]) == len(compiler_rows)
+            for binding in tables["bindings"].values():
+                interface = tables["interfaces"][binding["interfaceHash"]]
+                pin = binding["implHash"]
+                selected = compiler_rows[interface["name"].removeprefix(COMPILER + ".")]
+                function = functions[pin]
+                assert selected["implementation"] == function["implHash"] == pin
+                assert selected["body"] == function["bodyHash"]
+                assert selected["contract"] == function["providedContractHash"]
+                assert selected["named"] == sha256(function["canonicalBody"].encode()).hexdigest()
+        assert digest(functions) == expected["functions"], name
         pins = sorted({row["implHash"] for row in tables["bindings"].values()})
         assert len(pins) == expected["selected"] and digest(pins) == expected["bindings"], name
+
+        identity = dict(version=data["version_hash"], imports=data["imports"], functions=digest(functions),
+                        bindings=digest(pins), rows=len(functions), selected=len(pins))
+        assert identities.setdefault(name, identity) == identity
 
     def load(name):
         if name in loaded:
             return
         for key in inventory[name]["imports"]:
             load(key.split(":")[0])
-        path = archives / name / "@unified"
+        path = paths.get(name, archives / name / "@unified")
+        if wave6 or catalog_only:
+            sources[name] = digest({f.name: sha256(f.read_bytes()).hexdigest()
+                                    for f in path.iterdir() if f.suffix in (".dump", ".pb")})
         record(name, "import", "import_package", {"path": str(path)})
         inspect(name)
         loaded.add(name)
@@ -148,10 +212,21 @@ def run(binary, archives, work, names, store="sqlite", reapply=False):
             args["run_process_cases"] = True
         return args
 
+    def check_catalog():
+        entries = client.call("inspect_spg", {})["packages"]
+        assert len(entries) == len(inventory) == len(loaded)
+        assert {e["name"]: (e["version_hash"], e["imports"]) for e in entries} == {
+            name: (r["version"], r["imports"]) for name, r in inventory.items()}
+        for name in sorted(loaded):
+            inspect(name)
+
     projections = {}
+    assert len(set(names)) == len(names)
     with session(binary, state, store) as (client, cpu_ns):
         for name in names:
             load(name)
+            if catalog_only:
+                continue
             args = open_args(name, "open")
             if reapply:
                 operations = [{"op": "put_import", "type": "native_package",
@@ -169,9 +244,21 @@ def run(binary, archives, work, names, store="sqlite", reapply=False):
             record(name, "commit", "commit_workspace", args)
             inspect(name)
     with session(binary, state, store) as (client, cpu_ns):
-        for name in names:
+        if catalog_only:
+            check_catalog()
+        for name in projections:
             args = open_args(name, "reopen")
             assert verify(name, "restart", args) == projections[name]
+            if wave6:
+                inspect(name)
+        if import_libm:
+            # Add the independent numeric root only after timing restarts.
+            # This exercises composition without a floating verifier retry.
+            load("libm")
+    if import_libm:
+        with session(binary, state, store) as (client, cpu_ns):
+            check_catalog()
+    (work / "identities.json").write_text(json.dumps(identities, sort_keys=True, indent=2) + "\n")
 
 
 if __name__ == "__main__":
@@ -182,7 +269,13 @@ if __name__ == "__main__":
     parser.add_argument("names", nargs="+")
     parser.add_argument("--store", choices=("file", "sqlite"), default="sqlite")
     parser.add_argument("--reapply", action="store_true", help="apply the existing native pins before verify")
+    parser.add_argument("--wave6", action="store_true", help="use the six checked-in Linux publications")
+    parser.add_argument("--import-libm", action="store_true",
+                        help="after the other twelve Wave 6 roots, import libm and inspect all thirteen on restart")
+    parser.add_argument("--catalog-only", action="store_true",
+                        help="import all thirteen roots and compare them after restart without workspace verification")
     args = parser.parse_args()
     if not __debug__:
         parser.error("assertions required")
-    run(args.server.resolve(), args.archives.resolve(), args.work.resolve(), args.names, args.store, args.reapply)
+    run(args.server.resolve(), args.archives.resolve(), args.work.resolve(), args.names, args.store,
+        args.reapply, args.wave6, args.import_libm, args.catalog_only)
