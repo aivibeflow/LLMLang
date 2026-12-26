@@ -121,6 +121,8 @@ In the [Linux eventfd prototype](CQ-EVENTFD-01/REPORT.md), one counter read retu
 
 The [Linux lease and completion run](CQ-LEASE-01/REPORT.md) checked reversed replies through 79 wraps per policy and settled two outstanding loans on each peer exit.
 
+The [Linux wake protocol](CQ-WAKE-01/protocol.md) preregisters five wait placements and one omitted recheck, including a blocked 100-in-128 drain.
+
 ## OS-04 CPU policy and scaling
 
 **`os-scheduling` · KRN-05, 09, 13, 14.** Mix periodic audio, interactive input and a background build sharing a server. Compare fixed priorities with round robin among equals, a user-level weighted policy and a separate mixed-criticality scheduling (MCS) build. Test a deadline policy with explicit admission control. Include an overloaded run, priority inversion and a blocked high-priority client using a passive server. Track scheduling-context donation and return across reply, timeout and failure.

@@ -1,0 +1,13 @@
+{
+  "python": "889c603f0d17cb54060951bcf4c4f9b8c9ebd9e52b392c70209bbb9755d797d9",
+  "kernel": "6.18.64",
+  "arch": "x86_64",
+  "cases": [
+    ["gap", 2, 0],
+    ["armed", 4, 1],
+    ["pending", 7, 3],
+    ["sleep", 100, 1],
+    ["stale", 3, 1],
+    ["omit-recheck", 2, 0]
+  ]
+}
