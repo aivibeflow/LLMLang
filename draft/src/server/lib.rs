@@ -205,6 +205,7 @@ mod owned_text;
 mod owned_c_string;
 mod utf8_transfer;
 mod errno_adapter;
+mod hosted;
 mod byte_output;
 mod numeric_entry;
 mod byte_reservation;
@@ -1348,6 +1349,26 @@ impl Server {
             }
             let catalog = std::sync::Arc::new(catalog);
             for (implementation,row) in &candidate.tables["functions"] {
+                if hosted::covers(row) {
+                    let provider = dependencies.values().copied().find(|p|p.name == BUILTIN && p.unified)
+                        .ok_or_else(||validation("missing builtin hosted package"))?;
+                    let mut selected = Self::native_catalog(provider)?;
+                    let imports=llmlang_spg::unified_imports::from_rows(&candidate.tables["imports"],false).map_err(validation)?;
+                    let mut local = (*catalog).clone();
+                    for reference in hosted::refs(row)? {
+                        let binding = selected.remove(&reference.qualified_interface)
+                            .ok_or_else(||validation("unresolved hosted operation"))?;
+                        if !imports.iter().any(|i|i.library == BUILTIN
+                            && i.kind == llmlang_spg::unified_imports::ImportType::NativePackage
+                            && i.version.as_ref() == Some(&binding.pin.version_hash))
+                            || binding.pin.interface_hash != reference.required_interface_hash
+                            || local.insert(reference.qualified_interface, binding).is_some() {
+                            return Err(validation("hosted execution requires exact builtin version and interface"));
+                        }
+                    }
+                    bindings.interfaces.insert(implementation.clone(), std::sync::Arc::new(local));
+                    continue;
+                }
                 if let Some(reference) = unified_simd::forward::reference(row) {
                     let provider = dependencies.values().copied().find(|p|p.name == BUILTIN && p.unified)
                         .ok_or_else(||validation("missing builtin instruction package"))?;
@@ -2367,13 +2388,16 @@ impl Server {
             }
         }
         for caller in package_calls.keys() {
-            if unified_simd::forward::reference(&program.tables["functions"][caller]).is_some() {
+            if hosted::covers(&program.tables["functions"][caller])
+                || unified_simd::forward::reference(&program.tables["functions"][caller]).is_some() {
                 calls.entry(caller.clone()).or_default();
             }
         }
         for (caller, references) in &mut calls {
             let row = &program.tables["functions"][caller];
-            if unified_simd::source(row).is_some() {
+            if hosted::covers(row) {
+                *references = hosted::selected(&program.name, package, row, &catalogs)?;
+            } else if unified_simd::source(row).is_some() {
                 *references = unified_simd::selected(&program.name, package, row, &catalogs)?;
             } else if owned_c_string::covers(row) {
                 let (calls, _) = owned_c_string::checked_row(package, row)?;
@@ -2438,6 +2462,7 @@ impl Server {
                     return Err(validation("calls to unsafe functions require an unsafe block"));
                 }
                 if signature.callable_kind() != llmlang_spg::CallableKind::Synchronous
+                    && !hosted::covers(&program.tables["functions"][caller])
                     && !(call.binding.is_none() && signature.callable_kind() == llmlang_spg::CallableKind::Async
                         && unified_computation::awaits(package, &program.tables["functions"][caller],
                             &call.callee_impl_hash, &call.required_contract_hash)?)

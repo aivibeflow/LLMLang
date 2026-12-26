@@ -312,7 +312,7 @@ pub(super) fn resolve<'a>(
             // The wire reference is independent of the runtime and target.
             // Re-resolve the exact registration and bind those inputs only
             // in the recorded ADR-040 verification context.
-            if let Some(name) = wrapper {
+            if let Some(name) = wrapper.filter(|name| llmlang_spg::primitive::hosted_signature(name).is_none()) {
                 if (arch, os) != (registry.target.arch.as_str(), registry.target.os.as_str()) {
                     row["status"] = json!("UNSUPPORTED");
                     row["reason"] = json!("no toolchain primitive contract for this target");

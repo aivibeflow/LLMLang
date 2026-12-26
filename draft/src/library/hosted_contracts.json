@@ -1,0 +1,106 @@
+{
+  "builtin__task_yield": {
+    "backend": "locked readiness queue and Rust Future polling",
+    "blocks_current_thread": false,
+    "operation": "yield_once_and_resume_in_the_same_task",
+    "profile": "llmlang.hosted-local-task/v1"
+  },
+  "builtin__task_cancel_new": {
+    "backend": "locked readiness queue and Rust Future polling",
+    "blocks_current_thread": false,
+    "operation": "create_a_fresh_local_cancellation_control",
+    "profile": "llmlang.hosted-local-task/v1"
+  },
+  "builtin__task_cancel": {
+    "backend": "locked readiness queue and Rust Future polling",
+    "blocks_current_thread": false,
+    "operation": "request_cancellation_and_wake_a_parked_task",
+    "profile": "llmlang.hosted-local-task/v1"
+  },
+  "builtin__task_completion": {
+    "backend": "locked readiness queue and Rust Future polling",
+    "blocks_current_thread": false,
+    "operation": "obtain_readiness_view_of_admitted_task",
+    "profile": "llmlang.hosted-local-task/v1"
+  },
+  "builtin__task_completion_is_ready": {
+    "backend": "locked readiness queue and Rust Future polling",
+    "blocks_current_thread": false,
+    "operation": "observe_terminal_publication_after_cleanup",
+    "profile": "llmlang.hosted-local-task/v1"
+  },
+  "builtin__task_completion_wait": {
+    "backend": "locked readiness queue and Rust Future polling",
+    "blocks_current_thread": false,
+    "operation": "await_terminal_publication_without_taking_result",
+    "profile": "llmlang.hosted-local-task/v1"
+  },
+  "builtin__task_completion_wait_for": {
+    "backend": "locked readiness queue and Rust Future polling",
+    "blocks_current_thread": false,
+    "operation": "await_terminal_publication_until_monotonic_deadline_without_taking_result",
+    "profile": "llmlang.hosted-local-task/v1"
+  },
+  "builtin__task_completion_wait_yield_for": {
+    "backend": "locked readiness queue and Rust Future polling",
+    "blocks_current_thread": false,
+    "operation": "yield_once_after_observing_terminal_readiness_before_delivering_it",
+    "profile": "llmlang.hosted-local-task/v1"
+  },
+  "builtin__task_run_cancellable_pair_i64": {
+    "backend": "locked readiness queue and Rust Future polling",
+    "blocks_current_thread": true,
+    "operation": "drive_and_settle_two_cancellable_one_shot_computations",
+    "profile": "llmlang.hosted-local-task/v1"
+  },
+  "builtin__thread_run_scoped_i64": {
+    "backend": "Rust standard library and host POSIX runtime",
+    "blocks_current_thread": true,
+    "operation": "publish_borrowed_entry_and_join_before_scope_exit",
+    "profile": "llmlang.hosted-linux-thread/v1"
+  },
+  "builtin__atomic_new_i64": {
+    "arithmetic_wraps": false,
+    "failure_orders": null,
+    "modification": "initialize",
+    "operand_type": "I64",
+    "operation": "initialize",
+    "orders": [],
+    "profile": "llmlang.adr-052.bounded.v1",
+    "result": "owned_cell",
+    "storage": "naturally aligned native cell constructed by LLMLang",
+    "width_bits": 64
+  },
+  "builtin__atomic_load_i64": {
+    "arithmetic_wraps": false,
+    "failure_orders": null,
+    "modification": "none",
+    "operand_type": "I64",
+    "operation": "load",
+    "orders": [
+      "relaxed",
+      "acquire",
+      "seq_cst"
+    ],
+    "profile": "llmlang.adr-052.bounded.v1",
+    "result": "observed_value",
+    "storage": "naturally aligned native cell constructed by LLMLang",
+    "width_bits": 64
+  },
+  "builtin__atomic_store_i64": {
+    "arithmetic_wraps": false,
+    "failure_orders": null,
+    "modification": "always",
+    "operand_type": "I64",
+    "operation": "store",
+    "orders": [
+      "relaxed",
+      "release",
+      "seq_cst"
+    ],
+    "profile": "llmlang.adr-052.bounded.v1",
+    "result": "unit",
+    "storage": "naturally aligned native cell constructed by LLMLang",
+    "width_bits": 64
+  }
+}

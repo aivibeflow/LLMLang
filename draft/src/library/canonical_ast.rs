@@ -92,6 +92,7 @@ mod bootstrap_callable_typed;
 mod bootstrap_hosted_callable;
 pub mod ordinary_launcher;
 pub mod stdio_entry;
+pub mod hosted;
 pub mod errno_adapter;
 pub mod byte_output;
 pub mod write_loop;
@@ -331,6 +332,12 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         bootstrap_stdio_forward::canonical_body(ast)?
     } else if let Some(op) = byte_output::Operation::decode(ast) {
         op.body()
+    } else if ast["body"]["kind"] == hosted::KIND {
+        hosted::check(ast)?;
+        ast.clone()
+    } else if ast["body"]["kind"] == crate::primitive::HOSTED {
+        crate::primitive::check_hosted_body(ast)?;
+        ast.clone()
     } else if ast["body"]["kind"] == errno_adapter::KIND {
         errno_adapter::Op::decode(ast)?;
         ast.clone()

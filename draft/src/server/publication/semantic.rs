@@ -107,6 +107,21 @@ impl Selection {
                         CallableKind::Suspending => { self.lifecycle_features.insert("lang.task_stackful"); }
                         CallableKind::Synchronous => {}
                     }
+                    if function.canonical_body["body"]["kind"] == llmlang_spg::canonical_ast::hosted::KIND {
+                        let catalog = Server::native_catalog(owner)?;
+                        for name in crate::hosted::workers(&function.canonical_body)?.keys() {
+                            let binding = catalog.get(name).ok_or_else(|| validation("missing local hosted callback"))?;
+                            let (scope, id) = binding.select(target, &owner.tables["functions"])?;
+                            if scope != crate::native::LINUX_X86_64 || target != scope {
+                                return Err(validation("wrong hosted callback target"));
+                            }
+                            let interface = &binding.pin.interface_hash;
+                            pending.push(graph.get("interfaces", &[interface])
+                                .ok_or_else(|| validation("missing hosted callback interface"))?);
+                            edges.functions.insert(id.to_owned());
+                            edges.bindings.insert((interface.clone(), id.to_owned()));
+                        }
+                    }
                     if llmlang_spg::checked_callback::invokes_callback(&function.canonical_body) {
                         if target != ("", "") && profile.is_none() {
                             return Err(validation(format!(

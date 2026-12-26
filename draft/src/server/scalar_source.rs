@@ -254,6 +254,9 @@ pub(super) fn proof_signature(
     if super::unified_simd::source(row).is_some() {
         return Err(llmlang_spg::Error::Invalid("register operations use native SIMD boundaries".into()));
     }
+    if super::hosted::covers(row) {
+        return Err(llmlang_spg::Error::Invalid("hosted execution has a separate proof boundary".into()));
+    }
     if super::errno_adapter::covers(row) {
         return Err(llmlang_spg::Error::Invalid("errno access requires conditional storage and syscall verification".into()));
     }

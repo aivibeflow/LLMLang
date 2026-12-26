@@ -79,7 +79,7 @@ pub(super) fn project_primitive(source: &str, signature: &Value, provided: &str)
     let Some(name) = super::builtin::find_builtin(source, |name| matches!(name,
         super::builtin::SYSCALL | "builtin__trap" |
         "builtin__libc_task_errno_slot" | "builtin__libc_thread_errno_slot"
-    ))? else { return Ok(None) };
+    ) || llmlang_spg::primitive::hosted_signature(name).is_some())? else { return Ok(None) };
     if name == super::builtin::SYSCALL && signature["result"] != "I64" {
         return Err(validation("the unified Linux syscall primitive requires an I64 result"));
     }
@@ -356,6 +356,9 @@ pub(super) fn is_empty_sequence(row: &Value) -> bool {
 /// Preserve primitive references for pin inspection without admitting the
 /// special result types to the ordinary scalar compiler or proof backend.
 pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
+    if super::hosted::covers(row) {
+        return Ok(json!(super::hosted::refs(row)?.into_iter().map(|r|json!({"package_call":r})).collect::<Vec<_>>()));
+    }
     if row["canonical_body"]["body"]["kind"] == llmlang_spg::canonical_ast::byte_program::KIND {
         let calls = byte_program_calls(package, &row["canonical_body"])?;
         let refs = llmlang_spg::canonical_ast::byte_program::vectors(&row["canonical_body"]).map_err(validation)?;
@@ -738,6 +741,9 @@ pub(super) fn decode_row(package: &Package, row: &Value) -> Result<AstEnvelope> 
 /// Whether the unified body is a total callable form (the scalar-IR
 /// counterpart of [`scalar_source::is_total_source`]).
 pub(super) fn is_total_row(package: &Package, row: &Value) -> Result<bool> {
+    if super::hosted::covers(row) || row["canonical_body"]["body"]["kind"] == llmlang_spg::primitive::HOSTED {
+        return Ok(false);
+    }
     if row["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::parametric_move::KIND {
         // Linear substitution is checked structurally under an abstract type.
         super::parent_record::checked_move(package, row)?;

@@ -189,7 +189,7 @@ pub(super) fn matches_syscall(
 pub(super) fn requires_platform(owner: &str, row: &Value) -> Result<bool> {
     if owner == BUILTIN {
         if let Some(name) = super::unified_source::primitive_name(row)? {
-            return Ok(name == builtin::SYSCALL || name.starts_with(errno::PREFIX));
+            return Ok(name == builtin::SYSCALL || name.starts_with(errno::PREFIX) || llmlang_spg::primitive::hosted_signature(name).is_some());
         }
     }
     Ok(llmlang_spg::is_c_import(row) || is_syscall_wrapper(owner, row)
@@ -2250,6 +2250,11 @@ fn resolve_source_body(
     bindings: &CallBindings,
     target: Target<'_>,
 ) -> Result<SourceResolution> {
+    let hosted;
+    let row = if super::hosted::covers(row) {
+        hosted = super::hosted::projected(row)?;
+        &hosted
+    } else { row };
     if target != LINUX_X86_64 && row["canonical_body"].as_str().is_some_and(uses_register_asm) {
         return Err(ServerError::new("MissingImplementation", "register assembly requires Linux x86-64"));
     }
@@ -3623,7 +3628,10 @@ fn lower_body_inner(
 ) -> Result<(syn::Block, BTreeSet<ResolvedCall>)> {
     require_function_target(row, target)?;
     let mut projected;
-    let row = if let Some(source) = super::unified_simd::source(row) {
+    let row = if super::hosted::covers(row) {
+        projected = super::hosted::projected(row)?;
+        &projected
+    } else if let Some(source) = super::unified_simd::source(row) {
         super::unified_simd::selected("", package, row, bindings)?;
         projected = row.clone();
         projected["canonical_body"] = json!(super::unified_simd::runtime_source(source));
@@ -5037,7 +5045,7 @@ pub(super) fn lower(
             continue;
         }
         if export == &main_name {
-            let unified = super::unified_source::is_unified_row(package, row);
+            let unified = super::unified_source::is_unified_row(package, row) && !super::hosted::covers(row);
             let launch = if unified { super::launch_arguments::checked_row(package, row)? } else { None };
             if unified && super::startup_frame::ordinary_launcher::covers(row) {
                 requirements.checked_bootstrap_prefix =
@@ -5110,7 +5118,7 @@ pub(super) fn lower(
             let source = if unified {
                 None
             } else {
-                Some(row["canonical_body"].as_str().expect("native main source"))
+                Some(row["canonical_body"].as_str().or_else(||super::hosted::source(row)).expect("native main source"))
             };
             if !exact_layouts && unified {
                 // The unified hosted main unwraps the checked-error closure
@@ -5566,7 +5574,7 @@ pub(super) fn lower(
         // Named floating bodies reuse the native floating lowerer after
         // cross-checking the source against the stored AST and call pins.
         let source = if super::unified_source::is_unified_row(package, row) {
-            super::unified_float::source(row).or_else(|| super::unified_simd::source(row))
+            super::unified_float::source(row).or_else(|| super::unified_simd::source(row)).or_else(||super::hosted::source(row))
         } else {
             Some(row["canonical_body"].as_str().expect("native function source"))
         };
@@ -5648,7 +5656,7 @@ pub(super) fn lower(
         requirements.requires_std |= requirements.managed_regions;
         let primitive = super::unified_source::primitive_name(row)?;
         let wrapper = primitive.is_some();
-        let unified = !wrapper && super::unified_source::is_unified_row(package, row) && super::unified_float::source(row).is_none() && super::unified_simd::source(row).is_none();
+        let unified = !wrapper && !super::hosted::covers(row) && super::unified_source::is_unified_row(package, row) && super::unified_float::source(row).is_none() && super::unified_simd::source(row).is_none();
         #[cfg(test)]
         let transfer_comparison = bindings.byte_transfer_comparisons.contains_key(&implementation);
         #[cfg(not(test))]

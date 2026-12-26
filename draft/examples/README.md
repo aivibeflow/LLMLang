@@ -51,7 +51,12 @@ publishes two existing worker bodies and the scalar completion decisions
 under the unified profile. Its [MCP replay](../build/server/tests/unified_completion_work_e2e.py)
 checks the Git package and runs it on the local executor. The
 [hosted program](../build/server/tests/completion_wait_e2e.py) retains
-the task handles, waits and cancellation operations. See the
+the task handles, waits and cancellation operations. The
+[unified hosted selection](../build/server/tests/fixtures/hosted_typed)
+publishes the same four bodies, the 0011 probe and their thirteen Linux
+builtin operations. The [MCP replay](../build/server/tests/unified_hosted_e2e.py)
+checks the retained assumptions and bounded atomic proof, then runs
+the native witnesses with unchecked status. See the
 [provider inventory and proof limits](../../plan-adr.md#live-completion-workers-and-hosted-providers-005-018-adr-052-adr-053-adr-070).
 Task 0012 remains a proposed queue problem.
 

@@ -157,19 +157,16 @@ pub(in crate) fn projection(server: &crate::Server, program: &crate::Program, pa
         {
             async_root = true;
         }
-        if row["canonical_body"].is_string()
+        if (row["canonical_body"].is_string() || crate::hosted::covers(row))
             && llmlang_spg::target_matches(llmlang_spg::target_scope(row).map_err(validation)?, LINUX_X86_64)
         {
             pending.insert(id.clone());
         }
     }
-    if program.unified {
-        if !async_root {
-            return Ok(None);
-        }
+    let mut graph = BTreeMap::new();
+    if program.unified && async_root {
         use llmlang_spg::scheduling::{SchedulingBoundary::*, SchedulingCall::Exact};
         let checked = crate::inspection::resolved_graph(&program.name, &mut package.clone())?;
-        let mut graph = BTreeMap::new();
         for (id, (local, calls)) in checked.computation_scheduling().map_err(validation)? {
             let mut inline = Vec::new();
             let mut cold = Vec::new();
@@ -187,7 +184,9 @@ pub(in crate) fn projection(server: &crate::Server, program: &crate::Program, pa
                 local, inline, separate: Vec::new(), offloaded: Vec::new(), cold, pins: BTreeSet::new(), coroutine,
             });
         }
-        return report(program, package, graph, "portable_scalar_computation", "portable");
+        if pending.is_empty() {
+            return report(program, package, graph, "portable_scalar_computation", "portable");
+        }
     }
     if !async_root && !program.tables["verification_obligations"].values().any(|edge| {
         edge["callee_impl_hash"].as_str().and_then(|id| package.tables["functions"].get(id))
@@ -196,12 +195,11 @@ pub(in crate) fn projection(server: &crate::Server, program: &crate::Program, pa
         return Ok(None);
     }
     let (_, deferred) = crate::obligations::from_ir(&program.package())?;
-    pending.retain(|id| !deferred.contains_key(id));
+    pending.retain(|id| !deferred.contains_key(id) || crate::hosted::covers(&program.tables["functions"][id]));
     if pending.is_empty() {
         return Ok(None);
     }
     let bindings = server.native_catalogs(program)?;
-    let mut graph = BTreeMap::new();
     while let Some(id) = pending.pop_first() {
         if graph.contains_key(&id) {
             continue;
@@ -210,7 +208,7 @@ pub(in crate) fn projection(server: &crate::Server, program: &crate::Program, pa
         let owner = if program.tables["functions"].contains_key(&id) { &program.name } else { "" };
         let n = match node(owner, package, row, &bindings) {
             Ok(n) => n,
-            Err(e) if e.code == "MissingImplementation" => return Ok(None),
+            Err(e) if !program.unified && e.code == "MissingImplementation" => return Ok(None),
             Err(e) => return Err(e),
         };
         pending.extend(n.inline.iter().chain(&n.separate).chain(&n.offloaded).map(|(_, id)| id.clone()));

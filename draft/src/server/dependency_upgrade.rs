@@ -851,6 +851,38 @@ impl Gate<'_> {
                                 self.feature_contexts.insert(context);
                             }
                         }
+                        if super::hosted::covers(row) {
+                            let refs = super::hosted::refs(row)?;
+                            let index = refs.iter().position(|r| r == &call)
+                                .ok_or_else(|| validation("unknown hosted call"))?;
+                            let name = llmlang_spg::canonical_ast::hosted::registration(&call.qualified_interface)
+                                .ok_or_else(|| validation("unregistered hosted operation"))?;
+                            if path != format!("/canonical_body/body/providers/{index}")
+                                || scope != native::LINUX_X86_64 || binding_scope != scope || target != scope
+                                || provider.name != BUILTIN || binding.pin.interface_hash != call.required_interface_hash
+                                || binding.pin.required_contract_hash != call.required_contract_hash
+                                || function["provided_contract_hash"] != call.required_contract_hash
+                                || missing_caller_proof || pins[slot].as_deref() != Some(version)
+                                || unified_source::registered_builtin_selection(provider, &call, &name, target)? != implementation
+                            {
+                                return Err(validation("hosted operation requires exact Linux registration"));
+                            }
+                            let boundaries = super::primitive_contracts::resolve(
+                                &package, &BTreeSet::from([implementation]), &BTreeMap::new(), target,
+                            )?;
+                            let [boundary] = boundaries.rows.as_slice() else {
+                                return Err(validation("missing hosted assumption"));
+                            };
+                            if boundary["status"] != "ASSUMED" || boundary["primitive"] != name {
+                                return Err(validation("incorrect hosted assumption"));
+                            }
+                            check["obligation"] = json!("dependency_compatibility");
+                            check["refinement_proof"] = json!("identical_empty_contract");
+                            check["implementation_proof"] = json!({"status":"ASSUMED",
+                                "runtime_digest":boundary["primitive_runtime_digest"]});
+                            check["assumptions"] = json!([boundary["primitive_contract_hash"]]);
+                            return Ok(());
+                        }
                         if let Some(reference) = super::unified_simd::forward::reference(row) {
                             if call != reference || path != "/canonical_body/body/statements/0/value"
                                 || scope != native::LINUX_X86_64 || binding_scope != scope || target != scope

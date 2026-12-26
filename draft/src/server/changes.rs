@@ -1547,6 +1547,18 @@ pub(super) fn put_unified_function(
     let Some(source) = source.as_str() else {
         return Err(invalid("a unified-profile function requires a braced source body"));
     };
+    if ["builtin__atomic_", "builtin__task_", "builtin__thread_"]
+        .iter().any(|prefix| source.contains(prefix)) {
+        if let Some(ast) = super::unified_source::project_primitive(source, &parsed.typed, provided)? {
+            let text = super::unified_source::named_primitive(source, provided)?;
+            return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
+        }
+    }
+    if (arch, os) == native::LINUX_X86_64 && super::hosted::uses_operations(source) {
+        let signature = llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)?;
+        let (text, ast) = super::hosted::author(package, &signature, source, provided, (arch, os))?;
+        return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
+    }
     parsed.check_unified_computation_signature().map_err(crate::validation)?;
     if parsed.callable_kind() == llmlang_spg::CallableKind::Async {
         check_exact_function_contract(package, provided)?;

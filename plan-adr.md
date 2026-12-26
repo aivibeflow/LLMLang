@@ -2688,23 +2688,70 @@ coroutine kinds. Both 0011 bounded checks returned the domain
 and prevented publication. The two native builds per store exercised
 the worker probe and injected thread startup failure.
 
-The test also tries all four original `waits` bodies and the 0011
-probe through unified authoring. The observer and cancellation bodies
-lack typed completion and control references. The producer and driver
-lack a retained unified provider for yield and the cancellable pair.
-The scoped atomic probe lacks its atomic and thread providers.
-Independent authoring of the thirteen actual Linux wrappers confirms
-the gap in task and atomic types, async Unit operations, scoped thread
-results and the hosted computation operand. No historical source
-fallback, new future factory or implicit capture is enabled. The
-runtime's scheduling and foreign assumptions remain in force.
+That earlier checkpoint also attempted all four original `waits`
+bodies and the 0011 probe without unified requirements. Those attempts
+remain negative controls. The thirteen Linux operations now have the
+separate typed selection below. The v15 runtime and original atomic
+publication are unchanged.
 
-Run the two focused checks from `draft/build/server` with the locked
+### Typed hosted selection for completion and atomic publication
+
+[Stored packages](draft/build/server/tests/fixtures/hosted_typed) use
+the unified profile and exact Linux x86-64 bindings. Each consumer
+retains only the builtin interfaces it needs. Both select the same
+builtin VersionHash.
+
+| Package | VersionHash | Source evidence |
+| --- | --- | --- |
+| builtin | `5867f173c6ee16a305f895a46d3814f26fc0a9299e9e3f3a75d7510f1cba206c` | 13 registered tails with empty contracts, ASSUMPTIONS_RECORDED |
+| waits | `7463df30bdebe269abfa19d0c869d1683db747f70876f0d2b011610c79522d16` | observe, producer, cancel_waiter and main, nine ASSUMED task operations |
+| 0011-atomic-publication | `7c378792bc92ecdf3d701d062fe29e7fd11abb2edf852e1da05fd279a5f51c0b` | probe, PARTIALLY_VERIFIED with four ASSUMED operations |
+
+The [typed body reader](draft/src/library/canonical_ast/hosted.rs)
+checks binding IDs, shared control and completion borrows, async Unit
+and timed Bool polling, control cancellation, cold I64 moves into
+the cancellable pair and the nested result matches. Early return and
+pair settlement require every previously bound computation to have
+transferred. Scope entry and parent callbacks may borrow the local
+atomic cells for their respective load and store operations. The
+thread-start error arm remains observable. Only the existing provider
+operations and operand profiles are covered. Arbitrary captures,
+escaping computations, extra schedules and foreign thread authority
+remain outside this selection.
+
+Named replay reconstructs the typed body. The compiler and atomic
+model use syntax generated from checked nodes. Registration commits
+the signature and the operation model. The server compares that model
+against the existing provider, checks the exact binding, target and
+contract, and records the runtime digest separately. The task driver
+has known mask 16 and three submitted workers. Worker masks are 6,
+2 and 6 in the order above, with kernel entry and thread switch
+unclassified. The task checks do not prove eventual progress or a
+specific interleaving. Linux hosted authority is still pending.
+
+[Ordinary MCP checks](draft/build/server/tests/unified_hosted_e2e.py)
+compare all eighteen body hashes and stored definitions, restore
+independent Git checkouts in File and SQLite, and recheck selected
+boundaries on reopen. This checkpoint recorded primitive runtime
+`sha256:eed6cea956f188813e521867d5dd5ef90db380af5c9152f258544b909e9eecab`.
+Rebinding the local producer changes the submitted implementation
+and scheduling context even with an unchanged driver. The tests
+reject substituting the other registered timed wait under an
+identical signature, a changed stored producer literal, and stale
+build versions. Independent runs have distinct run IDs.
+The bounded ADR-052 body and public refinement
+checks admit exactly `[-1, 0, 1, 3]`. Relaxed flag accesses expose 2
+and fail commit. Native execution is **unchecked**. Each store runs
+the completion executable, 64 ordinary probe calls and one injected
+thread-start failure per optimization level at O0 and O3.
+
+Run the three focused checks from `draft/build/server` with the locked
 unified-conformance server.
 
 ```sh
 PYTHONPATH=.:tests python tests/unified_completion_work_e2e.py target/debug/llmlang-server --evidence /tmp/work.json
 PYTHONPATH=.:tests python tests/completion_wait_e2e.py target/debug/llmlang-server --evidence /tmp/waits.json
+PYTHONPATH=.:tests python tests/unified_hosted_e2e.py target/debug/llmlang-server --evidence /tmp/hosted.json
 ```
 
 ## Imported records, projected loans and partial initialization (005, 008, 009, 011, 012, 014, 018)
