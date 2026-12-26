@@ -42,7 +42,7 @@ def source_roster():
     history = {(row["package"], row["impl_hash"]): row["status"] for row in coverage["rows"]}
     for category in ("packages", "examples"):
         for root in sorted((DRAFT / category).iterdir()):
-            if category == "packages" and root.name in (FRAMING, STDIO):
+            if category == "packages" and root.name in (FRAMING, STDIO, COMPILER):
                 root = historical_package(root.name)
             if not (root / "manifest.json").is_file():
                 continue
@@ -99,7 +99,7 @@ def active_graph(args, catalog, compiler_receipt):
 def observe_framing(work, artifact, level, store):
     cases, _ = header_cases()
     catalog = "".join(sorted(
-        row["functionSignatureHash"] for row in read_json(DRAFT / "packages" / COMPILER / "function_signatures.json")
+        row["functionSignatureHash"] for row in read_json(historical_package(COMPILER) / "function_signatures.json")
     ))
     execute_framing(work, artifact, level, cases)
     execute_framing_decimal(work, artifact, level)

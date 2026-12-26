@@ -33,7 +33,7 @@ Both clean builds matched. The [recipe](../../tools/bootstrap/build_linux_io_rev
 fixes tinyconfig, LP64, MMU, ELF and initrd. Audit, userfaultfd, modules,
 SMP, ftrace, kprobes, AIO and io_uring are off. EXPERT selects DEBUG_KERNEL
 and the image has PERF_EVENTS and a syscall tracing entry. Deployment must
-still exclude active instrumentation. This comparison image was never booted.
+still exclude active instrumentation. The [isolated replay](#isolated-deployment-replay) below boots this image only under QEMU.
 
 ## What was checked
 
@@ -105,9 +105,89 @@ round trip, short read, EOF, errno, rejected owners and out-of-profile
 nonblocking controls. The independent MemoryReader ran 3190 cases per
 export at O0 and O3 on each store. Native behavior remains unchecked.
 
+## Isolated deployment replay
+
+Use the [runner](../../tools/bootstrap/check_linux_io_boot.py) on the build
+above with the same combined catalog and server. Use Rust 1.85.1, static
+glibc development files and the kernel build's gen_init_cpio. Set `qemu`
+to the x86-64 emulator, `firmware` to the QEMU data directory containing
+linuxboot_dma.bin and `bios` to SeaBIOS bios-256k.bin. The observed run used
+Debian QEMU 10.0.13+ds-0+deb13u1 and SeaBIOS 1.16.3-2, unpacked locally
+with the existing QEMU common files. No host installation or KVM is needed.
+
+```sh
+export PYTHONPATH=tools/bootstrap:draft/build/server/tests
+python3 -Bu tools/bootstrap/check_linux_io_boot.py "$server" "$catalog" \
+  "$work/v612/build" "$work/boot" "$qemu" "$firmware" "$bios"
+```
+
+Two builds yielded the same bzImage SHA-256
+`3b8cb71caf642d7d254e4fb0ceb4138452dbda98e8fa20263dd6b73dc877bc92`.
+A one-byte mutation failed before launch. The runner requires the offline
+report digest, authors the six-function libc through MCP, imports the clean
+Git checkout and rebuilds the pinned exports independently on File and
+SQLite. Both stores run the File refusal controls and nine native host tests.
+The private static link isolates duplicate Rust symbols by keeping just
+the four errno and close bridge entry points global. The [record](implementation-080-linux-io-boot.json)
+includes per-run hashes of the link inputs, executable and initrd. Those
+artifacts can differ across builds even with identical package identities.
+Compare the exact sources, refusal plans and observations across stores.
+
+Each store booted three one-vCPU x86-64 TCG guests with the same kernel
+and its own unchanged initrd. There was no guest disk, network or host
+filesystem share. The tiny kernel lacks a console. The runner reads the
+[PID 1 fixture](../../tools/bootstrap/linux_io_init.rs) result from registers
+at CPL 3, pauses the VM and samples physical memory via private QMP. It
+checks the full banner, user ceiling `0x7fffffffefff`, the word test, clamp
+and iterator arithmetic bytes, and the patched STAC and CLAC around both
+user-buffer sites. Bytes below are in memory order.
+
+| CPU and command line | Guest result | R at 0x10c0b77 | W at 0x10c1502 |
+| --- | --- | --- | --- |
+| max,-fsrm | status 1 before mount or I/O fixture | e8343c0400 | e8a9320400 |
+| max,+fsrm | status 0, mask 63 | f3a40f1f00 | f3a40f1f00 |
+| max,+fsrm with clearcpuid=580 | status 0, mask 63, outside profile | e8343c0400 | e8a9320400 |
+
+Only the middle row selected REP MOVSB. Both other rows contain relative
+calls to rep_movs_alternative. The final control shows why CPUID and even
+a successful round trip cannot identify the actual kernel alternative.
+These are post-run code observations under the trusted local emulator,
+without instruction tracing or independent attestation.
+
+The six mask bits cover a fresh mode-0700 ramfs mount with distinct device
+and statfs magic 0x858458f6, exact exclusive creation and EEXIST, zero and
+16384-byte writes, interior reads including short count and EOF, full-size
+read with guards, and a 255-byte component. The single process checks regular
+file type, device, one link, CLOEXEC, access flags and count before transfers.
+Wrong direction, device, invalid fd, oversized count, wrong modes, missing
+EXCL, invalid component and insufficient padding are refused locally.
+The checks cover this fixed private sequence only. The real File loop
+remains unpublished.
+
+## Conditional compiled arithmetic
+
+The [64-bit queries](../../tools/bootstrap/linux_io_bounds.smt2) separately
+check the unsigned chunk clamp, residual subtraction and count update,
+bounded progress, addresses and the little-endian first-zero detector.
+Z3 produced four unsat results for violations and four sat results for
+feasibility or controls. Given a nonwrapping live interval, progress p,
+remaining length n−p, clamped chunk m and residual u in [0,m], the iterator
+advances by m−u and the new count equals n minus the new progress. Each
+index below m lies in the loan. This includes zero count and full residual.
+Dropping the residual or no-wrap bound admits counterexamples. For all
+64-bit words the lowest marked bit identifies the first NUL, or zero if
+absent. Later bits can overmark. Together with the integer word bound this
+explains why the seven bytes beyond NUL matter.
+
+The model assumes forward REP semantics, correct fault residuals and the
+specified iterator entry. It does not prove translation or enumerate
+external consumers. Neither CPUID, bytes nor arithmetic excludes deferred
+access. The existing File countermodels still admit prefix corruption
+without confinement, release or isolation on each outcome.
+
 ## Evidence still required before admission
 
-1. Bind the running instance to the exact image, effective FSRM REP sites,
+1. For any production use bind the running instance to the exact image, effective FSRM REP sites,
    no hooks, interposition, signals touching loans or asynchronous delegates,
    and the reviewed stable regular ramfs object or private directory. Exclude
    mappings, replacement, links, mount crossings and concurrent flag changes.

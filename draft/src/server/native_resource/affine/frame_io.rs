@@ -618,7 +618,7 @@ fn check(source: &str, calls: &[DirectCall]) -> Result<Value> {
 #[test]
 fn archived_frame_io_ownership_is_conditional_on_lexical_sinks() -> Result<()> {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../packages/bootstrap_rust_compiller");
+        .join("../../build/server/tests/fixtures/bootstrap_rust_compiller");
     let archive = llmlang_spg::load(
         &root,
         llmlang_spg::SUPPORTED_LANGUAGE_VERSIONS,

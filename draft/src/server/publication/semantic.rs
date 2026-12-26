@@ -7,6 +7,9 @@ use llmlang_spg::{Relation, Row};
 pub(super) struct Selection {
     pub(super) lifecycle_features: BTreeSet<&'static str>,
     pub(super) graphs: BTreeMap<String, Graph>,
+    // One signature resolver per unified owner for this target walk. No
+    // cross-edition links or mutable catalog state enter a unified view.
+    signatures: BTreeMap<String, llmlang_spg::Package>,
     pub(super) rows: BTreeMap<String, BTreeMap<&'static str, BTreeSet<String>>>,
     pub(super) dependencies: BTreeMap<String, BTreeSet<String>>,
 }
@@ -39,6 +42,15 @@ impl Selection {
         if first {
             self.graphs
                 .insert(key.into(), publication_view(server, owner)?);
+            // Keep the same Package::function_signature checks (including
+            // named text), without cloning every body and run for each root.
+            let tables = BTreeMap::from([(
+                "function_signatures".to_owned(),
+                owner.tables["function_signatures"].clone(),
+            )]);
+            self.signatures.insert(key.into(), llmlang_spg::Package::with_tables(
+                owner.manifest.clone(), tables,
+            ).as_unified_profile().map_err(validation)?);
         }
         let graph = &self.graphs[key];
         let rows = self.rows.entry(key.into()).or_default();
@@ -98,7 +110,7 @@ impl Selection {
                     self.lifecycle_features.insert("lang.static.package");
                 }
                 Row::UnifiedFunction(function) => {
-                    let signature = owner.package()
+                    let signature = self.signatures[key]
                         .function_signature(&owner.tables["functions"][hash])
                         .map_err(validation)?;
                     use llmlang_spg::CallableKind;

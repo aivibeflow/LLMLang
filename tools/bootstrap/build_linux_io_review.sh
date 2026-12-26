@@ -18,3 +18,5 @@ make -C src O="$PWD/build" ARCH=x86_64 olddefconfig
 echo 'c5ddc841f60a52b9facfccc91adbc6d0bd9140b7963aeb8a0833ef7e4c3ce497  build/.config' | sha256sum -c -
 make -C src O="$PWD/build" ARCH=x86_64 -j3 vmlinux
 echo '6cb2774eb586283e7c15db8747dc49e4b56e431d3cbe32aedd80d529ad6b05fe  build/vmlinux' | sha256sum -c -
+make -C src O="$PWD/build" ARCH=x86_64 -j3 bzImage
+echo '3b8cb71caf642d7d254e4fb0ceb4138452dbda98e8fa20263dd6b73dc877bc92  build/arch/x86/boot/bzImage' | sha256sum -c -

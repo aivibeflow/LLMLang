@@ -4,6 +4,7 @@ from pathlib import Path
 import sys
 import tempfile
 
+from bootstrap_spg_framing_e2e import historical_package
 from bootstrap_scalar_e2e import COMPILER, PACKAGES, kernel, run_rust
 from mcp_e2e import server, shutdown_suite_daemons
 
@@ -116,7 +117,7 @@ def main():
             with server(executable, work / "state") as client:
                 for dependency in ("builtin", "syscalls", "darwin_io", "stdlib"):
                     client.call("import_package", {"path": str(PACKAGES / dependency)})
-                snapshot = client.call("import_package", {"path": str(PACKAGES / COMPILER)})
+                snapshot = client.call("import_package", {"path": str(historical_package(COMPILER))})
                 artifact = client.call("build_package", {
                     "snapshot_id": snapshot["snapshot_id"], "target": "linux-x86_64",
                 })["artifact"]

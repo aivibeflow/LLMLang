@@ -3897,6 +3897,22 @@ impl Server {
         if !package_declarations.is_empty() {
             tables.insert("package_declarations".into(), package_declarations);
         }
+        let enums = package.tables.get("constants").into_iter().flat_map(|rows| rows.iter())
+            .filter(|(_,row)| row["canonical_declaration"]["kind"] == "enum")
+            .map(|(pin,row)| (pin.clone(),row["canonical_declaration"].clone()))
+            .collect::<serde_json::Map<_,_>>();
+        if !enums.is_empty() && tables["structures"].values().any(|row| {
+            row["canonical_declaration"]["fields"].as_array().is_some_and(|fields|
+                fields.iter().any(|f| f["type"].get("constant_hash").is_some()))
+        }) {
+            let structures = json!(tables["structures"]);
+            let scope = Value::Object(enums);
+            for job in state_compatibility_jobs.iter_mut().chain(&mut state_mutation_jobs)
+                .chain(&mut state_construction_jobs) {
+                state_solver::bind_record_enums(job, &structures, &scope)?;
+            }
+            if !state_composition.is_null() { state_composition["record_enums"] = scope; }
+        }
         if let Some(scope) = parent_record::word_scope(package)? {
             let structures = json!(tables["structures"]);
             for job in state_compatibility_jobs.iter_mut().chain(&mut state_mutation_jobs)
@@ -4249,14 +4265,14 @@ impl Server {
             .map_err(|error| dependency_upgrade::with_verified_selection(self, workspace, error))?;
         self.check_live_inputs(program)?;
         // The same closure check runs again on the final stamped candidate.
-        run_timing::measure("mcp-stage", "verify_revision/publication gate", || {
-            publication::check_revision(self, program)
+        let checked = run_timing::measure("mcp-stage", "verify_revision/publication gate", || {
+            publication::check_revision_projection(self, program)
         })?;
         // Diagnostic-only ADR-075 publication projection: reported in the
         // verify response, never written to the wire or any publication path.
         let publication = run_timing::measure(
             "mcp-stage", "verify_revision/publication projection",
-            || Ok::<_, ServerError>(publication::diagnostic(self, program)),
+            || Ok::<_, ServerError>(publication::revision_diagnostic(self, program, checked)),
         )?;
         let scheduling = native::scheduling::projection(self, program, &package)?;
         let changed_pins = self.changed_package_pins_diagnostic(workspace, program);

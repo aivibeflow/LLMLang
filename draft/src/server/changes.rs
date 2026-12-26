@@ -2477,20 +2477,16 @@ fn put_scalar_function(
     } else {
         None
     };
+    // Parameter types determine the width of writes to local copies and
+    // check package-call arguments without collapsing the callable kind.
+    let tags: Vec<(String, String)> = parameters.iter().map(|(name, kind)| {
+        (name.clone(), serde_json::to_value(kind).unwrap().as_str().expect("scalar tag").to_owned())
+    }).collect();
     let ir = match &requirement {
-        Some(context) => {
-            // The caller's scalar parameters type the package-call arguments;
-            // the tags come from the row's own surface without collapsing the
-            // callable kind, so a suspending caller lowers its qualified calls
-            // exactly like a synchronous one.
-            let tags: Vec<(String, String)> = parameters.iter().map(|(name, kind)| {
-                (name.clone(), serde_json::to_value(kind).unwrap().as_str().expect("scalar tag").to_owned())
-            }).collect();
-            super::scalar_source::lower_with_requirements(
-                source, &package.manifest.language_version, &tags, context, true,
-            )?
-        }
-        None => super::scalar_source::lower_unified(source, &package.manifest.language_version)?,
+        Some(context) => super::scalar_source::lower_with_requirements(
+            source, &package.manifest.language_version, &tags, context, true,
+        )?,
+        None => super::scalar_source::lower_typed(source, &package.manifest.language_version, &tags)?,
     };
     if let Some(record) = returned_layout_size(&ir) {
         if parsed.callable_kind() == llmlang_spg::CallableKind::Suspending {
@@ -2796,6 +2792,19 @@ fn put(
                         (arch.as_str(), os.as_str()),
                     );
                 }
+                // Resolve ADR-066 names in the selected package context before
+                // the record reader computes the immutable semantic body.
+                let resolved;
+                let canonical_body = if let Some(source) = canonical_body.as_str().filter(|source| {
+                    source.contains("constant") && (parsed.typed["result"]["struct_impl_hash"].is_string()
+                        || parsed.typed["result"]["result"][0]["struct_impl_hash"].is_string()
+                        || llmlang_spg::named_function_text::record_mutation::candidate(&parsed.typed,source))
+                }) {
+                    resolved = visit_authored_constants(source, &catalog.constants, &mut |reference| {
+                        locals.resolve(reference, Table::Constants).map(Some)
+                    })?.map(Value::String);
+                    resolved.as_ref().unwrap_or(canonical_body)
+                } else { canonical_body };
                 return put_unified_function(
                     owner, package, &parsed, &canonical_body, c_import.is_some(), &provided,
                     (arch.as_str(), os.as_str()),

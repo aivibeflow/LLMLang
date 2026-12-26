@@ -220,7 +220,7 @@ fn projector_evidence(archive: &Package, active: &mut Package) -> Value {
 #[test]
 fn shipped_reader_size_spelling_boundary() {
     let archive =
-        Server::load_snapshot(&Path::new(super::native_projection::PACKAGES).join(COMPILER))
+        Server::load_snapshot(&Path::new(super::native_projection::PACKAGES).join(crate::bootstrap_tokens::ARCHIVE))
             .unwrap()
             .0
             .package();

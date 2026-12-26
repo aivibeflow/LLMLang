@@ -343,7 +343,7 @@ fn archived_scalar_renderer_preserves_body_and_exact_calls() -> Result<()> {
     use syn::{File, Item};
 
     let owner = bootstrap_tokens::OWNER;
-    let package = Server::load_snapshot(&Path::new(PACKAGES).join(owner))?
+    let package = Server::load_snapshot(&Path::new(PACKAGES).join(crate::bootstrap_tokens::ARCHIVE))?
         .0
         .package();
     let mut bootstrap = framing_projection::lower_entry_with_probe(

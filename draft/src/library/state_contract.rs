@@ -8,7 +8,7 @@ use super::{
     Graph, Package, Result, Row,
 };
 use serde::{Deserialize, Serialize};
-use serde_json::json;
+use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// Logical state declarations are independent of their record storage layouts.
@@ -132,8 +132,9 @@ enum Operator {
     Sub,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq)]
 enum Sort {
+    Enum(String),
     Bool,
     Int,
 }
@@ -218,10 +219,27 @@ impl Signature {
                             MemberType::FixedArray { .. } => {
                                 return Err(invalid("fixed array fields are unsupported in state contracts"));
                             }
-                            MemberType::Constant { .. } => {
-                                return Err(invalid("state views do not support enum-typed fields"));
+                            MemberType::Constant { constant_hash } if unified && kind_is_structure => {
+                                super::check_hash(constant_hash)?;
                             }
+                            MemberType::Constant { .. } => return Err(invalid("enum fields require unified structure views")),
                         }
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
+    fn check_enums(&self, mut resolve: impl FnMut(&str) -> Result<Value>) -> Result<()> {
+        for role in &self.roles {
+            let Shape::View {fields} = &role.shape else { continue };
+            for field in fields {
+                if let MemberType::Constant {constant_hash} = &field.kind {
+                    let row = resolve(constant_hash)?;
+                    super::structure_layout::unit_enum_geometry(constant_hash, &row)?;
+                    if row["canonical_declaration"]["copy_policy"] != "copyable" {
+                        return Err(invalid("state enum fields must be copyable"));
                     }
                 }
             }
@@ -287,6 +305,8 @@ impl Predicate {
                 }
                 match signature.field_type(role, path, resolve)? {
                     MemberType::Scalar(kind) if kind == "Bool" => Sort::Bool,
+                    MemberType::Constant {constant_hash} if signature.roles.iter().any(|r|
+                        r.name == *role && matches!(r.shape,Shape::View {..})) => Sort::Enum(constant_hash),
                     MemberType::Scalar(kind) if super::scalar_integer_kind(&kind).is_some() || matches!(kind.as_str(),"IWord"|"UWord") => {
                         Sort::Int
                     }
@@ -370,6 +390,9 @@ impl Package {
             )?)
         };
         signature.validate(kind, &resolve, self.is_unified_profile())?;
+        signature.check_enums(|pin| std::iter::once(&self.tables).chain(dependencies.iter().copied())
+            .find_map(|tables| tables.get("constants")?.get(pin)).cloned()
+            .ok_or_else(|| invalid("missing state enum declaration")))?;
         let mut canonical = BTreeMap::new();
         for rule in rules {
             let hash = rule_hash(rule, signature, &resolve)?;
@@ -495,6 +518,11 @@ pub(crate) fn validate_graph(graph: &Graph, unified: bool) -> Result<()> {
             return Err(invalid("state signature is not canonical"));
         }
         signature.validate(kind, &resolve, unified)?;
+        signature.check_enums(|pin| {
+            let node = graph.get("constants", &[pin]).ok_or_else(|| invalid("missing state enum"))?;
+            let Row::Constant(row) = &node.object().row else { return Err(invalid("expected enum")) };
+            Ok(json!({"name":row.name,"canonical_declaration":row.canonical_declaration}))
+        })?;
         let mut hashes = BTreeSet::new();
         for rule in attached {
             if rule.error_label.is_some() {

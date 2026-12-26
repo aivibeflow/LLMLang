@@ -49,7 +49,19 @@ pub enum Read {
     Bool(bool),
     I64(i64),
     Pod(super::parent_record::Pod),
+    Variant { constant_hash: String, name: String },
+    Binary { op: Arithmetic, left: Box<Read>, right: Box<Read> },
+    WordCast { value: Box<Read>, target: String },
     Unit,
+}
+#[derive(Clone, Copy, Debug, Serialize, Deserialize)]
+#[serde(rename_all="snake_case")]
+pub enum Arithmetic { Add, Sub, Mul }
+
+impl Read {
+    fn expression(&self) -> bool {
+        matches!(self, Self::Binary {..} | Self::WordCast {..} | Self::Variant {..})
+    }
 }
 pub fn scalar(t: &Value) -> bool {
     matches!(
@@ -61,6 +73,8 @@ pub fn scalar(t: &Value) -> bool {
 impl Body {
     pub fn qualified(&self) -> bool {
         matches!(self.result.as_str(), Some("IWord" | "UWord"))
+            || self.returned.expression()
+            || self.steps.iter().any(|step| matches!(step, Step::Write {value,..} | Step::Bind(value) if value.expression()))
             || self.steps.iter().any(|step| matches!(step, Step::Write {value:Read::Pod(n),..} if n.is_word()))
             || matches!(self.returned, Read::Path(_)) || self.steps.iter().any(|s| matches!(s,
             Step::ParentWrite { .. } | Step::WritePath { .. } | Step::ReturnIf { .. }
@@ -74,12 +88,21 @@ impl Body {
         if self.kind != KIND || (!guard && self.parameters.len() != 1) { return Err(bad()); }
         let nested = |path: &[String]| path.len() >= 2 && path.iter().all(|s| valid(s));
         let leaf_result = scalar(&self.result) || matches!(self.result.as_str(), Some("IWord"|"UWord"));
-        let scalar = |v: &Read, n: usize| match v {
-            Read::Path(p) => nested(p),
-            Read::Field {slot:0, field} => valid(field),
-            Read::Slot(i) => (self.parameters.len()..n).contains(i),
-            Read::I64(_) | Read::Pod(_) | Read::Bool(_) => true,
-            _ => false,
+        let scalar = |v: &Read, n: usize| {
+            let mut pending = vec![v];
+            while let Some(input) = pending.pop() {
+                match input {
+                    Read::Path(p) if nested(p) => (),
+                    Read::Field {slot:0, field} if valid(field) => (),
+                    Read::Slot(i) if (self.parameters.len()..n).contains(i) => (),
+                    Read::I64(_) | Read::Pod(_) | Read::Bool(_) => (),
+                    Read::Variant {constant_hash, name} if crate::check_hash(constant_hash).is_ok() && valid(name) => (),
+                    Read::Binary {left, right,..} => { pending.push(left); pending.push(right); }
+                    Read::WordCast {value, target} if matches!(target.as_str(),"IWord"|"UWord"|"I64"|"U64") => pending.push(value),
+                    _ => return false,
+                }
+            }
+            true
         };
         let exit = |v: &Read, n| match &self.result {
             _ if leaf_result => scalar(v,n),
@@ -192,6 +215,27 @@ pub(crate) fn canonical(ast: &Value) -> Result<Value> {
 fn read(e: &Expr, names: &[String]) -> Result<Read> {
     let bad = || invalid("expected a direct record field, scalar binding or typed scalar literal");
     match e {
+        Expr::Paren(p) if p.attrs.is_empty() => read(&p.expr,names),
+        Expr::Binary(b) if b.attrs.is_empty() => {
+            let op = match b.op {
+                syn::BinOp::Add(_) => Arithmetic::Add,
+                syn::BinOp::Sub(_) => Arithmetic::Sub,
+                syn::BinOp::Mul(_) => Arithmetic::Mul,
+                _ => return Err(bad()),
+            };
+            Ok(Read::Binary {op, left:Box::new(read(&b.left,names)?), right:Box::new(read(&b.right,names)?)})
+        }
+        Expr::Cast(c) if c.attrs.is_empty() && !matches!(*c.expr, Expr::Lit(_) | Expr::Unary(_)) => {
+            let syn::Type::Path(ty) = c.ty.as_ref() else { return Err(bad()) };
+            if ty.qself.is_some() { return Err(bad()); }
+            let target = ty.path.get_ident().ok_or_else(bad)?.to_string();
+            Ok(Read::WordCast {value:Box::new(read(&c.expr,names)?),target})
+        }
+        Expr::Path(p) if p.path.segments.len() == 2 => {
+            let super::parent_record::Initializer::Variant {constant_hash,name} =
+                super::parent_record::Initializer::parse(e)? else { return Err(bad()) };
+            Ok(Read::Variant {constant_hash,name})
+        }
         Expr::Path(p) if p.qself.is_none() && p.attrs.is_empty() => {
             let name = p.path.get_ident().ok_or_else(bad)?.to_string();
             Ok(Read::Slot(
@@ -243,7 +287,16 @@ pub fn candidate(sig: &Value, source: &str) -> bool {
         .is_some_and(|args| args.iter().any(|a| receiver_type(&a["type"]).is_some()))
         && compound::parse(source).is_ok_and(|b| {
             let word = matches!(sig["result"].as_str(), Some("IWord" | "UWord"));
-            let nested = |expr: &Expr| matches!(expr, Expr::Field(f) if word || matches!(*f.base, Expr::Field(_)));
+            // Arithmetic and word casts belong to the qualified receiver
+            // profile only. A slice length cast in File.write_all or flags
+            // computed in File.open must reach the exact provider adapter.
+            let qualified = sig["parameters"].as_array().is_some_and(|args| match args.as_slice() {
+                [root] => receiver_type(&root["type"]).is_some(),
+                [root, guard] => receiver_type(&root["type"]).is_some() && guard["type"] == "Bool",
+                _ => false,
+            });
+            let nested = |expr: &Expr| matches!(expr, Expr::Field(f) if word || matches!(*f.base, Expr::Field(_)))
+                || (qualified && matches!(expr, Expr::Binary(_) | Expr::Cast(_) | Expr::Paren(_)));
             b.stmts.iter().any(|stmt| match stmt {
                 Stmt::Local(l) => l.init.as_ref().is_some_and(|init| nested(&init.expr)),
                 Stmt::Expr(Expr::Return(ret),_) => ret.expr.as_deref().is_some_and(nested),
@@ -402,6 +455,37 @@ mod tests {
         let pin = json!({"struct_impl_hash":"a".repeat(64)});
         json!({"parameters":[{"name":"a","type":{"borrow":"shared","type":pin}},
                              {"name":"b","type":{"borrow":"exclusive","type":pin}}],"result":"I64"})
+    }
+
+    #[test]
+    fn arithmetic_dispatch_respects_the_qualified_receiver_profile() {
+        let receiver = signature()["parameters"][1].clone();
+        let slice = json!({"name":"src","type":{"slice":"U8"}});
+        let write = json!({"parameters":[receiver, slice],"result":"U64"});
+        assert!(!candidate(&write, "{ let length = slice::len(src) as U64; return length; }"));
+        let open = json!({"parameters":[slice, receiver],"result":"I64"});
+        assert!(!candidate(&open, "{ let flags = 1i64 + 2i64; return flags; }"));
+        let one = json!({"parameters":[receiver],"result":"I64"});
+        assert!(candidate(&one, "{ return b.x + 1i64; }"));
+        let guarded = json!({"parameters":[receiver,{"name":"stop","type":"Bool"}],"result":"I64"});
+        assert!(candidate(&guarded, "{ return b.x as I64; }"));
+    }
+
+    #[test]
+    fn nominal_fields_and_arithmetic_keep_operands_and_pins() -> Result<()> {
+        let sig = json!({"parameters":[signature()["parameters"][1]],"result":"I64"});
+        let pin = "c".repeat(64);
+        let source = format!("{{ let old = b.base.x; b.base.mode = Constant_{pin}::Ready; return (old + 1i64) * 2i64; }}");
+        let (named, body) = project(&sig,&source)?;
+        let ast = body.ast()?;
+        assert_eq!(decode_body(&encode_body(&ast)?)?, ast);
+        assert_eq!(named.project(&"a".repeat(64))?,ast);
+        assert_eq!(project(&sig,&source.replace("old","prior"))?.1.ast()?,ast);
+        for changed in [source.replace("Ready","Waiting"),source.replace(&pin,&"d".repeat(64)),
+            source.replace("old + 1i64","old - 1i64"),source.replace("(old + 1i64)","old + 1i64")] {
+            assert_ne!(body_hash(&project(&sig,&changed)?.1.ast()?)?,body_hash(&ast)?);
+        }
+        Ok(())
     }
 
     #[test]

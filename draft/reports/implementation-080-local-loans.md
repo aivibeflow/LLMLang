@@ -54,7 +54,7 @@ Neither general CString values nor argv acquire this guarantee.
 pinned refused review. It creates no stored body, pointer conversion,
 capability or publication. ABI provenance, actual descriptor or namespace
 applicability, interference exclusion, all-return confinement and release,
-and deployment of the [compared image](implementation-080-linux-io-conformance.md) remain open.
+and production applicability remain open. The [isolated deployment](implementation-080-linux-io-conformance.md#isolated-deployment-replay) covers only the private VM fixture.
 
 ## Replay
 

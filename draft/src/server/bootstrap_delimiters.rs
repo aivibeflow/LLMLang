@@ -358,7 +358,7 @@ fn delimiter_calls_keep_branch_order_cursor_and_result_writes() -> Result<()> {
     };
     use quote::quote;
 
-    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(OWNER))?
+    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(crate::bootstrap_tokens::ARCHIVE))?
         .0
         .package();
     let boot = lower_entry(OWNER, &package)?;

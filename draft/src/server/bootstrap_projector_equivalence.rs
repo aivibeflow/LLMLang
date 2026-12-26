@@ -609,7 +609,7 @@ pub(super) fn compare(
 fn projector_comparison_keeps_the_branch_modes_and_emitted_pin_arity() -> Result<()> {
     use super::{framing_projection, native_projection::PACKAGES, Server};
 
-    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(OWNER))?.0.package();
+    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(crate::bootstrap_tokens::ARCHIVE))?.0.package();
     let bootstrap = framing_projection::lower_entry(OWNER, &package)?;
     let file = syn::parse_file(&bootstrap.output.source).map_err(validation)?;
     let (historical, candidate) = compare_projector(&package, &bootstrap, &file)?;
@@ -643,7 +643,7 @@ fn projector_comparison_keeps_the_branch_modes_and_emitted_pin_arity() -> Result
 fn archived_guard_components_preserve_frame_scan_and_rewrite_windows() -> Result<()> {
     use super::{framing_projection, native_projection::PACKAGES, Server};
 
-    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(OWNER))?.0.package();
+    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(crate::bootstrap_tokens::ARCHIVE))?.0.package();
     let bootstrap = framing_projection::lower_entry(OWNER, &package)?;
     let file = syn::parse_file(&bootstrap.output.source).map_err(validation)?;
     let pairs = compare_guard_components(&package, &bootstrap, &file)?;
@@ -677,7 +677,7 @@ fn archived_guard_components_preserve_frame_scan_and_rewrite_windows() -> Result
 fn archived_command_components_keep_routing_and_rewrite_bounds() -> Result<()> {
     use super::{framing_projection, native_projection::PACKAGES, Server};
 
-    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(OWNER))?.0.package();
+    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(crate::bootstrap_tokens::ARCHIVE))?.0.package();
     let bootstrap = framing_projection::lower_entry(OWNER, &package)?;
     let file = syn::parse_file(&bootstrap.output.source).map_err(validation)?;
     let pairs = compare_command_components(&package, &bootstrap, &file)?;
@@ -714,7 +714,7 @@ fn archived_command_components_keep_routing_and_rewrite_bounds() -> Result<()> {
 fn archived_read_emitter_keeps_its_grammar_and_decimal_result_borrow() -> Result<()> {
     use super::{framing_projection, native_projection::PACKAGES, Server};
 
-    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(OWNER))?.0.package();
+    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(crate::bootstrap_tokens::ARCHIVE))?.0.package();
     let bootstrap = framing_projection::lower_entry(OWNER, &package)?;
     let file = syn::parse_file(&bootstrap.output.source).map_err(validation)?;
     let (historical, candidate) = compare_archived_emitter(&package, &bootstrap, &file, READ_EMITTER)?;
@@ -748,7 +748,7 @@ fn archived_read_emitter_keeps_its_grammar_and_decimal_result_borrow() -> Result
 fn archived_link_validator_keeps_shape_and_link_windows() -> Result<()> {
     use super::{framing_projection, native_projection::PACKAGES, Server};
 
-    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(OWNER))?.0.package();
+    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(crate::bootstrap_tokens::ARCHIVE))?.0.package();
     let bootstrap = framing_projection::lower_entry(OWNER, &package)?;
     let file = syn::parse_file(&bootstrap.output.source).map_err(validation)?;
     let (historical, candidate) = compare_archived_emitter(&package, &bootstrap, &file, LINK_VALIDATOR)?;
@@ -782,7 +782,7 @@ fn detached_rewrite_preserves_signature_routes_and_quoted_bytes() -> Result<()> 
     use super::{framing_projection, native_projection::PACKAGES, Server};
     use std::process::Command;
 
-    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(OWNER))?.0.package();
+    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(crate::bootstrap_tokens::ARCHIVE))?.0.package();
     let regular = framing_projection::lower_entry(OWNER, &package)?;
     let probe = framing_projection::lower_entry_with_probe(
         OWNER, &package, Some((DETACHED_REWRITE_PROBE, DETACHED_REWRITE)),

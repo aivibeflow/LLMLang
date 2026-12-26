@@ -8926,9 +8926,26 @@ pub(crate) fn project_named_scalar(
                     source, target, mode, operand: Box::new(operand),
                 }, target))
             }
+            Some([tag, inner]) if tag == "not" => {
+                let (operand, ty) = expr(inner, types, calls, packages, layouts)?;
+                if ty != ScalarType::Bool { return Err(invalid("logical negation requires Bool")); }
+                Ok((AuthoredExpression::LogicalNot { operand: Box::new(operand) }, ScalarType::Bool))
+            }
             Some([tag, operator, left, right]) if tag == "bin" => {
                 let (left, left_type) = expr(left, types, calls, packages, layouts)?;
                 let (right, right_type) = expr(right, types, calls, packages, layouts)?;
+                if operator == "&&" || operator == "||" {
+                    if left_type != ScalarType::Bool || right_type != ScalarType::Bool {
+                        return Err(invalid("logical operands must both be Bool"));
+                    }
+                    let (left, right) = (Box::new(left), Box::new(right));
+                    let logical = if operator == "&&" {
+                        AuthoredExpression::LogicalAnd { left, right }
+                    } else {
+                        AuthoredExpression::LogicalOr { left, right }
+                    };
+                    return Ok((logical, ScalarType::Bool));
+                }
                 if let Some(operator) = CheckedArithmetic::from_ir(operator) {
                     let result = operator.result_type(left_type, right_type)?;
                     return Ok((AuthoredExpression::CheckedArithmetic {
@@ -8946,26 +8963,11 @@ pub(crate) fn project_named_scalar(
             _ => Err(invalid("unsupported scalar IR expression for experimental AST")),
         }
     }
-    // Return predicates retain their own AST nodes. They are not
-    // arithmetic operators, nor are their operands eagerly evaluated.
-    fn returned(value: &Value, types: &BTreeMap<String, ScalarType>, calls: &ScalarCallCatalog,
-        packages: &ScalarPackageCallCatalog, layouts: &ScalarLayoutQueryCatalog,
-    ) -> Result<AuthoredExpression> {
-        let operand = |value| returned(value, types, calls, packages, layouts).map(Box::new);
-        Ok(match value.as_array().map(Vec::as_slice) {
-            Some([tag, inner]) if tag == "not" =>
-                AuthoredExpression::LogicalNot { operand: operand(inner)? },
-            Some([tag, op, left, right]) if tag == "bin" && op == "&&" =>
-                AuthoredExpression::LogicalAnd { left: operand(left)?, right: operand(right)? },
-            Some([tag, op, left, right]) if tag == "bin" && op == "||" =>
-                AuthoredExpression::LogicalOr { left: operand(left)?, right: operand(right)? },
-            _ => expr(value, types, calls, packages, layouts)?.0,
-        })
-    }
     fn block(
         ir: &Value,
         counted: bool,
         mut types: BTreeMap<String, ScalarType>,
+        mut writable: BTreeSet<String>,
         calls: &ScalarCallCatalog,
         packages: &ScalarPackageCallCatalog,
         layouts: &ScalarLayoutQueryCatalog,
@@ -8976,7 +8978,7 @@ pub(crate) fn project_named_scalar(
             authored.push(match item.as_array().map(Vec::as_slice) {
                 Some([tag, condition, body]) if counted && tag == "while" => AuthoredStatement::While {
                     condition: expr(condition, &types, calls, packages, layouts)?.0,
-                    body: block(body, true, types.clone(), calls, packages, layouts)?,
+                    body: block(body, true, types.clone(), writable.clone(), calls, packages, layouts)?,
                 },
                 Some([tag, name, value]) if counted && tag == "assign" => AuthoredStatement::Assign {
                     place: AuthoredPlace::Local(name.as_str().ok_or_else(|| invalid("invalid counter"))?.into()),
@@ -8985,21 +8987,43 @@ pub(crate) fn project_named_scalar(
                 },
                 Some([tag]) if counted && tag == "break" => AuthoredStatement::Break,
                 Some([tag]) if counted && tag == "continue" => AuthoredStatement::Continue,
-                Some([tag, name, value]) if tag == "let" => {
+                Some([tag, name, value]) if matches!(tag.as_str(),
+                    Some("let" | "let_bool" | "let_mut" | "let_mut_bool")) => {
                     let name = name.as_str().ok_or_else(|| invalid("invalid local name"))?;
                     let (initializer, ty) = expr(value, &types, calls, packages, layouts)?;
+                    if (tag == "let_bool" || tag == "let_mut_bool") && ty != ScalarType::Bool {
+                        return Err(invalid("expected a Bool initializer"));
+                    }
+                    // Mutability authorizes source writes. Identity records
+                    // the resolved binding, type and actual write sequence.
+                    if tag == "let_mut" || tag == "let_mut_bool" {
+                        writable.insert(name.into());
+                    } else {
+                        writable.remove(name);
+                    }
                     types.insert(name.into(), ty);
                     AuthoredStatement::Let { name: name.into(), ty: BodyType::Scalar(ty), initializer }
                 }
+                Some([tag, name, value]) if tag == "assign" => {
+                    let name = name.as_str().filter(|name| writable.contains(*name))
+                        .ok_or_else(|| invalid("assignment requires a live mutable scalar local"))?;
+                    let (value, ty) = expr(value, &types, calls, packages, layouts)?;
+                    if types.get(name) != Some(&ty) {
+                        return Err(invalid("scalar assignment type mismatch"));
+                    }
+                    AuthoredStatement::Assign {
+                        place: AuthoredPlace::Local(name.into()), compound: None, value,
+                    }
+                }
                 Some([tag, value]) if tag == "return" => {
-                    AuthoredStatement::Return(returned(value, &types, calls, packages, layouts)?)
+                    AuthoredStatement::Return(expr(value, &types, calls, packages, layouts)?.0)
                 }
                 Some([tag, error]) if tag == "fail" => AuthoredStatement::Fail(ScalarError::from_ir(error)?),
                 Some([tag, condition, then_branch, else_branch]) if tag == "if" => {
                     AuthoredStatement::If {
                         condition: expr(condition, &types, calls, packages, layouts)?.0,
-                        then_branch: block(then_branch, counted, types.clone(), calls, packages, layouts)?,
-                        else_branch: block(else_branch, counted, types.clone(), calls, packages, layouts)?,
+                        then_branch: block(then_branch, counted, types.clone(), writable.clone(), calls, packages, layouts)?,
+                        else_branch: block(else_branch, counted, types.clone(), writable.clone(), calls, packages, layouts)?,
                     }
                 }
                 _ => return Err(invalid("unsupported scalar IR statement for experimental AST")),
@@ -9007,7 +9031,7 @@ pub(crate) fn project_named_scalar(
         }
         Ok(authored)
     }
-    let authored = block(ir, counted, types, calls, packages, layouts)?;
+    let authored = block(ir, counted, types, BTreeSet::new(), calls, packages, layouts)?;
     let typed = parameters.iter().map(|(name, ty)| (name.clone(), BodyType::Scalar(*ty)))
         .collect::<Vec<_>>();
     ScalarBody::normalize(&typed, BodyType::Scalar(result), &authored)

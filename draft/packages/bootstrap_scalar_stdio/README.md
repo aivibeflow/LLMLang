@@ -41,8 +41,8 @@ tables and nested source literals. The v14 archive producer uses its
 own [pinned Git revision](../../../tools/bootstrap/stage0_v14_launcher.py).
 The current typed host test extracts the frame, removes the archived
 symbol substitutions, and links the four exact new exports. Its validator
-and renderer callbacks are fixtures. This leaves full compiler migration
-and its separate historical replay inputs outside this replacement.
+and renderer callbacks are fixtures. See the [compiler publication](../bootstrap_rust_compiller/README.md)
+for its separate selected dependency graph and comparison inputs.
 
 ## Reproduction
 

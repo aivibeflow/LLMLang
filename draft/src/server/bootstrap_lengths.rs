@@ -858,7 +858,7 @@ pub(super) fn compare_header(
 fn length_call_keeps_the_exact_pin_contract_and_roles() -> Result<()> {
     use super::{bootstrap_tokens::OWNER, native_projection::PACKAGES, Server};
     use quote::quote;
-    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(OWNER))?
+    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(crate::bootstrap_tokens::ARCHIVE))?
         .0
         .package();
     let bootstrap = framing_projection::lower_entry(OWNER, &package)?;

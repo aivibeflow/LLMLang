@@ -1,0 +1,91 @@
+//! Resolve expressions at the point of evaluation. A local holds a snapshot
+//! reference or a temporary, never a place to reload after a later write.
+use super::*;
+use llmlang_spg::named_function_text::record_mutation::Read;
+use llmlang_spg::structure_layout::TargetAbiProfile;
+
+pub(super) fn variants<'a>(package: &'a Package, pin: &str) -> Result<&'a [Value]> {
+    let row = package.tables["constants"].get(pin).ok_or_else(|| validation("missing record enum"))?;
+    llmlang_spg::structure_layout::unit_enum_geometry(pin, row).map_err(validation)?;
+    let d = &row["canonical_declaration"];
+    if d["copy_policy"] != "copyable" {
+        return Err(validation("record projection requires a copyable enum"));
+    }
+    Ok(d["variants"].as_array().expect("validated enum"))
+}
+
+pub(super) fn ordinal(package: &Package, pin: &str, name: &str) -> Result<usize> {
+    variants(package, pin)?.iter().position(|v| v["name"] == name)
+        .ok_or_else(|| validation("unknown variant of the selected enum"))
+}
+
+pub(super) struct Inputs<'a> {
+    pub package: &'a Package,
+    pub parameters: usize,
+    pub fields: &'a BTreeMap<Vec<String>, String>,
+    pub abi: &'a TargetAbiProfile,
+    pub reads: &'a mut Vec<Value>,
+    pub calculations: &'a mut Vec<Value>,
+    pub branch: &'static str,
+}
+
+impl Inputs<'_> {
+    pub fn read(&mut self, v: &Read, locals: &[Value], at: usize) -> Result<Value> {
+        let path = match v {
+            Read::I64(value) => return Ok(json!({"value":value,"kind":"I64"})),
+            Read::Bool(value) => return Ok(json!({"value":value,"kind":"Bool"})),
+            Read::Pod(literal) => {
+                let (kind,value) = literal.typed(self.abi).map_err(validation)?;
+                if literal.is_word() && !self.fields.values().any(|ty| ty == kind) {
+                    return Err(validation("word conversion lacks a corresponding record field"));
+                }
+                return Ok(json!({"value":value,"kind":kind}));
+            }
+            Read::Variant {constant_hash,name} => {
+                if !self.fields.values().any(|ty| ty == constant_hash) {
+                    return Err(validation("enum does not occur in selected record"));
+                }
+                let value = ordinal(self.package, constant_hash, name)?;
+                return Ok(json!({"value":value,"kind":constant_hash,"variant":name}));
+            }
+            Read::Binary {op,left,right} => {
+                let left = self.read(left,locals,at)?;
+                let right = self.read(right,locals,at)?;
+                let kind = left["kind"].as_str().ok_or_else(|| validation("missing operand type"))?;
+                if right["kind"] != kind || !(llmlang_spg::scalar_integer_kind(kind).is_some()
+                    || matches!(kind,"IWord"|"UWord")) {
+                    return Err(validation("record arithmetic requires matching integer operands"));
+                }
+                let temp = self.calculations.len();
+                self.calculations.push(json!({"temp":temp,"kind":kind,"at":at,"branch":self.branch,
+                    "op":op,"left":left,"right":right}));
+                return Ok(json!({"temp":temp,"kind":kind}));
+            }
+            Read::WordCast {value,target} => {
+                let value = self.read(value,locals,at)?;
+                let source = value["kind"].as_str().ok_or_else(|| validation("missing cast operand"))?;
+                let word = match (source,target.as_str()) {
+                    ("I64","IWord") | ("IWord","I64") => "IWord",
+                    ("U64","UWord") | ("UWord","U64") => "UWord",
+                    _ => return Err(validation("expected explicit same-sign word conversion")),
+                };
+                if !self.fields.values().any(|ty| ty == word) {
+                    return Err(validation("word conversion requires corresponding record field"));
+                }
+                let temp = self.calculations.len();
+                self.calculations.push(json!({"temp":temp,"kind":target,"at":at,"branch":self.branch,
+                    "op":"convert","left":value}));
+                return Ok(json!({"temp":temp,"kind":target}));
+            }
+            Read::Slot(id) => return id.checked_sub(self.parameters)
+                .and_then(|i| locals.get(i)).cloned().ok_or_else(|| validation("missing scalar snapshot")),
+            Read::Path(path) => path.clone(),
+            Read::Field {slot:0,field} => vec![field.clone()],
+            _ => return Err(validation("expected qualified scalar read")),
+        };
+        let kind = self.fields.get(&path).ok_or_else(|| validation("unknown parent field path"))?;
+        let input = json!({"source":path,"source_at":at,"kind":kind});
+        self.reads.push(input.clone());
+        Ok(input)
+    }
+}

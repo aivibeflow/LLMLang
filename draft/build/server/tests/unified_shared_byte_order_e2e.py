@@ -8,6 +8,7 @@ import re
 import subprocess
 from tempfile import TemporaryDirectory
 
+from bootstrap_spg_framing_e2e import historical_package
 from bootstrap_decimal_reference import arithmetic, binding, compare, integer, local, return_value
 from bootstrap_interval_measure_reference import COMPARE, CONTRACT, SEARCHES, PACKAGE as ARCHIVE, prove
 from bootstrap_length_reference import fingerprint
@@ -146,7 +147,7 @@ def exercise(server, work, stage0=None):
     assert calls(SEARCH, COMPARE) and calls(STATUS_UPDATE, COMPARE)
     cmp_source = rows[COMPARE]["canonicalBody"].replace("Usize", "USize")
     initial_search = rows[SEARCH]["canonicalBody"].replace("Usize", "USize")
-    compiler = DRAFT / "packages" / "bootstrap_rust_compiller" / "function_signatures.json"
+    compiler = historical_package("bootstrap_rust_compiller") / "function_signatures.json"
     keys = sorted({row["functionSignatureHash"] for row in json.loads(compiler.read_bytes())})
     assert keys and all(re.fullmatch("[0-9a-f]{64}", key) for key in keys)
     catalog = "".join(keys)

@@ -74,7 +74,7 @@ fn let_id(statement: &S) -> Result<u32> {
 // identity. This does not run the renderer or reuse its conditional Z3 result.
 fn renderer_scope() -> Result<Value> {
     let fail = || validation("changed archived renderer A operand or high digit");
-    let owner = Server::load_snapshot(&Path::new(PACKAGES).join("bootstrap_rust_compiller"))?.0;
+    let owner = Server::load_snapshot(&Path::new(PACKAGES).join(crate::bootstrap_tokens::ARCHIVE))?.0;
     let package = owner.package();
     let row = &package.tables["functions"][BOOTSTRAP_SCALAR_FRAME_RENDERER];
     let source = row["canonical_body"].as_str().ok_or_else(fail)?;

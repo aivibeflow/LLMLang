@@ -490,7 +490,7 @@ def exercise(server, stage0, work):
     check_framing_graph()
     cases, archived_frames = header_cases()
     case_table = ",\n".join(f"(&{list(data)}, {expected}u64)" for data, expected in cases)
-    compiler = DRAFT / "packages" / "bootstrap_rust_compiller" / "function_signatures.json"
+    compiler = historical_package("bootstrap_rust_compiller") / "function_signatures.json"
     catalog = "".join(sorted({row["functionSignatureHash"] for row in json.loads(compiler.read_bytes())}))
     historical = historical_sources(stage0, work)
     target = {**BUILD, "package_name": FRAMING}

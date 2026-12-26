@@ -26,7 +26,7 @@ PACKAGE = Path(__file__).resolve().parent / "fixtures/bootstrap_spg_framing"
 
 def historical_package(name):
     """Resolve the V15 comparison graph independently of current publications."""
-    return (PACKAGE.parent if name in (PACKAGE.name, "bootstrap_scalar_stdio") else PACKAGES) / name
+    return (PACKAGE.parent if name in (PACKAGE.name, "bootstrap_scalar_stdio", "bootstrap_rust_compiller") else PACKAGES) / name
 
 
 TYPED_FIELDS = {

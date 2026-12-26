@@ -1,0 +1,146 @@
+{
+  "admission": false,
+  "bios": "fc6d2ea888862e6b26d53fb877ab712324726eb8f44eb6baf076c64a31f1c3fb",
+  "bzImage": "3b8cb71caf642d7d254e4fb0ceb4138452dbda98e8fa20263dd6b73dc877bc92",
+  "conditional_bounds": {
+    "answers": [
+      "sat",
+      "unsat",
+      "sat",
+      "unsat",
+      "unsat",
+      "sat",
+      "unsat",
+      "sat"
+    ],
+    "query": "47531c16fe3fc4dd0c7086298dbe943d124b0c7a27ee1ea3b1daf040b546abf0"
+  },
+  "config": "c5ddc841f60a52b9facfccc91adbc6d0bd9140b7963aeb8a0833ef7e4c3ce497",
+  "firmware": "08e33c5b398f5115bcce1312a7144f6b52cd140a4300de9b9a115d243f195983",
+  "inspection": "874710c0320ed8e9da58d7ea7cda853f0b61543cbb3ec0bfa9fa9abd8eca7492",
+  "libc": "4f379209c5e3ea3ab5c839fdd87b6630b07e2851d6a53e9b6177ec6019d71589",
+  "providers": {
+    "builtin": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+    "syscalls": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+  },
+  "qemu": "d3c1a558ad220e77a4412048c8d96b44f8c2b41c7ad2a4ecfe522a4b122fe067",
+  "server": "aa3a48df557fdfe31978121e42dfca2d936027816b4bbde6e359c78cea365d4c",
+  "status": "PRIVATE_OBSERVATIONS_ONLY",
+  "stores": {
+    "file": {
+      "files": {
+        "bridge.rs": "a3f295973c906eacdda0c8f4d27fffd77f2710b6a479a6b144c427288e5ebc51",
+        "checked.rs": "5f672f633351fc9abcee8e22575fbe76808df93746c4ecad30dcc77a085bddeb",
+        "guest.rs": "c9e2aacc4ab597899a0a592e7eae2f69b4a31f984e1de4e69a07f11dbe0fe12d",
+        "init": "ad11b77d86eb3018ece15bb0c52f655dcc943472051f96612cc89cc538c52d4b",
+        "initrd": "51f449ae2034ecdc17e4a56a067eddd877b8ba07bdbe5cc40b2085eb2f536a9c",
+        "libkernel.rlib": "9ce1977182dab31083c206706efd2eb328b22f614e1ae09f02bbff8bdfbcf254",
+        "libslots.rlib": "5a624b9cef2e3bc73d7650866c2180600a547e1de613a13eaba1080e82f61415",
+        "plans.json": "ccbb23211958eed19e0b53715c259f3d1eb045acc0f1ee13d6d4a17a009c54a3",
+        "slots.o": "b20200aa5be36206f6f4cc0b07505709f9dc93fa371fc2bbab8c400987b3f832"
+      },
+      "observations": [
+        {
+          "banner": "Linux version 6.12.0 (llmlang@io) (gcc (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #1 2024-11-17 00:00:00 UTC",
+          "checks": 0,
+          "clearcpuid": null,
+          "cpuid_fsrm": false,
+          "guest_status": 1,
+          "rep_selected": false,
+          "statfs": 0,
+          "ubuf": {
+            "_copy_to_iter": "e8343c0400",
+            "copy_page_from_iter_atomic": "e8a9320400"
+          },
+          "user_ceiling": "0x7fffffffefff"
+        },
+        {
+          "banner": "Linux version 6.12.0 (llmlang@io) (gcc (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #1 2024-11-17 00:00:00 UTC",
+          "checks": 63,
+          "clearcpuid": null,
+          "cpuid_fsrm": true,
+          "guest_status": 0,
+          "rep_selected": true,
+          "statfs": 2240043254,
+          "ubuf": {
+            "_copy_to_iter": "f3a40f1f00",
+            "copy_page_from_iter_atomic": "f3a40f1f00"
+          },
+          "user_ceiling": "0x7fffffffefff"
+        },
+        {
+          "banner": "Linux version 6.12.0 (llmlang@io) (gcc (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #1 2024-11-17 00:00:00 UTC",
+          "checks": 63,
+          "clearcpuid": 580,
+          "cpuid_fsrm": true,
+          "guest_status": 0,
+          "rep_selected": false,
+          "statfs": 2240043254,
+          "ubuf": {
+            "_copy_to_iter": "e8343c0400",
+            "copy_page_from_iter_atomic": "e8a9320400"
+          },
+          "user_ceiling": "0x7fffffffefff"
+        }
+      ]
+    },
+    "sqlite": {
+      "files": {
+        "bridge.rs": "a3f295973c906eacdda0c8f4d27fffd77f2710b6a479a6b144c427288e5ebc51",
+        "checked.rs": "5f672f633351fc9abcee8e22575fbe76808df93746c4ecad30dcc77a085bddeb",
+        "guest.rs": "c9e2aacc4ab597899a0a592e7eae2f69b4a31f984e1de4e69a07f11dbe0fe12d",
+        "init": "b1678aecae1814c5d702675641878d983f1ab96a799a23bfc2a3af4ff184c663",
+        "initrd": "55fc3e2aa6f750cfb28dfdc1d69e870a473255397b42c4dfd706dcbeefd1ed5f",
+        "libkernel.rlib": "70a10d0439a9592e7f32a585580a5c6d525ecf65226b3850946fe53b2e745a6d",
+        "libslots.rlib": "1abc77712c4abe8d5139ad3d87b37534e2848962264e4213cf59b4deb269fbaf",
+        "plans.json": "ccbb23211958eed19e0b53715c259f3d1eb045acc0f1ee13d6d4a17a009c54a3",
+        "slots.o": "e45ba1728271b62c4f61d7b372e66c65d7a32bb8889d4aa12aef26a4d2030d98"
+      },
+      "observations": [
+        {
+          "banner": "Linux version 6.12.0 (llmlang@io) (gcc (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #1 2024-11-17 00:00:00 UTC",
+          "checks": 0,
+          "clearcpuid": null,
+          "cpuid_fsrm": false,
+          "guest_status": 1,
+          "rep_selected": false,
+          "statfs": 0,
+          "ubuf": {
+            "_copy_to_iter": "e8343c0400",
+            "copy_page_from_iter_atomic": "e8a9320400"
+          },
+          "user_ceiling": "0x7fffffffefff"
+        },
+        {
+          "banner": "Linux version 6.12.0 (llmlang@io) (gcc (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #1 2024-11-17 00:00:00 UTC",
+          "checks": 63,
+          "clearcpuid": null,
+          "cpuid_fsrm": true,
+          "guest_status": 0,
+          "rep_selected": true,
+          "statfs": 2240043254,
+          "ubuf": {
+            "_copy_to_iter": "f3a40f1f00",
+            "copy_page_from_iter_atomic": "f3a40f1f00"
+          },
+          "user_ceiling": "0x7fffffffefff"
+        },
+        {
+          "banner": "Linux version 6.12.0 (llmlang@io) (gcc (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #1 2024-11-17 00:00:00 UTC",
+          "checks": 63,
+          "clearcpuid": 580,
+          "cpuid_fsrm": true,
+          "guest_status": 0,
+          "rep_selected": false,
+          "statfs": 2240043254,
+          "ubuf": {
+            "_copy_to_iter": "e8343c0400",
+            "copy_page_from_iter_atomic": "e8a9320400"
+          },
+          "user_ceiling": "0x7fffffffefff"
+        }
+      ]
+    }
+  },
+  "vmlinux": "6cb2774eb586283e7c15db8747dc49e4b56e431d3cbe32aedd80d529ad6b05fe"
+}
