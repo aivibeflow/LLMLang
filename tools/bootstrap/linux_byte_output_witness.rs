@@ -4,6 +4,7 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering::SeqCst};
 
 struct Counting;
 static CALLS: AtomicUsize = AtomicUsize::new(0);
+static RELEASES: AtomicUsize = AtomicUsize::new(0);
 static DENY: AtomicBool = AtomicBool::new(false);
 
 #[global_allocator]
@@ -19,6 +20,7 @@ unsafe impl GlobalAlloc for Counting {
         }
     }
     unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
+        RELEASES.fetch_add(1, SeqCst);
         System.dealloc(ptr, layout)
     }
 }
@@ -67,6 +69,7 @@ fn main() {
             let expected = values.join(&separator);
             for spare in [0, 1, 17] {
                 let before = CALLS.load(SeqCst);
+                let releases = RELEASES.load(SeqCst);
                 let owner = join(&values, separator, spare).unwrap().unwrap();
                 let actual = observe(owner).unwrap();
                 assert_eq!(
@@ -75,6 +78,12 @@ fn main() {
                 );
                 assert_eq!(actual, expected);
                 assert!(actual.capacity() >= actual.len() + spare as usize);
+                assert_eq!(RELEASES.load(SeqCst), releases);
+                drop(actual);
+                assert_eq!(
+                    RELEASES.load(SeqCst) - releases,
+                    usize::from(expected.len() + spare as usize != 0)
+                );
             }
         }
         assert_eq!(values, original);
@@ -83,6 +92,7 @@ fn main() {
     let empty = [vec![], vec![]];
     DENY.store(true, SeqCst);
     let before = CALLS.load(SeqCst);
+    let releases = RELEASES.load(SeqCst);
     let overflow = join(&values, 0, u64::MAX).unwrap();
     let separator_overflow = join(&empty, 0, u64::MAX).unwrap();
     let impossible = join(&[], 0, u64::MAX).unwrap();
@@ -91,5 +101,9 @@ fn main() {
     assert_eq!(CALLS.load(SeqCst) - before, 1);
     assert!(matches!(overflow, Err(1)) && matches!(separator_overflow, Err(1)));
     assert!(matches!(impossible, Err(2)) && matches!(refusal, Err(2)));
+    assert_eq!(RELEASES.load(SeqCst), releases);
+    let retry = join(&values, 0, 1).unwrap().unwrap();
+    assert_eq!(observe(retry).unwrap(), [1, 2, 0, 3]);
+    assert_eq!(RELEASES.load(SeqCst) - releases, 1);
     assert_eq!(values, [vec![1, 2], vec![3]]);
 }

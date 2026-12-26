@@ -95,27 +95,30 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ("server", "work"):
         parser.add_argument(arg, type=Path)
+    parser.add_argument("--store", choices=["file", "sqlite"], default="file")
+    parser.add_argument("--join-only", action="store_true")
     args = parser.parse_args()
     if not __debug__:
         parser.error("requires Python assertions")
     server, work = args.server.resolve(), args.work.resolve()
-    with session(server, work / "author") as client:
-        pubs = {name: author(client, name) for name in OPS}
-    with session(server, work / "cold") as client:
+    with session(server, work / "author", args.store) as client:
+        pubs = {name: author(client, name) for name in (["stdlib"] if args.join_only else OPS)}
+    with session(server, work / "cold", args.store) as client:
         for name, pub in pubs.items():
             path = io.clean_git_package(work / name, pub)
             recovered = client.call("import_package", dict(path=str(path)))
             assert recovered["version_hash"] == pub["version_hash"] and recovered["imports"] == pub["imports"]
-            built = io.build(client, pub, False)
-            uses = "".join(
-                f"use restored::{symbol} as {key.split('.')[-1]};\n" for key, symbol in built["exports"].items()
-            )
-            source = Path(__file__).with_name("linux_byte_output_witness.rs").read_text()
-            if name == "libc":
-                source = source.split("#[cfg(not(diagnostic))]")[0].replace("#[cfg(diagnostic)]", "")
-            binary = io.compile_witness(work, built, "O0", name, uses + source)
-            subprocess.run([binary], timeout=15, check=True)
-            print(name, "cold File/O0 native bytes and allocation checks passed")
+            for level in ((0, 3) if args.join_only else (0,)):
+                built = io.build(client, pub, bool(level))
+                uses = "".join(
+                    f"use restored::{symbol} as {key.split('.')[-1]};\n" for key, symbol in built["exports"].items()
+                )
+                source = Path(__file__).with_name("linux_byte_output_witness.rs").read_text()
+                if name == "libc":
+                    source = source.split("#[cfg(not(diagnostic))]")[0].replace("#[cfg(diagnostic)]", "")
+                binary = io.compile_witness(work, built, f"O{level}", name, uses + source)
+                subprocess.run([binary], timeout=15, check=True)
+                print(name, args.store, level, "native bytes and allocation checks passed")
 
 
 if __name__ == "__main__":
