@@ -176,6 +176,24 @@ impl Model {
                 left,
                 right,
             } => {
+                if let Some((ty, _)) = llmlang_spg::structure_layout::closed_signed(e) {
+                    let op = match operator {
+                        CheckedArithmetic::Add => "+",
+                        CheckedArithmetic::Subtract => "-",
+                        CheckedArithmetic::Multiply => "*",
+                        _ => return Err(bad()),
+                    };
+                    let lhs = self.read(left, path)?.scalar()?;
+                    let rhs = self.read(right, path)?.scalar()?;
+                    let value = self.symbol("Int", format!("({op} {lhs} {rhs})"));
+                    let (lo,hi) = super::state_solver::integer_bounds(match ty {
+                        ScalarType::I8 => "I8", ScalarType::I16 => "I16",
+                        ScalarType::I32 => "I32", ScalarType::I64 => "I64",
+                        _ => return Err(bad()),
+                    })?;
+                    self.arithmetic.push(format!("(=> {path} (<= {lo} {value} {hi}))"));
+                    return Ok(Value::Scalar(value));
+                }
                 let op = match operator {
                     CheckedArithmetic::Add => "+",
                     CheckedArithmetic::Subtract => "-",

@@ -3547,10 +3547,15 @@ and affected selection through ordinary publication.
 
 The current toolchain admits the empty function contract for these
 closed constructors, including records without structure contracts.
-For a flat unsigned record the provided and required pins may also select
+For integer records the provided and required pins may also select
 the same single unconditional `record_result` guarantee. Spell every field
 in declaration order with its exact decimal result, as in
-`record_result(n = 42, other = 5)`. A direct record literal can use
+`record_result(n = 42, other = 5)`. Use a complete physical path for
+each nested integer leaf, for example
+`record_result(left.x = -2, right.x = 7)`. Check each component invariant
+and the result independently. A closed signed leaf may use addition,
+subtraction and multiplication at one explicit width. Check every
+intermediate before use. A direct record literal can use
 closed checked unsigned field expressions. Check the range at each
 operation, the divisor at each division and the destination width of
 each proof-mode conversion. A flat direct constructor with this result

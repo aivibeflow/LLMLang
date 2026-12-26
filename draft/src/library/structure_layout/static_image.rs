@@ -32,7 +32,7 @@ impl Graph {
         let profile = TargetAbiProfile::for_native_target(target)?;
         let mut layouts = BTreeMap::<String, ExactLayout>::new();
         let mut by_declaration = BTreeMap::new();
-        for parts in self.static_literals()?.values() {
+        for (key, parts) in &self.static_literals()? {
             for part in parts {
                 let StaticPart::Record {
                     declaration: pin, ..
@@ -69,6 +69,20 @@ impl Graph {
                 let key = layout.layout_hash().to_owned();
                 by_declaration.insert(pin.clone(), key.clone());
                 layouts.insert(key, layout);
+            }
+            // Compare the independently derived image to the selected
+            // function return, including every embedded layout pin.
+            let (root, call) = self.static_declaration(key)?;
+            let (implementation, _) = super::static_call(call)?;
+            let mismatch = || invalid("static image and selected initializer layout differ");
+            let function = self.get("functions", &[implementation]).ok_or_else(mismatch)?;
+            let crate::Row::UnifiedFunction(f) = &function.object().row else { return Err(mismatch()) };
+            let ty = f.named_text.as_ref().and_then(|t| t.record_constructor_type_hash.as_deref())
+                .ok_or_else(mismatch)?;
+            let selected = self.get("structure_types", &[ty]).ok_or_else(mismatch)?;
+            let crate::Row::ExactStructureType(t) = &selected.object().row else { return Err(mismatch()) };
+            if by_declaration.get(root) != Some(&t.layout_hash) {
+                return Err(mismatch());
             }
         }
         Ok(layouts)

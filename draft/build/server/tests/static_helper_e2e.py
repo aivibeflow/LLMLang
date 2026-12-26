@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 
 from mcp_e2e import local, scope
 from static_certificate_scope import check_construction, git_recovery, tables
-from static_initializer import constructor, initialize, layouts, slot
+from static_initializer import constructor, initialize, slot
 from static_result_e2e import OWNER, prepare
 from unified_cycle_e2e import apply, publish, verify
 from unified_duplicates_e2e import session
@@ -177,22 +177,6 @@ def dag_refusals(binary, root, store):
                             "operations": mismatch}, succeeds=False)
         assert "nonidentical required contract" in error["message"], error
 
-        # Exercise both ordinary record_result boundaries before static selection.
-        w = apply(client, w, "signed", {"op": "put_structure", "id": "state",
-                  "name": OWNER + ".Signed", "parents": [], "copy_policy": "copyable",
-                  "fields": [{"name": k, "type": "I8"} for k in ("n", "other")]}, *layouts())
-        signed = dict(ids, state=w["identities"]["state"])
-        error = client.call("apply_change_set", {**scope(w), "idempotency_key": "signed-result",
-                            "operations": [constructor(signed, "n: 42i8, other: 5i8")]}, succeeds=False)
-        assert "unsigned literal projection" in error["message"], error
-        w = apply(client, w, "wrapper", {"op": "put_structure", "id": "state",
-                  "name": OWNER + ".Wrapper", "parents": [], "copy_policy": "copyable",
-                  "fields": [{"name": "pair", "type": {"struct_impl_hash": ids["state"]}}]})
-        outer = dict(ids, state=w["identities"]["state"])
-        nested = "pair: Record_" + ids["state"] + " { n: 42u8, other: 5u8 }"
-        error = client.call("apply_change_set", {**scope(w), "idempotency_key": "nested-result",
-                            "operations": [constructor(outer, nested)]}, succeeds=False)
-        assert "empty function contract" in error["message"], error
 
 
 def diamond(client, workspace, bound):

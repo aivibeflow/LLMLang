@@ -131,11 +131,12 @@ fn initializer(
             };
             let (left, ty) = initializer(&value.left, inputs)?;
             let (right, other) = initializer(&value.right, inputs)?;
-            if ty != other
-                || !matches!(
+            let signed = inputs.is_empty() && !matches!(operator, CheckedArithmetic::Divide)
+                && matches!(ty, ScalarType::I8 | ScalarType::I16 | ScalarType::I32 | ScalarType::I64);
+            if ty != other || !(signed || matches!(
                     ty,
                     ScalarType::U8 | ScalarType::U16 | ScalarType::U32 | ScalarType::U64
-                )
+                ))
             {
                 return Err(invalid("record arithmetic operand widths differ"));
             }

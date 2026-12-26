@@ -774,6 +774,15 @@ fn evaluate_construction(
         Some(json!(["word-record-construction/v1", words, Value::Null,
             job["struct_impl_hash"], job["contract_hash"], job["layout_hash"],
             job["root_layout_hash"], construction["component_path"]]))
+    } else if construction.get("component_path").is_some()
+        && construction["parameters"] == json!({}) && can_certify_construction(job)
+    {
+        // Identical siblings can have equal values and identical component
+        // declarations. Bind the selected occurrence in the checked wire.
+        Some(json!(["closed-component-construction/v1", job["implementation_hash"],
+            job["struct_impl_hash"], job["contract_hash"], job["type_hash"], job["layout_hash"],
+            construction["root_struct_impl_hash"], job["root_type_hash"], job["root_layout_hash"],
+            construction["component_path"]]))
     } else {
         // Give a closed typed constructor explicit field equalities even
         // when constant folding would otherwise erase every premise.
@@ -1772,7 +1781,12 @@ impl Cache {
         {
             let rules = job["rules"].as_array()?.iter().filter(|r| r["kind"] == "invariant").collect::<Vec<_>>();
             if rows.len() != rules.len() || !rows.iter().zip(rules).all(|(row, rule)| {
-                row["kind"] == "structure_construction" && row["state"] == job["construction"]["fields"]
+                row["kind"] == "structure_construction"
+                    && row["state"] == job["construction"]["fields"]
+                    && row.get("component_path") == job["construction"].get("component_path")
+                    && row.get("root_struct_impl_hash") == job["construction"].get("root_struct_impl_hash")
+                    && row.get("root_layout_hash") == job.get("root_layout_hash")
+                    && row.get("root_type_hash") == job.get("root_type_hash")
                     && ["implementation_hash", "struct_impl_hash", "contract_hash", "type_hash", "layout_hash"]
                         .iter().all(|k| row[*k] == job[*k])
                     && row["rule_hash"] == rule["rule_hash"]

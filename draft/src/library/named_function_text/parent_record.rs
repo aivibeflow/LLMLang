@@ -181,6 +181,16 @@ impl Initializer {
         }
     }
     fn validate(&self, prefix: usize) -> Result<()> {
+        if let Self::Arithmetic { op, left, right } = self {
+            if !matches!(op.as_str(), "+" | "-" | "*") { return Err(invalid("invalid closed operator")); }
+            for child in [left.as_ref(), right.as_ref()] {
+                if !matches!(child, Self::Arithmetic {..} | Self::Pod(_) | Self::I64(_)) {
+                    return Err(invalid("expected closed integer operand"));
+                }
+                child.validate(0)?;
+            }
+            return Ok(());
+        }
         if matches!(self, Self::Projected {..} | Self::Arithmetic {..} | Self::Guarded {..} | Self::Apply {..} | Self::Physical(_) | Self::DirectField(_) | Self::Conditional {..} | Self::Choice {..} | Self::Input(_)) {
             return Err(invalid("unscoped conditional initializer"));
         }
@@ -610,7 +620,7 @@ pub fn project_with_factory(
         let [Stmt::Expr(e, None)] = syntax.stmts.as_slice() else {
             return Err(invalid("expected one complete parent record initializer"));
         };
-        let node = Initializer::parse(e)?;
+        let node = Initializer::parse(e).or_else(|_| choices::parse(e, &[], &[]))?;
         let Initializer::Record {
             struct_impl_hash, ..
         } = &node
