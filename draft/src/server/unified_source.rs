@@ -626,7 +626,8 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
             "required_contract_hash": call.required_contract_hash,
         })).collect::<Vec<_>>()));
     }
-    if super::structural_result::calls::present(row) && super::structural_result::covers_sum_try(&declaration.typed) {
+    if super::structural_result::nominal::forwarding(row)
+        || (super::structural_result::calls::present(row) && super::structural_result::covers_sum_try(&declaration.typed)) {
         return Ok(super::structural_result::proof::project(package, row, &declaration.typed)?.1);
     }
     if super::structural_result::checked_row(package, row)?.is_some() {
@@ -1070,6 +1071,7 @@ fn check_named_scalar_references(package: &Package, row: &Value) -> Result<()> {
     let references: Vec<ScalarReference> = serde_json::from_value(references.clone())?;
     for entry in &references {
         let (signature_hash, expected) = match entry {
+            ScalarReference::NominalDirect { .. } => return Err(validation("nominal call in scalar body")),
             ScalarReference::FloatDirect { .. } => return Err(validation("float call in scalar body")),
             ScalarReference::Direct { reference, signature } => {
                 let hash = package.tables["functions"].get(&reference.impl_hash)

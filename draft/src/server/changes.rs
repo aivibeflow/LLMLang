@@ -1899,7 +1899,7 @@ pub(super) fn put_unified_function(
         return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
     }
     if llmlang_spg::named_function_text::nominal::covers(&parsed.typed) {
-        let (text, body, _) = super::structural_result::nominal::project(package, parsed, provided, source, (arch, os))?;
+        let (text, body, _) = super::structural_result::nominal::project(package, Some(owner), parsed, provided, source, (arch, os))?;
         return stage_unified_function(package, parsed, body.ast().map_err(crate::validation)?, provided, (arch, os), Some(text));
     }
     if llmlang_spg::named_function_text::record_call::candidate(&parsed.typed, source) {

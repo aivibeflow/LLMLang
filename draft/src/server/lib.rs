@@ -2385,6 +2385,8 @@ impl Server {
                 let catalog = catalogs.interfaces.get(caller)
                     .ok_or_else(|| validation("missing parent initializer binding catalog"))?;
                 *references = factory.select(package, catalog)?.into_iter().collect();
+            } else if structural_result::nominal::forwarding(row) {
+                *references = structural_result::nominal::select(package, row, &catalogs)?.into_iter().collect();
             } else if record_call::covers(row) {
                 let catalog = catalogs.interfaces.get(caller)
                     .ok_or_else(|| validation("missing record caller binding catalog"))?;
@@ -3744,6 +3746,9 @@ impl Server {
                 let view = tables.get_mut("functions").unwrap().get_mut(hash).unwrap();
                 let (typed, body) = structural_result::proof::project(package, row, &signature)?;
                 dependency_upgrade::declare_calls(package, &body, &mut package_declarations)?;
+                if structural_result::nominal::forwarding(row) {
+                    view["checked_nominal_call"] = row["canonical_body"]["body"]["operation"]["forward"]["reference"].clone();
+                }
                 view["sum_source_signature"] = signature;
                 view["typed_signature"] = typed;
                 view["canonical_body"] = body;

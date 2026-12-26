@@ -1,13 +1,16 @@
 //! ADR-066 leaf constructors and exhaustive scalar projections.
 //! A payload slot is relative to one pattern, never a raw discriminant.
+use super::ScalarReference;
 use super::{
     compound,
     parent_record::{Initializer, Pod},
     NamedFunctionText, TEXT_VERSION,
 };
+use crate::canonical_ast::DirectCall;
 use crate::{constant::source_constant_pin, invalid, structure::Variant, Result};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
+use std::collections::BTreeMap;
 use std::collections::BTreeSet;
 use syn::{Expr, Pat, Stmt};
 
@@ -26,8 +29,20 @@ pub struct Body {
 #[derive(Serialize, Deserialize)]
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub enum Operation {
-    Construct { variant: String, values: Vec<Leaf> },
-    Match { slot: usize, arms: Vec<Arm> },
+    Forward {
+        kind: String,
+        name: String,
+        slots: Vec<usize>,
+        reference: DirectCall,
+    },
+    Construct {
+        variant: String,
+        values: Vec<Leaf>,
+    },
+    Match {
+        slot: usize,
+        arms: Vec<Arm>,
+    },
 }
 
 #[derive(Serialize, Deserialize)]
@@ -43,6 +58,7 @@ pub struct Arm {
 #[derive(Serialize, Deserialize)]
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub enum Leaf {
+    Match { slot: usize, arms: Vec<Arm> },
     Parameter(usize),
     Payload(usize),
     Bool(bool),
@@ -74,7 +90,7 @@ pub fn covers(sig: &Value) -> bool {
             return false;
         }
     }
-    count == 1
+    (count == 1 || (count > 1 && scalar(&sig["result"]).is_some()))
         && ["callable_kind", "type_parameters", "safety"]
             .iter()
             .all(|k| sig.get(k).is_none())
@@ -114,7 +130,26 @@ fn leaf(expr: &Expr, params: &[String], payload: &[String]) -> Result<Leaf> {
     })
 }
 
-fn arm(node: &syn::Arm, params: &[String], pin: &str) -> Result<Arm> {
+fn matching(m: &syn::ExprMatch, params: &[String], args: &[Value]) -> Result<(usize, Vec<Arm>)> {
+    if !m.attrs.is_empty() {
+        return Err(bad());
+    }
+    let Leaf::Parameter(slot) = leaf(&m.expr, params, &[])? else {
+        return Err(bad());
+    };
+    let pin = args[slot]["type"]["constant_hash"]
+        .as_str()
+        .ok_or_else(bad)?;
+    Ok((
+        slot,
+        m.arms
+            .iter()
+            .map(|a| arm(a, params, pin, args))
+            .collect::<Result<_>>()?,
+    ))
+}
+
+fn arm(node: &syn::Arm, params: &[String], pin: &str, args: &[Value]) -> Result<Arm> {
     if !node.attrs.is_empty() {
         return Err(bad());
     }
@@ -155,7 +190,12 @@ fn arm(node: &syn::Arm, params: &[String], pin: &str) -> Result<Arm> {
         variant: variant(path, pin)?,
         arity: names.len(),
         guard,
-        value: leaf(&node.body, params, &names)?,
+        value: if let Expr::Match(m) = node.body.as_ref() {
+            let (slot, arms) = matching(m, params, args)?;
+            Leaf::Match { slot, arms }
+        } else {
+            leaf(&node.body, params, &names)?
+        },
     })
 }
 
@@ -166,8 +206,17 @@ impl Body {
         if self.kind != KIND {
             return Err(bad());
         }
-        let in_scope = |v: &Leaf, n| match v {
-            Leaf::Payload(i) => *i < n,
+        let valid_types = self.parameters.iter().all(|t| {
+            scalar(t).is_some()
+                || t["constant_hash"].as_str().is_some_and(|h| {
+                    crate::check_hash(h).is_ok() && t == &json!({"constant_hash":h})
+                })
+        });
+        if !valid_types {
+            return Err(bad());
+        }
+        let in_scope = |v: &Leaf| match v {
+            Leaf::Match { .. } | Leaf::Payload(_) => false,
             Leaf::Parameter(i) => self.parameters.get(*i).and_then(scalar).is_some(),
             _ => true,
         };
@@ -176,24 +225,33 @@ impl Body {
                 if self.result == ty
                     && crate::structure::identifier(variant)
                     && self.parameters.iter().all(|t| scalar(t).is_some())
-                    && values.iter().all(|v| in_scope(v, 0)) =>
+                    && values.iter().all(in_scope) =>
             {
                 ()
             }
             Operation::Match { slot, arms }
-                if self.parameters.get(*slot) == Some(&ty)
-                    && scalar(&self.result).is_some()
-                    && self
-                        .parameters
-                        .iter()
-                        .enumerate()
-                        .all(|(i, t)| i == *slot || scalar(t).is_some())
-                    && !arms.is_empty()
-                    && arms.iter().all(|a| {
-                        crate::structure::identifier(&a.variant)
-                            && a.guard.is_none_or(|i| i < a.arity)
-                            && in_scope(&a.value, a.arity)
-                    }) =>
+                if self.parameters.get(*slot) == Some(&ty) && self.valid_match(*slot, arms) =>
+            {
+                ()
+            }
+            Operation::Forward {
+                kind,
+                name,
+                slots,
+                reference,
+            } if kind == "interface_call"
+                && scalar(&self.result).is_some()
+                && crate::check_hash(&reference.impl_hash).is_ok()
+                && crate::check_hash(&reference.required_contract_hash).is_ok()
+                && name.split('.').count() == 2
+                && name.split('.').all(crate::structure::identifier)
+                && self
+                    .parameters
+                    .iter()
+                    .find(|t| t["constant_hash"].is_string())
+                    == Some(&ty)
+                && slots.len() == self.parameters.len()
+                && slots.iter().copied().collect::<BTreeSet<_>>() == (0..slots.len()).collect() =>
             {
                 ()
             }
@@ -202,62 +260,100 @@ impl Body {
         Ok(json!({"encoding_version":1,"body":self}))
     }
 
-    pub fn check(&self, variants: &[Variant]) -> Result<()> {
+    fn valid_match(&self, slot: usize, arms: &[Arm]) -> bool {
+        self.parameters
+            .get(slot)
+            .is_some_and(|t| t["constant_hash"].is_string())
+            && scalar(&self.result).is_some()
+            && !arms.is_empty()
+            && arms.iter().all(|a| {
+                crate::structure::identifier(&a.variant)
+                    && a.guard.is_none_or(|i| i < a.arity)
+                    && match &a.value {
+                        Leaf::Match { slot, arms } => self.valid_match(*slot, arms),
+                        Leaf::Parameter(i) => self.parameters.get(*i).and_then(scalar).is_some(),
+                        Leaf::Payload(i) => *i < a.arity,
+                        _ => true,
+                    }
+            })
+    }
+    pub fn check(&self, declarations: &BTreeMap<String, Vec<Variant>>) -> Result<()> {
         self.ast()?;
-        let payload = |name: &str| {
-            variants
-                .iter()
-                .find(|v| v.name == name)
-                .map(|v| v.payload.as_slice())
-                .ok_or_else(|| invalid("unknown enum variant"))
-        };
-        let check = |v: &Leaf, locals: &[String], expected: &str| {
-            let ty = match v {
-                Leaf::Payload(i) => locals.get(*i).map(String::as_str),
-                Leaf::Parameter(i) => self.parameters.get(*i).and_then(Value::as_str),
-                Leaf::Bool(_) => Some("Bool"),
-                Leaf::I32(_) => Some("I32"),
-                Leaf::I64(_) => Some("I64"),
-            };
-            if ty != Some(expected) {
-                return Err(invalid("wrong nominal enum scalar type"));
-            }
-            Ok(())
-        };
         match &self.operation {
+            Operation::Match { slot, arms } => self.check_match(*slot, arms, declarations)?,
             Operation::Construct { variant, values } => {
-                let types = payload(variant)?;
+                let variants = declarations.get(&self.constant_hash).ok_or_else(bad)?;
+                let types = payload(variants, variant)?;
                 if values.len() != types.len() {
                     return Err(invalid("wrong enum constructor arity"));
                 }
                 for (v, t) in values.iter().zip(types) {
-                    check(v, &[], t)?;
+                    self.check_leaf(v, &[], t)?;
                 }
             }
-            Operation::Match { arms, .. } => {
-                let mut covered = BTreeSet::new();
-                for a in arms {
-                    let types = payload(&a.variant)?;
-                    if a.arity != types.len() || covered.contains(&a.variant) {
-                        return Err(invalid("unreachable enum arm or wrong arity"));
-                    }
-                    if let Some(i) = a.guard {
-                        check(&Leaf::Payload(i), types, "Bool")?;
-                    } else {
-                        covered.insert(&a.variant);
-                    }
-                    check(&a.value, types, self.result.as_str().ok_or_else(bad)?)?;
-                }
-                if covered.len() != variants.len() {
-                    return Err(invalid("non-exhaustive nominal enum match"));
-                }
+            Operation::Forward { .. } => (),
+        }
+        Ok(())
+    }
+    fn check_leaf(&self, v: &Leaf, locals: &[String], expected: &str) -> Result<()> {
+        let ty = match v {
+            Leaf::Match { .. } => None,
+            Leaf::Payload(i) => locals.get(*i).map(String::as_str),
+            Leaf::Parameter(i) => self.parameters.get(*i).and_then(Value::as_str),
+            Leaf::Bool(_) => Some("Bool"),
+            Leaf::I32(_) => Some("I32"),
+            Leaf::I64(_) => Some("I64"),
+        };
+        if ty != Some(expected) {
+            return Err(invalid("wrong nominal enum scalar type"));
+        }
+        Ok(())
+    }
+    fn check_match(
+        &self,
+        slot: usize,
+        arms: &[Arm],
+        declarations: &BTreeMap<String, Vec<Variant>>,
+    ) -> Result<()> {
+        let pin = self.parameters[slot]["constant_hash"]
+            .as_str()
+            .ok_or_else(bad)?;
+        let variants = declarations.get(pin).ok_or_else(bad)?;
+        let mut covered = BTreeSet::new();
+        for a in arms {
+            let types = payload(variants, &a.variant)?;
+            if a.arity != types.len() || covered.contains(&a.variant) {
+                return Err(invalid("unreachable enum arm or wrong arity"));
             }
+            if let Some(i) = a.guard {
+                self.check_leaf(&Leaf::Payload(i), types, "Bool")?;
+            } else {
+                covered.insert(&a.variant);
+            }
+            if let Leaf::Match { slot, arms } = &a.value {
+                self.check_match(*slot, arms, declarations)?;
+            } else {
+                self.check_leaf(&a.value, types, self.result.as_str().ok_or_else(bad)?)?;
+            }
+        }
+        if covered.len() != variants.len() {
+            return Err(invalid("non-exhaustive nominal enum match"));
         }
         Ok(())
     }
 }
-
-pub fn project(sig: &Value, source: &str) -> Result<(NamedFunctionText, Body)> {
+fn payload<'a>(variants: &'a [Variant], name: &str) -> Result<&'a [String]> {
+    variants
+        .iter()
+        .find(|v| v.name == name)
+        .map(|v| v.payload.as_slice())
+        .ok_or_else(|| invalid("unknown enum variant"))
+}
+pub fn project(
+    sig: &Value,
+    source: &str,
+    resolve: impl FnOnce(&str) -> Option<DirectCall>,
+) -> Result<(NamedFunctionText, Body)> {
     if !covers(sig) {
         return Err(bad());
     }
@@ -306,29 +402,51 @@ pub fn project(sig: &Value, source: &str) -> Result<(NamedFunctionText, Body)> {
                 values,
             },
         )
+    } else if let Expr::Call(call) = tail {
+        let Expr::Path(p) = call.func.as_ref() else {
+            return Err(bad());
+        };
+        if !call.attrs.is_empty()
+            || !p.attrs.is_empty()
+            || p.qself.is_some()
+            || p.path.leading_colon.is_some()
+            || p.path.segments.len() != 2
+            || p.path.segments.iter().any(|s| !s.arguments.is_empty())
+        {
+            return Err(bad());
+        }
+        let name = format!("{}.{}", p.path.segments[0].ident, p.path.segments[1].ident);
+        let slots = call
+            .args
+            .iter()
+            .map(|e| match leaf(e, &params, &[])? {
+                Leaf::Parameter(i) => Ok(i),
+                _ => Err(bad()),
+            })
+            .collect::<Result<Vec<_>>>()?;
+        let reference =
+            resolve(&name).ok_or_else(|| invalid("expected exact local nominal binding"))?;
+        (
+            args.iter()
+                .find_map(|p| p["type"]["constant_hash"].as_str())
+                .ok_or_else(bad)?,
+            Operation::Forward {
+                kind: "interface_call".into(),
+                name,
+                slots,
+                reference,
+            },
+        )
     } else {
         let Expr::Match(m) = tail else {
             return Err(bad());
         };
-        if !m.attrs.is_empty() {
-            return Err(bad());
-        }
-        let Leaf::Parameter(slot) = leaf(&m.expr, &params, &[])? else {
-            return Err(bad());
-        };
-        let pin = args[slot]["type"]["constant_hash"]
-            .as_str()
-            .ok_or_else(bad)?;
+        let (slot, arms) = matching(m, &params, args)?;
         (
-            pin,
-            Operation::Match {
-                slot,
-                arms: m
-                    .arms
-                    .iter()
-                    .map(|a| arm(a, &params, pin))
-                    .collect::<Result<_>>()?,
-            },
+            args[slot]["type"]["constant_hash"]
+                .as_str()
+                .ok_or_else(bad)?,
+            Operation::Match { slot, arms },
         )
     };
     let body = Body {
@@ -348,7 +466,28 @@ pub fn project(sig: &Value, source: &str) -> Result<(NamedFunctionText, Body)> {
             adapter_reference: None,
             vector_clone_trap: None,
             package_references: vec![],
-            scalar_references: vec![],
+            scalar_references: if let Operation::Forward {
+                reference, slots, ..
+            } = &body.operation
+            {
+                vec![ScalarReference::NominalDirect {
+                    reference: reference.clone(),
+                    parameters: slots
+                        .iter()
+                        .map(|i| {
+                            let ty = &body.parameters[*i];
+                            if let Some(h) = ty["constant_hash"].as_str() {
+                                format!("Constant_{h}")
+                            } else {
+                                ty.as_str().unwrap().to_owned()
+                            }
+                        })
+                        .collect(),
+                    result: body.result.as_str().unwrap().to_owned(),
+                }]
+            } else {
+                vec![]
+            },
             record_field_type: None,
             record_constructor_type_hash: None,
         },
@@ -372,7 +511,12 @@ pub(super) fn replay(named: &NamedFunctionText) -> Result<Option<Value>> {
     if !covers(&sig) {
         return Ok(None);
     }
-    let (fresh, body) = project(&sig, &named.text)?;
+    let (fresh, body) = project(&sig, &named.text, |_| {
+        match named.scalar_references.as_slice() {
+            [ScalarReference::NominalDirect { reference, .. }] => Some(reference.clone()),
+            _ => None,
+        }
+    })?;
     if fresh != *named {
         return Err(bad());
     }

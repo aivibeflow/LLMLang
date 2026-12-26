@@ -134,6 +134,7 @@ pub(super) enum Subject {
     },
     Forward(Reference),
     Word(WordReceipt),
+    NominalForward(String),
     Sum(Value),
 }
 
@@ -165,7 +166,7 @@ pub(super) fn direct(
             for ty in body.parameters.iter().chain([&body.result]).filter_map(Value::as_str) {
                 scalar(ty, features)?;
             }
-            for ty in variants.iter().flat_map(|v| &v.payload) {
+            for ty in variants.values().flatten().flat_map(|v| &v.payload) {
                 scalar(ty, features)?;
             }
         }
@@ -179,6 +180,10 @@ pub(super) fn direct(
             return Err(unsupported());
         }
         let (_, body) = structural_result::proof::project(package, row, &signature)?;
+        if structural_result::nominal::forwarding(row) {
+            let reference = &row["canonical_body"]["body"]["operation"]["forward"]["reference"];
+            return Ok(Some(Subject::NominalForward(reference["impl_hash"].as_str().ok_or_else(unsupported)?.into())));
+        }
         return Ok(Some(Subject::Sum(body)));
     }
     if constructor || forward {
@@ -376,7 +381,7 @@ pub(super) fn prove(
     deps: &BTreeMap<String, &Program>,
     subject: &Subject,
 ) -> Result<Value> {
-    if matches!(subject, Subject::Sum(_)) {
+    if matches!(subject, Subject::Sum(_) | Subject::NominalForward(_)) {
         return super::super::prove_provider_in(server, owner, root, public, deps);
     }
     if let Subject::Word(receipt) = subject {

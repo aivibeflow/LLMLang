@@ -489,9 +489,8 @@ pub(super) fn checked_generic_sum(
 pub(super) fn checked_row(package: &Package, row: &Value) -> Result<Option<CheckedRow>> {
     let signature = package.function_signature(row).map_err(validation)?;
     if row["canonical_body"]["body"]["kind"] == named_function_text::nominal::KIND {
-        nominal::checked(package, row)?;
         return Ok(Some(CheckedRow {
-            body: syn::parse_str(row["named_text"]["text"].as_str().unwrap_or_default()).map_err(validation)?,
+            body: nominal::lower(package, row)?,
             layouts: BTreeMap::new(),
         }));
     }
@@ -607,6 +606,10 @@ pub(super) fn checked_row(package: &Package, row: &Value) -> Result<Option<Check
 pub(super) fn selected_calls(
     package: &Package, row: &Value, bindings: &native::CallBindings, target: native::Target<'_>,
 ) -> Result<std::collections::BTreeSet<super::obligations::ResolvedCall>> {
+    if nominal::forwarding(row) {
+        if target != native::LINUX_X86_64 { return Err(validation("wrong nominal call target")); }
+        return Ok(nominal::select(package, row, bindings)?.into_iter().collect());
+    }
     if let Some(looping) = super::memory_read::kind(row) {
         return super::memory_read::native_stream::calls(package, row, bindings, target, looping);
     }

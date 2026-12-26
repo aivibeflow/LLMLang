@@ -44,3 +44,44 @@ bindings, forbidden copying, wrong variants and unsupported targets.
 It compares recovered source and AST hashes, checks direct and pinned
 import discovery, and invokes the selected Linux exports at O0 and O3
 after fresh File and SQLite imports.
+
+## Multiple Copy arguments and a selected local call
+
+The follow-up to `d1c57b263931c0d112bc6a5f01f10b51a94bab8e` extends
+the single argument boundary above for scalar results. A match arm can
+itself match a named enum parameter. Every level checks all declared
+variants, arity, payload types and guard fallback against that slot's
+constant hash. A leaf can read a scalar parameter or the current arm's
+payload. Capturing an outer payload in an inner arm remains unsupported.
+Private choices and tuples belong to parameter positions. Two parameters
+of one nominal type vary independently. Repeated inspection of one
+parameter uses the same tuple.
+
+The admitted forwarding body is one qualified local tail call to a
+closed match. Its arguments permute whole parameters exactly once. The
+callee's ordered signature, result, public and provided contract and
+Linux x86-64 selection must match exactly. This path requires the same
+provided contract hash on the caller and callee. The ordinary verifier
+still checks the precondition at the permuted call site and verifies
+body conformance and public refinement. The private projection passes
+scalar arguments first and then each complete tuple in callee order.
+A scalar source caller cannot supply private components.
+
+The named reference records the ordered parameter tags and result in
+the existing direct reference wire fields. The canonical interface call
+retains the qualified name, implementation and required contract pins,
+and the argument positions. The capability graph follows this edge.
+Filtered discovery checks the selected provider, proof and emitted call
+before admitting the caller. Imported discovery covers a pinned published
+pair. Cross-package forwarding, arbitrary repeated arguments, enum
+predicates, owned payloads and foreign crossings remain outside this
+implementation.
+
+Run `python3 -Bu tests/unified_multi_enum.py target/debug/llmlang-server`
+from the server build directory. The fixture obtains the order of
+`tones.choose` from MCP and authors `tones.relay` with the permutation
+`[2, 0, 1, 3, 4]`. It checks stale provider selection, invalid or
+unavailable variants, incorrect multiplicity, private selectors, wrong
+preconditions and public refinement, then compares hashes and named
+source after cold import. Each of the File and SQLite runs checks
+both exports against 54 input combinations at O0 and O3.

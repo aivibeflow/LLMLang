@@ -183,8 +183,18 @@ fn resolve_subject<'a>(
                     pending.push((provider, pin, false));
                     continue;
                 }
+                concrete::Subject::NominalForward(pin) => {
+                    children.insert(identity(owner, pin));
+                    pending.push((owner, pin.clone(), false));
+                    continue;
+                }
                 concrete::Subject::Sum(ir) => ir.clone(),
             }
+        } else if matches!(concrete, Some((concrete::Subject::NominalForward(_), _))) {
+            let Some(concrete::Subject::Sum(ir)) = concrete::direct(&package, row, features)? else {
+                return Err(validation("missing closed nominal match provider"));
+            };
+            ir
         } else if matches!(concrete, Some((concrete::Subject::Owned { .. }, _))) {
             if !matches!(
                 concrete::direct(&package, row, features)?,
@@ -606,6 +616,13 @@ impl SourceEffects {
         if let Some((concrete::Subject::Word(receipt), _)) = selected {
             if output.words.len() != 1 || output.words.get(root) != Some(receipt) {
                 return Err(validation("emitted word evidence differs from proof"));
+            }
+        }
+        if let Some((concrete::Subject::NominalForward(_), _)) = selected {
+            let row = &package.tables["functions"][root];
+            let expected = crate::structural_result::nominal::select(&package, row, &bindings)?;
+            if output.calls.get(root) != Some(&expected.into_iter().collect()) {
+                return Err(validation("emitted nominal call differs from proof"));
             }
         }
         if let Some((concrete::Subject::Forward(_), _)) = selected {
