@@ -12512,3 +12512,139 @@ state invariants are checked at both boundaries, with provider proof
 required separately. The function contract is empty. Signed and nested
 field relations, implicit parent conversion and ownership extensions
 remain outside this subset.
+
+### U123–127 Linux pipe, child and socket operands
+
+Starting from `5c8d8e4e2ca953580e2c459f3c84ebeb8436fa85`, the
+[source preflight](draft/src/server/application_frames.rs) checks the
+three concrete proposals on the ordinary Linux x86-64 change path.
+The application edit still fails and leaves the revision unchanged.
+The diagnostic records the proposed source hash. It issues no body,
+implementation, verification run or external call for a full application.
+This updates the refusal locations from the [initial shape check](draft/reports/implementation-074-syscall-shapes.md).
+The [labeled inventory](draft/reports/implementation-080-entry-matrix.json)
+remains historical.
+
+| Proposal | Checked locally | Open at the foreign boundary |
+| --- | --- | --- |
+| 0006 | Two initialized I32 slots at offsets 0 and 4. C scalar layout gives an 8-byte poll record with offsets 0, 4 and 6. Both polls use one record and the reader. A one-byte write and read use opposite ends. Every normal post-acquisition path closes writer then reader. | A borrow of slot zero does not grant an exclusive write to the second slot. No current pipe2 or poll contract supplies two fresh descriptors, pollfd registration, initialized result fields, release or ownership. |
+| 0007 | Decode path and three arguments with the existing C literal reader. Check final nulls independently, 32 and 8 bytes of pointer slots on this target, exec operands, the four-byte status local, retry and wait operands. | No live pointer table or lifetime follows from slot counts. PID range, fresh status, fork, execve, exit and wait4 effects and continuation rules remain open. |
+| 0008 | Resolve both exact linux_net requirements at `e7342b19…`. Constructor and size use the same retained type and Linux layout `ac1baf70…`. The initial extent is 16 and the length local occupies four bytes. Both 19-byte arrays match the binary message. Check the null accept pair and conditional server, client, listener close sequence. | The returned address length flows straight to connect. No established extent, address conversion, output frame or selected socket, bind, listen, getsockname, connect or accept provider justifies that use. |
+
+The [paired check](tools/bootstrap/check_application_frames.py) restores
+the current profiles from clean Git. It checks both body and public
+refinement for the 17 selected pipe, child and stream predicates and
+the eight scalar helpers. The 17 predicates still take observations
+by value. Their results cannot establish execution of a foreign call.
+The network record and size checks remain separate from the native
+[header comparison](tools/bootstrap/linux_frame_layout.c). The C probe
+forms local argument arrays from MCP-decoded bytes without spawning a
+child. Linux O0 and O3 observations are unchecked. No descriptor rights,
+process effects, termination, edition, public interface or package
+selection changes.
+
+Reproduce with fresh work directories on Linux x86-64.
+
+```sh
+cargo build --locked --manifest-path draft/build/server/Cargo.toml --features unified-conformance --bin llmlang-server
+cargo test --locked --manifest-path draft/build/server/Cargo.toml --features unified-conformance --lib -- application_frames:: bounded_transfer:: launch_arguments::
+python3 -Bu tools/bootstrap/check_application_frames.py draft/build/server/target/debug/llmlang-server /tmp/wave10-frames
+cmp /tmp/wave10-frames/frames.json draft/reports/implementation-074-application-frames.json
+```
+
+The [paired receipt](draft/reports/implementation-074-application-frames.json)
+has SHA-256 `9ed92316577e3d9c90c5f8c51c9d9b0bd72149eeedbbf237809e2215bcc7c5cb`.
+Per store the replay rejected 24 malformed source variants and checked
+one equivalent C escape. All 21 predicate mutations failed verification
+and commit. Stale inputs failed for the three frame builds and linux_net.
+The separate layout and helper comparisons passed at O0 and O3 on
+File and SQLite.
+
+### U123–127 Guarded connect proposal and twelve missing Linux roles
+
+The [selected inventory and paired receipt](draft/reports/implementation-074-connect-guard.json)
+extends `a0c1f37c4926c10b11ab34961d4432265eaf2053`. For each role it
+retains the labeled binding, signature, public contract, boundary rule,
+outcome, possible effects and entry digest separately from the current
+selection. The [labeled catalog](draft/packages/syscalls/contract_rules.json)
+has 358 recorded outcomes. All twelve rows below have **no current
+selected interface, public contract or implementation** in the application
+profile. Labeled rules cannot supply an ordinary provider by name.
+
+[ADR-059](draft/adr/059-linux-syscall-result-domains.md) requires an
+approved exact wrapper and primitive, contract, target and catalog.
+The [registry](draft/src/server/syscall_contracts.rs) covers read, write,
+open, openat, close and the approved fcntl groups for the unified I/O
+selection. The application profile `e827c23e…` also has the separate
+lseek, stat and fstat checks. Its nine interfaces retain empty public
+contracts `64c40369…`. The separate [scalar correspondence](draft/src/server/syscall_contracts/scalar.rs)
+selection `dcecb500…` covers dup, dup3, fchmod, fsync and ftruncate.
+Neither selection grants another role. No contract, interface or provider
+was added or repinned.
+
+| Missing role and Linux number | Required review beyond the labeled outcome |
+| --- | --- |
+| pipe2 293 | Exclusive eight-byte output, success-only initialization and two fresh owned descriptors with rollback |
+| poll 7 | Writable pollfd range and count, revents output, timeout, interruption and end of loan |
+| fork 57 | Separate parent, child and error continuations, inherited state and positive PID domain |
+| execve 59 | Live terminated path and vectors, replacement on success and failure-only return |
+| exit 60 | Thread termination, no normal return and permitted child cleanup |
+| wait4 61 | Child identity, retry and reap state, initialized status on matching success and nullable usage argument |
+| socket 41 | Family, type and flags, protocol, result range and fresh ownership |
+| bind 49 | Descriptor authority and initialized compatible address bytes throughout the call |
+| listen 50 | Exact scalar adapter, backlog, socket state, control effect and status domain |
+| getsockname 51 | Exclusive address and length outputs, capacity, returned size, truncation, initialization and release |
+| connect 42 | Valid descriptor, compatible initialized address, input lifetime, status and connection effects |
+| accept 43 | Null-pair or paired output rules, new descriptor ownership and failure cleanup |
+
+The [ordinary preflight](draft/src/server/application_frames.rs) now
+distinguishes two proposals. The labeled source and its earlier receipt
+remain unchanged. The [guarded proposal](tools/bootstrap/check_connect_guard.py)
+breaks out of the exchange when getsockname returns any nonzero word
+or reports a length other than 16. This occurs before client creation,
+leaving only the listener close on that path and a failure result.
+Connect receives the constant 16, avoiding a later read of the mutable
+length slot. The source bound is recorded only after resolving the exact
+constructor and size against the same selected 16-byte SockaddrIn layout.
+This check cannot establish that foreign code initialized the address,
+respected its capacity, returned a usable port or released a loan.
+Both complete entries remain refused without a revision change.
+
+File and SQLite independently checked three **private pure decisions**
+over supplied observations. Each had one body and one refinement check.
+The extent returns 16 exactly on zero and length 16, otherwise zero.
+The cleanup count assumes a live listener and the indicated setup
+prefix. It counts intended close sites. The status decision uses the
+reported exchange and close results. Neither decision proves acquisition
+or execution. Each store rejected eight proof mutations and twelve
+source variants. The private functions have no export, so the separate
+commit refusal supplies no proof evidence. The [Linux witness](tools/bootstrap/connect_guard_witness.rs)
+compares the same scalar expressions with the selected native record
+and size at O0 and O3 on both stores. Each run checks 56 guard inputs,
+504 cleanup counts and 896 status combinations. These are unchecked
+comparisons without any socket operation.
+
+The next decision is whether to approve exact additional wrapper
+correspondences and their operation-specific premises. Even listen
+needs separate approval despite having scalar arguments. The guarded
+proposal alone grants no new syscall, descriptor, foreign memory,
+process or termination authority.
+
+Reproduce on Linux x86-64 in a fresh directory. The receipt SHA-256 is
+`6a7a54ccb6758b14bf7e8745aebac543a948ed4dccbc45d423bc42ff0ab80d54`.
+
+```sh
+python3 -B draft/build/server/tests/syscall_coverage.py
+cargo build --locked --manifest-path draft/build/server/Cargo.toml --features unified-conformance --bin llmlang-server
+cargo test --locked --manifest-path draft/build/server/Cargo.toml --features unified-conformance --lib -- application_frames::
+python3 -Bu tools/bootstrap/check_connect_guard.py draft/build/server/target/debug/llmlang-server /tmp/wave10-guard
+cmp /tmp/wave10-guard/guard.json draft/reports/implementation-074-connect-guard.json
+```
+
+### U123–127 Linux application contracts under review
+
+The [twelve-role proposal](draft/adr/proposal-059-linux-application-roles.md)
+maps the missing 0006–0008 calls at `56619a18cd6f11a6baa47b4ade6094f9f69d0abb`
+to Linux v6.12 sources and separates descriptor, memory, continuation
+and individual correspondence decisions. All twelve remain unsupported.
+No adopted contract, selection or verification status changes.

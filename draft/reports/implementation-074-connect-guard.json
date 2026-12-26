@@ -1,0 +1,620 @@
+{
+  "guarded": {
+    "frame": {
+      "application_admitted": false,
+      "close_order": [
+        "server",
+        "client",
+        "listener"
+      ],
+      "connect_guard": {
+        "connect_length": 16,
+        "failure_before_client": true,
+        "failure_cleanup": [
+          "listener"
+        ],
+        "failure_status": 1,
+        "required_length": 16,
+        "required_status": 0
+      },
+      "kind": "socket",
+      "length_slot_bytes": 4,
+      "missing": [
+        "socket",
+        "bind",
+        "listen",
+        "getsockname",
+        "connect",
+        "accept"
+      ],
+      "payload_bytes": 19,
+      "requirements": {
+        "linux_net.sockaddr_in_loopback": {
+          "function_signature_hash": "e1568c2b0e80834915952276c280ebc44b1f2aa860ed2a5a9665d3b821ba661f",
+          "package_slot": "linux_net",
+          "qualified_interface": "linux_net.sockaddr_in_loopback",
+          "required_contract_hash": "c765b2d24e3c45faa6206689bf092a99a37ed33babafa4dfe5b72c0bde548bf7",
+          "required_interface_hash": "9b7268b3807ce304620b39671c919da100c4668c77916913244a076351eaea13"
+        },
+        "linux_net.sockaddr_in_size": {
+          "function_signature_hash": "e779f6d7355ad50d2370a849f8dd48a7c8968fa77e5c64d61995ad38d845df87",
+          "package_slot": "linux_net",
+          "qualified_interface": "linux_net.sockaddr_in_size",
+          "required_contract_hash": "c9b4280c32e68d204db3f1c6d8d191d826160e77fe25813888aa707fe3a12d04",
+          "required_interface_hash": "2279cd2c628f3cf376d380738fad3a90c1c6c9ad0dc846bdc17761e7477eaae8"
+        }
+      },
+      "returned_length_checked": true,
+      "selected_layout": {
+        "connect_extent": {
+          "address_initialized_by_provider": false,
+          "bytes": 16,
+          "foreign_access_authorized": false,
+          "source_hash": "d4f1aea6e87329c8914a5decd9c6ba321ff59bd627b37f7b3a0785ee7fb8ab94",
+          "status": "CHECKED_SOURCE_BOUND"
+        },
+        "layout": {
+          "abi": "linux-x86_64-sysv",
+          "body_hash": "aa35a6d9965621fe668ad340dd9e1fbda46fa76d0d434c998af8c2263eda3cb8",
+          "declaration_hash": "fc0ee5b11d681cc82910e01cdb4eae7828d690cea2b2238b5815d2ba4a1018b7",
+          "geometry": {
+            "alignment": 4,
+            "array_stride": 16,
+            "field_offsets": [
+              0,
+              2,
+              4,
+              8,
+              12
+            ],
+            "internal_padding": [],
+            "size": 16,
+            "trailing_padding": 0
+          },
+          "implementation_hash": "784aae39f704fa332069fc45750b2abeff7b11e46dfb2a2cdc97599919a1e89a",
+          "layout_hash": "ac1baf70c4426ff85fa1aa8578e4a8776440b69983d00c7a7086ba29613fe940",
+          "owner": "linux_net",
+          "owner_version_hash": "e7342b19f2109daf475b70cfa1df718122e7aa7298e2c9f51875179e3d49e091",
+          "type_hash": "d0ac0b047eb59170efe48fc18c089ea4a172cdc18ca91d6b29cb00202e492c9e",
+          "version": 1
+        },
+        "linux_net.sockaddr_in_loopback": "d3e6ee306f71adcc819e8526d24a54370cf82a54e8f0597582df1a6da31292d1",
+        "linux_net.sockaddr_in_size": "784aae39f704fa332069fc45750b2abeff7b11e46dfb2a2cdc97599919a1e89a"
+      },
+      "source_hash": "d4f1aea6e87329c8914a5decd9c6ba321ff59bd627b37f7b3a0785ee7fb8ab94",
+      "version": "e7342b19f2109daf475b70cfa1df718122e7aa7298e2c9f51875179e3d49e091"
+    },
+    "rejected": [
+      [
+        "!= 0 || address_size != 16",
+        "< 0 || address_size != 16"
+      ],
+      [
+        "!= 0 || address_size != 16",
+        "!= 0 && address_size != 16"
+      ],
+      [
+        "!= 0 || address_size != 16",
+        "!= 0 || address_size > 16"
+      ],
+      [
+        "!= 0 || address_size != 16",
+        "!= 0 || address_size != 17"
+      ],
+      [
+        "!= 0 || address_size != 16",
+        "!= 0 || client != 16"
+      ],
+      [
+        "&mut address_size",
+        "&mut status"
+      ],
+      [
+        "connect(client, &mut address as MutPtr<sockaddr>, 16)",
+        "connect(client, &mut address as MutPtr<sockaddr>, 17)"
+      ],
+      [
+        "connect(client, &mut address as MutPtr<sockaddr>, 16)",
+        "connect(client, &mut address as MutPtr<sockaddr>, address_size)"
+      ],
+      [
+        "connect(client,",
+        "connect(listener,"
+      ],
+      [
+        "break 'exchange;",
+        "return 1;"
+      ],
+      [
+        "close(listener",
+        "close(client"
+      ],
+      [
+        "client >= 0",
+        "client > 0"
+      ]
+    ]
+  },
+  "inventory": {
+    "catalogs": {
+      "descriptor": "1f16d13be3423b745dc8c413725f4d5fdde788346f16605c20f75fb2ea1fb1c7",
+      "metadata": "9509ef568203da09957cbd5e9ca5b19bd6c4f572d9e7be47e0308eca92be36f5",
+      "seek": "887fc5befc0070e56980a957a80843bf77676b2c44995979b13f481feb8736fc",
+      "separate_scalars": "071720bd75682603180532986d6b461091e6d4dacec9c92f474b62e5635e5843",
+      "transfer": "0d395dec669cc85e2b8cad35177340c53a4eb21149cffe29924253d5d04b8652",
+      "union": "269d4ad89de945f181888db1cfa0b006ea045d2048fa04b3c4fc814978606998"
+    },
+    "current": {
+      "close": {
+        "implementation": "7b792bc42d2d36f1c6b0cd4a8e1910ac91f5c740d775c073811dd15d177cbcba",
+        "interface": "41b2b2cb8b0424afe9d48b6c82222d1d8958704f6ae87de9c3885262ceb724c7",
+        "public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "signature": "c5854ed57c954c5a997b5eb6b63af44ce0a7657cbadcd9569b1a2bf15f941b2c"
+      },
+      "fcntl": {
+        "implementation": "1ef3fe38e94a88400ec07c62824f77f35182d66583ab7f0879c646cde5e58efd",
+        "interface": "f07d74a2b8baa51677a4135b619ad5a0c50ee04c61c18aafb4cdc569f6a5f585",
+        "public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "signature": "d79452bcc02c739b17ea6de435850793746267196333f495129f68a29f2bdec9"
+      },
+      "fstat": {
+        "implementation": "a0515dde50c8f1bc9f4425141dadc35f776634d9ee41ef036a79560bfa07e2f5",
+        "interface": "05d53f2dca7c0ad89bb33f3f5511758e77eb6c9edf943fc1bbc6d35edfb25787",
+        "public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "signature": "bbbf4a70bd4bef71332bf49abaf87a2a397a45d8b9b202f4dc4847187070f9db"
+      },
+      "lseek": {
+        "implementation": "29329a0a8524261b263cb27e7a73a677df4ca9737f88d02dc1a97ac951e9482f",
+        "interface": "53da54e9690356d30fc6f8bed593cb996180adc06fc03c24a8395075bc4f8484",
+        "public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "signature": "68bab3ae71ec76c8a61fdb25956a2e124c949cd0756eb23f5f2c41994da85d3f"
+      },
+      "open": {
+        "implementation": "263e4dabc59b40bf192a659fea94e0190ed4a7192fb6bf1e86ba845beae6beb9",
+        "interface": "2a9db6cb1bbf00316f8e1d70a495517853070761d658b0c52b8c4579fa953aa5",
+        "public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "signature": "18b77e9ff6e83b8cd7e62ad08789813aeda92863cc6c75f4f574b85add623012"
+      },
+      "openat": {
+        "implementation": "16ed5b5bd490177652aaecbef79ed4815a697e760cc999b8caf381ecff601d06",
+        "interface": "634c478f094b8298102370008d37b11a27af69985f982e0eaf734879142db912",
+        "public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "signature": "5272ae70d97e2248c85aff1c348b326762e371f878d158d596a25bed12dde3c7"
+      },
+      "read": {
+        "implementation": "ee30be7192c42af4629e78a1e56f32b68c6d21f1df37be1d25039d0746b91627",
+        "interface": "b6d5a4e68e346421c285e824941e3a7dca1714fe24db79359029436008a8df6e",
+        "public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "signature": "68b526b5059f7a948be2372868046e3b5d74159c0427b564237bf12bfec0fa91"
+      },
+      "stat": {
+        "implementation": "c34b83bd8c36d3c5d07e0a045714fb7510eff7fcfaa5fa97a0d8e31a37616c8c",
+        "interface": "03211f99b4f12c6c18784176c47f10ef0fd521cea7fab5f31d39e7ef3b906b7f",
+        "public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "signature": "50a5c57845310bc5884846fe8b75b55b41500865b0ff04c1e86b67edfa7b5117"
+      },
+      "write": {
+        "implementation": "65e6369cadcce500030242b786c7380541fe5cc3064e6feb1703dd655ea2f97c",
+        "interface": "37a1a3eebb3bb09d9075bae07484c3137ca7465344564a952ba8d664cb8911b5",
+        "public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "signature": "ac9e194923f7bb1ba295f2d036683ca3b5c3abaaeae7235b41f76eca3018252a"
+      }
+    },
+    "current_version": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d",
+    "missing": {
+      "accept": {
+        "labeled_binding": {
+          "arch": "x86_64",
+          "implHash": "4808942c2916fd3fd0b39a4ba1339f62302c67384bf2ff159e5d0c23c6bfcf80",
+          "interfaceHash": "cbdbb4db79f29d206938571e63c767edeefa06f6ec2f3b04bda13428297628a0",
+          "os": "linux",
+          "versionHash": "12e672b313d44ffbf5cb3b6525a5a09a19e7089f281ce5372303e90792ee13df"
+        },
+        "labeled_boundary": "58966238344cc60e0fc73fd42d7183abe85066d1978cf2148b325f7df1b0fd21",
+        "labeled_effects": [
+          "allocate_descriptor",
+          "control_socket",
+          "modify_user_buffer"
+        ],
+        "labeled_entry_digest": "4910fb44153608dddfcfa0144607e27033ba2b1fd7fcc49f66d3aca660369510",
+        "labeled_outcome": {
+          "canFail": true,
+          "kind": "value_range",
+          "maxSuccess": "2147483647",
+          "meaning": "file_descriptor",
+          "minSuccess": "0"
+        },
+        "labeled_public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "labeled_signature": "(fd: I32, upeer_sockaddr: Nullable<MutPtr<sockaddr>>, upeer_addrlen: Nullable<MutPtr<I32>>) -> AbiResult",
+        "number": 43,
+        "selected_provider": null,
+        "selected_public": null
+      },
+      "bind": {
+        "labeled_binding": {
+          "arch": "x86_64",
+          "implHash": "d22d7a26b3c5602e5fd4136226efdccd166021ab5ae05be3832ae0cf2fa1311b",
+          "interfaceHash": "2d76b2dcaf966209bcf0d92a11031e1dee6abd85b443847db3cb1cac79b18505",
+          "os": "linux",
+          "versionHash": "12e672b313d44ffbf5cb3b6525a5a09a19e7089f281ce5372303e90792ee13df"
+        },
+        "labeled_boundary": "2e72f79edc754ad5bb6a8ad9f7cbb2c636ec40554e1779f83c9c875d94f05e5b",
+        "labeled_effects": [
+          "control_socket"
+        ],
+        "labeled_entry_digest": "e6da2ec271f11b61ed105c872ed98db9683cb0ddb802981aca75079fba59ed69",
+        "labeled_outcome": {
+          "canFail": true,
+          "kind": "value_range",
+          "maxSuccess": "0",
+          "meaning": "status",
+          "minSuccess": "0"
+        },
+        "labeled_public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "labeled_signature": "(fd: I32, umyaddr: MutPtr<sockaddr>, addrlen: I32) -> AbiResult",
+        "number": 49,
+        "selected_provider": null,
+        "selected_public": null
+      },
+      "connect": {
+        "labeled_binding": {
+          "arch": "x86_64",
+          "implHash": "702ca0a20c160294aa47a1652f83b14037cec0b97d83ea8a36ab087d087306d5",
+          "interfaceHash": "e40a283f2d29749a0984b3c87562a23679eee1981d27268057dcad050e17add9",
+          "os": "linux",
+          "versionHash": "12e672b313d44ffbf5cb3b6525a5a09a19e7089f281ce5372303e90792ee13df"
+        },
+        "labeled_boundary": "d9af68eb501a07db5e34a01e2cc8e028b446d2c26baabb9ca6aeade65ed6e7b3",
+        "labeled_effects": [
+          "control_socket"
+        ],
+        "labeled_entry_digest": "a22d477a3a7865a06846f46ed3c97d22bad9743c325a397f8774642d4e914048",
+        "labeled_outcome": {
+          "canFail": true,
+          "kind": "value_range",
+          "maxSuccess": "0",
+          "meaning": "status",
+          "minSuccess": "0"
+        },
+        "labeled_public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "labeled_signature": "(fd: I32, uservaddr: MutPtr<sockaddr>, addrlen: I32) -> AbiResult",
+        "number": 42,
+        "selected_provider": null,
+        "selected_public": null
+      },
+      "execve": {
+        "labeled_binding": {
+          "arch": "x86_64",
+          "implHash": "a89451eab30b154c4ad45870a410e5b9a920d98cdd67257a5596d8e063d55b6c",
+          "interfaceHash": "2c850209e078b35768cbd53c2433bec8bb21b6ce29640fc3a0ff4da11016397d",
+          "os": "linux",
+          "versionHash": "12e672b313d44ffbf5cb3b6525a5a09a19e7089f281ce5372303e90792ee13df"
+        },
+        "labeled_boundary": "27fd5ce24aa78055ec683efac5f63786efffbb27ec9f892697c383a8e037c0f0",
+        "labeled_effects": [
+          "replace_process_image"
+        ],
+        "labeled_entry_digest": "b47e057496edab68a39b6224bb387eae524c675660b20ada998e1c65e9949527",
+        "labeled_outcome": {
+          "kind": "replace_process_image"
+        },
+        "labeled_public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "labeled_signature": "(filename: CString, argv: Nullable<NulTerminatedArray<CString>>, envp: Nullable<NulTerminatedArray<CString>>) -> AbiResult",
+        "number": 59,
+        "selected_provider": null,
+        "selected_public": null
+      },
+      "exit": {
+        "labeled_binding": {
+          "arch": "x86_64",
+          "implHash": "5c526d0fe2d18b5966d95aacfc1966e6d0bf67eb9c0510350ddf3204e76b47e4",
+          "interfaceHash": "9d8b936253cc4822d3598572ef36010ab2d9b05df4db2c44b383b32df46d0b7d",
+          "os": "linux",
+          "versionHash": "12e672b313d44ffbf5cb3b6525a5a09a19e7089f281ce5372303e90792ee13df"
+        },
+        "labeled_boundary": "5cda590bea2109cd62d973c8aa91dd98a8f7c061b7915e0bdf86c9f19dcb1aa5",
+        "labeled_effects": [
+          "terminate_thread"
+        ],
+        "labeled_entry_digest": "89fe18b74215c1587f85f03d1404a47d3781d8996b4c1cb9c7cf2984a48d9865",
+        "labeled_outcome": {
+          "kind": "no_normal_return"
+        },
+        "labeled_public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "labeled_signature": "(error_code: I32) -> AbiResult",
+        "number": 60,
+        "selected_provider": null,
+        "selected_public": null
+      },
+      "fork": {
+        "labeled_binding": {
+          "arch": "x86_64",
+          "implHash": "ee28307faab25672c453e4c09e56aa192384a9fd17251c12f3d9f9cd626cf8d0",
+          "interfaceHash": "62710ba9d0a521d962f9e011c52e5366d15437c66550f35a0a9be04c35715590",
+          "os": "linux",
+          "versionHash": "12e672b313d44ffbf5cb3b6525a5a09a19e7089f281ce5372303e90792ee13df"
+        },
+        "labeled_boundary": "e9cd03912ecf5d5a02db85d0fffe3f33e6dd7f7eed520f8d8fc796d3165129f0",
+        "labeled_effects": [
+          "create_process"
+        ],
+        "labeled_entry_digest": "17f03b293ed1d488753ea05b62fe74bfd6a67383cef6e14253d8d32d46e48959",
+        "labeled_outcome": {
+          "kind": "fork_continuations"
+        },
+        "labeled_public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "labeled_signature": "() -> AbiResult",
+        "number": 57,
+        "selected_provider": null,
+        "selected_public": null
+      },
+      "getsockname": {
+        "labeled_binding": {
+          "arch": "x86_64",
+          "implHash": "6d4fe3fa6dfa02e5915a06a8adf8e4757ec95301bfe4013d9f84c2fc426b507a",
+          "interfaceHash": "630758547f2f79d9166454595e15101eeafe368edd993672ba3487ceb143615f",
+          "os": "linux",
+          "versionHash": "12e672b313d44ffbf5cb3b6525a5a09a19e7089f281ce5372303e90792ee13df"
+        },
+        "labeled_boundary": "bfd1d479eaac78d3e5e1c7f8006cd2776ba40cabfc7558b2a0adc1a00bb205c6",
+        "labeled_effects": [
+          "modify_user_buffer",
+          "observe_socket"
+        ],
+        "labeled_entry_digest": "790c418a1a15a7982e12caaed071aa83308d6aa20cde73abee5d49e7f8011287",
+        "labeled_outcome": {
+          "canFail": true,
+          "kind": "value_range",
+          "maxSuccess": "0",
+          "meaning": "status",
+          "minSuccess": "0"
+        },
+        "labeled_public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "labeled_signature": "(fd: I32, usockaddr: MutPtr<sockaddr>, usockaddr_len: MutPtr<I32>) -> AbiResult",
+        "number": 51,
+        "selected_provider": null,
+        "selected_public": null
+      },
+      "listen": {
+        "labeled_binding": {
+          "arch": "x86_64",
+          "implHash": "fa97818ae89eba81f3c44d2db8b03baed9492dd072a49bc48d99d0dc93f47b07",
+          "interfaceHash": "8249c997876c1d71c9e29186f8d8ebfb2bddbf47f70b98a7f9b5865c4437d5a1",
+          "os": "linux",
+          "versionHash": "12e672b313d44ffbf5cb3b6525a5a09a19e7089f281ce5372303e90792ee13df"
+        },
+        "labeled_boundary": "5d5ec5d12732b99112c82788598ed5487c65040e69b146c5fd6b77578071791d",
+        "labeled_effects": [
+          "control_socket"
+        ],
+        "labeled_entry_digest": "663206728850c40d5d8f33d6dd4dfc61df722772bb505f61438dd95d7883335f",
+        "labeled_outcome": {
+          "canFail": true,
+          "kind": "value_range",
+          "maxSuccess": "0",
+          "meaning": "status",
+          "minSuccess": "0"
+        },
+        "labeled_public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "labeled_signature": "(fd: I32, backlog: I32) -> AbiResult",
+        "number": 50,
+        "selected_provider": null,
+        "selected_public": null
+      },
+      "pipe2": {
+        "labeled_binding": {
+          "arch": "x86_64",
+          "implHash": "796d4563d4c314bd25e1a6cb9cc61f16bf836836bcd9cc22d69c82ab90b72583",
+          "interfaceHash": "8aed4d6c48b91dbbe8a87bafc018c084c6fec3e3e4f1216796790ac0e946d1f3",
+          "os": "linux",
+          "versionHash": "12e672b313d44ffbf5cb3b6525a5a09a19e7089f281ce5372303e90792ee13df"
+        },
+        "labeled_boundary": "58db18692e4492226e6677c738bf9038666c0bc8963e968f6b2f7b179b0bc76e",
+        "labeled_effects": [
+          "allocate_descriptor",
+          "modify_user_buffer",
+          "create_pipe"
+        ],
+        "labeled_entry_digest": "067454fbc16142a68587356e856805da7ee686def276ef493789d307a398ac94",
+        "labeled_outcome": {
+          "canFail": true,
+          "kind": "value_range",
+          "maxSuccess": "0",
+          "meaning": "status",
+          "minSuccess": "0"
+        },
+        "labeled_public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "labeled_signature": "(fildes: MutPtr<I32>, flags: I32) -> AbiResult",
+        "number": 293,
+        "selected_provider": null,
+        "selected_public": null
+      },
+      "poll": {
+        "labeled_binding": {
+          "arch": "x86_64",
+          "implHash": "766da7c90fda0713c2f8f1e30069f32ade063ca689368d65664c44e074f16467",
+          "interfaceHash": "82005670e8c6b116466fd504be11cbc9e27b7711d365d11b9a94007b30c09a9d",
+          "os": "linux",
+          "versionHash": "12e672b313d44ffbf5cb3b6525a5a09a19e7089f281ce5372303e90792ee13df"
+        },
+        "labeled_boundary": "519e147e9e382bf1b2ba9fe836c7557bf6cb0020828d474fa1552d2d310e6156",
+        "labeled_effects": [
+          "modify_user_buffer",
+          "suspend_calling_thread"
+        ],
+        "labeled_entry_digest": "1baa112bb0085b1d8d0bfc2ed64b6c0f7fba3397bdb156661f429d0422d88457",
+        "labeled_outcome": {
+          "canFail": true,
+          "kind": "value_range",
+          "maxSuccess": "2147483647",
+          "meaning": "event_count",
+          "minSuccess": "0"
+        },
+        "labeled_public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "labeled_signature": "(ufds: MutPtr<pollfd>, nfds: U32, timeout_msecs: I32) -> AbiResult",
+        "number": 7,
+        "selected_provider": null,
+        "selected_public": null
+      },
+      "socket": {
+        "labeled_binding": {
+          "arch": "x86_64",
+          "implHash": "da76ccebec313bd8cd59bfaf97ff588c7001696d2b1d736549c97835ba8d072c",
+          "interfaceHash": "3ff1f7954bf680102169e3061ed5672d97dfbc33ba2aee3e75e635829ce463bf",
+          "os": "linux",
+          "versionHash": "12e672b313d44ffbf5cb3b6525a5a09a19e7089f281ce5372303e90792ee13df"
+        },
+        "labeled_boundary": "79755d7456598636ed9c6f7b13e78261f7f8aecb701be8b85c3dc08847af8a45",
+        "labeled_effects": [
+          "allocate_descriptor",
+          "control_socket"
+        ],
+        "labeled_entry_digest": "37b6ddbdb5bbcc50aa2c6190bfd6c22ee3ecf1c02dc7f82eddd1949780091e5b",
+        "labeled_outcome": {
+          "canFail": true,
+          "kind": "value_range",
+          "maxSuccess": "2147483647",
+          "meaning": "file_descriptor",
+          "minSuccess": "0"
+        },
+        "labeled_public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "labeled_signature": "(family: I32, type: I32, protocol: I32) -> AbiResult",
+        "number": 41,
+        "selected_provider": null,
+        "selected_public": null
+      },
+      "wait4": {
+        "labeled_binding": {
+          "arch": "x86_64",
+          "implHash": "52acebefaef2b32b3b863059291a98c104348ece224eb95fb56e6d6d5044bfc2",
+          "interfaceHash": "d0c7971d591b3e88909647b3a47a5c823947721ac1fbe8a852061351841ea44e",
+          "os": "linux",
+          "versionHash": "12e672b313d44ffbf5cb3b6525a5a09a19e7089f281ce5372303e90792ee13df"
+        },
+        "labeled_boundary": "8441d68232f83d6437836ee8f022acaa01bda0e5be398f169451c1638f93dc7f",
+        "labeled_effects": [
+          "wait_for_child",
+          "modify_user_buffer"
+        ],
+        "labeled_entry_digest": "97ede64792b733ecb89d6c3b72904d336792eec66669c13524a6b59c9fc89960",
+        "labeled_outcome": {
+          "canFail": true,
+          "kind": "value_range",
+          "maxSuccess": "2147483647",
+          "meaning": "process_id",
+          "minSuccess": "0"
+        },
+        "labeled_public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "labeled_signature": "(upid: I32, stat_addr: Nullable<MutPtr<I32>>, options: I32, ru: Nullable<MutPtr<rusage>>) -> AbiResult",
+        "number": 61,
+        "selected_provider": null,
+        "selected_public": null
+      }
+    },
+    "separate_scalar_version": "dcecb5001e22b5c8fb927ef3f2d7534e9821c000b38639c1a5ad29eb9a0ad008"
+  },
+  "private_proof": {
+    "depth": {
+      "boogie_sha256": "0e1e62164dcdeeb27b7d6d16daa7c8ca6430a0f8402766ecf37110bc911141a2",
+      "identity": {
+        "implementation_hash": "5871e045ded445255c13f02317edb08cad6332e4582cd070deababa6f52f7ed6",
+        "provided_contract_hash": "73761fdc2abc1f82727bd0f30a2822e7fb853ac8be6f65630fdc7ddb9e2360b4",
+        "required_or_public_contract_hash": "73761fdc2abc1f82727bd0f30a2822e7fb853ac8be6f65630fdc7ddb9e2360b4"
+      },
+      "post": "(result == 1 and (raw != 0 or address_size != 16 or client < 0)) or (result == 2 and raw == 0 and address_size == 16 and client >= 0 and server < 0) or (result == 3 and raw == 0 and address_size == 16 and client >= 0 and server >= 0)",
+      "rejected": [
+        {
+          "boogie_sha256": "f0c58a14aa91a6e48876db4b94b70fa3034677344a89f8a131f906f8f2226c03",
+          "errors": 1,
+          "new": "client <=",
+          "old": "client <"
+        },
+        {
+          "boogie_sha256": "38fa7d9ac79b2be4d6bd9e5c0a0b372fdf87ee4e5eb81aca85ab5f228190678f",
+          "errors": 1,
+          "new": "client <",
+          "old": "server <"
+        }
+      ],
+      "signature": "(raw: I64, address_size: I32, client: I32, server: I32) -> I32",
+      "source": "{ if raw != 0 || address_size != 16i32 { return 1i32; } if client < 0i32 { return 1i32; } if server < 0i32 { return 2i32; } return 3i32; }",
+      "summary": {
+        "errors": 0,
+        "expected_input_domain_probe_errors": 0,
+        "verified": 2
+      }
+    },
+    "extent": {
+      "boogie_sha256": "639270602b6258966c60444d213f4e4bed26565cada449a9bb8a19d223cb421e",
+      "identity": {
+        "implementation_hash": "6d62c9e24fbd1dbfe99475276324464b264a0e5fc6b16cb4e96ad4bc5dbfb527",
+        "provided_contract_hash": "cf932330a7e30c878cae1a35d7cd0975d02f7c8e44aefae8214def893c3c5d49",
+        "required_or_public_contract_hash": "cf932330a7e30c878cae1a35d7cd0975d02f7c8e44aefae8214def893c3c5d49"
+      },
+      "post": "(result == 16 and raw == 0 and address_size == 16) or (result == 0 and (raw != 0 or address_size != 16))",
+      "rejected": [
+        {
+          "boogie_sha256": "ac65f32b4c1a48dd538800fc6c119d82a95c80da7b18b753e8c33f47acde13aa",
+          "errors": 1,
+          "new": "< 0",
+          "old": "!= 0"
+        },
+        {
+          "boogie_sha256": "ade53a274ba0f9c087cee2bce55a64552f52652be1ed8f316b3c29806ca2b1e5",
+          "errors": 1,
+          "new": "> 16i32",
+          "old": "!= 16i32"
+        },
+        {
+          "boogie_sha256": "406da43b103d1804d069208fa1e4156374eb21c55a81af067adcf7e430f700b3",
+          "errors": 1,
+          "new": "&&",
+          "old": "||"
+        },
+        {
+          "boogie_sha256": "b80ef69e69a35c7f546c21999e8de6ea76cea60e3a44323817fee094a01d69c7",
+          "errors": 1,
+          "new": "return 17i32",
+          "old": "return 16i32"
+        }
+      ],
+      "signature": "(raw: I64, address_size: I32) -> I32",
+      "source": "{ if raw != 0 || address_size != 16i32 { return 0i32; } return 16i32; }",
+      "summary": {
+        "errors": 0,
+        "expected_input_domain_probe_errors": 0,
+        "verified": 2
+      }
+    },
+    "status": {
+      "boogie_sha256": "2d5c424c8aa1be8d7c2e9c87f74e97975d982b69c91be8f7c29355a7c454ec2b",
+      "identity": {
+        "implementation_hash": "1d7af7d1c49d0d94466f247640e07ce77bff73f0220dfb54f7d23f1b4e367ec4",
+        "provided_contract_hash": "08d4800dfa9b2b439dcd0f9cf64b44d04d0656886a07be877d11ddc26c04db25",
+        "required_or_public_contract_hash": "08d4800dfa9b2b439dcd0f9cf64b44d04d0656886a07be877d11ddc26c04db25"
+      },
+      "post": "(result == 0 or result == 1) and ((result == 0) == (raw == 0 and address_size == 16 and exchanged and server_close >= 0 and client_close >= 0 and listener_close >= 0))",
+      "rejected": [
+        {
+          "boogie_sha256": "82e4f0e45e85721ff7b20c6497c2c53abfced17b661489d556bf6f43a40915d4",
+          "errors": 1,
+          "new": "client_close <",
+          "old": "listener_close <"
+        },
+        {
+          "boogie_sha256": "b815d69bd8a54b549ae11bbc2bc5c796bd0687d352fdd46f769abd3fc556e782",
+          "errors": 1,
+          "new": "server_close <=",
+          "old": "server_close <"
+        }
+      ],
+      "signature": "(raw: I64, address_size: I32, exchanged: Bool, server_close: I64, client_close: I64, listener_close: I64) -> I32",
+      "source": "{ if raw != 0 || address_size != 16i32 { return 1i32; } if exchanged == false { return 1i32; } if server_close < 0 { return 1i32; } if client_close < 0 { return 1i32; } if listener_close < 0 { return 1i32; } return 0i32; }",
+      "summary": {
+        "errors": 0,
+        "expected_input_domain_probe_errors": 0,
+        "verified": 2
+      }
+    }
+  }
+}

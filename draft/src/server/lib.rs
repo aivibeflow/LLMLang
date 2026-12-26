@@ -244,6 +244,7 @@ mod unified_computation;
 mod word_verification;
 mod unified_float;
 mod unified_simd;
+mod application_frames;
 mod bounded_transfer;
 mod dependent_buffer_source;
 mod dependent_syscall;
@@ -1004,6 +1005,7 @@ impl Server {
                 },
             )
         }).map_err(|error| {
+            let error = application_frames::with_layout(self, current, error);
             let error = bounded_transfer::with_providers(self, current, error);
             let error = dependent_buffer_source::with_provider_selection(self, current, error);
             let error = native_resource::stdio_shape::with_acquisition_selection(self, current, error);

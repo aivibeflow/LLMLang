@@ -116,7 +116,23 @@ def current(binary, work, store):
             require(result["version_hash"] == pin, name)
             tables[name] = examples.package_tables(c, name)
         refusal = examples.blocked(c, tables, only="0008")
-        require(refusal[EXAMPLE] == json.loads(MATRIX.read_text())[EXAMPLE], "changed entry evidence")
+        # The archived report predates the structural diagnostic. Preserve
+        # its raw provider identities, and check the entire current refusal
+        # against the paired File/SQLite receipt, including missing roles.
+        historical = json.loads(MATRIX.read_text())[EXAMPLE]
+        entry = refusal[EXAMPLE]
+        require(entry["imports"] == historical["imports"] and
+                entry["implementation"] == historical["implementation"], "changed archived inputs")
+        require(entry["edges"].keys() == historical["edges"].keys(), "changed archived roles")
+        for role, edge in historical["edges"].items():
+            actual = entry["edges"][role]
+            require(actual["archive_impl"] == edge["archive_impl"], role)
+            if "selected" in edge:
+                require(actual == edge, role)
+            else:
+                require("missing_role" in actual, role)
+        receipt = DRAFT / "reports/implementation-074-application-frames.json"
+        require(entry == json.loads(receipt.read_text())["matrix"][EXAMPLE], "changed current entry evidence")
 
 
 def build_archive(binary, work, store):

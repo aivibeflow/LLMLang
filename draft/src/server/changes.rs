@@ -1706,6 +1706,12 @@ pub(super) fn put_unified_function(
             .map_err(crate::validation)?;
         return stage_unified_function(package, parsed, body, provided, (arch, os), Some(named));
     }
+    if (arch, os) == native::LINUX_X86_64
+        && (names.contains("pipe2") || names.contains("execve") || names.contains("getsockname"))
+        && llmlang_spg::function_signature_text(&parsed.typed).is_ok_and(|s| s == "() -> ExitStatus")
+    {
+        super::application_frames::preflight(package, source)?;
+    }
     if (arch, os) == native::LINUX_X86_64 && names.contains("echo")
         && llmlang_spg::function_signature_text(&parsed.typed).is_ok_and(|s| s == "() -> ExitStatus")
     {
