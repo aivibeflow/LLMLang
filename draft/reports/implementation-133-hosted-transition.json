@@ -1,0 +1,250 @@
+{
+  "current": {
+    "entry": "5b28f9f8e5022496c15abb12d65201bb231d16a8b960ccac30ccbc6be4d87968",
+    "files": 149,
+    "handoff": "bd507b7bf24279ac14773f2c8dbcd90382e70942ee0457462ed75e162292e3a7",
+    "linker": "00b4304df36e877b3f4e4fccd096207b7ac030986360a7264ab79a5503a00c8c",
+    "links": [
+      {
+        "binary": "7f4f1b7461f86b6705142cdc941139b40ddb3924e3b57569dc074b8b9db7f212",
+        "flags": [
+          "--error-format=short",
+          "--edition=2021",
+          "--target",
+          "x86_64-unknown-linux-gnu",
+          "-C",
+          "overflow-checks=yes",
+          "-C",
+          "opt-level=0",
+          "--emit=dep-info=inputs.d,link=stage1",
+          "seed.rs"
+        ],
+        "inputs": {
+          "seed.rs": "e4908a1199d07f9d751787d62a0ef50412e5ac5f5924d4e0ee16998425caee05"
+        }
+      },
+      {
+        "binary": "4f3f1f7f53d1588ec2183e0ce07f76003c74a0ddbb890321568e84a029d118e2",
+        "flags": [
+          "--error-format=short",
+          "--edition=2021",
+          "--target",
+          "x86_64-unknown-linux-gnu",
+          "-C",
+          "overflow-checks=yes",
+          "-C",
+          "opt-level=0",
+          "--emit=dep-info=inputs.d,link=stage2",
+          "runtime.rs"
+        ],
+        "inputs": {
+          "owned.rs": "816db413e0022584de43baeded4131afe09ce4d17a7ce8a0171e32c806eaa5ab",
+          "runtime.rs": "a8597ca9a58aa85e7d48c92e0c999b241b7c9c2228452542086b765802afdcbd"
+        }
+      },
+      {
+        "binary": "4f3f1f7f53d1588ec2183e0ce07f76003c74a0ddbb890321568e84a029d118e2",
+        "flags": [
+          "--error-format=short",
+          "--edition=2021",
+          "--target",
+          "x86_64-unknown-linux-gnu",
+          "-C",
+          "overflow-checks=yes",
+          "-C",
+          "opt-level=0",
+          "--emit=dep-info=inputs.d,link=stage3",
+          "runtime.rs"
+        ],
+        "inputs": {
+          "owned.rs": "816db413e0022584de43baeded4131afe09ce4d17a7ce8a0171e32c806eaa5ab",
+          "runtime.rs": "a8597ca9a58aa85e7d48c92e0c999b241b7c9c2228452542086b765802afdcbd"
+        }
+      }
+    ],
+    "members": 35,
+    "owned_bytes": 631525,
+    "owned_sha256": "816db413e0022584de43baeded4131afe09ce4d17a7ce8a0171e32c806eaa5ab",
+    "package": {
+      "imports": {
+        "stdlib:native_package": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918"
+      },
+      "package_name": "bootstrap_rust_compiller",
+      "path": "bootstrap_rust_compiller",
+      "version_hash": "6efa9576f5f6ed87c30d1c502cf2dcfdd7236d65b305af57d66b31629b890704"
+    },
+    "providers": [
+      {
+        "imports": {},
+        "package_name": "builtin",
+        "path": "builtin",
+        "version_hash": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc"
+      },
+      {
+        "imports": {
+          "builtin:native_package": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc"
+        },
+        "package_name": "syscalls",
+        "path": "syscalls",
+        "version_hash": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+      },
+      {
+        "imports": {
+          "builtin:native_package": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+          "syscalls:native_package": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+        },
+        "package_name": "stdlib",
+        "path": "stdlib",
+        "version_hash": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918"
+      }
+    ],
+    "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)\nbinary: rustc\ncommit-hash: 4eb161250e340c8f48f66e2b929ef4a5bed7c181\ncommit-date: 2025-03-15\nhost: x86_64-unknown-linux-gnu\nrelease: 1.85.1\nLLVM version: 19.1.7\n",
+    "selection": "d078cff057066e3aaf4ca4c9e041987c70dac35319cb155052d5339247ce28e9",
+    "stage0": "d2fb554e448822ccdf4de40c40689478ee2045bd560fca11923dfd7075324507"
+  },
+  "files": {
+    "stdlib/verification_obligations.dump": [
+      {
+        "bytes": 21917,
+        "sha256": "eaa3c8ba60b01d20a4545472a4f34105791666eca985e753fc0db1a1de8377fd"
+      },
+      {
+        "bytes": 22949,
+        "sha256": "9bcbb855f3114421929b084ef2e895a521fb8f4e80f2fa6404b900267e61ab07"
+      }
+    ],
+    "stdlib/verification_obligations.index.pb": [
+      {
+        "bytes": 2746,
+        "sha256": "f2699a6d7f91a02d396cdef16b5a4f4af0e12661feaa03d484d7dccf3cee7363"
+      },
+      {
+        "bytes": 2906,
+        "sha256": "f5b4ff48340d02bc38003c9b19e5cca6772565fa2fe1fb3de70712940e149e7e"
+      }
+    ],
+    "stdlib/verification_runs.dump": [
+      {
+        "bytes": 97737,
+        "sha256": "24a9934b41bf04156bcd88e671a19fdb4dc9470f53af1e92ffcee46bc3461303"
+      },
+      {
+        "bytes": 99512,
+        "sha256": "8315037d3193e67ae653e4602923b9cc741e2b5b22a5dd559570d7bf1fdad409"
+      }
+    ],
+    "stdlib/verification_runs.index.pb": [
+      {
+        "bytes": 13421,
+        "sha256": "26e75decae9b80794cb67a2667308398fe7b6f6c336f3cf1732fa5e9d2398991"
+      },
+      {
+        "bytes": 13581,
+        "sha256": "96584365f7a06c2e1fcb93aecef470aadcda79ae05d9e491c045365734497970"
+      }
+    ]
+  },
+  "previous": {
+    "entry": "c2014839ed5941a398177f6733438eac756613ac254eed72af7b154a98e51c75",
+    "files": 149,
+    "handoff": "90db3fba6fa094d24928083365d8277ae60beddb32999893b061befcbf7845fa",
+    "linker": "00b4304df36e877b3f4e4fccd096207b7ac030986360a7264ab79a5503a00c8c",
+    "links": [
+      {
+        "binary": "23a31344207afead15936c8e46edf0bf4a2660aef91e559b03f6a5084f0617bb",
+        "flags": [
+          "--error-format=short",
+          "--edition=2021",
+          "--target",
+          "x86_64-unknown-linux-gnu",
+          "-C",
+          "overflow-checks=yes",
+          "-C",
+          "opt-level=0",
+          "--emit=dep-info=inputs.d,link=stage1",
+          "seed.rs"
+        ],
+        "inputs": {
+          "seed.rs": "2bd14b3a6193661b9c3f6046d38cd520546d2603d874cc6c0fc5c82dba21a512"
+        }
+      },
+      {
+        "binary": "db4a7db788ebc50ab68928db996b71ff46ac227970c1b1302454d81aaf1ee878",
+        "flags": [
+          "--error-format=short",
+          "--edition=2021",
+          "--target",
+          "x86_64-unknown-linux-gnu",
+          "-C",
+          "overflow-checks=yes",
+          "-C",
+          "opt-level=0",
+          "--emit=dep-info=inputs.d,link=stage2",
+          "runtime.rs"
+        ],
+        "inputs": {
+          "owned.rs": "816db413e0022584de43baeded4131afe09ce4d17a7ce8a0171e32c806eaa5ab",
+          "runtime.rs": "be0513b6fb1d903d332fa84e6b65ae02241c02df48cb70321729d5c0fd7819cb"
+        }
+      },
+      {
+        "binary": "db4a7db788ebc50ab68928db996b71ff46ac227970c1b1302454d81aaf1ee878",
+        "flags": [
+          "--error-format=short",
+          "--edition=2021",
+          "--target",
+          "x86_64-unknown-linux-gnu",
+          "-C",
+          "overflow-checks=yes",
+          "-C",
+          "opt-level=0",
+          "--emit=dep-info=inputs.d,link=stage3",
+          "runtime.rs"
+        ],
+        "inputs": {
+          "owned.rs": "816db413e0022584de43baeded4131afe09ce4d17a7ce8a0171e32c806eaa5ab",
+          "runtime.rs": "be0513b6fb1d903d332fa84e6b65ae02241c02df48cb70321729d5c0fd7819cb"
+        }
+      }
+    ],
+    "members": 35,
+    "owned_bytes": 631525,
+    "owned_sha256": "816db413e0022584de43baeded4131afe09ce4d17a7ce8a0171e32c806eaa5ab",
+    "package": {
+      "imports": {
+        "stdlib:native_package": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918"
+      },
+      "package_name": "bootstrap_rust_compiller",
+      "path": "bootstrap_rust_compiller",
+      "version_hash": "6efa9576f5f6ed87c30d1c502cf2dcfdd7236d65b305af57d66b31629b890704"
+    },
+    "providers": [
+      {
+        "imports": {},
+        "package_name": "builtin",
+        "path": "builtin",
+        "version_hash": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc"
+      },
+      {
+        "imports": {
+          "builtin:native_package": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc"
+        },
+        "package_name": "syscalls",
+        "path": "syscalls",
+        "version_hash": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+      },
+      {
+        "imports": {
+          "builtin:native_package": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+          "syscalls:native_package": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+        },
+        "package_name": "stdlib",
+        "path": "stdlib",
+        "version_hash": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918"
+      }
+    ],
+    "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)\nbinary: rustc\ncommit-hash: 4eb161250e340c8f48f66e2b929ef4a5bed7c181\ncommit-date: 2025-03-15\nhost: x86_64-unknown-linux-gnu\nrelease: 1.85.1\nLLVM version: 19.1.7\n",
+    "selection": "d078cff057066e3aaf4ca4c9e041987c70dac35319cb155052d5339247ce28e9",
+    "stage0": "cdb34798a68283a2771a74499bad3d23e450c2244e7a09a322fd9100e979ad4e"
+  }
+}

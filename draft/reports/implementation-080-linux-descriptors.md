@@ -54,8 +54,9 @@ packages with fresh queries.
 
 ## Replay
 
-From the repository root with the wave 6 Linux verifier environment and
-Rust 1.85.1, choose a fresh path for `work`.
+For the original wave 6 replay, use the repository at
+`8bec668b1c4ed77294a7e14ff8de000ccdc958e4`, its Linux verifier
+environment and Rust 1.85.1. Choose a fresh path for `work`.
 
 ```sh
 CARGO_PROFILE_DEV_DEBUG=0 cargo build --locked --manifest-path draft/build/server/Cargo.toml \
@@ -87,9 +88,10 @@ executable path and mapped files. The run identity also covers the server
 executable and scalar tools. Matching version strings alone cannot reproduce
 these identities. See the [origin records](implementation-080-linux-descriptors-origin-8bec668b.md).
 
-To obtain a separate receipt under the current Linux verifier environment,
-use a new work directory and the same server and Python module paths as
-above.
+For the current OSABI candidate, build the server from the current checkout
+with the Cargo command above. Use a fresh work directory, set `server` to
+the resulting binary and retain both archive commits (8bec668b and
+bf1efebb) in local Git history. Missing historical bytes fail the audit.
 
 ```sh
 PYTHONPATH=draft/build/server/tests:tools/bootstrap python3 -Bu \
@@ -97,11 +99,16 @@ PYTHONPATH=draft/build/server/tests:tools/bootstrap python3 -Bu \
 ```
 
 The [fresh runner](../../tools/bootstrap/qualify_linux_descriptors.py)
-checks the original receipt and every archived libc run ID first. It
-measures the server and scalar tools and inspects a live Z3 process.
+reads the original receipt and libc runs from the immutable archive
+commit. It checks all 52 run IDs against the original toolchain. It then
+checks the separate [U133 evidence](implementation-133-runtime-requalification.md)
+against its own receipt, 52 run IDs, toolchain, ordered runtime sources
+and changed obligations. Provider versions, statuses and source digests
+must agree across these publications. Neither origin grants approval for
+the other. The runner measures the server and scalar tools and inspects a live Z3 process.
 It authors the descriptor graph from the framing providers separately in
 File and SQLite. Neither author imports the archived libc attempts. Each
-new run must bind the measured toolchain, its own timestamp, the original
+new run must bind the measured toolchain, its own timestamp, the current
 obligation and the independently produced outcome. The same toolchain must
 produce the same receipt. A different toolchain gets its own run digest and
 complete diagnostic rows, with every other receipt field unchanged.
