@@ -142,7 +142,7 @@ fn sequence_context(check: &Value, query_digest: &str) -> Value {
         "rule_hash": check["rule_hash"], "certificate_query_digest": query_digest})
 }
 
-fn state_context(check: &Value) -> Value {
+pub(super) fn state_context(check: &Value) -> Value {
     let mut context = json!({
         "contract_hash": check["contract_hash"], "rule_hash": check["rule_hash"],
         "check_boundary": check["check_boundary"], "check_kind": check["kind"],

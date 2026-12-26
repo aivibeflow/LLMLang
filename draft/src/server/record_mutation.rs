@@ -1,5 +1,7 @@
 //! Resolve every place against the selected package. The solver uses distinct
 //! symbols per parameter even when several arguments share a declaration.
+mod evidence;
+pub(super) use evidence::check as check_evidence;
 use super::{
     changes, native,
     structural_result::{record_layout, CheckedRow},

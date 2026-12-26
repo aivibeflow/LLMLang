@@ -1091,26 +1091,19 @@ impl Gate<'_> {
                             let selected = super::publication::select_package_binding(
                                 provider, &call, &call.qualified_interface, target,
                             )?;
-                            let edge = obligations::ResolvedCall {
-                                callee_impl_hash: selected.implementation_hash.into(),
-                                required_contract_hash: call.required_contract_hash.clone(),
-                                binding: Some(selected.resolved_dependent_binding(target, &inputs)?),
-                            };
-                            let contract = &call.required_contract_hash;
-                            let (id, expected) = if super::sum_call::covers(row) {
-                                obligations::sum_instance(&owner.manifest, row, caller, contract, contract, &edge)?
-                            } else {
-                                obligations::compatibility_row(&owner.manifest, caller, contract, contract, &edge)?
-                            };
-                            if selected.implementation_hash != implementation
-                                || owner.tables["verification_obligations"].get(&id) != Some(&expected)
-                            {
-                                return Err(validation("record call obligation differs from exact provider selection"));
+                            if selected.implementation_hash != implementation {
+                                return Err(validation("record call selected a different implementation"));
                             }
+                            let (id, expected) = selected::record_obligation(
+                                owner, caller, row, &call, &selected, target, &inputs,
+                            )?;
                             // This gate checks exact interface compatibility. The ordinary
                             // state solver checks the actual writes in the caller's places.
-                            let linked = self.server.combined_package(owner)?;
-                            let plan = super::record_call::checked(&linked, row)?;
+                            let plan = if super::record_call::covers(row) {
+                                selected::record_plan(self.server, owner, provider, row, implementation)?
+                            } else {
+                                super::record_call::checked(&self.server.combined_package(owner)?, row)?
+                            };
                             check["obligation"] = json!("dependency_compatibility");
                             check["refinement_proof"] = json!("identical_empty_contract");
                             check["verification_context_hash"] = if plan.generic_sum {

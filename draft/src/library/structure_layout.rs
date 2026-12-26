@@ -195,7 +195,10 @@ impl ExactLayout {
                     // Apple arm64 fundamental data types, limited to the
                     // edition's fixed C scalar fields. Memory alignment is
                     // independent of ADR-073 formula 2 argument slots.
-                    let geometry = if profile.abi == MACOS_AARCH64_C_ABI {
+                    let geometry = if matches!(kind.as_str(), "IWord" | "UWord") {
+                        let word = profile.word_layout()?;
+                        Some((word.size_bytes().into(), word.alignment_bytes.into()))
+                    } else if profile.abi == MACOS_AARCH64_C_ABI {
                         match kind.as_str() {
                             "Bool" | "I8" | "U8" => Some((1, 1)),
                             "I16" | "U16" => Some((2, 2)),

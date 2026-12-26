@@ -54,7 +54,14 @@ fn exact_type(package: &Package, pin: &str) -> Result<String> {
     let layouts = changes::exact_layouts(package, &[])?;
     let mut matches = layouts
         .values()
-        .filter(|layout| layout.declaration_hash() == pin);
+        .filter(|layout| {
+            // Mutation lowering is Linux-only. Other ABI roots of the
+            // same nominal declaration cannot witness this loan.
+            let profile = layout.target_abi_profile();
+            layout.declaration_hash() == pin
+                && profile.abi == llmlang_spg::LINUX_X86_64_C_ABI
+                && profile.version == 1
+        });
     let layout = matches
         .next()
         .filter(|_| matches.next().is_none())

@@ -632,6 +632,9 @@ pub(super) fn handle(
     );
     if has_state {
         let state = check_state()?;
+        super::record_mutation::check_evidence(
+            list(&request["state_mutation_jobs"])?, required_list(&state, "state_mutation_checks")?,
+        )?;
         let sections = [
             (
                 "state_construction_checks",
