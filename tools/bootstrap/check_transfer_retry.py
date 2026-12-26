@@ -14,6 +14,7 @@ from pathlib import Path
 
 import current_linux_examples as group
 from file_read_site import observe_file
+from check_lexical_read import scoped_read
 from check_linux_loans import check_digest
 from check_linux_stdlib_closure import refuse_read_exact
 from check_memory_read_exact import ERROR, OUTCOME
@@ -227,7 +228,22 @@ def reject_transfers(client, ws, std):
                 assert ("outcome branches" if name == "read" else "transfer") in error["message"], error
 
 
-def reject_stale(client, pub, inputs, raw):
+def reject_stale(client, pub, inputs, raw, result):
+    local = result["lexical"]["check"]["source"]["bindings"]
+    for role, other in (("open", "cleanup"), ("reader", "open"), ("cleanup", "reader")):
+        current = local[role]
+        assert current["implementation"] == result["caller"][role]
+        if role != "cleanup":
+            row = result["stdlib"]["read" if role == "reader" else "open"]
+            assert (row["interface"], row["signature"], row["public"]) == (
+                current["interface"], current["signature"], current["contract"])
+        stale = deepcopy(inputs)
+        entry, = [b for b in stale["bindings"] if b["package_name"] == "stdlib"
+                  and b["interface_hash"] == current["interface"]]
+        assert entry["impl_hash"] == current["implementation"]
+        entry["impl_hash"] = local[other]["implementation"]
+        group.search.active.catalog.refuse(client, pub, expected_build_inputs=stale)
+
     for name, other in (("read", "write"), ("write", "read")):
         stale = deepcopy(inputs)
         edge, = [b for b in stale["bindings"] if b["package_name"] == "syscalls"
@@ -351,6 +367,7 @@ def replay(server, root, graph, store):
         def inspect(fn, evidence):
             result.update(progress(client, ws, fn, evidence))
         refuse_read_exact(client, ws, inspect_progress=inspect)
+        result["lexical"] = scoped_read(client, ws, result)
         reject_transfers(client, ws, std)
         result["writer_controls"] = reject_writers(client, ws, std)
         assert client.call("inspect_workspace", dict(workspace_id=ws["workspace_id"]))["revision"] == ws["revision"]
@@ -366,7 +383,7 @@ def replay(server, root, graph, store):
                 assert built["exports"]["stdlib.io." + name] == "llmlang_source_" + row["selected"]
             inputs = built["build_inputs"]
             if level == 0:
-                reject_stale(client, graph["stdlib"], inputs, raw)
+                reject_stale(client, graph["stdlib"], inputs, raw, result)
             for edge in inputs["resolved_dependencies"]:
                 dep = graph[edge["library"]]
                 assert edge["version_hash"] == dep["version_hash"] and edge["imports"] == dep["imports"]
@@ -392,6 +409,7 @@ def replay(server, root, graph, store):
             assert evidence["returning_frame"] == result["frame"]
             assert evidence["caller_composition"] == result["caller"]
         refuse_read_exact(client, reopened, expected_site=result["site"]["query_hash"], inspect_progress=compare)
+        assert scoped_read(client, reopened, result) == result["lexical"]
         assert providers(verify(client, reopened)["report"]["report"], std, raw, result) == result["providers"]
     return result
 

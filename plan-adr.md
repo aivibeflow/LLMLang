@@ -12721,9 +12721,12 @@ loans, write, openat and descriptor authority remain separate.
 
 The [caller composition replay](draft/reports/implementation-074-read-caller.md)
 checks selected open/read/close and cleanup, typed WriteBuffer geometry
-and conditional affine reborrows. The scoped caller contract proposed
-there remains pending. No actual entry witness attaches the open result
-and isolated allocation to this generic candidate.
+and conditional affine reborrows. The [closed caller pilot](draft/reports/implementation-074-lexical-read.md)
+now checks the successful open branch, typed initialized local destination
+and inline loop on an ordinary failed edit. The pilot needs no new syntax
+or policy. Its lexical ownership cannot establish descriptor table and
+mode stability through cleanup. The pilot and generic candidate remain
+refused without the required entry evidence.
 
 Reproduce in a fresh directory with Linux procfs, ptrace access to the
 test child, strace, Z3 and the normal proof tools. The filtered Rust run

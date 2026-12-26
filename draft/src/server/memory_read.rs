@@ -12,6 +12,7 @@ use serde_json::{json, Value};
 use ast::PLAIN;
 pub(crate) mod file_progress;
 pub(crate) mod file_frame;
+pub(super) mod lexical;
 pub(super) mod native_stream;
 pub(super) fn kind(row: &Value) -> Option<bool> {
     match row["canonical_body"]["body"]["kind"].as_str()? {

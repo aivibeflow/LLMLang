@@ -179,6 +179,10 @@ pub(crate) fn with_selection(
                 )
                 .unwrap_or_else(|e| json!({"status":"REJECTED","message":e.message}));
                 report["returning_frame"] = frame;
+                if report.get("lexical_source").is_some() {
+                    report["lexical_check"] = super::lexical::attach(server, &owner.package(), report)
+                        .unwrap_or_else(|e| json!({"status":"REJECTED","message":e.message}));
+                }
             }
             Err(e) => report["returning_frame"] = json!({"status":"REJECTED","message":e.message}),
         }
