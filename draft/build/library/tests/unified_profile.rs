@@ -1349,32 +1349,29 @@ fn unified_static_variable_rows_round_trip_through_the_unified_read_path() {
         language_component_registry_digest: language_component_registry_digest(),
         dependencies: Default::default(),
     };
-    // The owning package name is an explicit admission input (U-SV-5); the
-    // test supplies one so the rows carry real U-SV-2 identities.
+    let mut package = Package::empty(manifest).as_unified_profile().unwrap();
+    let (structure, type_hash, _) =
+        stage_record(&mut package, "example.Pair", ["first", "second"]);
+    let [counter, total, twin] = record_constructors(
+        &mut package, &structure, &type_hash,
+        ["first: 0u16, second: 0u16", "first: 0u16, second: 7u16", "first: 1u16, second: 1u16"],
+    );
+    // The owning package name is an explicit admission input (U-SV-5).
     let static_hash = |name: &str, initializer: &str| {
-        static_revision_key("example.pkg",
-            name,
-            &"cd".repeat(32),
-            initializer,
-        )
-        .unwrap()
+        static_revision_key("example.pkg", name, &structure, initializer).unwrap()
     };
     let mut statics = llmlang_spg::Rows::new();
-    for (name, initializer) in [
-        ("counter", "Pair { first: 0, second: 0 }"),
-        ("total", "Pair { first: 0, second: 7 }"),
-    ] {
-        let hash = static_hash(name, initializer);
+    for (name, initializer) in [("counter", counter), ("total", total)] {
+        let hash = static_hash(name, &initializer);
         statics.insert(
-            hash.clone(),
+            hash,
             serde_json::json!({
                 "name": name,
-                "struct_impl_hash": "cd".repeat(32),
+                "struct_impl_hash": structure,
                 "canonical_initializer": initializer,
             }),
         );
     }
-    let mut package = Package::empty(manifest).as_unified_profile().unwrap();
     package.tables.insert("static_variables".into(), statics);
 
     let path = root.path().join("unified");
@@ -1489,13 +1486,13 @@ fn unified_static_variable_rows_round_trip_through_the_unified_read_path() {
         let rows = duplicated.tables.get("static_variables").unwrap();
         let (_, row) = rows.iter().next().unwrap();
         let name = row["name"].as_str().unwrap().to_owned();
-        let initializer = "Pair { first: 1, second: 1 }";
+        let initializer = twin.as_str();
         let hash = static_hash(&name, initializer);
         (
             hash.clone(),
             serde_json::json!({
                 "name": name,
-                "struct_impl_hash": "cd".repeat(32),
+                "struct_impl_hash": structure,
                 "canonical_initializer": initializer,
             }),
         )
@@ -1515,8 +1512,7 @@ fn unified_static_variable_rows_round_trip_through_the_unified_read_path() {
 /// closed profile set: the unified imports, interfaces, functions, versions and static
 /// variables plus all historical tables through their unchanged encodings.
 fn complete_unified_package() -> llmlang_spg::Package {
-    // Keep the original literal inputs of the independent U017 wire vectors.
-    address_package(AddressStartup::Inline)
+    address_package(AddressStartup::ExactCalls)
 }
 
 enum AddressStartup {
@@ -1524,95 +1520,16 @@ enum AddressStartup {
     ExactCalls,
 }
 
-/// Stage both Address values under the same pure nullary signature and contract.
-fn address_constructors(
-    package: &mut Package,
-    structure: &str,
-    type_hash: &str,
-    implementations: &mut Vec<String>,
-    contracts: &mut Vec<String>,
-) -> [String; 2] {
-    use llmlang_spg::named_function_text::NamedFunctionText;
-    use llmlang_spg::semantic_identity::SemanticFunction;
-    use serde_json::json;
-
-    let plain = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509";
-    package.tables.get_mut("contracts").unwrap().insert(plain.into(), json!({
-        "contract_hash": plain, "contract_kind": "function",
-        "user_request_texts": [], "review_records": [],
-    }));
-    contracts.push(plain.into());
-    let sig = package.stage_function_signature(&json!({
-        "parameters": [], "result": {"struct_impl_hash": structure},
-    })).unwrap();
-    let signature = llmlang_spg::resolve_function_signature(
-        &package.manifest, &sig,
-        package.tables["function_signatures"][&sig]["function_signature_content"].as_str().unwrap(),
-    ).unwrap();
-    [(0, 0), (10, 1)].map(|(family, port)| {
-        let (text, ast) = NamedFunctionText::from_record_constructor(
-            &format!("{{ return Record_{structure} {{ family: {family}u16, port: {port}u16 }}; }}"),
-            &signature,
-            type_hash.to_owned(),
-        ).unwrap();
-        let mut init = SemanticFunction::new(&sig, json!(ast), plain, "x86_64", "linux").unwrap();
-        init.named_text = Some(text);
-        package.tables.get_mut("functions").unwrap().insert(init.impl_hash.clone(), init.to_row().unwrap());
-        implementations.push(init.impl_hash.clone());
-        format!(r#"call("{}", "{plain}")"#, init.impl_hash)
-    })
-}
-
-fn address_package(startup: AddressStartup) -> Package {
-    use llmlang_spg::constant::{self, Declaration};
-    use llmlang_spg::semantic_identity::SemanticFunction;
-    use llmlang_spg::selected_manifest::SelectedManifest;
+fn stage_record(
+    package: &mut Package, name: &str, [first, second]: [&str; 2],
+) -> (String, String, llmlang_spg::structure_layout::TargetAbiProfile) {
     use llmlang_spg::structure_layout::{exact_declaration_row, ExactLayout, TargetAbiProfile};
-    use llmlang_spg::unified_imports::{ForeignDeclaration, Import, ImportType};
-
-    let manifest = Manifest {
-        language_version: CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
-        language_component_registry_digest: language_component_registry_digest(),
-        dependencies: Default::default(),
-    };
-    let mut package = Package::empty(manifest).as_unified_profile().unwrap();
-
-    // Signatures, functions and a contract for the identity chain.
-    let signature = package
-        .stage_function_signature(&serde_json::json!({"parameters": [], "result": "I64"}))
-        .unwrap();
-    let contract = "aa".repeat(32);
-    let interface = llmlang_spg::semantic_identity::interface_hash("example.I", &contract, &signature).unwrap();
-    let scalar = SemanticFunction::new(
-        &signature,
-        serde_json::json!({"encoding_version":1,"body":{"parameters":[],"result":"i64",
-            "statements":[{"kind":"return","value":{"kind":"i64","value":42}}]}}),
-        &contract, "", "",
-    )
-    .unwrap();
-    let declaration = ForeignDeclaration {
-        library: "exact.shared_library_only".into(),
-        kind: ImportType::SharedLibraryOnly,
-        symbol: "write".into(),
-        calling_convention: "C".into(),
-    };
-    let foreign = SemanticFunction::new(
-        &signature,
-        declaration.canonical_body().unwrap(),
-        &contract, "x86_64", "linux",
-    )
-    .unwrap();
-    let mut functions = llmlang_spg::Rows::new();
-    functions.insert(scalar.impl_hash.clone(), scalar.to_row().unwrap());
-    functions.insert(foreign.impl_hash.clone(), foreign.to_row().unwrap());
-    package.tables.insert("functions".into(), functions);
-
     // The exact structure family carries its own messages under the
     // unified profile (specification section 4.7).
     let structure_declaration: llmlang_spg::structure::Declaration =
         serde_json::from_value(serde_json::json!({
-            "name": "example.Address", "parents": [], "copy_policy": "copyable",
-            "fields": [{"name": "family", "type": "U16"}, {"name": "port", "type": "U16"}],
+            "name": name, "parents": [], "copy_policy": "copyable",
+            "fields": [{"name": first, "type": "U16"}, {"name": second, "type": "U16"}],
         }))
         .unwrap();
     let structure_row =
@@ -1655,6 +1572,91 @@ fn address_package(startup: AddressStartup) -> Package {
             }),
         );
 
+    (structure, type_hash, target_abi_profile)
+}
+
+/// Stage the record values under the same pure nullary signature and contract.
+fn record_constructors<const N: usize>(
+    package: &mut Package,
+    structure: &str,
+    type_hash: &str,
+    fields: [&str; N],
+) -> [String; N] {
+    use llmlang_spg::named_function_text::NamedFunctionText;
+    use llmlang_spg::semantic_identity::SemanticFunction;
+    use serde_json::json;
+
+    let plain = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509";
+    package.tables.get_mut("contracts").unwrap().insert(plain.into(), json!({
+        "contract_hash": plain, "contract_kind": "function",
+        "user_request_texts": [], "review_records": [],
+    }));
+    let sig = package.stage_function_signature(&json!({
+        "parameters": [], "result": {"struct_impl_hash": structure},
+    })).unwrap();
+    let signature = llmlang_spg::resolve_function_signature(
+        &package.manifest, &sig,
+        package.tables["function_signatures"][&sig]["function_signature_content"].as_str().unwrap(),
+    ).unwrap();
+    fields.map(|members| {
+        let (text, ast) = NamedFunctionText::from_record_constructor(
+            &format!("{{ return Record_{structure} {{ {members} }}; }}"),
+            &signature,
+            type_hash.to_owned(),
+        ).unwrap();
+        let mut init = SemanticFunction::new(&sig, json!(ast), plain, "x86_64", "linux").unwrap();
+        init.named_text = Some(text);
+        package.tables.get_mut("functions").unwrap().insert(init.impl_hash.clone(), init.to_row().unwrap());
+        format!(r#"call("{}", "{plain}")"#, init.impl_hash)
+    })
+}
+
+fn address_package(startup: AddressStartup) -> Package {
+    use llmlang_spg::constant::{self, Declaration};
+    use llmlang_spg::semantic_identity::SemanticFunction;
+    use llmlang_spg::selected_manifest::SelectedManifest;
+    use llmlang_spg::unified_imports::{ForeignDeclaration, Import, ImportType};
+
+    let manifest = Manifest {
+        language_version: CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+        language_component_registry_digest: language_component_registry_digest(),
+        dependencies: Default::default(),
+    };
+    let mut package = Package::empty(manifest).as_unified_profile().unwrap();
+
+    // Signatures, functions and a contract for the identity chain.
+    let signature = package
+        .stage_function_signature(&serde_json::json!({"parameters": [], "result": "I64"}))
+        .unwrap();
+    let contract = "aa".repeat(32);
+    let interface = llmlang_spg::semantic_identity::interface_hash("example.I", &contract, &signature).unwrap();
+    let scalar = SemanticFunction::new(
+        &signature,
+        serde_json::json!({"encoding_version":1,"body":{"parameters":[],"result":"i64",
+            "statements":[{"kind":"return","value":{"kind":"i64","value":42}}]}}),
+        &contract, "", "",
+    )
+    .unwrap();
+    let declaration = ForeignDeclaration {
+        library: "exact.shared_library_only".into(),
+        kind: ImportType::SharedLibraryOnly,
+        symbol: "write".into(),
+        calling_convention: "C".into(),
+    };
+    let foreign = SemanticFunction::new(
+        &signature,
+        declaration.canonical_body().unwrap(),
+        &contract, "x86_64", "linux",
+    )
+    .unwrap();
+    let mut functions = llmlang_spg::Rows::new();
+    functions.insert(scalar.impl_hash.clone(), scalar.to_row().unwrap());
+    functions.insert(foreign.impl_hash.clone(), foreign.to_row().unwrap());
+    package.tables.insert("functions".into(), functions);
+
+    let (structure, type_hash, target_abi_profile) =
+        stage_record(&mut package, "example.Address", ["family", "port"]);
+
     // Static variables with candidate U-SV-2 identities over the structure row.
     let static_hash = |name: &str, initializer: &str| {
         llmlang_spg::semantic_identity::static_revision_key("example.pkg",
@@ -1673,9 +1675,20 @@ fn address_package(startup: AddressStartup) -> Package {
             "Address { family: 0, port: 0 }".into(),
             "Address { family: 10, port: 1 }".into(),
         ],
-        AddressStartup::ExactCalls => address_constructors(
-            &mut package, &structure, &type_hash, &mut implementations, &mut contracts,
-        ),
+        AddressStartup::ExactCalls => {
+            let calls = record_constructors(
+                &mut package, &structure, &type_hash,
+                ["family: 0u16, port: 0u16", "family: 10u16, port: 1u16"],
+            );
+            for call in &calls {
+                let (implementation, required) = llmlang_spg::structure_layout::static_call(call).unwrap();
+                implementations.push(implementation.into());
+                if !contracts.iter().any(|pin| pin == required) {
+                    contracts.push(required.into());
+                }
+            }
+            calls
+        }
     };
     for (name, initializer) in ["address", "backup"].into_iter().zip(initializers) {
         let hash = static_hash(name, &initializer);
@@ -1906,7 +1919,7 @@ fn selected_members_survive_cache_reload_and_exclude_provider_only_rows() {
     obligations.values_mut().next().unwrap()["kind"] = serde_json::json!("body_conformance");
     let version = package.tables["versions"].keys().next().unwrap();
     let selected = &package.tables["versions"][version]["selected_manifest"];
-    let implementation = selected["implementations"][0].as_str().unwrap();
+    assert_eq!(selected["implementations"].as_array().unwrap().len(), 3);
     // The structure binding selects this type without a separate type root.
     // Its layout and the scalar's signature are only transitive references.
     let mut expected = Vec::new();
@@ -1916,7 +1929,10 @@ fn selected_members_survive_cache_reload_and_exclude_provider_only_rows() {
     ] {
         expected.extend(package.tables[table].keys().map(|key| (table, key.clone())));
     }
-    expected.push(("functions", implementation.to_owned()));
+    // Both initializers and the scalar are selected. The foreign declaration is not.
+    expected.extend(package.tables["functions"].iter()
+        .filter(|(_, row)| row["canonical_body"].get("body").is_some())
+        .map(|(pin, _)| ("functions", pin.clone())));
     expected.sort();
     let check = |graph: &Graph| {
         let publication = graph.get("versions", &[version]).unwrap();
@@ -1966,7 +1982,7 @@ fn selected_members_survive_cache_reload_and_exclude_provider_only_rows() {
 fn inline_address_initializers_are_refused_before_publication() {
     let root = tempfile::tempdir().unwrap();
     let path = root.path().join("inline");
-    let error = save(&path, &complete_unified_package(), SaveOptions::default()).unwrap_err();
+    let error = save(&path, &address_package(AddressStartup::Inline), SaveOptions::default()).unwrap_err();
     assert!(error.to_string().contains("static initializer requires an exact nullary call"), "{error}");
     assert!(!path.exists());
 }
@@ -2262,7 +2278,7 @@ fn cache_hit_path_validates_profile_membership() {
 
     let (function_key, function_row) = package.tables["functions"]
         .iter()
-        .find(|(_, row)| row["canonical_body"].get("body").is_some())
+        .find(|(_, row)| row["canonical_body"]["body"]["result"] == "i64")
         .map(|(key, row)| (key.clone(), row.clone()))
         .unwrap();
     let function_hash = content_hash(&function_key, &function_row).unwrap();

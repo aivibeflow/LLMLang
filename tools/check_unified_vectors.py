@@ -82,17 +82,41 @@ def scalar(number):
             "statements": [{"kind": "return", "value": {"kind": "i64", "value": number}}]}}
 
 
-def function(signature, ast, arch="", os=""):
+def signature_hash(text):
+    parts = ("llmlang-function-signature/v2", EDITION, "sha256:" + REGISTRY, text)
+    return hashlib.sha256("\0".join(parts).encode("ascii")).hexdigest()
+
+
+def function(signature, ast, arch="", os="", contract=CONTRACT, named=None):
     body = digest("llmlang-semantic-ast/v1", ast)
     identity = {"function_signature_hash": signature, "body_hash": body,
-                "provided_contract_hash": CONTRACT}
+                "provided_contract_hash": contract}
     if arch or os:
         identity.update(arch=arch, os=os)
     impl = digest("llmlang-implementation/v2", identity)
     row = dict(identity, impl_hash=impl, canonical_body=ast, arch=arch, os=os)
-    wire = (field(1, impl) + field(2, signature) + field(3, wire_ast(ast)) +
-            field(4, body) + field(5, CONTRACT) + field(6, arch) + field(7, os))
+    wire = field(1, impl) + field(2, signature)
+    if named is None:
+        wire += field(3, wire_ast(ast))
+    wire += field(4, body) + field(5, contract) + field(6, arch) + field(7, os)
+    if named is not None:
+        # Named functions store the canonical text instead of the AST on the wire.
+        row["named_text"] = named
+        wire += field(8, integer(1, named["version"]) + field(2, named["text"])
+                      + field(7, named["scalar_signature"]) + field(10, named["record_constructor_type_hash"]))
     return dict(record(impl, row, wire), body_hash=body)
+
+
+def constructor(structure, type_hash, contract, family, port):
+    signature = "() -> " + canonical({"struct_impl_hash": structure}).decode()
+    fields = [{"name": name, "ty": "u16", "value": {"kind": "integer", "ty": "u16", "value": str(value)}}
+              for name, value in (("family", family), ("port", port))]
+    literal = {"kind": "record_literal", "type_hash": type_hash, "fields": fields}
+    ast = {"encoding_version": 1, "body": {"parameters": [], "result": "Record_" + type_hash,
+           "statements": [{"kind": "return", "value": literal}]}}
+    text = f"{{\n    return Record_{structure} {{ family: {family}u16, port: {port}u16 }};\n}}"
+    named = dict(version=1, text=text, scalar_signature=signature, record_constructor_type_hash=type_hash)
+    return function(signature_hash(signature), ast, "x86_64", "linux", contract, named)
 
 
 def capture(mode, callee):
@@ -124,11 +148,20 @@ def publication(signature, impl):
     type_hash = digest("llmlang-structure-type/v3", [layout])
     constant = digest("llmlang-constant/v1", [
         "example.LIMIT", {"kind": "literal", "type": "U64", "value": "7"}])
-    statics = [{"name": name, "content_hash": digest("llmlang-spg-content/v1", {
-        "key": canonical(["example.pkg", name]).decode(),
-        "content": {"name": name, "struct_impl_hash": structure, "canonical_initializer": initializer},
-    })} for name, initializer in (("address", "Address { family: 0, port: 0 }"),
-                                 ("backup", "Address { family: 10, port: 1 }"))]
+    plain = digest("llmlang-spg-content/v1", {
+        "key": "llmlang-server-contract-v3",
+        "content": {"kind": "function", "state_signature": None, "language_version": EDITION,
+                    "language_component_registry_digest": "sha256:" + REGISTRY, "rules": []},
+    })
+    constructors, statics = [], []
+    for name, family, port in (("address", 0, 0), ("backup", 10, 1)):
+        init = constructor(structure, type_hash, plain, family, port)
+        constructors.append(init)
+        call = f'call("{init["key"]}", "{plain}")'
+        statics.append({"name": name, "content_hash": digest("llmlang-spg-content/v1", {
+            "key": canonical(["example.pkg", name]).decode(),
+            "content": {"name": name, "struct_impl_hash": structure, "canonical_initializer": call},
+        })})
     slots = ["shared_library_only", "static_library_only", "native_package",
              "static_library_first", "shared_library_first"]
     binding = {"interface_hash": interface, "impl_hash": impl, "arch": "", "os": "linux"}
@@ -138,11 +171,11 @@ def publication(signature, impl):
     roots = [{"kind": "entry_point", "impl_hash": impl},
              {"kind": "constant", "constant_hash": constant}]
     manifest = {
-        "profile": EDITION, "implementations": [impl], "interfaces": [interface],
+        "profile": EDITION, "implementations": sorted([impl] + [c["key"] for c in constructors]), "interfaces": [interface],
         "bindings": [binding], "structure_bindings": [structure_binding], "exports": [export],
         "imports": [{"library": "exact." + kind, "type": kind} for kind in sorted(slots)],
         "constants": [constant], "structures": [structure], "static_variables": sorted(statics, key=lambda row: row["name"]),
-        "contract_requests": [{"contract_hash": CONTRACT, "user_request_texts": []}],
+        "contract_requests": [{"contract_hash": h, "user_request_texts": []} for h in sorted([CONTRACT, plain])],
         "roots": sorted(roots, key=canonical),
     }
     version = digest("llmlang-selected-publication/v1", manifest)
@@ -150,7 +183,7 @@ def publication(signature, impl):
     # Its second field is uint64 (wire type 0).
     target = field(1, ABI) + integer(2, profile["version"])
     # This fixture has one binding, one structure binding, one export,
-    # one contract with no request text and two roots. Keep the reference
+    # two contracts with no request text and two roots. Keep the reference
     # independent of generated schema code and Rust serialization.
     declaration_wire = field(1, ABI) + field(2, export["declaration"]["symbol"])
     root_fields = {"entry_point": (1, "impl_hash"), "constant": (4, "constant_hash")}
@@ -159,17 +192,17 @@ def publication(signature, impl):
         tag, name = root_fields[root["kind"]]
         roots_wire += field(12, field(tag, root[name]))
     selection = (
-        field(1, EDITION) + field(2, impl) + field(3, interface)
+        field(1, EDITION) + b"".join(field(2, h) for h in manifest["implementations"]) + field(3, interface)
         + field(4, field(1, interface) + field(2, "") + field(3, "linux") + field(4, impl))
         + field(5, field(1, declaration["name"]) + field(2, target) + field(3, type_hash))
         + b"".join(field(6, field(1, slot["library"]) + field(2, slot["type"]))
                    for slot in manifest["imports"])
         + field(7, field(1, interface) + field(2, declaration_wire))
         + field(8, constant) + field(9, structure)
-        + field(11, field(1, CONTRACT)) + roots_wire
+        + b"".join(field(11, field(1, r["contract_hash"])) for r in manifest["contract_requests"]) + roots_wire
         + b"".join(field(13, field(1, h["name"]) + field(2, h["content_hash"])) for h in manifest["static_variables"])
     )
-    return {
+    return constructors, {
         "versions": record(version, {"version_hash": version, "selected_manifest": manifest},
                            field(1, version) + field(2, selection)),
         "bindings": record(f"{version}:{interface}::linux", dict(binding, version_hash=version),
@@ -185,20 +218,20 @@ def publication(signature, impl):
 
 
 def vectors():
-    parts = ("llmlang-function-signature/v2", EDITION, "sha256:" + REGISTRY, "() -> I64")
-    signature = hashlib.sha256("\0".join(parts).encode("ascii")).hexdigest()
+    signature = signature_hash("() -> I64")
     foreign = {"encoding_version": 1, "foreign": {"symbol": "write", "callingConvention": "C",
                "library": "exact.shared_library_only", "type": "shared_library_only"}}
     functions = [function(signature, scalar(42), arch, os) for arch, os in (
         ("", ""), ("x86_64", ""), ("", "linux"), ("x86_64", "linux"), ("aarch64", "macos"))]
     functions.append(function(signature, foreign, "x86_64", "linux"))
     functions.append(function(signature, scalar((1 << 63) - 1)))
+    constructors, stamped = publication(signature, functions[0]["key"])
     return {
         "captures": {"shared": capture("shared", "11aa" * 16),
                      "owned": capture("owned", "11aa" * 16),
                      "repinned": capture("shared", "33cc" * 16)},
-        "functions": sorted(functions, key=lambda row: row["key"]),
-        **publication(signature, functions[0]["key"]),
+        "functions": sorted(functions + constructors, key=lambda row: row["key"]),
+        **stamped,
     }
 
 

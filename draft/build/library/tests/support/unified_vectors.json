@@ -1,8 +1,8 @@
 {
   "bindings": {
-    "content_hash": "bd1332f620e7ccf7717a5b24ed7aa6002bb77696636575aad3b81d5f4a7cff2f",
-    "key": "cfb3e12de1ef792e97db5476918a7881066da125df6b1980b023fbab42a0930c:cd90112c32362277ab1c7f6d656fc9bf499388defd4da7b53c5f4a8a2944b776::linux",
-    "protobuf_sha256": "5e7e373c3cbddb6847aee7f1d4b074f4100ca4caa1d411b048b0e7387af63541"
+    "content_hash": "747f99353e7e03ca5ded1e26e90d8b57d0b5b591646a7a9294630dc2b8cbf175",
+    "key": "dddff7428c983bb5491969a3bc4bde2fe54741ea30f038a6f47b07d3f3551015:cd90112c32362277ab1c7f6d656fc9bf499388defd4da7b53c5f4a8a2944b776::linux",
+    "protobuf_sha256": "1b684266355bfa5e084619ef3a8b3a755c7edd956fcfd0a37b8e0afef0ef05a7"
   },
   "captures": {
     "owned": "6660e0d774817598ddeb7cc1d1c4f352d7dd54de2f85e9b9afcdff1da4a364f5",
@@ -10,9 +10,9 @@
     "shared": "603c06e32449d805ba67ea71965dbfe6ecff52c12605b7cd0af0c3494aee352e"
   },
   "exports": {
-    "content_hash": "c93ff4f674c4c7f0ef6c99026d3e93ef33ed8685e936bd395519f1acadedee19",
-    "key": "cfb3e12de1ef792e97db5476918a7881066da125df6b1980b023fbab42a0930c:cd90112c32362277ab1c7f6d656fc9bf499388defd4da7b53c5f4a8a2944b776",
-    "protobuf_sha256": "6848ecfdc2e1679fa8556004364444cb3f6cb0401e13b57683f76231d094320d"
+    "content_hash": "e2716dadafd932b4940fd44567cfb1d62d0327ad50186f410c668da216ff5627",
+    "key": "dddff7428c983bb5491969a3bc4bde2fe54741ea30f038a6f47b07d3f3551015:cd90112c32362277ab1c7f6d656fc9bf499388defd4da7b53c5f4a8a2944b776",
+    "protobuf_sha256": "471e6a84e1e438c8d3ff04384d4bf6e101606ae952160b5060bfea354efa931f"
   },
   "functions": [
     {
@@ -34,6 +34,12 @@
       "protobuf_sha256": "b64730d39cd7eb31baa34d94b792a786ff1d7f26b72d0c71deddc513451a1d33"
     },
     {
+      "body_hash": "f26a5ff4cd23755cf0cbd1bdeaa9d91ffd556c41a7c071db6181e53fd95166c9",
+      "content_hash": "6d7ee2e06fcdbf47b45418997aaddf81c46c834ba7171ac28a97b2f259ef3654",
+      "key": "808d186f3dc3ca6cb7a4fce27ca5ee075abc3da69b935baa0064e7bd0dc61e2d",
+      "protobuf_sha256": "887d4778cd7ddc5f893e3868b10cf10a862d89a7d56c2daee8a33f65c6900004"
+    },
+    {
       "body_hash": "2c0a7ef6763beb63dfe827c99f26b2b257e5f45a54622321ffd69cca890b1acb",
       "content_hash": "c59d7a1635f5e319d9dab6142d2bd9734340ddb7cfd3db2914946db29cdf3fd2",
       "key": "91b59d558f8af919db285948572b90c5446f7676c1e13083c6c60353c5cd8514",
@@ -44,6 +50,12 @@
       "content_hash": "8df6cac56ad0261d06c665c7ceee37f81782a519e1122578aec3d40281059ffd",
       "key": "9c3d193e0b08041cd53b49805aa14212e2106427c61a661bcbc64f36e026710d",
       "protobuf_sha256": "9789bedd03ac9338f3d3411e18c4cc449dcc1acaa1ec60624ab678109605e43e"
+    },
+    {
+      "body_hash": "89e0c56c42dc2765c2bf2cf7bf211f6ead3440110d28481cb99bf87bfb80f8a6",
+      "content_hash": "05115b7bf1b725a43975abb3cc33ad91633c16bce0887365b082a940b2e29e98",
+      "key": "b3757adbbae5210f7ea97d62cb5189b0be61247b892b7d19fc52eadf49c4f4c3",
+      "protobuf_sha256": "e06086223c930652406e28e5552803a8d101c4aaac8207206c95ecfc68d50ef7"
     },
     {
       "body_hash": "2c0a7ef6763beb63dfe827c99f26b2b257e5f45a54622321ffd69cca890b1acb",
@@ -59,13 +71,13 @@
     }
   ],
   "structure_bindings": {
-    "content_hash": "99c90eafe779613337bf0acba72b6932dd441cb9e183addeb0a64d1082a275bc",
-    "key": "cfb3e12de1ef792e97db5476918a7881066da125df6b1980b023fbab42a0930c:example.Address:linux-x86_64-sysv:1",
-    "protobuf_sha256": "33a4e9571e0bb2b321705dd4a2483f13ca84c96dcb8d157f6a6db664458d9a3e"
+    "content_hash": "aaf790d0098c6573dea3d2aa92d68da27ca488e51b27812b2c3b73824a47374a",
+    "key": "dddff7428c983bb5491969a3bc4bde2fe54741ea30f038a6f47b07d3f3551015:example.Address:linux-x86_64-sysv:1",
+    "protobuf_sha256": "310cd8a7fb49d088a48b3f05973bc513e8a9234d4904cf19bb374448d08dc968"
   },
   "versions": {
-    "content_hash": "c3700e30300674c557e8e6d11000c599f1c060d7288db362b971ab9e9a45c834",
-    "key": "cfb3e12de1ef792e97db5476918a7881066da125df6b1980b023fbab42a0930c",
-    "protobuf_sha256": "55e7cb0287f8a9d17d63a660911df3ad3093f5e3e700086865b64f99e290c3e5"
+    "content_hash": "013646a972bf7b4ed21ecf8dde81c9c22b258216c6168db270ddbf1624ac3b6d",
+    "key": "dddff7428c983bb5491969a3bc4bde2fe54741ea30f038a6f47b07d3f3551015",
+    "protobuf_sha256": "0de634568844a176d5cb940c05c1e1e5140bd89b0f9e2c741fabf50fba8218cf"
   }
 }
