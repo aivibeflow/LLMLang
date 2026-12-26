@@ -1736,6 +1736,7 @@ pub(super) fn check_in(
         providers[&provider.name] = provider.publication_inputs()?;
         selected.insert(provider.name.as_str(), provider);
     }
+    let replay;
     let mut gate = Gate {
         views,
         server,
@@ -1766,6 +1767,7 @@ pub(super) fn check_in(
         }
         let version = Server::unified_version_hash(program)?;
         let overlay = BTreeMap::from([(program.name.as_str(), program)]);
+        let mut incoming = Vec::new();
         for importer in server
             .state
             .snapshots
@@ -1776,8 +1778,19 @@ pub(super) fn check_in(
                 .get(&program.name)
                 .is_some_and(|pin| pin.as_deref().is_none_or(|pin| pin == version))
             {
-                gate.check_owner(importer, Some(importer), &overlay, true)?;
+                incoming.push(importer);
             }
+        }
+        // The direct binding and every nested proof must observe the
+        // same replacement, even when its VersionHash is unchanged.
+        if !incoming.is_empty() && !previous.same_publication(program) {
+            replay = server.replacement_catalog(program)?;
+            gate.server = &replay;
+            gate.views = None;
+            gate.proofs.clear();
+        }
+        for importer in incoming {
+            gate.check_owner(importer, Some(importer), &overlay, true)?;
         }
     }
     let mut report = json!({

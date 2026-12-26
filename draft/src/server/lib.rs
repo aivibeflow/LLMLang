@@ -670,7 +670,7 @@ pub struct Server {
         std::sync::Mutex<BTreeMap<String, BTreeMap<(String, String), String>>>,
     workspace_prefix: Option<String>,
     storage: Storage,
-    _lock: StateDirectoryLock,
+    _lock: std::sync::Arc<StateDirectoryLock>,
 }
 
 struct StateDirectoryLock(File);
@@ -816,15 +816,29 @@ impl Server {
             return Err(ServerError::new("UnsupportedProfile", "state requires issuer-admission"));
         }
         let state = storage.state()?;
+        let server = Self::from_catalog(
+            root, metadata.uid(), state, storage, workspace_prefix, std::sync::Arc::new(lock),
+            #[cfg(feature = "issuer-admission")]
+            if configured { Some(fs::read_to_string(marker)?) } else { None },
+        )?;
+        check_state_layout(&server.state)?;
+        Ok(server)
+    }
+
+    fn from_catalog(
+        root: PathBuf, principal_uid: u32, state: State, storage: Storage,
+        workspace_prefix: Option<String>, lock: std::sync::Arc<StateDirectoryLock>,
+        #[cfg(feature = "issuer-admission")] issuer_policy: Option<String>,
+    ) -> Result<Self> {
         let body_index = Self::rebuild_body_index(&state.snapshots)?;
-        let server = Self {
+        Ok(Self {
             state,
             publication: std::sync::Arc::new(std::sync::Mutex::new(())),
             body_index,
             discovery_scans: Default::default(),
             resolution_receipts: std::sync::Mutex::new(BTreeMap::new()),
             #[cfg(feature = "issuer-admission")]
-            issuer_policy: if configured { Some(fs::read_to_string(marker)?) } else { None },
+            issuer_policy,
             boolean_jobs: Default::default(),
             workspace_prefix,
             storage,
@@ -840,11 +854,24 @@ impl Server {
             record_queries: proof_derivations::Derivations::local(&root),
             state_compositions: proof_derivations::Derivations::local(&root),
             root,
-            principal_uid: metadata.uid(),
+            principal_uid,
             _lock: lock,
-        };
-        check_state_layout(&server.state)?;
-        Ok(server)
+        })
+    }
+
+    /// Nested proofs resolve imports through the server, including calls
+    /// several levels below the importer. Isolate tentative selections and
+    /// receipts from the live catalog. Never copy workspace edits.
+    fn replacement_catalog(&self, candidate: &Program) -> Result<Self> {
+        let mut state = State::default();
+        state.snapshots = self.state.snapshots.clone();
+        state.activate(&catalog_key(candidate)?, candidate.clone());
+        Self::from_catalog(
+            self.root.clone(), self.principal_uid, state, Storage::Memory(None),
+            None, self._lock.clone(),
+            #[cfg(feature = "issuer-admission")]
+            self.issuer_policy.clone(),
+        )
     }
 
     pub fn call(&mut self, tool: &str, args: Value) -> Result<Value> {
