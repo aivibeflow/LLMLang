@@ -5,6 +5,7 @@ mod boogie_process;
 mod boogie_report;
 mod boogie_verify;
 mod boolean_certificates;
+pub use boolean_certificates::session as boolean_session;
 mod bootstrap_scalar;
 pub use bootstrap_scalar::emit_bootstrap_scalar;
 mod cache_stats;
@@ -274,6 +275,7 @@ struct VerificationPlan {
 }
 
 pub struct Server {
+    boolean_jobs: boolean_session::Jobs,
     root: PathBuf,
     state_solver: std::sync::Mutex<Option<z3_solver::Solver>>,
     verification_plans: proof_derivations::Derivations<VerificationPlan>,
@@ -366,6 +368,7 @@ impl Server {
         fs::create_dir_all(root.join("packages"))?;
         fs::create_dir_all(root.join("artifacts"))?;
         let server = Self {
+            boolean_jobs: Default::default(),
             state: storage.state()?,
             workspace_prefix,
             storage,
@@ -390,6 +393,10 @@ impl Server {
             self.recover()?;
         }
         match tool {
+            "boolean_session" => {
+                let request = serde_json::from_value(args)?;
+                self.boolean_jobs.execute(request)
+            }
             "create_package" => {
                 let args: Create = serde_json::from_value(args)?;
                 safe_name(&args.name)?;
