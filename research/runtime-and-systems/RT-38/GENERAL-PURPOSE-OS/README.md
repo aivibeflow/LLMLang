@@ -78,7 +78,7 @@ After the basic allocator, compare demand paging, copy-on-write and swap with re
 
 The [Linux descriptor lease study](LEASE-FD-01/REPORT.md) recorded both quota policies through teardown. Its independent checker stopped on reordered evidence, leaving the comparison inconclusive. The [replacement ledger](LEASE-FD-AUDIT-01/REPORT.md) reconciled the eight archived traces and rejected ten original evidence changes plus one missing-field control.
 
-The [paired Linux trace](CQ-LEASE-01/REPORT.md) settled 20,002 loans per policy across 10,000 normal epochs and one exit each. Physical frame and capability accounting remain open.
+The [paired Linux trace](CQ-LEASE-01/REPORT.md) settled 20,002 loans per policy across 10,000 normal epochs and one exit each. Physical frame and capability accounting remain open. The [booted PC99 allocation attempt](OS-02-ALLOC-01/REPORT.md) captured BootInfo and timed out before the terminal receipt dump. Neither policy has a verified balance.
 
 ## OS-03 Asynchronous IPC
 
