@@ -13,7 +13,7 @@ def scoped_read(client, ws, generic):
     plain = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
     operations[0]["provided_contract"] = operations[1]["public_contract"] = plain
     error = io.apply(client, ws, "scoped-read", operations, succeeds=False)
-    assert error["message"] == "scoped read lacks proof of stable applicable descriptor through cleanup", error
+    assert error["message"] == "scoped read lacks a verified closed process entry through disposal", error
     assert error["code"] == "ValidationFailed"
     evidence = error["verification"]
     check = evidence["lexical_check"]
@@ -29,6 +29,19 @@ def scoped_read(client, ws, generic):
         assert check["checks"][key]["result"] == "unsat"
     for key in ["closed", "same_number_rebound", "changed_mode"]:
         assert check["checks"][key]["result"] == "sat"
+    interval = evidence["interval"]
+    assert interval["status"] == "PROVIDER_SLICES_ONLY", interval
+    check_digest("adr060/read-slices/v1", interval)
+    check_digest("adr052/closed-process-fd/v1", {**interval["environment"], "query_hash": interval["environment_hash"]})
+    assert interval["scope"] == check["query_hash"] and interval["entry_point"] is None
+    assert not interval["admitted"] and not interval["environment_applied"]
+    assert not interval["process_closure_established"] and interval["environment"]["status"] == "ASSUMED"
+    for root, count, edges in [("open", 11, 9), ("reader", 5, 4), ("cleanup", 3, 2)]:
+        item = interval["slices"][root]
+        assert item["root"] == generic["caller"][root]
+        assert len(item["members"]) == count and len(item["links"]) == edges
+        assert ["stdlib", generic["caller"]["cleanup"]] in item["members"]
+        assert item["incomplete_feature_rows"] > 0
     controls = {}
     for name, old, new in [
         ("write_only", "ReadOnly", "WriteOnly"),
@@ -44,6 +57,11 @@ def scoped_read(client, ws, generic):
         ("suffix", "transferred as USize", "0 as USize"),
         ("early_release", "continue", "{ stdlib::io::close(input); continue }"),
         ("retry_advance", "continue", "transferred += 1u64"),
+        ("replace", "continue", "{ syscalls::dup3(1, 2, 0); continue }"),
+        ("mode", "continue", "{ syscalls::fcntl(1, 4, 0); continue }"),
+        ("sharing", "continue", "{ syscalls::clone(0); continue }"),
+        ("opaque", "continue", "{ callback(input); continue }"),
+        ("escape", "continue", "{ leak(&mut input); continue }"),
         ("wrong_receiver", "read(file,", "read(other,"),
     ]:
         assert source.count(old) == 1
@@ -56,4 +74,4 @@ def scoped_read(client, ws, generic):
         ], failure
         controls[name] = failure["message"]
     assert client.call("inspect_workspace", dict(workspace_id=ws["workspace_id"]))["revision"] == ws["revision"]
-    return dict(source_sha256=sha256(source.encode()).hexdigest(), check=check, controls=controls)
+    return dict(source_sha256=sha256(source.encode()).hexdigest(), check=check, controls=controls, interval=interval)

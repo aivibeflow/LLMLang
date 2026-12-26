@@ -23,7 +23,13 @@ def summary(receipt):
     assert receipt["linux"]["status"] == "unchecked"
     # Keep the machine-specific Z3 fingerprint and its enclosing digest in
     # the local receipt. The compared subset is not itself a certificate.
-    return dict(versions=receipt["versions"], reader=receipt["stdlib"]["read"],
+    versions = receipt["versions"].copy()
+    if "different_process" in receipt:
+        # The process negative control has its own receipt and is never
+        # consumed by the earlier three-package returning read proof.
+        assert versions.pop("0002-echo") == receipt["different_process"]["version"]
+        assert not receipt["different_process"]["environment_applied"]
+    return dict(versions=versions, reader=receipt["stdlib"]["read"],
                 requirement=receipt["site"]["requirement"], site=receipt["site"]["query_hash"],
                 evidence={k: v for k, v in frame.items() if k not in ("fingerprint", "solver", "query_hash")},
                 observations=receipt["linux"])

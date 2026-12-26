@@ -12728,6 +12728,12 @@ or policy. Its lexical ownership cannot establish descriptor table and
 mode stability through cleanup. The pilot and generic candidate remain
 refused without the required entry evidence.
 
+The December 26 20:29:10 MSK [closed process decision and replay](draft/reports/implementation-074-read-interval.md)
+adds the narrow ASSUMED external non-interference premise. Exact provider
+walks check 13 reachable implementations. The process condition remains
+undischarged for the attempted library edit. A different selected entry
+sharing the same disposal implementation cannot supply it.
+
 Reproduce in a fresh directory with Linux procfs, ptrace access to the
 test child, strace, Z3 and the normal proof tools. The filtered Rust run
 passed 11 tests and left five fixture-dependent tests ignored. It excludes

@@ -103,8 +103,7 @@ pub(crate) fn refusal(
         report["lexical_source"] = json!({"signature":sig.typed,"contract":provided,
             "bindings":bindings(p)?,"prefix":prefix.to_token_stream().to_string(),"loop_site":report["site"]["query_hash"],
             "local_types":scope.typed["parameters"],"initialized_array":{"element":"U8","length":6,"value":0}});
-        error.message =
-            "scoped read lacks proof of stable applicable descriptor through cleanup".into();
+        error.message = "scoped read lacks a verified closed process entry through disposal".into();
     }
     Err(error)
 }
@@ -131,7 +130,7 @@ pub(super) fn attach(server: &crate::Server, p: &Package, report: &Value) -> Res
         "checks":checks(server)?,"source":source,"acquisition":"open success only, Err returns zero progress",
         "local_owner":"input","receiver":"file","destination":"dst","allocation":"storage",
         "release":"end child loan on each normal return, drop input on scope exit",
-        "missing":"descriptor table and status stability from acquisition through disposal",
+        "missing":"verified closed process entry reaching this scope",
         "kernel":"ASSUMED only for applicable synchronous read"});
     check["query_hash"] = json!(hash(&("adr060/scoped-read-refusal/v1", &check))?);
     Ok(check)

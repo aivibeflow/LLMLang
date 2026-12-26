@@ -35,6 +35,19 @@ outcome. End the call borrow on every returning branch before retry,
 propagation or completion. This grants no access through arbitrary C
 pointers, ownership transfer, descriptor acquisition or asynchronous loan.
 
+For a **closed verified process** only, the absence of unverified
+external agents sharing or mutating its file descriptor table or changing
+relevant mode flags is an explicit **ASSUMED environment premise**.
+The verifier must independently check the selected process entry and all
+reachable code, including startup, cleanup, callbacks, other tasks and
+foreign boundaries. Establish owned acquisition provenance, applicability,
+exclusive stable storage and absence of conflicting internal operations
+or escaping aliases from acquisition through disposal, including metadata,
+failure paths and retry gaps. Record the premise with the exact selected
+graph and execution context. Reject an unresolved context, an unchecked
+shared table or a changed dependency without fresh checks. A library
+binding or lexical borrow alone cannot establish this process scope.
+
 ### Transfer, sharing, pinning, and suspension
 
 Use two compiler-recognized type properties. Syntax for declaring general user constraints is governed by the language's type-system work.

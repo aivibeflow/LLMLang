@@ -351,6 +351,27 @@ def providers(report, std, raw, q):
                 openat=edges["openat"]["query_hash"], close=closed["query"]["close_query"])
 
 
+def different_process(client, graph, result):
+    # A real process sharing the identical stdlib selection and destructor
+    # cannot supply process closure for the absent lexical caller.
+    name = group.echo.NAME
+    tables = {k: group.package_tables(client, k) for k in graph}
+    entry, = tables[name]["functions"]
+    built = io.build(client, graph[name], False)
+    group.check_build(name, built, tables)
+    inputs = built["build_inputs"]
+    selected = {b["impl_hash"] for b in inputs["bindings"]}
+    assert entry in selected and result["caller"]["cleanup"] in selected
+    assert not selected.intersection([result["caller"]["open"], result["caller"]["reader"]])
+    altered = deepcopy(inputs)
+    altered["capability_graph_digest"] = result["lexical"]["interval"]["slices"]["reader"]["graph"]
+    assert altered != inputs
+    group.search.active.catalog.refuse(client, graph[name], expected_build_inputs=altered)
+    return dict(entry=entry, version=inputs["version_hash"], imports=inputs["imports"],
+                graph=inputs["capability_graph_digest"], bindings=inputs["bindings"],
+                status=built["verification_status"], environment_applied=False)
+
+
 def replay(server, root, graph, store):
     work = root / store
     result = {}
@@ -400,6 +421,7 @@ def replay(server, root, graph, store):
             observed = observe(work, built, level)
             assert observed == result.setdefault("linux", observed)
             print(store, level, observed["read"], flush=True)
+        result["different_process"] = different_process(client, graph, result)
         committed = publish(client, ws)
         assert committed["version_hash"] == graph["stdlib"]["version_hash"]
         assert committed["imports"] == graph["stdlib"]["imports"]
@@ -410,6 +432,7 @@ def replay(server, root, graph, store):
             assert evidence["caller_composition"] == result["caller"]
         refuse_read_exact(client, reopened, expected_site=result["site"]["query_hash"], inspect_progress=compare)
         assert scoped_read(client, reopened, result) == result["lexical"]
+        assert different_process(client, graph, result) == result["different_process"]
         assert providers(verify(client, reopened)["report"]["report"], std, raw, result) == result["providers"]
     return result
 
@@ -422,6 +445,9 @@ def main(server, root):
         base = group.PROVIDERS if name == "stdlib" else group.BASE
         pub = dict(group.selected(name), package_path=base / name)
         graph[name] = dict(pub, package_path=io.clean_git_package(root / "git" / name, pub))
+    name = group.echo.NAME
+    pub = dict(group.selected(name), package_path=group.PROGRAMS / name)
+    graph[name] = dict(pub, package_path=io.clean_git_package(root / "git" / name, pub))
     with ThreadPoolExecutor(2) as pool:
         jobs = [pool.submit(replay, server, root, graph, store) for store in ("file", "sqlite")]
         file, sqlite = [j.result() for j in jobs]

@@ -92,6 +92,14 @@ unidentified implementations and other syscalls. This assumes kernel
 behavior without verifying kernel source. No position or content isolation,
 progress, durability, descriptor rights or general foreign authority follows.
 
+The December 26 20:29:10 MSK decision adds a separate **ASSUMED**
+environment premise under ADR-052. In a closed verified process there
+are no unverified external agents sharing or mutating its descriptor
+table or changing relevant mode flags. Internal non-interference must
+still be proved for the whole interval. No raw syscall authority,
+additional kernel guarantee or permission for unverified shared-table
+execution follows.
+
 The corresponding ordinary Linux libc adapters must independently
 check the selected bindings, error interval, active errno slot and
 success conversion. On error they store the negated raw word as I32

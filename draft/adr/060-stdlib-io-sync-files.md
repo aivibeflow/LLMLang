@@ -92,6 +92,14 @@ That stronger claim needs separate open-file-description position and
 content isolation, since different descriptor numbers can share an offset.
 No eventual return, finite interruption sequence or retry bound follows.
 
+Only a closed verified process satisfying ADR-052 can use the separate
+**ASSUMED** absence of external interference with the descriptor table
+and relevant mode flags. Bind this dependency to the acquisition, exact
+process graph and provider selections through cleanup. Verify internal
+non-interference independently, including every interruption and error
+edge. Neither this premise nor owning File isolates offsets or contents,
+guarantees progress or durability, or strengthens portable read contracts.
+
 ### Portable errors
 
 | Variant | Meaning |
