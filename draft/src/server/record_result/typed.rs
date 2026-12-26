@@ -59,9 +59,8 @@ fn term(expr: &Expr, kind: &str, types: &Fields, values: &Fields) -> Result<Stri
     })
 }
 
-fn shape(package: &Package, ty: &Value) -> Result<(Fields, Value)> {
-    let body = Body::whole(ty).map_err(validation)?;
-    let (_, job) = parent_record::mutation(package, &body, syn::parse_quote!({}), &[], false)?;
+fn shape(package: &Package, ty: &Value, transfer: bool) -> Result<(Fields, Value)> {
+    let (_, job) = view(package, ty, transfer)?;
     let mut fields = Fields::new();
     for field in job["mutation"]["record_fields"]
         .as_array()
@@ -100,13 +99,14 @@ fn guarantee(
 }
 
 pub(crate) fn validate(package: &Package, sig: &Value, rule: &Value) -> Result<()> {
-    let (output, _) = shape(package, &sig["result"])?;
+    let transfer = transfer_slot(sig).is_some();
+    let (output, _) = shape(package, &sig["result"], transfer)?;
     let mut types = Fields::new();
     for arg in sig["parameters"]
         .as_array()
         .ok_or_else(|| validation("missing record_result inputs"))?
     {
-        let (input, _) = shape(package, source_type(&arg["type"]))?;
+        let (input, _) = shape(package, &arg["type"], transfer)?;
         for (p, k) in input {
             let name = format!("{}.{p}", arg["name"].as_str().unwrap());
             if types.insert(name, k).is_some() {
@@ -138,6 +138,7 @@ pub(super) fn job(
     let mut job = obligation.clone();
     let mut script = String::new();
     let mut goals = Vec::new();
+    let transfer = transfer_slot(sig);
     let flat = parameters.iter().all(|p| p["type"].is_string());
     let (types, output, premises) = if flat {
         let mut types = Fields::new();
@@ -164,7 +165,7 @@ pub(super) fn job(
             json!({"layout_hash":l.layout_hash(),"type_hash":t,"contract_hash":d.contract_hash}),
         )
     } else {
-        let (output, result_rules) = shape(package, root)?;
+        let (output, result_rules) = shape(package, root, transfer.is_some())?;
         let mut types = Fields::new();
         let mut input_rules = Vec::new();
         for p in parameters {
@@ -173,7 +174,7 @@ pub(super) fn job(
                 state_solver::integer_bounds(kind)?;
                 types.insert(name.to_owned(), kind.to_owned());
             } else {
-                let (inputs, rules) = shape(package, source_type(&p["type"]))?;
+                let (inputs, rules) = shape(package, &p["type"], transfer.is_some())?;
                 for (path, k) in inputs {
                     types.insert(format!("{name}.{path}"), k);
                 }
@@ -270,11 +271,32 @@ pub(super) fn job(
     } else if row["canonical_body"]["body"]["kind"]
         == llmlang_spg::named_function_text::record_mutation::KIND
     {
-        let body = serde_json::from_value(row["canonical_body"]["body"].clone())?;
-        let finals = crate::record_mutation::result_fields(&body, sig, package)?
-            .into_iter()
-            .collect();
-        guarantee(&finals, &output, &types, &args)?
+        let body: Body = serde_json::from_value(row["canonical_body"]["body"].clone())?;
+        if let Some(slot) = transfer {
+            // Only the provider knows that each leaf comes from the live
+            // owner. Callers above get just the required public equations.
+            let (_, checked) = crate::record_mutation::checked(package, row)?;
+            let exits = &checked["immutable_exits"];
+            if !body.immutable_exits() || exits["owner"] != slot {
+                return Err(validation("missing exact whole-owner transfer"));
+            }
+            job["immutable_exits"] = exits.clone();
+            let name = parameters[slot]["name"].as_str().unwrap();
+            output
+                .keys()
+                .map(|path| {
+                    let v = args
+                        .get(&format!("{name}.{path}"))
+                        .ok_or_else(|| validation("missing transferred result leaf"))?;
+                    Ok((path.clone(), v.clone()))
+                })
+                .collect::<Result<Fields>>()?
+        } else {
+            let finals = crate::record_mutation::result_fields(&body, sig, package)?
+                .into_iter()
+                .collect();
+            guarantee(&finals, &output, &types, &args)?
+        }
     } else {
         let (_, jobs) = parent_record::checked(package, row)?;
         let construction = jobs

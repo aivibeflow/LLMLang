@@ -97,11 +97,15 @@ pub(super) fn project(
         ));
     }
     let (text, body) = record_mutation::project(&sig.typed, source).map_err(validation)?;
-    if (body.qualified() || immutable::applies(package,&body)?) && !claims.is_empty() {
-        return Err(validation("qualified record paths require an empty function contract"));
-    }
-    if !claims.is_empty() {
-        result_fields(&body, &sig.typed, package)?;
+    if let Some(rule) = claims.first() {
+        if body.immutable_exits() && super::record_result::transfer_slot(&sig.typed).is_some() {
+            super::record_result::validate_projection(package, &sig.typed, rule)?;
+        } else {
+            if body.qualified() || immutable::applies(package,&body)? {
+                return Err(validation("qualified record paths require an empty function contract"));
+            }
+            result_fields(&body, &sig.typed, package)?;
+        }
     }
     if super::record_call::multiple_values(sig) {
         super::record_call::value_call(package, sig, provided)?;
@@ -136,8 +140,11 @@ fn composed_values(
     returned: Option<usize>,
     syntax: syn::Block,
 ) -> Result<Option<(CheckedRow, Value)>> {
-    let mut composed = false;
+    let mixed = llmlang_spg::named_function_text::record_call::mixed_owner(inputs);
+    let transfer = mixed.is_some_and(|i| &inputs[i] == result);
+    let mut composed = mixed.is_some();
     for ty in inputs {
+        let ty = if mixed.is_some() { super::record_result::source_type(ty) } else { ty };
         let Some(pin) = ty["struct_impl_hash"].as_str() else { return Ok(None) };
         let d = super::native_record::declaration(package, pin)?;
         composed |= !d.parents.is_empty() || d.fields.iter().any(|f|
@@ -153,8 +160,8 @@ fn composed_values(
     let mut fields = Vec::new();
     let output = returned.is_none().then_some(result);
     for (i, ty) in inputs.iter().chain(output).enumerate() {
-        let shape = record_mutation::Body::whole(ty).map_err(validation)?;
-        let (row, job) = super::parent_record::mutation(package, &shape, syn::parse_quote!({}), &[], false)?;
+        let (row, job) = super::record_result::view(package, ty, transfer)?;
+        let ty = super::record_result::source_type(ty);
         for (pin, layout) in row.layouts {
             if layouts.insert(pin, layout.clone()).is_some_and(|old| old != layout) {
                 return Err(validation("inconsistent component layouts across value arguments"));
@@ -220,6 +227,10 @@ pub(super) fn result_call_plan(
     result: &Value,
     syntax: syn::Block,
 ) -> Result<(CheckedRow, Value)> {
+    if llmlang_spg::named_function_text::record_call::mixed_owner(inputs).is_some() {
+        return composed_values(package,inputs,result,None,syntax)?
+            .ok_or_else(||validation("missing mixed record result components"));
+    }
     if !inputs.is_empty() && inputs.iter().all(|ty|ty["borrow"]=="shared") {
         let shapes = inputs.iter().map(|ty|super::record_result::source_type(ty).clone()).collect::<Vec<_>>();
         return composed_values(package,&shapes,result,None,syntax)?

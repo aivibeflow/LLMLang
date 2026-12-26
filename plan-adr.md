@@ -12119,3 +12119,9 @@ bind each qualified read to its record parameter. Explicit copyable
 construction and direct or pinned forwarding now support multiple
 by-value records or immutable shared sources under the complete
 typed integer mapping. Outstanding cleanup order is unchanged.
+
+[U147 mixed record inputs](draft/reports/implementation-074-mixed-relations.md)
+combine one by-value argument with shared sources. Fresh construction
+retains recursive Copy checks. Immutable whole-owner returns can use the
+complete typed relation when the move chain reaches the returned slot.
+The pending cleanup-order and managed receipt decisions remain separate.

@@ -443,9 +443,10 @@ pub(super) fn validate_sources<'a>(parameters: &[Value], value: &'a Init) -> Res
     if mode == ReceiverMode::Exclusive || mode == ReceiverMode::Owned && parameters.len() == 1 {
         return Err(bad());
     }
+    let mixed = crate::named_function_text::record_call::mixed_owner(parameters).is_some();
     for ty in parameters {
         let (pin, m) = receiver_type(ty).ok_or_else(bad)?;
-        if m != mode {
+        if !mixed && m != mode {
             return Err(bad());
         }
         crate::check_hash(pin)?;

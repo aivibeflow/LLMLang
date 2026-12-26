@@ -1,11 +1,44 @@
 //! Functional integer postconditions for C records.
 mod typed;
 
-// Read the referent only for immutable borrows. Every layout walk still
-// requires recursively copyable, contracted components.
+// Read the referent only for immutable borrows. This never changes the
+// passing mode of an actual argument.
 pub(super) fn source_type(ty: &Value) -> &Value {
-    if ty["borrow"]=="shared" { &ty["type"] } else { ty }
+    if ty["borrow"] == "shared" {
+        &ty["type"]
+    } else {
+        ty
+    }
 }
+
+pub(super) fn transfer_slot(sig: &Value) -> Option<usize> {
+    let args = sig["parameters"].as_array()?;
+    let slot = llmlang_spg::named_function_text::record_call::mixed_owner(
+        args.iter().map(|p| &p["type"]),
+    )?;
+    (args[slot]["type"] == sig["result"]).then_some(slot)
+}
+
+// A complete immutable transfer requires no copy permission. A fresh
+// constructor still proves recursive Copy separately for every input.
+pub(super) fn view(
+    package: &Package,
+    ty: &Value,
+    transfer: bool,
+) -> Result<(super::structural_result::CheckedRow, Value)> {
+    let ty = source_type(ty);
+    if transfer {
+        let pin = ty["struct_impl_hash"]
+            .as_str()
+            .ok_or_else(|| validation("missing transfer type"))?;
+        super::parent_record::immutable_input(package, pin)
+    } else {
+        let body = llmlang_spg::named_function_text::record_mutation::Body::whole(ty)
+            .map_err(validation)?;
+        super::parent_record::mutation(package, &body, syn::parse_quote!({}), &[], false)
+    }
+}
+
 pub(crate) use typed::validate as validate_projection;
 
 use super::{native_record, validation, Package, Result};
@@ -218,8 +251,10 @@ pub(super) fn job(
     let declaration = native_record::declaration(package, record)?;
     let projected = function["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::parent_record::KIND;
     let signed = declaration.fields.iter().any(|f| matches!(&f.kind,MemberType::Scalar(k) if matches!(k.as_str(),"I8"|"I16"|"I32"|"I64")));
-    if projected || (forward && typed["parameters"].as_array().is_some_and(|p| p.len()==1 || p.iter().all(|a|source_type(&a["type"])["struct_impl_hash"].is_string())))
-        || (named && signed) {
+    let typed_call = forward && typed["parameters"].as_array().is_some_and(|p| {
+        p.len() == 1 || p.iter().all(|a| source_type(&a["type"])["struct_impl_hash"].is_string())
+    });
+    if projected || (mutation && transfer_slot(&typed).is_some()) || typed_call || (named && signed) {
         return typed::job(package,implementation,obligation,rule,&typed,&claim).map(Some);
     }
     if !declaration.parents.is_empty()
@@ -455,4 +490,19 @@ fn result_receipts_bind_selection_and_permutation() {
     assert!(fields(&json!("record_result(a = x)(a = y)")).is_err());
     assert!(fields(&json!("record_result(a.b = x)")).unwrap().unwrap().contains_key("a.b"));
     assert!(fields(&json!("record_result(a.b = x, a.b = y)")).is_err());
+}
+
+#[test]
+fn result_receipts_bind_immutable_value_slot_and_live_return() {
+    let flow = json!({"owner":1,"moves":[[1,3],[3,4]],
+        "origins":[{"exit":"normal","transfer":4}]});
+    let job = json!({"implementation_hash":"provider","immutable_exits":flow,"record_result":{}});
+    let receipt = json!({"implementation_hash":"provider","immutable_exits":flow,"status":"VERIFIED"});
+    assert!(verified(&job, &receipt));
+    for path in ["/immutable_exits/owner", "/immutable_exits/moves/0/0",
+                 "/immutable_exits/origins/0/transfer"] {
+        let mut stale = receipt.clone();
+        *stale.pointer_mut(path).unwrap() = json!(0);
+        assert!(!verified(&job, &stale));
+    }
 }

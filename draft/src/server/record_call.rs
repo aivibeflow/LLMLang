@@ -127,7 +127,8 @@ fn requirements(local: &Package, slot: &str, pin: &str) -> Result<Vec<PackageCal
         // from every input. Retain its full physical dependency closure.
         let all_sources = !pending.is_empty() && signature.typed["parameters"].as_array()
             .is_some_and(|args| args.iter().all(|a| a["type"]["struct_impl_hash"].is_string())
-                || args.iter().all(|a| a["type"]["borrow"] == "shared"));
+                || args.iter().all(|a| a["type"]["borrow"] == "shared")
+                || record_call::mixed_owner(args.iter().map(|a| &a["type"])).is_some());
         if (pending.len() == 1 || all_sources) && local.tables["contract_rules"].values()
             .any(|r| r["contract_hash"] == interface["public_contract_hash"] && super::record_result::is_record_result(r))
         {
@@ -364,10 +365,11 @@ pub(super) fn value_call(package: &Package, sig: &FunctionSignature, provided: &
     let result = &sig.typed["result"];
     let mapping = matches!(rules.as_slice(), [r] if super::record_result::is_record_result(r));
     if mapping && !args.is_empty() && result["struct_impl_hash"].is_string()
-        && (args.len()==records.len() || args.iter().all(|p|p["type"]["borrow"]=="shared")) {
-        for ty in args.iter().map(|p|super::record_result::source_type(&p["type"])).chain([result]) {
-            let shape = Body::whole(ty).map_err(validation)?;
-            super::parent_record::mutation(package, &shape, syn::parse_quote!({}), &[], false)?;
+        && (args.len() == records.len() || args.iter().all(|p|p["type"]["borrow"]=="shared")
+            || record_call::mixed_owner(args.iter().map(|p| &p["type"])).is_some()) {
+        let transfer = super::record_result::transfer_slot(&sig.typed).is_some();
+        for ty in args.iter().map(|p| &p["type"]).chain([result]) {
+            super::record_result::view(package, ty, transfer)?;
         }
         return Ok(true);
     }

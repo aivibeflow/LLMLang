@@ -110,8 +110,9 @@ record borrows, encode `sources` with the ordered logical parameter types
 and their passing modes. Each `source_field` contains its zero-based
 parameter slot and nonempty field path. Retain the original single
 by-value projection encoding. This route accepts either all by-value
-or all shared inputs and recursively requires copyable static records.
-It requires the complete typed mapping. A shared source supplies only
+or all shared inputs, or one by-value input alongside one or more
+shared inputs. Fresh construction recursively requires copyable static
+records and the complete typed mapping. A shared source supplies only
 scalar reads. A fresh result may have its own declaration and layout.
 Retain that result and its components independently of every input
 when checking a pinned native package requirement.
@@ -131,9 +132,21 @@ contract. The enclosing job's `context_hash` is SHA-256 of the compact
 sorted JSON array of the schema string and job before adding this hash.
 It identifies a derived solver job. It does not enter source identity.
 
+For an immutable whole-value return with one by-value record and
+one or more shared inputs, the provider may move the owner through
+explicit locals. The existing immutable exit checker must establish
+the exact live slot on return. Bind its `immutable_exits` evidence to
+the provider result job before computing the context hash. Relate
+each returned leaf to the corresponding incoming owner leaf with its
+complete physical path. This permits a forbidden-copy value with
+static components and no automatic cleanup operation. A repeated
+logical type or equal field value never substitutes for the live slot.
+A caller still uses the ordered required mapping and a fresh result
+role for state checks. It gains no private provider equations.
+
 The typed integer `record_result` proof can separately check a moved
 result when each field's final write copies a scalar parameter directly.
-The implementation rejects records requiring resource cleanup, parents,
+That flat write route rejects records requiring resource cleanup, parents,
 nested aggregates or runtime checks. It does not model calls through
 projected loans or concurrent observations.
 
