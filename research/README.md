@@ -8,7 +8,7 @@ The [current-main inventory reconciliation](research-management/RT-00/RT-00-A-CU
 
 The [RT-11 private action exchange](toolchain-and-collaboration/RT-11/PRIVATE-ACTION-EXCHANGE-01/REPORT.md) saved ten compiler launches on one trusted host. All 26 delivered pairs matched, but total RPC time increased in both series.
 
-The [T06 starter handoff protocol](language-design/RT-01/T06-DURABLE-HANDOFF-01/PROTOCOL.md) tests dependency selection with frozen consumer bodies across a daemon restart.
+The [T06 starter handoff protocol](language-design/RT-01/T06-DURABLE-HANDOFF-01/PROTOCOL.md) tests dependency selection with frozen consumer bodies across a daemon restart. [Both consumers refused the compatible offer](language-design/RT-01/T06-DURABLE-HANDOFF-01/REPORT.md) before modular checking.
 
 The [required Boolean replay study](formal-verification/RT-33/REQUIRED-BOOL-01/REPORT.md) checks a caller-selected certificate in live workspace verification on nine isolated catalogs.
 
