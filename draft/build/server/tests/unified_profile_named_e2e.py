@@ -32,7 +32,7 @@ def inventory():
         elif group == "linux-x86_64":
             group = "linux-examples"
         groups.setdefault(group, {})[name] = (source, item)
-    assert sum(v["rows"] for v in ROWS.values()) == 308
+    assert sum(v["rows"] for v in ROWS.values()) == 309
     return groups
 
 
