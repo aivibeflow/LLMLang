@@ -4144,6 +4144,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-07 — Which source claims survive certificate replay?](research/formal-verification/RT-07/RT-07-PROFILE-REPLAY.md)
   - [RT-07 — Axiom checks for the executable Logos binding](research/formal-verification/RT-07/RT-07-LOGOS-BINDING-GATE.md)
   - [RT-07 — Which assumptions connect the Logos verdict to the source?](research/formal-verification/RT-07/RT-07-LOGOS-RULE-TRUST.md)
+  - [RT-07 — Does the Boolean history checker cover every valuation?](research/formal-verification/RT-07/BOOLEAN-ROWS-01/REPORT.md)
 - **spg-lean-translation** (partial) — Verify that the Lean proof applies to the exact program represented by the SPG.
   - [RT-32 — Generated termination obligations for mutually recursive SPG members](research/formal-verification/RT-32/RT-32-GENERATED-MUTUAL-TERMINATION-2026-11-24.md)
   - [RT-32 — Replay SPG observation binding with Lean 4.36.0 on macOS](research/formal-verification/RT-32/RT-32-DARWIN-SPG-OBSERVATION-REPLAY-2026-12-18.md)
