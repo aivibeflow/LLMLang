@@ -1345,6 +1345,9 @@ impl Server {
             }
             let catalog = std::sync::Arc::new(catalog);
             for (implementation,row) in &candidate.tables["functions"] {
+                if unified_float::uses_conversion(row) {
+                    unified_float::check_catalog(row, &catalog, &candidate.tables["functions"])?;
+                }
                 if let Some(reference) = unified_simd::forward::reference(row) {
                     let provider = dependencies.values().copied().find(|p|p.name == BUILTIN && p.unified)
                         .ok_or_else(||validation("missing builtin instruction package"))?;
@@ -2366,6 +2369,8 @@ impl Server {
             let row = &program.tables["functions"][caller];
             if unified_simd::source(row).is_some() {
                 *references = unified_simd::selected(&program.name, package, row, &catalogs)?;
+            } else if unified_float::uses_conversion(row) {
+                *references = unified_float::selected(&program.name, package, row, &catalogs)?;
             } else if owned_c_string::covers(row) {
                 let (calls, _) = owned_c_string::checked_row(package, row)?;
                 let catalog = catalogs.interfaces.get(caller)

@@ -203,13 +203,27 @@ fn expression(expr: &Expr) -> Option<Value> {
                 && p.attrs.is_empty()
                 && p.path.leading_colon.is_none()
                 && p.path.segments.len() == 2
-                && p.path.segments[0].ident == "f80"
                 && p.path
                     .segments
                     .iter()
                     .all(|part| matches!(part.arguments, PathArguments::None))
             {
                 let op = p.path.segments[1].ident.to_string();
+                if p.path.segments[0].ident == "libm" && c.args.len() == 1 {
+                    let name = format!("libm::{op}");
+                    if op != op.to_ascii_lowercase()
+                        || (!matches!(op.as_str(), "trunc_f80" | "truncl")
+                            && ast::f80_conversion_spelling(&name).is_none())
+                    {
+                        return None;
+                    }
+                    // The typed projection consumes only a direct truncation
+                    // argument. A standalone truncation is not an AST opcode.
+                    return Some(json!(["call", name, [expression(c.args.first()?)?], null]));
+                }
+                if p.path.segments[0].ident != "f80" {
+                    return None;
+                }
                 match (op.as_str(), c.args.len()) {
                     ("from_words", 2) | ("sign_exponent" | "significand", 1) => (),
                     _ => return None,
