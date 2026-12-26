@@ -40,6 +40,26 @@ metrics. Import lacks workspace counters, so solver counts for import come from 
 Boogie and Z3 batch and direct Z3 timing events. Workspace start counts
 were also compared with these events.
 
+### Combined observations
+
+Both arms matched on 85 recorded requests each, including provider
+imports repeated in fresh groups. The four groups cover 118 functions
+and 114 distinct bound implementations through restart. Each row below
+sums 11 workspace requests, excluding imports and open calls.
+
+| Phase | Base wall s | New wall s | Base CPU s | New CPU s | Verdict hits | Boogie batches | Direct Z3 checks |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| First verify | 473.908 | 424.472 | 369.44 | 338.86 | 76 | 3 | 57 |
+| Warm verify | 425.875 | 369.496 | 362.92 | 316.36 | 144 | 0 | 0 |
+| Commit | 512.533 | 457.724 | 414.54 | 385.33 | 144 | 0 | 0 |
+| Restart verify | 479.063 | 427.606 | 390.41 | 315.17 | 144 | 0 | 0 |
+
+Across imports each arm also started one batch and 31 direct checks.
+Restart had 37 disk hits and no disk misses. Warm projection fell from
+39.178 to 20.246 s. Dependency upgrade still accounted for 192.282 s
+warm and 216.247 s on restart. Aggregate improvements coexist with
+individual regressions below.
+
 ### Seven-package group
 
 The paired3 group covers 33 maintained functions and 29 distinct bound
@@ -129,7 +149,7 @@ The framing group uses the 55 functions and 55 distinct bound
 implementations from `active_size_closure.py` action `framing`, using
 the above reviewed providers and the maintained 55 pins. Its published
 version is `f405fb9312b8637d040472a7d3029a339282185fac11d32959e3cc652bca1f0a`.
-This brings first and repeat verification coverage to 118 of 274
+This brings verification and restart coverage to 118 of 274
 functions and 114 of 262 distinct bound implementations across 11
 packages. Framing remains PARTIALLY_VERIFIED.
 
@@ -137,6 +157,8 @@ packages. Framing remains PARTIALLY_VERIFIED.
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | First verify | 252.461 | 222.186 | 251.14 | 220.55 | 19.720 | 14.250 |
 | Warm verify | 241.965 | 217.445 | 241.76 | 216.39 | 29.805 | 13.330 |
+| Commit | 291.119 | 268.640 | 290.19 | 267.68 | 24.239 | 15.577 |
+| Restart verify | 237.917 | 207.638 | 237.37 | 206.68 | 24.454 | 10.504 |
 
 The first request in each arm had 22 verdict hits and 52 direct
 Z3 starts. Those starts accounted for only 0.483 s of the candidate's
@@ -145,7 +167,10 @@ verification_runs rows, 52 checks avoided and zero starts. Neither arm
 rechecked certificates on these calls. The candidate still spent
 112.823 s in dependency upgrade and 13.330 s in projection on repeat.
 The aggregate hit count includes local run hits. Adding them again
-would overstate the reuse.
+would overstate the reuse. Commit and restart reproduced those counts
+in both arms. Restart had two disk hits and no disk misses, plus four
+generation misses outside that tier. The driver checks that the 52
+local rows still avoid the associated checks after reopening.
 
 ### Pending publications
 
@@ -155,7 +180,12 @@ common prior pins. The ordinary `numbers` loop completed 101, 161,
 346, 353, 355, 357, 360 and 360 of 362 floating checks. The last
 request had 376 verdict hits, 11 local rows, 28 direct Z3 checks and
 status UNKNOWN. The recipe stopped on lack of progress. These are
-authoring observations only. The 35-function compiler requires the
+authoring observations only. A new baseline daemon using the ordinary
+resume action first reported two disk generation hits and zero verdict
+hits, with 1,089 direct starts and 160 completed checks. Floating proof
+keys include the full process environment. Equality across separate
+launches was unconfirmed. No failed or partial result was used as proof.
+The 35-function compiler requires the
 final guarded launcher publication. A partial compiler is ineligible.
 
 ## Proof controls

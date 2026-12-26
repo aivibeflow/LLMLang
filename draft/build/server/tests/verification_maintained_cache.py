@@ -41,6 +41,21 @@ def session(binary, root):
             yield TestSession(connection, root), cpu_ns
 
 
+def check_reuse(row):
+    stats = row["cache"]
+    events = row["events"]
+    assert stats["boogie_batches_started"] == events.get("solver/Boogie and Z3", [0])[0]
+    assert stats["direct_z3_checks_started"] == events.get("solver/Z3", [0])[0]
+    if row["phase"] in ("warm", "commit", "restart"):
+        assert stats["direct_z3_checks_started"] == stats["boogie_batches_started"] == 0, row
+        if row["package"] == "bootstrap_spg_framing":
+            runs = stats["verification_runs"]
+            assert runs["local_rows"] == runs["solver_checks_avoided"] == 52, row
+            assert runs["package_rows"] == runs["certificates_rechecked"] == 0, row
+            if row["phase"] == "restart":
+                assert stats["generation_disk"]["hits"] > 0, row
+
+
 def run(binary, archives, work, names):
     work.mkdir(parents=True)
     journal = work / "timing"
@@ -68,11 +83,8 @@ def run(binary, archives, work, names):
         row = dict(package=name, phase=phase, operation=operation, wall_ns=elapsed, cpu_ns=cpu,
                    events=events, server=image)
         if operation in ("verify_workspace", "commit_workspace"):
-            stats = row["cache"] = reply["cache_stats"]
-            assert stats["boogie_batches_started"] == events.get("solver/Boogie and Z3", [0])[0]
-            assert stats["direct_z3_checks_started"] == events.get("solver/Z3", [0])[0]
-            if phase in ("warm", "commit", "restart"):
-                assert stats["direct_z3_checks_started"] == stats["boogie_batches_started"] == 0, row
+            row["cache"] = reply["cache_stats"]
+            check_reuse(row)
         if operation == "verify_workspace":
             row["ok"] = reply["report"]["ok"]
             row["status"] = reply["report"]["report"]["status"]
