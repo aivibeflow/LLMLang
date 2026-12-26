@@ -596,6 +596,7 @@ struct VerificationPlan {
     request: Value,
     generic_projection: generic_arithmetic::Projection,
     no_behavioral_obligations: Vec<String>,
+    managed_observations: Vec<Value>,
     unsupported: Vec<Value>,
     primitive_boundaries: Vec<Value>,
     syscall_boundaries: Vec<Value>,
@@ -3170,6 +3171,13 @@ impl Server {
             }
         }
         let reachable = checked.clone();
+        let mut managed_observations = Vec::new();
+        for hash in &checked {
+            let row = &package.tables["functions"][*hash];
+            if native_region::observes(row) {
+                managed_observations.push(native_region::observation(package, row)?.1);
+            }
+        }
         let layout_sizes = layout_size::plans(self, program, dependencies,
             checked.iter().map(|&id| (id, &package.tables["functions"][id])), native::LINUX_X86_64)?;
         let obligations = verification_report::behavioral_checks(package, &checked);
@@ -4127,7 +4135,7 @@ impl Server {
             if !inputs.is_empty() { request["word_inputs"] = json!(inputs); }
         }
         Ok(VerificationPlan {
-            request, generic_projection,
+            request, generic_projection, managed_observations,
             no_behavioral_obligations: no_behavioral_obligations.into_iter().map(str::to_owned).collect(),
             unsupported, primitive_boundaries: boundaries.rows,
             syscall_boundaries: syscalls.rows, syscall_checks, ordinary_transfers, sequence_checks,
@@ -4244,6 +4252,9 @@ impl Server {
                     "no_behavioral_obligations": plan.no_behavioral_obligations,
                     "primitive_boundaries": plan.primitive_boundaries}})
             };
+            if !plan.managed_observations.is_empty() {
+                reply["report"]["managed_observations"] = json!(plan.managed_observations);
+            }
             syscall_contracts::attach(&plan.syscall_boundaries, &mut reply, &plan.syscall_checks);
             if !plan.ordinary_transfers.is_empty() {
                 reply["report"]["ordinary_transfers"] = json!(plan.ordinary_transfers);
@@ -4341,6 +4352,9 @@ impl Server {
                 reply["report"]["status"] = json!("PARTIALLY_VERIFIED");
             }
             reply["report"]["primitive_boundaries"] = json!(plan.primitive_boundaries);
+            if !plan.managed_observations.is_empty() {
+                reply["report"]["managed_observations"] = json!(plan.managed_observations);
+            }
             syscall_contracts::attach(&plan.syscall_boundaries, &mut reply, &plan.syscall_checks);
             if !plan.ordinary_transfers.is_empty() {
                 reply["report"]["ordinary_transfers"] = json!(plan.ordinary_transfers);

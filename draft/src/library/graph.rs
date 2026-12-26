@@ -1935,6 +1935,9 @@ fn ast_pins<'a>(
                         }
                     }
                     "file_release" => ast_package_pins(&ir["close"], declared, pins)?,
+                    crate::named_function_text::managed_read::KIND => {
+                        pins.insert((Relation::ManagedDomain, "contracts", Cow::Borrowed(pin_str(&object["handle"]["managed_region"]["domain_contract_hash"])?)));
+                    }
                     crate::named_function_text::managed::KIND => {
                         pins.insert((Relation::ManagedDomain, "contracts", Cow::Borrowed(pin_str(&object["domain"])?)));
                     }

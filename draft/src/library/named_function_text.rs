@@ -128,6 +128,7 @@ use result_option::ResultOption;
 mod record_constructor;
 pub mod record_mutation;
 pub mod managed;
+pub mod managed_read;
 pub mod nominal;
 pub mod parent_record;
 pub mod parametric_move;
@@ -2335,6 +2336,7 @@ impl NamedFunctionText {
         if let Some(body) = parametric_sum::replay(self)? { return Ok(body); }
         if let Some(body) = parametric_move::replay(self)? { return Ok(body); }
         if let Some(body) = parent_record::replay(self)? { return Ok(body); }
+        if let Some(body) = managed_read::replay(self)? { return Ok(body); }
         if let Some(body) = managed::replay(self)? { return Ok(body); }
         if let Some(body) = record_mutation::replay(self)? { return Ok(body); }
         if let Some(body) = self.file_buffer_body(contract)? {
@@ -2520,7 +2522,7 @@ impl NamedFunctionText {
             }
             return Ok(());
         }
-        if nominal::replay(self)?.is_some() || parametric_move::replay(self)?.is_some() || managed::replay(self)?.is_some() || record_mutation::replay(self)?.is_some() || parent_record::replay(self)?.is_some() || record_call::replay(self)?.is_some() {
+        if nominal::replay(self)?.is_some() || parametric_move::replay(self)?.is_some() || managed_read::replay(self)?.is_some() || managed::replay(self)?.is_some() || record_mutation::replay(self)?.is_some() || parent_record::replay(self)?.is_some() || record_call::replay(self)?.is_some() {
             if self.scalar_signature.as_deref() != Some(&crate::function_signature_text(&signature.typed)?) {
                 return Err(invalid("named record mutation signature mismatch"));
             }

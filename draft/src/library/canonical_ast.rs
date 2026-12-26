@@ -233,6 +233,8 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         crate::named_function_text::record_call::canonical(ast)?
     } else if ast["body"]["kind"] == crate::named_function_text::parent_record::KIND {
         crate::named_function_text::parent_record::canonical(ast)?
+    } else if ast["body"]["kind"] == crate::named_function_text::managed_read::KIND {
+        crate::named_function_text::managed_read::canonical(ast)?
     } else if ast["body"]["kind"] == crate::named_function_text::managed::KIND {
         crate::named_function_text::managed::canonical(ast)?
     } else if ast["body"]["kind"] == crate::named_function_text::record_mutation::KIND {

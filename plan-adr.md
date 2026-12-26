@@ -12069,3 +12069,9 @@ checks guarded U64 intermediates in immutable receipt construction. The
 separate original exact-layout transfer test exercises its local edit
 and five reads. Unified runtime admission, public mixed-result relations
 and proof of managed atomicity remain open.
+
+C05/C08 [scoped runtime observations](draft/reports/implementation-074-managed-read.md)
+replay five logical 0010 reads, a consuming scalar projection and a shared
+snapshot on selected Linux layouts. The checks are structural. Static
+guarded publication retains its I64 limits. The complete fallible local
+transaction and its business guarantees remain separate gates.

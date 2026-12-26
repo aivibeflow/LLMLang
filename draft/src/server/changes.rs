@@ -1953,6 +1953,12 @@ pub(super) fn put_unified_function(
         let (text, body) = super::owned_text::project(package, parsed, provided, source, (arch, os))?;
         return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
     }
+    if parsed.typed["parameters"][0]["type"].get("managed_region").is_some() {
+        let (text, ast) = llmlang_spg::named_function_text::managed_read::project(&parsed.typed, source).map_err(crate::validation)?;
+        let hash = stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text))?;
+        super::native_region::observation(package, &package.tables["functions"][&hash])?;
+        return Ok(hash);
+    }
     if llmlang_spg::named_function_text::sum_call::candidate(&parsed.typed, source) {
         let (text, body) = super::sum_call::author(package, owner, parsed, provided, source, (arch, os))?;
         return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
