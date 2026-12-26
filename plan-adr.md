@@ -12188,3 +12188,11 @@ cargo test --locked --manifest-path draft/build/server/Cargo.toml --features uni
 python3 -Bu tools/bootstrap/check_connect_guard.py draft/build/server/target/debug/llmlang-server /tmp/wave10-guard
 cmp /tmp/wave10-guard/guard.json draft/reports/implementation-074-connect-guard.json
 ```
+
+### U123–127 Linux application contracts under review
+
+The [twelve-role proposal](draft/adr/proposal-059-linux-application-roles.md)
+maps the missing 0006–0008 calls at `56619a18cd6f11a6baa47b4ade6094f9f69d0abb`
+to Linux v6.12 sources and separates descriptor, memory, continuation
+and individual correspondence decisions. All twelve remain unsupported.
+No adopted contract, selection or verification status changes.
