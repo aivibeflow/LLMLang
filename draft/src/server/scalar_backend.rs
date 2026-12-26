@@ -160,7 +160,7 @@ pub(super) fn clauses(rules: &[&Value], params: &[Pair<'_>], result: &str) -> Re
         }
         // Static bounds are checked over selected executable roots by
         // dependency_upgrade, independently of the value-level VC.
-        if matches!(kind, "conversion_check" | "only_features") {
+        if matches!(kind, "conversion_check" | "only_features" | "scheduling_effects") {
             continue;
         }
         if let ("error_declaration", Some(label), true) =

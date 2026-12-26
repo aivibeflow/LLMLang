@@ -641,7 +641,11 @@ fn operation_schema() -> Value {
         &[],
         false,
     );
-    let rule = json!({"oneOf":[rule,limit]});
+    let scheduling = record(&[
+        ("kind", json!({"const":"scheduling_effects"})),
+        ("predicate", json!({"type":"string","description":"ADR-070 effects clause, e.g. effects { allows() }"})),
+    ], &[], false);
+    let rule = json!({"oneOf":[rule,limit,scheduling]});
     let put = |name: &str, columns: &[(&str, Value)], optional: &[&str]| {
         let mut fields = vec![
             ("id", string()),
@@ -1375,6 +1379,9 @@ mod tests {
             .find(|op| op["properties"]["op"]["const"] == "put_contract").unwrap();
         let choices = &contract["properties"]["rules"]["items"]["oneOf"];
         assert_eq!(choices[0]["required"], json!(["kind"]));
+        assert_eq!(choices[2]["required"], json!(["kind","predicate"]));
+        assert_eq!(choices[2]["properties"]["kind"]["const"], "scheduling_effects");
+        assert_eq!(choices[2]["properties"]["predicate"]["type"], "string");
         assert_eq!(choices[1]["required"], json!(["kind","allowed_features"]));
         assert_eq!(choices[1]["properties"]["allowed_features"]["items"]["enum"],
             json!(llmlang_spg::capabilities::NAMES));

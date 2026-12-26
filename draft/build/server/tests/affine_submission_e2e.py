@@ -41,6 +41,11 @@ def imported(client, provider, ids):
     rows = scheduling["functions"]
     assert rows[pins["bridge"]]["known_may_mask"] == 17
     assert rows[pins["bridge"]]["inline"] == [["task_callback::blocking", ids["blocking"]]]
+    assert rows[pins["bridge"]]["inline_witnesses"]["thread_block"] == {
+        "operation": "task_callback::blocking", "distance": 1, "callee_impl_hash": ids["blocking"],
+        "origin": {"status": "disallowed", "mask": 16},
+    }
+    assert "thread_block" not in rows[pins["cooperative"]].get("inline_witnesses", {})
     assert rows[pins["fiber"]]["known_may_mask"] == 0
     assert rows[ids["forward"]]["inline"] == [["task_callback::selected", ids["selected"]]]
     assert rows[pins["cooperative"]]["known_may_mask"] == 6

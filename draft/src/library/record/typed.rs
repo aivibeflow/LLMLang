@@ -560,6 +560,10 @@ impl SchedulingEffectEvidence {
     ///
     /// Report a known conflict first if the exclusion also intersects unknown bits.
     pub fn check_exclusions(self, requested: u32) -> Result<SchedulingExclusionCheck> {
+        self.check_allowed_mask(Self::allowed_after_exclusions(requested)?)
+    }
+
+    pub(crate) fn allowed_after_exclusions(requested: u32) -> Result<u32> {
         if requested & !KNOWN_SCHEDULING_EFFECTS != 0 {
             return Err(invalid("unknown bit in scheduling effect exclusion mask"));
         }
@@ -572,7 +576,7 @@ impl SchedulingEffectEvidence {
             excluded |= THREAD_BLOCK;
         }
 
-        self.check_absent(excluded)
+        Ok(KNOWN_SCHEDULING_EFFECTS & !excluded)
     }
 
     /// The exact normalized may and unresolved sets, respectively.
@@ -692,6 +696,10 @@ impl Column for wire::RulePredicate {
         let kind = match value {
             Value::Bool(value) => Kind::Boolean(*value),
             Value::String(value) => Kind::Expression(value.clone()),
+            Value::Object(fields) if fields.contains_key("scheduling_effects") => {
+                let fields = object(Some(value), &["scheduling_effects"])?;
+                Kind::SchedulingEffects(wire::SchedulingEffectBound::read(fields.get("scheduling_effects"))?)
+            }
             Value::Object(fields) if fields.contains_key("syscall_boundary") => {
                 let fields = object(Some(value), &["syscall_boundary"])?;
                 Kind::SyscallBoundary(wire::SyscallBoundary::read(fields.get("syscall_boundary"))?)
@@ -726,8 +734,7 @@ impl Column for wire::RulePredicate {
                 "syscall_boundary": boundary.logical()?,
             }))),
             Some(Kind::SchedulingEffects(bound)) => {
-                bound.checked_mask()?;
-                Err(invalid(super::SCHEDULING_EFFECTS_PROFILE_REQUIRED))
+                Ok(Some(json!({"scheduling_effects": bound.logical()?})))
             }
             None => Err(invalid("missing typed contract predicate")),
         }

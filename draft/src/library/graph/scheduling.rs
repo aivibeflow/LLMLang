@@ -1,5 +1,7 @@
 //! Staged ADR-070 verification over typed call boundaries.
+mod clause;
 mod computations;
+pub use clause::{SchedulingClause, EFFECTS};
 
 use super::super::{
     check_hash, signature::resolve_linked_signature, CallableKind, FunctionSignature, Result,
@@ -15,6 +17,9 @@ use std::collections::{BTreeMap, BTreeSet};
 pub enum SchedulingCall<'a> {
     /// A verified target identity, keyed in the supplied node map.
     Exact(&'a str),
+    /// A binding or indirect invocation. Only the required contract enters
+    /// this caller. Independently check selected providers against it.
+    Public(&'a str, Option<SchedulingClause>),
     /// An unresolved invocation, labeled only for diagnostics.
     Unresolved(&'a str),
 }
@@ -104,6 +109,16 @@ impl Graph {
         bodies: &BTreeMap<&'a str, PinnedSchedulingBody<'a>>,
         requested: u32,
     ) -> Result<Option<SchedulingViolation<'a>>> {
+        self.check_pinned_scheduling_bound(root, bodies, SchedulingClause::forbidding(requested)?)
+    }
+
+    /// Use the same exact call/occurrence checks for arbitrary normalized sets.
+    pub fn check_pinned_scheduling_bound<'a>(
+        &'a self,
+        root: &'a str,
+        bodies: &BTreeMap<&'a str, PinnedSchedulingBody<'a>>,
+        bound: SchedulingClause,
+    ) -> Result<Option<SchedulingViolation<'a>>> {
         let mut projected = Vec::new();
         for (&id, body) in bodies {
             let Some(caller) = self.get("functions", &[id]) else {
@@ -184,7 +199,7 @@ impl Graph {
                 (*id, SchedulingNode { local_evidence: *local_evidence, boundaries })
             })
             .collect();
-        check_scheduling_exclusions(root, &nodes, requested)
+        check_scheduling_bound(root, &nodes, bound)
     }
 
     fn pinned_signature(&self, hash: &str) -> Result<FunctionSignature> {
@@ -265,7 +280,17 @@ pub fn check_scheduling_exclusions<'a>(
     nodes: &BTreeMap<&'a str, SchedulingNode<'_, 'a>>,
     requested: u32,
 ) -> Result<Option<SchedulingViolation<'a>>> {
-    let unknown = SchedulingEffectEvidence::UNRESOLVED.check_exclusions(requested)?;
+    check_scheduling_bound(root, nodes, SchedulingClause::forbidding(requested)?)
+}
+
+/// Check a normalized bound directly. Its complement is not a new list of
+/// shorthand exclusions (e.g. allowing just thread_block is valid).
+pub fn check_scheduling_bound<'a>(
+    root: &'a str,
+    nodes: &BTreeMap<&'a str, SchedulingNode<'_, 'a>>,
+    bound: SchedulingClause,
+) -> Result<Option<SchedulingViolation<'a>>> {
+    let unknown = bound.check(SchedulingEffectEvidence::UNRESOLVED);
     if unknown == SchedulingExclusionCheck::Satisfied {
         return Ok(None);
     }
@@ -286,7 +311,7 @@ pub fn check_scheduling_exclusions<'a>(
                 }
                 nodes.get(id)
             }
-            SchedulingCall::Unresolved(_) => None,
+            SchedulingCall::Public(..) | SchedulingCall::Unresolved(_) => None,
         };
         let check = match node {
             Some(node) => {
@@ -296,9 +321,12 @@ pub fn check_scheduling_exclusions<'a>(
                         .filter_map(|boundary| boundary.inline_call())
                         .map(|call| (call, Some(current))),
                 );
-                node.local_evidence.check_exclusions(requested)?
+                bound.check(node.local_evidence)
             }
-            None => unknown,
+            None => match call {
+                SchedulingCall::Public(_, public) => bound.check_provider(public),
+                _ => unknown,
+            },
         };
         match check {
             SchedulingExclusionCheck::Satisfied => {}
@@ -323,7 +351,7 @@ fn reconstruct<'a>(
     while let Some(index) = next {
         let (call, parent) = paths[index];
         let label = match call {
-            SchedulingCall::Exact(id) | SchedulingCall::Unresolved(id) => id,
+            SchedulingCall::Exact(id) | SchedulingCall::Public(id, _) | SchedulingCall::Unresolved(id) => id,
         };
         path.push(label);
         next = parent;

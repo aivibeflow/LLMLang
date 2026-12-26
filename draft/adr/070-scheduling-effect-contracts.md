@@ -44,7 +44,7 @@ invocation path is not exempt merely because it was not written in source.
 
 ### Contract spelling and canonical form
 
-An adopting edition admits one optional scheduling clause on a callable
+The current language admits one optional scheduling clause on a callable
 contract. All five names are reserved only in the clause. Its grammar is:
 
 ```text
@@ -101,11 +101,32 @@ function contract, no error label or dynamic check boundary, and
 the absence of a rule. The rule uses the existing rule primary key,
 contract reference, and graph relationships; the normal rule and
 contract hashing consumes the normalized rule, never the source
-spelling. The adopting language/repository profiles gate the new arm.
+spelling. The current unified repository admits this arm.
 Existing contracts, signatures, packages and hashes are not rewritten.
 The accepted callable signature `effects(suspends)` stays a separate
 type-level restriction for stackful suspension; it does not assert an
 OS-thread or kernel effect bound.
+
+**Current MCP transport and implementation.** Supply a clause string as
+one element of `put_contract.rules`, for example
+`{"kind":"scheduling_effects","predicate":"effects { allows() }"}`.
+The ChangeSet parser accepts the grammar above, normalizes before hashing
+and stores `{"scheduling_effects":{"allowed_mask":0}}` as the logical
+predicate for this example. The canonical clause printer uses an explicit
+`allows` list in level order. Raw protobuf JSON uses
+`schedulingEffects.allowedMask`. A stored predicate object is invalid as
+MCP clause input. Omit the entire rule to leave a bound undeclared.
+
+The implemented publication route is limited to closed synchronous scalar
+control, comparisons, value transfer and exact local or selected package
+calls on a supported native target. Each provider must discharge its
+declaration and the binding must meet its public contract. A caller sees
+the retained public premise. The selected closure, checker revision,
+canonical rule and native profile enter the existing effect evidence.
+The compiler refuses a declared bound where it cannot check all helpers
+and exits, including startup, cleanup, recursion, callbacks, foreign
+operations and coroutine bodies. Intrinsic coroutine restrictions continue
+to apply independently. No syscall annotation is admitted by this transport.
 
 ### Classification in the LLMLang execution model
 

@@ -144,6 +144,7 @@ enum LayoutOption {
 #[serde(rename_all = "snake_case")]
 enum RuleKind {
     OnlyFeatures,
+    SchedulingEffects,
     Requires,
     Ensures,
     ErrorDeclaration,
@@ -489,7 +490,27 @@ fn hash(domain: &str, value: &Value) -> Result<String> {
     content_hash(domain, value).map_err(|error| invalid(error.to_string()))
 }
 
-fn canonical_rule(rule: &Rule) -> Result<Value> {
+fn canonical_rule(rule: &Rule, stored: bool) -> Result<Value> {
+    if matches!(rule.kind, RuleKind::SchedulingEffects) {
+        use llmlang_spg::scheduling::SchedulingClause;
+        if rule.allowed_features.is_some() || rule.error_label.is_some() {
+            return Err(invalid("scheduling_effects accepts only a predicate"));
+        }
+        let predicate = rule.predicate.as_ref().ok_or_else(|| invalid("missing scheduling clause"))?;
+        let bound = if stored {
+            let mask = predicate["scheduling_effects"]["allowed_mask"].as_u64()
+                .and_then(|n| u32::try_from(n).ok()).ok_or_else(|| invalid("missing scheduling effect mask"))?;
+            let value = SchedulingClause::from_mask(mask).map_err(|e| invalid(e.to_string()))?;
+            if value.canonical_rule()["predicate"] != *predicate {
+                return Err(invalid("noncanonical scheduling predicate"));
+            }
+            value
+        } else {
+            predicate.as_str().ok_or_else(|| invalid("expected scheduling clause string"))?
+                .parse::<SchedulingClause>().map_err(|e| invalid(e.to_string()))?
+        };
+        return Ok(bound.canonical_rule());
+    }
     match (&rule.allowed_features, rule.kind) {
         (Some(names), RuleKind::OnlyFeatures) if rule.predicate.is_none() && rule.error_label.is_none() => {
             let mut names = names.clone();
@@ -2824,8 +2845,15 @@ fn put(
             if rules.iter().filter(|r| matches!(r.kind, RuleKind::OnlyFeatures)).count() > 1 {
                 return Err(invalid("duplicate only_features clause"));
             }
+            let bounds = rules.iter().filter(|r| matches!(r.kind, RuleKind::SchedulingEffects)).count();
+            if bounds > 1 {
+                return Err(invalid("duplicate scheduling_effects clause"));
+            }
+            if bounds != 0 && !package.is_unified_profile() {
+                return Err(invalid("scheduling_effects requires a unified contract"));
+            }
             for rule in rules {
-                let content = canonical_rule(rule)?;
+                let content = canonical_rule(rule, false)?;
                 let identity = rule_identity(&content)?;
                 if canonical.insert(identity, content).is_some() {
                     return Err(invalid("duplicate contract rule"));
@@ -4073,7 +4101,7 @@ pub(super) fn check_exact_function_contract(package: &Package, identity: &str) -
         fields.remove("rule_hash");
         let rule: Rule = serde_json::from_value(body)
             .map_err(|error| invalid(format!("invalid contract rule: {error}")))?;
-        if rule_identity(&canonical_rule(&rule)?)? != rule_hash {
+        if rule_identity(&canonical_rule(&rule, true)?)? != rule_hash {
             return Err(invalid(format!("invalid rule identity {key}")));
         }
         rules.insert(rule_hash.to_owned());
@@ -4215,7 +4243,7 @@ pub(super) fn check_definition_identities(package: &Package) -> Result<()> {
         fields.remove("rule_hash");
         let rule = serde_json::from_value(body)
             .map_err(|error| invalid(format!("invalid contract rule: {error}")))?;
-        if rule_identity(&canonical_rule(&rule)?)? != identity
+        if rule_identity(&canonical_rule(&rule, true)?)? != identity
             || key != &format!("{contract}:{identity}")
         {
             return Err(invalid(format!("invalid rule identity {key}")));

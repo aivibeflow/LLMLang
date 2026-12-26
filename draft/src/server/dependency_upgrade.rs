@@ -61,7 +61,7 @@ fn scalar_contract(tables: &Tables, pin: &str, signature: &Value) -> Result<Valu
         || rules.iter().any(|rule| {
             !matches!(
                 rule["kind"].as_str(),
-                Some("requires" | "ensures" | "error_declaration" | "error_guard" | "only_features")
+                Some("requires" | "ensures" | "error_declaration" | "error_guard" | "only_features" | "scheduling_effects")
             )
         })
     {
@@ -992,7 +992,8 @@ impl Gate<'_> {
                         check["callable_boundary_hash"] = json!(loans::boundary(&required,
                             &package.function_signature(interface).map_err(validation)?,
                             &package.function_signature(function).map_err(validation)?)?);
-                        if effects::limit(owner, &call.required_contract_hash).is_some() {
+                        if effects::restricted(owner, &call.required_contract_hash) {
+                            effects::scheduling::check_public(owner, &call, provider, &binding.pin.required_contract_hash)?;
                             check["obligation"] = json!("selected_source_effects");
                             let facts = effects::resolve(self.server, provider, implementation, target)?;
                             if let Some(context) = facts.enforce(self.server,provider,implementation,target,owner,&call.required_contract_hash)? {

@@ -2,6 +2,7 @@
 //! Resolve source facts independently of allowlists. The separate static
 //! gate also replays lowering and compiles each restricted scalar closure.
 mod concrete;
+pub(super) mod scheduling;
 use super::*;
 use llmlang_spg::scheduling::{
     check_scheduling_exclusions, SchedulingBoundary, SchedulingCall, SchedulingNode,
@@ -473,6 +474,13 @@ fn unresolved_inline_effects_are_not_empty() {
     check_inline("root", &graph).unwrap();
 }
 
+pub(super) fn restricted(owner: &Program, pin: &str) -> bool {
+    owner.tables["contract_rules"].values().any(|row| {
+        row["contract_hash"] == pin
+            && matches!(row["kind"].as_str(), Some("only_features" | "scheduling_effects"))
+    })
+}
+
 pub(super) fn limit<'a>(owner: &'a Program, pin: &str) -> Option<&'a Value> {
     owner.tables["contract_rules"]
         .values()
@@ -520,18 +528,21 @@ impl SourceEffects {
         pin: &str,
         replacement: Option<&Program>,
     ) -> Result<Option<String>> {
-        let Some(rule) = limit(owner, pin) else {
+        if !restricted(owner, pin) {
             return Ok(None);
-        };
-        let names: Vec<String> =
-            serde_json::from_value(rule["allowed_features"].clone()).map_err(validation)?;
-        llmlang_spg::capabilities::validate(&names).map_err(validation)?;
-        for (feature, path) in &self.feature_paths {
-            if !names.iter().any(|n| n == feature) {
-                return Err(validation(format!(
-                    "only_features {pin} excludes {feature} for {target:?} via {}",
-                    path.join(" -> ")
-                )));
+        }
+        scheduling::enforce(self, server, program, root, target, owner, pin, replacement)?;
+        if let Some(rule) = limit(owner, pin) {
+            let names: Vec<String> =
+                serde_json::from_value(rule["allowed_features"].clone()).map_err(validation)?;
+            llmlang_spg::capabilities::validate(&names).map_err(validation)?;
+            for (feature, path) in &self.feature_paths {
+                if !names.iter().any(|n| n == feature) {
+                    return Err(validation(format!(
+                        "only_features {pin} excludes {feature} for {target:?} via {}",
+                        path.join(" -> ")
+                    )));
+                }
             }
         }
         self.compile_context(server, program, root, target, owner, pin, replacement, None)
@@ -581,7 +592,15 @@ impl SourceEffects {
         }
         let owned = matches!(selected, Some((concrete::Subject::Owned { .. }, _)));
         let integral = matches!(selected, Some((concrete::Subject::CheckedInteger, _)));
-        let profile = native_profile(target, &self.features, executable, owned, integral)?;
+        let mut profile = native_profile(target, &self.features, executable, owned, integral)?;
+        if let Some(bound) = scheduling::bound(owner, pin)? {
+            // Bind the checker revision and normalized premise to the
+            // existing selected-closure receipt. Never cache a verdict.
+            profile["scheduling_effects"] = json!({
+                "checker": "adr-070/closed-scalar/v1",
+                "allowed_mask": bound.allowed_mask(),
+            });
+        }
         let deps = self.selected_dependencies(server, program, replacement)?;
         let package = server.combine_selected(program, &deps)?;
         let mut bindings = server.selected_catalogs(program, &deps)?;
@@ -774,7 +793,7 @@ pub(super) fn check_limits_in(
     let mut contexts = BTreeSet::new();
     if !owner.tables["contract_rules"]
         .values()
-        .any(|r| r["kind"] == "only_features")
+        .any(|r| matches!(r["kind"].as_str(), Some("only_features" | "scheduling_effects")))
     {
         return Ok(contexts);
     }
@@ -834,7 +853,7 @@ pub(super) fn check_limits_in(
         }
     }
     for (root, target, pin) in jobs {
-        if limit(owner, pin).is_some() {
+        if restricted(owner, pin) {
             contexts.extend(
                 resolve_in(server, owner, root, target, replacement)?.enforce_in(
                     server,
@@ -850,7 +869,7 @@ pub(super) fn check_limits_in(
     }
     if let Some((target, members)) = build {
         for (name, _, call, id) in &members.requirements {
-            if name != &owner.name || limit(owner, &call.required_contract_hash).is_none() {
+            if name != &owner.name || !restricted(owner, &call.required_contract_hash) {
                 continue;
             }
             let (_, provider) = server
@@ -865,6 +884,7 @@ pub(super) fn check_limits_in(
                 &call.qualified_interface,
                 target,
             )?;
+            scheduling::check_public(owner, call, provider, &selected.pin.required_contract_hash)?;
             if selected.implementation_hash != id {
                 return Err(validation("only_features build binding changed"));
             }

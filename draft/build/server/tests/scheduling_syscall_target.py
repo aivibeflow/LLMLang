@@ -24,6 +24,19 @@ def projection(client, edit):
     return view
 
 
+def witness(rows, effect, expected_path, status, mask):
+    for i, caller in enumerate(expected_path[:-1]):
+        row = rows[caller]
+        hop = row["inline_witnesses"][effect]
+        assert hop["distance"] == len(expected_path) - i - 1, hop
+        assert hop["callee_impl_hash"] == expected_path[i + 1], hop
+        assert [hop["operation"], expected_path[i + 1]] in row["inline"]
+        assert hop["origin"] == {"status": status, "mask": mask}
+    leaf = rows[expected_path[-1]]
+    assert effect not in leaf.get("inline_witnesses", {})
+    assert leaf["forbids"][effect] == {"status": status, "mask": mask}
+
+
 def consumer(client, provider, ids, view):
     wid = client.call("create_package", {"name": "consumer", "language_version": EDITION})["workspace_id"]
     edit = client.call("apply_change_set", apply_request(wid, 0, "consume", [
@@ -42,6 +55,8 @@ def consumer(client, provider, ids, view):
     rows = result["functions"]
     assert rows[pins["run"]]["known_may_mask"] == 9
     assert rows[pins["relay"]]["known_may_mask"] == 17
+    witness(rows, "thread_block", [pins["relay"], ids["sleep"]], "disallowed", 16)
+    witness(rows, "kernel_entry", [pins["run"], ids["forward"], ids["selected"]], "disallowed", 1)
     for name in ("sleep", "selected"):
         assert rows[ids[name]]["syscall_receipts"] == view["functions"][ids[name]]["syscall_receipts"]
     client.call("commit_workspace", scope(edit))
@@ -84,6 +99,19 @@ def check(binary, root, store):
                 assert (binding["target_arch"], binding["target_os"]) == ("x86_64", "linux")
         assert rows[ids["worker"]]["compatibility"]["status"] == "unresolved"
         assert "syscall_receipts" not in rows[ids["other"]]
+        path = [ids["worker"], ids["forward"], ids["selected"]]
+        witness(rows, "kernel_entry", path, "disallowed", 1)
+        witness(rows, "coroutine_switch", path, "disallowed", 8)
+        witness(rows, "thread_switch", path, "disallowed", 8)
+        witness(rows, "thread_block", path, "unresolved", 16)
+        # This historical syscall fixture cannot acquire a callable rule
+        # by injecting a storage object into an MCP change.
+        for mask in (0, 4, 6, 31, 32):
+            rule = {"kind": "scheduling_effects", "predicate": {"scheduling_effects": {"allowed_mask": mask}}}
+            op = {"op": "put_contract", "id": "forged", "rules": [rule]}
+            error = client.call("apply_change_set", apply_request(
+                workspace, edit["revision"], f"forged-{mask}", [op]), succeeds=False)
+            assert "scheduling_effects requires a unified contract" in error["message"], error
 
         def rebind(name):
             return {"op": "bind", "interface": ids["selected_api"], "implementation": ids[name],
@@ -137,7 +165,26 @@ def check(binary, root, store):
         for name in ("forward", "worker"):
             assert fresh["functions"][ids[name]]["known_may_mask"] == 1
         assert fresh["functions"][ids["forward"]]["pins"] != rows[ids["forward"]]["pins"]
-        return dumps, runs, view, fresh, imported
+        changed_path = [ids["worker"], ids["forward"], ids["other"]]
+        witness(fresh["functions"], "thread_switch", changed_path, "unresolved", 24)
+        witness(fresh["functions"], "kernel_entry", changed_path, "disallowed", 1)
+        updated = client.call("commit_workspace", scope(changed))
+        assert updated["snapshot_id"] != restored["snapshot_id"]
+        after = Path(updated["package_path"])
+        def edge(path):
+            calls = json.loads((path / "verification_obligations.json").read_bytes())
+            row, = [e for e in calls if e["kind"] == "call_compatibility"
+                    and e["callerImplHash"] == ids["forward"]]
+            return row
+        old_call, new_call = edge(path), edge(after)
+        assert old_call["calleeImplHash"] == ids["selected"] and new_call["calleeImplHash"] == ids["other"]
+        assert old_call["obligationHash"] != new_call["obligationHash"]
+        assert old_call["callerRequiredContractHash"] == new_call["callerRequiredContractHash"]
+    with session(binary, root / "restored", store) as (client, _):
+        for snapshot, expected in [(updated, fresh), (restored, view)]:
+            current = client.call("open_workspace", {"snapshot_id": snapshot["snapshot_id"]})
+            assert projection(client, current) == expected
+    return dumps, runs, view, fresh, imported, old_call, new_call
 
 
 if __name__ == "__main__":
