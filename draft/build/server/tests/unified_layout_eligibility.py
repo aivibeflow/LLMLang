@@ -26,11 +26,13 @@ def refusals(c):
         base = apply(c,create(c,name),"enum",[PLAIN,dict(op="put_enum",id="mode",name=name+".Mode",
             copy_policy="copyable",variants=[dict(name="First",payload=payload),dict(name="Last",payload=[])])])
         ty = '{"constant_hash":"'+base["identities"]["mode"]+'"}'
-        body = "{ return match v { constant::"+name+"::Mode::First"+("(x)" if payload else "")+" => true, constant::"+name+"::Mode::Last => false }; }"
+        body = "{ return match v { constant::"+name+"::Mode::First"+("(x)" if payload else "")+" => true }; }"
         ops = public_function(name,"select","(v: "+ty+") -> Bool",body)
         ops[0]["provided_contract"] = ops[1]["public_contract"] = base["identities"]["plain"]
+        for row in (ops[0], ops[2]):
+            row.update(TARGET)
         err = apply(c,base,"select",ops,succeeds=False)
-        assert "unified parameters must be scalar types" in err["message"],err
+        assert "non-exhaustive nominal enum match" in err["message"],err
     for arch in ("i686","aarch64"):
         ops = public_function("badwords","wide","() -> UWord","{ return 18446744073709551615u64 as UWord; }")
         for i in (0,2):

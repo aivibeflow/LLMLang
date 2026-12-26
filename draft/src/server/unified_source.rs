@@ -746,7 +746,7 @@ pub(super) fn is_total_row(package: &Package, row: &Value) -> Result<bool> {
         super::parent_record::checked_move(package, row)?;
         return Ok(false);
     }
-    if matches!(row["canonical_body"]["body"]["kind"].as_str(), Some(llmlang_spg::named_function_text::record_mutation::KIND | llmlang_spg::named_function_text::parent_record::KIND | llmlang_spg::named_function_text::record_call::KIND)) {
+    if matches!(row["canonical_body"]["body"]["kind"].as_str(), Some(llmlang_spg::named_function_text::nominal::KIND | llmlang_spg::named_function_text::record_mutation::KIND | llmlang_spg::named_function_text::parent_record::KIND | llmlang_spg::named_function_text::record_call::KIND)) {
         return Ok(false);
     }
     if row["canonical_body"]["body"]["kind"] == llmlang_spg::canonical_ast::byte_program::KIND

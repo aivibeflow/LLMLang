@@ -2,6 +2,7 @@
 mod propagation;
 pub(super) mod calls;
 pub(super) mod proof;
+pub(super) mod nominal;
 use super::{changes, native, native_constant, native_record, validation, Package, Result};
 use llmlang_spg::{
     canonical_ast::{self, AstEnvelope, BodyType},
@@ -487,6 +488,13 @@ pub(super) fn checked_generic_sum(
 
 pub(super) fn checked_row(package: &Package, row: &Value) -> Result<Option<CheckedRow>> {
     let signature = package.function_signature(row).map_err(validation)?;
+    if row["canonical_body"]["body"]["kind"] == named_function_text::nominal::KIND {
+        nominal::checked(package, row)?;
+        return Ok(Some(CheckedRow {
+            body: syn::parse_str(row["named_text"]["text"].as_str().unwrap_or_default()).map_err(validation)?,
+            layouts: BTreeMap::new(),
+        }));
+    }
     if let Some(looping) = super::memory_read::kind(row) {
         return super::memory_read::native_stream::lower(package, row, looping).map(Some);
     }

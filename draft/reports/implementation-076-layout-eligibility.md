@@ -44,12 +44,9 @@ The optional `only_features` filter applies to the selected closure.
 
 ## Refusals
 
-Ordinary authoring of a standalone match on either a unit enum or a
-copyable scalar-payload enum with a constant-hash parameter and Boolean
-result returns `InvalidArguments` with `unified parameters must be scalar
-types`. Nominal lookup and checked enum fields remain available. A
-general standalone parameter projection would need an admitted typed
-body, verifier and emitter. Conditional file operations, foreign
+At this checkpoint the scalar frontend rejected standalone enum
+signatures. The [closed enum follow-up](implementation-066-nominal-functions.md)
+admits a bounded constructor and scalar projection path. Conditional file operations, foreign
 providers, opaque callbacks, and unverified layouts remain outside the
 profile. These changes add no methods, inferred type arguments, partial
 moves or presentation rules.

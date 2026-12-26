@@ -1061,7 +1061,9 @@ fn function_features_availability_is_separate_from_grants() {
 
 fn analysis_context(owner: &Program, id: &str, row: &Value) -> Result<String> {
     hash(&(
-        if record_call::covers(row)
+        if row["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::nominal::KIND {
+            "adr-076/direct-nominal/v1"
+        } else if record_call::covers(row)
             || row["named_text"]["record_constructor_type_hash"].is_string()
             || llmlang_spg::target_word::uses_words(&row["canonical_body"])
         {

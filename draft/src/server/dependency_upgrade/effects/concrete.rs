@@ -160,6 +160,15 @@ pub(super) fn direct(
         return Err(unsupported());
     }
     if let Some(signature) = sum {
+        if row["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::nominal::KIND {
+            let (body, variants) = structural_result::nominal::checked(package, row)?;
+            for ty in body.parameters.iter().chain([&body.result]).filter_map(Value::as_str) {
+                scalar(ty, features)?;
+            }
+            for ty in variants.iter().flat_map(|v| &v.payload) {
+                scalar(ty, features)?;
+            }
+        }
         // covers_sum_try bounds all remaining types to Bool and I32.
         if signature["parameters"]
             .as_array()
