@@ -479,7 +479,7 @@ pub(super) struct Projection {
     program: Value,
     boogie_contracts: Value,
     #[serde(skip)]
-    boogie_prepared: std::sync::OnceLock<Value>,
+    boogie_prepared: std::sync::OnceLock<boogie_verify::Prepared>,
     contract_ir: Value,
     identities: Map<String, Value>,
     calls: Vec<Value>,

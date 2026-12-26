@@ -16,11 +16,11 @@ pub(super) fn digest(value: Value) -> Option<String> {
 
 pub(super) fn receipt_key(fingerprint: &str, query: &Value) -> Option<String> {
     let query_digest = super::hash(&("llmlang-canonical-proof-query/v1", query)).ok()?;
-    digest(json!([
-        "llmlang-local-verdict/v1",
-        query_digest,
-        fingerprint
-    ]))
+    key_from_query_digest(fingerprint, &query_digest)
+}
+
+fn key_from_query_digest(fingerprint: &str, query_digest: &str) -> Option<String> {
+    super::hash(&("llmlang-local-verdict/v1", query_digest, fingerprint)).ok()
 }
 
 /// A stale or unreadable local entry is a miss. The logical integrity
@@ -84,6 +84,10 @@ impl ProofReceipts {
 
     pub fn key(&self, inputs: &Value) -> Option<String> {
         receipt_key(&self.fingerprint, inputs)
+    }
+
+    pub fn boogie_key(&self, query: &super::boogie_verify::Query) -> Option<String> {
+        key_from_query_digest(&self.fingerprint, &query.canonical)
     }
 
     pub fn read(&self, key: &str) -> Option<Value> {
