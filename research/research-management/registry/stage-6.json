@@ -936,6 +936,7 @@
       "goal": "Which Linux binary interface can a user-space LLMLang service reproduce safely on the selected x86-64 profile?",
       "status": "partial",
       "reports": {
+        "entry1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-07-ENTRY-01/REPORT.md",
         "elf1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-07-ELF-01/REPORT.md",
         "elf-review": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-07-ELF-01/REVIEW.md"
       },
@@ -944,7 +945,9 @@
           "id": "c1",
           "test": "Map syscall and register conventions, test number collisions and native entry exposure, and document the interception strategy and required changes. Reject an unsafe route even when ordinary programs succeed.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "entry1"
+          ]
         },
         {
           "id": "c2",
