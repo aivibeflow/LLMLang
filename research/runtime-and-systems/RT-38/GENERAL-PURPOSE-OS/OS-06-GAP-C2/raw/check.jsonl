@@ -1,0 +1,27 @@
+{"accepted": [{"cut": "before", "detection_ns": 1307093, "restoration_ns": 24681021, "effects": ["B8@2"], "retries": 1}, {"cut": "gap", "detection_ns": 2728309, "restoration_ns": 34948561, "effects": ["K7@1", "B8@2"], "retries": 1}, {"cut": "cached", "detection_ns": 579192, "restoration_ns": 22543980, "effects": ["K7@1", "B8@2"], "retries": 1}, {"cut": "published", "detection_ns": 521439, "restoration_ns": 22243222, "effects": ["K7@1", "B8@2"], "retries": 0}, {"cut": "blocked", "detection_ns": 100449546, "restoration_ns": 27692791, "effects": ["K7@1", "B8@2"], "retries": 1}]}
+{"rejected": "omission", "reason": "count"}
+{"rejected": "duplicate", "reason": "count"}
+{"rejected": "swap", "reason": "identity"}
+{"rejected": "revision", "reason": "identity"}
+{"rejected": "sha256", "reason": "identity"}
+{"rejected": "original", "reason": "send"}
+{"rejected": "false ack", "reason": "receive"}
+{"rejected": "exit", "reason": "settled"}
+{"rejected": "lost reply", "reason": "receive"}
+{"rejected": "stale admission", "reason": "receive"}
+{"rejected": "wrong generation", "reason": "send"}
+{"rejected": "verdict", "reason": "outcome"}
+{"rejected": "limit", "reason": "limit"}
+{"rejected": "fresh reply", "reason": "receive"}
+{"rejected": "duplicate effect", "reason": "effects"}
+{"rejected": "missing effect", "reason": "effects"}
+{"rejected": "false restoration", "reason": "effects"}
+{"rejected": "detection", "reason": "metrics"}
+{"rejected": "restoration", "reason": "metrics"}
+{"rejected": "clock", "reason": "clock"}
+{"rejected": "signal target", "reason": "terminate"}
+{"rejected": "pipe", "reason": "settled"}
+{"rejected": "writer", "reason": "writer"}
+{"rejected": "reader", "reason": "reader"}
+{"rejected": "premature", "reason": "premature"}
+{"rejected": "excess request", "reason": "limit"}
