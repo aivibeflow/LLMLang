@@ -73,10 +73,10 @@ fn main() {
         let gate = scope.streams(limits);
         let spare = scope.streams(limits);
         let (a, ta) = gate.submit(socket(1), 32768).unwrap();
-        wait(|| a.awaiting_offload() && gate.usage().active == 32768);
+        wait(|| a.awaiting_offload() && gate.usage().buffers.live_capacity == 32768);
         let other = if arm == "rate" { &spare } else { &gate };
         let (c, tc) = other.submit(socket(2), 16384).unwrap();
-        wait(|| c.awaiting_offload() && other.usage().active >= 16384 && tc.snapshot().iter()
+        wait(|| c.awaiting_offload() && other.usage().buffers.live_capacity == (if arm == "rate" { 16384 } else { 49152 }) && tc.snapshot().iter()
              .any(|e| matches!(e, Event::Check { .. })));
         let (b, tb) = gate.submit(socket(3), 24576).unwrap();
         wait(|| b.awaiting_offload());
@@ -85,12 +85,12 @@ fn main() {
         if arm != "normal" { assert!(a.cancel()); assert!(!a.cancel()); }
         if arm == "revoke" { assert!(gate.revoke()); assert!(!gate.revoke()); }
         if arm == "expiry" { std::thread::sleep(Duration::from_millis(5200)); }
-        println!("queued {} {} {}", scope.balance().held, gate.usage().active, gate.usage().revoked);
+        println!("queued {} {} {} {} {}", scope.balance().held, gate.usage().active, gate.usage().revoked, gate.usage().buffers.live_capacity, spare.usage().buffers.live_capacity);
         barrier("C");
         finish(c, false);
         finish(b, false);
         let u = gate.usage();
-        println!("pending {} {} {} {}", scope.balance().held, scope.balance().spent, u.active, u.dequeued);
+        println!("pending {} {} {} {} {}", scope.balance().held, scope.balance().spent, u.active, u.dequeued, u.buffers.live_capacity);
         barrier("A");
         finish(a, arm == "discard");
         let s = scope.balance();
@@ -98,6 +98,11 @@ fn main() {
         for bank in [&gate, &spare] {
             let u = bank.usage();
             println!("bank {} {} {} {} {}", u.active,u.high_water,u.dequeued,u.starts,u.revoked);
+        }
+        for bank in [&gate, &spare] {
+            let b = bank.usage().buffers;
+            println!("buffers {} {} {} {} {} {}", b.live_capacity, b.peak_capacity,
+                     b.initialized_bytes, b.sampled_bytes, b.resident_bytes, b.unsampled_buffers);
         }
         for trace in [ta, tc, tb] { emit(trace); }
         0

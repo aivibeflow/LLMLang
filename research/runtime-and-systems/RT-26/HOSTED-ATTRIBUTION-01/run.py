@@ -50,7 +50,7 @@ def build(data, out):
         args = ['rustc', '--edition=2021', '-O', HERE / 'client.rs', '--extern',
                 f'llmlang_read_executor={library}', '-o', out / mode]
         if mode == 'probed':
-            args += ['--cfg', 'probe', '-C', f'link-arg={obj}', '-C', 'link-arg=-Wl,--wrap=read,--wrap=clock_gettime']
+            args += ['--cfg', 'probe', '-C', f'link-arg={obj}', '-C', 'link-arg=-Wl,--wrap=read,--wrap=clock_gettime,--wrap=mincore']
         command(data, args, 90)
         files.append(out / mode)
     data['artifacts'] = {str(p): digest(p) for p in files}

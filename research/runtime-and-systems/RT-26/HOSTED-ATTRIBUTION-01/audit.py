@@ -42,7 +42,7 @@ def check_inputs(data, pin):
     assert plain[5].split('=', 1)[1] in data['artifacts'] and cc[-1] in data['artifacts']
     assert plain[7].endswith('/plain') and len(plain) == 8
     assert observed[7].endswith('/probed') and observed[8:] == [
-        '--cfg', 'probe', '-C', 'link-arg=' + cc[-1], '-C', 'link-arg=-Wl,--wrap=read,--wrap=clock_gettime']
+        '--cfg', 'probe', '-C', 'link-arg=' + cc[-1], '-C', 'link-arg=-Wl,--wrap=read,--wrap=clock_gettime,--wrap=mincore']
     assert data['setup_ns'] >= sum(c['elapsed_ns'] for c in commands)
     return {'plain': plain[7], 'probed': observed[7]}
 
@@ -71,10 +71,10 @@ def verify(row, case, index, payload, binary):
     first = 32768 if split else 49152
     other = y if split else 0
     header = [
-        f'queued 73728 {first} {revoked}', 'barrier C',
+        f'queued 73728 {first} {revoked} {first} {49152-first}', 'barrier C',
         'finish 1 2 false ' + payload[1].hex(),
         'finish 2 3 false ' + ('PermissionDenied' if refused else payload[2].hex()),
-        f'pending 32768 {y+allowed} 32768 {y+allowed-other}', 'barrier A',
+        f'pending 32768 {y+allowed} 32768 {y+allowed-other} 32768', 'barrier A',
         f'finish 0 1 {cancelled} ' + ('drop' if arm == 'discard' else payload[0].hex()),
         f'ledger 0 {logical} {73728-logical} {3-int(arm=="discard")}',
         f'bank 0 {first if refused else 57344} {transport-other} {3-refused-split} {revoked}',
@@ -86,7 +86,7 @@ def verify(row, case, index, payload, binary):
     assert events[5]['queued'] == row['after'] == [0, 0, z-allowed] and events[5]['write'] == x
     traces = [[], [], []]
     probes, last = [], 0
-    for e in events[10:]:
+    for e in events[12:]:
         kind, *parts = e['raw'].split()
         if kind == 'probe':
             probes.append(list(map(int, parts)))
@@ -147,12 +147,18 @@ def verify(row, case, index, payload, binary):
         assert list(map(int, service[2][1:])) == [bound,len(payload[k])]
         task.update(staging=bound, span=virtual, sampled=sampled, resident=resident)
         if mode == 'probed':
-            entry, returned = reads[k]
+            entry, returned, sample = reads[k]
             assert entry == (tid,entry[1],bound,-1,0,0)
             assert returned[:5] == (tid,returned[1],bound,len(payload[k]),sampled)
             assert lo <= entry[1] <= returned[1] <= hi
             assert 0 <= returned[5] <= sampled and returned[5] % 4096 == 0
+            assert sample == (tid,sample[1],0,-2,sampled,resident)
+            assert returned[1] <= sample[1] <= hi
             task['earlier_resident'] = returned[5]
+    for grant, peak in [(1,first if refused else 57344),(2,49152-first)]:
+        buffers = [t for t in tasks if t['grant'] == grant and 'span' in t]
+        totals = [sum(t[key] for t in buffers) for key in ('staging','sampled','resident')]
+        assert events[9+grant]['raw'].split() == ['buffers', *map(str,[0,peak,*totals,0])]
     assert len(placements) == 1 and len(set(providers)) == 2
     assert providers[1] == providers[2] and set(providers).isdisjoint(placements.pop())
     assert ages[2] >= ages[0]
@@ -213,6 +219,8 @@ def main():
         ('staging','trace 1 1 Buffer',4,'0'),('span','trace 1 1 Buffer',5,'1'),
         ('resident','trace 1 1 Buffer',7,'1'),('transport','trace 1 1 Release',5,'0'),
         ('logical','ledger',2,'0'),('response','finish 1',4,'00'),('clock','probe ',3,'0'),
+        ('capacity peak','buffers ',2,'0'), ('coverage','buffers ',4,'0'),
+        ('live capacity','pending ',5,'0'), ('missing sample','buffers ',6,'1'),
         ('hold','pending',1,'0'),('revoke','queued',3,'true')]:
         r=deepcopy(rows[1])
         event=next(x for x in r['events'] if x['raw'].startswith(prefix))
@@ -220,6 +228,12 @@ def main():
         parts[field]=value
         event['raw']=' '.join(parts)
         reject(label,r)
+    r = deepcopy(rows[1])
+    sample = next(x for x in r['events'] if x['raw'].startswith('probe ') and ' -2 ' in x['raw'])
+    fields = sample['raw'].split()
+    fields[-1] = '0' if int(fields[-1]) else '4096'
+    sample['raw'] = ' '.join(fields)
+    reject('in-range resident witness mismatch',r)
     print(json.dumps(dict(pin=pin,cases=results,mutations=failed,elapsed_ns=data['elapsed_ns']),sort_keys=True))
 
 

@@ -2,7 +2,12 @@
 
 Prospective HOSTED-ATTRIBUTION-01 for
 [runtime-budget-settlement/c3](../../../research-management/registry/stage-5.json).
-Base `e8cee7577d5d363c3b9344a3100f2b22635667fd`. Preserve the original test.
+Amendment 2, before measurement. Preserve the original roster and gates
+from `b307498fc398b81221df6a74e252b648e6c8c312`. The implementation
+parent is `f933efecf20067e529f784ced5f4009a4bc7d195`. Use the published
+amendment commit as PIN, including its exact client, probe and scripts.
+Require coordinator approval of that SHA and shared-branch verification
+before the first run. An isolated publication alone does not authorize it.
 
 > Trace worker intervals and delegated effects to stable task identities. Separate logical, resident, virtual and transport measures and record coverage, live authority checks and overshoot bounds for each provider.
 
@@ -127,6 +132,36 @@ Only the owner can revoke. There is no asynchronous handler that
 may raise limits. Raw file access and unchanged SPG stdlib routes
 remain outside all three strict guarantees.
 
+## Additional grant coverage gate
+
+The [host adapter](../../../../draft/build/read-executor/README.md)
+now exposes per-grant staging coverage. T08/T10/T13 host integration
+can use these counters to distinguish concurrent capacity from cumulative
+initialization and page observations. A range check alone could accept
+a plausible but incorrect resident count. Before relying on the counters,
+require all of the following in addition to the original gates.
+
+* Wait until the actual A and C buffers are registered. Require 49152
+  live bytes at the first barrier (32768 and 16384 on separate grants
+  for rate), 32768 on the main grant at the second and zero at exit.
+  Each generation's peak must match its predicted staging peak here
+  because these exact u8 buffers have capacity equal to their maxima.
+* Reconstruct initialized, successfully sampled and resident byte
+  totals separately from the invocation records for each grant.
+  Require no missing sample for these sizes and no contribution from
+  a denied B. Count reused pages per read, without inferring process RSS.
+* In probed clients forward the provider's own mincore call. Match its
+  address and length to the full interior of the preceding read on that
+  worker. Independently count the returned low bits in C. Require the
+  resulting probe (result marker -2) between read return and provider
+  exit, equal to the Rust trace for that exact sample. Keep the earlier
+  separate sample as a range check. Both rely on Linux mincore semantics.
+  These checks do not verify allocator overhead or kernel correctness.
+
+A mismatch blocks use of the grant summary for this workload. Keep
+the underlying events and diagnose the first divergent boundary before
+expanding coverage. Success qualifies only this adapter and workload.
+
 ## Check and falsification
 
 The [independent checker](audit.py) derives bytes from Git, checks
@@ -145,11 +180,12 @@ release records, logical balances and provider totals to agree.
 Discard reduces logical spend by 1553 relative to cancel without
 reducing consumption. No permitted take may settle twice.
 
-Reject all 22 checker alterations covering omission, duplication,
+Reject all 27 checker alterations covering omission, duplication,
 order, arm, queue depth, missing service, grant, owner, worker,
 CPU, provider, cleanup, decision, staging, virtual span, residency,
 transport, logical charge, response bytes, clock witness, hold and
-revocation. Any contradictory observed trajectory falsifies that
+revocation, peak, sampled coverage, pending capacity, missing-sample
+count and a page-aligned but wrong resident witness. Any contradictory observed trajectory falsifies that
 prediction. Missing data, failed setup, unavailable required clocks
 or samples, timeouts or accepted mutations are inconclusive. Retain
 all failures without replay. Compare modes and reversed orders by
