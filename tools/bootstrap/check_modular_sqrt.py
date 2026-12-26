@@ -113,6 +113,30 @@ def controls(c, ws, root):
     assert c.call("commit_workspace", scope(bad), succeeds=False)["code"] == "VerificationFailed"
 
 
+def audit_publication(c, root):
+    ws = c.call("open_workspace", dict(package_name="libm"))
+    tables = lib.package_tables(c, "libm")
+    api, = [key for key, row in tables["interfaces"].items() if row["name"] == "libm.sqrt_f64"]
+    stale = apply(c, ws, "stalepin", [
+        dict(op="bind", interface=api, implementation=PROVIDER, expected_implementation=CALLER),
+    ], succeeds=False)
+    assert stale["code"] == "Conflict" and PROVIDER in stale["message"] and CALLER in stale["message"]
+    assert c.call("inspect_workspace", {"workspace_id": ws["workspace_id"]})["revision"] == ws["revision"]
+    rows = [r for r in tables["verification_obligations"].values()
+            if r.get("callerImplHash") in (PROVIDER, CALLER)]
+    assert len({r["obligationHash"] for r in rows}) == len(rows) == 9
+    assert Counter(r["kind"] for r in rows) == {
+        "body_conformance": 2, "call_compatibility": 5, "public_refinement": 2,
+    }
+    for impl in (PROVIDER, CALLER):
+        assert {r["kind"] for r in rows if r["callerImplHash"] == impl} == {
+            "body_conformance", "call_compatibility", "public_refinement",
+        }
+    # Inspect history for provenance only after the independent checks.
+    (root / "obligations.json").write_text(json.dumps(rows, sort_keys=True))
+    (root / "history.json").write_text(json.dumps(tables["verification_runs"], sort_keys=True))
+
+
 def exercise(binary, root, store):
     root.mkdir(parents=True)
     journal = root / "journal"
@@ -143,6 +167,7 @@ def exercise(binary, root, store):
         reopened = c.call("open_workspace", dict(package_name="libm"))
         check_rows(request(c, root, "restart", reopened)["checks"])
         controls(c, reopened, root)
+        audit_publication(c, root)
 
 
 if __name__ == "__main__":
