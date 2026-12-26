@@ -164,6 +164,8 @@ The [RT-03 cleanup study](language-design/RT-03/RT03-TYPED-CANCEL-UNWIND-01/find
 
 The [detached construction encoder study](formal-verification/RT-33/CONSTRUCTION-ENCODER-SLICE-01/REPORT.md) measures exact assertion-string extraction on a bounded fixture; full in-server cold/warm serialization and memory remain open.
 
+The [forwarded I32 provider study](formal-verification/RT-33/FORWARDED-PUBLIC-DOMAIN-02/REPORT.md) found matching warm and fresh refusals at zero after a stricter public precondition, with warm reuse restored when the domain returned.
+
 The [forwarded public-domain attempt](formal-verification/RT-33/FORWARDED-PUBLIC-DOMAIN-01/REPORT.md) stopped before MCP initialization because the daemon rejected its state directory.
 
 The [backend route study](formal-verification/RT-33/RT-33-BACKEND-ROUTES.md) compares seeded and fresh verification across 44 paired previews per seed and checks imported package evidence.

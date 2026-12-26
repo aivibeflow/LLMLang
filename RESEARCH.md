@@ -4058,6 +4058,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 — Ordinary integer claims across fresh verification and reuse](research/formal-verification/RT-33/RT-33-BACKEND-INTEGER-REUSE.md)
   - [RT-33 — Production verification routes across publication and reuse](research/formal-verification/RT-33/RT-33-BACKEND-ROUTES.md)
   - [RT-33 — Forwarded public domain blocked at daemon startup](research/formal-verification/RT-33/FORWARDED-PUBLIC-DOMAIN-01/REPORT.md)
+  - [RT-33 — Forwarded I32 calls across a provider domain change](research/formal-verification/RT-33/FORWARDED-PUBLIC-DOMAIN-02/REPORT.md)
 - **review-scenarios-provenance** (completed) — Measure how scenarios and provenance affect the review of controlled prose.
   - [RT-02 — Protocol for a controlled human review comparison](research/language-design/RT-02/RT-02-CONTROLLED-REVIEW-PROTOCOL-2026-11-25.md)
   - [Controlled contract clauses, mutation coverage and review-packet checks](research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md)

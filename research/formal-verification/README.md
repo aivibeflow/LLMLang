@@ -1,5 +1,7 @@
 # Formal verification and evidence
 
+- [Forwarded I32 domain change](RT-33/FORWARDED-PUBLIC-DOMAIN-02/REPORT.md) compares ten paired decisions across version, binding, public precondition and recovery changes.
+
 - [Forwarded public-domain startup](RT-33/FORWARDED-PUBLIC-DOMAIN-01/REPORT.md) records a pre-RPC refusal and the unexecuted reuse controls.
 
 - [F80 copysign correspondence](RT-33/RT-33-F80-COPYSIGN-CORRESPONDENCE.md) checks exact ordinary proof roles, paired native artifact outputs, and the word effects of one linked O3 symbol.
