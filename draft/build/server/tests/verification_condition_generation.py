@@ -21,6 +21,8 @@ from verification_same_store import FRAMING, ROOTS, evidence, lines, replay, sco
 
 REQUEST = "request sequence conditions"
 GENERATE = "derive sequence conditions"
+SELECTED = "request provider conditions"
+RENDER = "derive provider conditions"
 
 
 def compare(root):
@@ -47,8 +49,21 @@ def compare(root):
         if counts[REQUEST]:
             print(i, row["op"], counts[REQUEST], counts[GENERATE])
     assert [(x[REQUEST], x[GENERATE]) for x in counted if x[REQUEST]] == [(236, 51), (236, 0)]
-    # Only the added lookups may change generation counters.
-    for group, expected in (("generation", (421, 51)), ("generation_disk", (51, 51))):
+    # Accept the two documented baseline builds, with or without the
+    # previous closed-condition cache. Preserve its exact counts in both.
+    previous = [Counter(r["counts"]) for r in requests[0]]
+    closed = [(x[REQUEST], x[GENERATE]) for x in previous if x[REQUEST]]
+    assert not closed or closed == [(236, 51), (236, 0)]
+    assert all(not x[SELECTED] for x in previous)
+    selected = [(x[SELECTED], x[RENDER]) for x in counted if x[SELECTED]]
+    print("provider conditions", selected)
+    assert selected == [(9, 4), (10, 0), (10, 0), (7, 2), (19, 0), (8, 0)]
+    hits = sum(q - n for q, n in selected) + (0 if closed else 421)
+    misses = sum(n for _, n in selected) + (0 if closed else 51)
+    # All distinct condition strings in this fixture fit in the existing
+    # disk slots. Import and restart rebuild selected plans independently,
+    # causing four extra disk hits on the same stdlib material.
+    for group, expected in (("generation", (hits, misses)), ("generation_disk", (misses + 4, misses))):
         delta = [sum(b["cache_stats"][group][key] - a["cache_stats"][group][key]
                      for a, b in zip(before, after, strict=True)) for key in ("hits", "misses")]
         assert tuple(delta) == expected, (group, delta)
@@ -71,7 +86,7 @@ def controls(binary, root, store):
         assert result["report"]["ok"]
         stats = result["cache_stats"]
         counts = Counter(r["step"] for r in lines(timing))
-        print(phase, counts[REQUEST], counts[GENERATE], stats, flush=True)
+        print(phase, counts[REQUEST], counts[GENERATE], counts[SELECTED], counts[RENDER], stats, flush=True)
         assert counts[REQUEST] > 0
         sample = evidence(lines(journal)[-1])
         assert sample == original
@@ -92,6 +107,8 @@ def controls(binary, root, store):
                 workspace = client.call("open_workspace", {"package_name": FRAMING})
                 counts = check(client, workspace, mode)
                 assert counts[REQUEST] == 236 and counts[GENERATE] == (0 if mode == "recover" else 51)
+                assert counts[SELECTED] > 0
+                assert counts[RENDER] == (0 if mode == "recover" else 6)
                 if mode != "recover":
                     continue
                 # Change the selected provider's version by adding an unrelated
