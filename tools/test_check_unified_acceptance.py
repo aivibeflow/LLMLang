@@ -7,6 +7,20 @@ import check_unified_acceptance as audit
 
 
 class AcceptanceTests(unittest.TestCase):
+    def test_linux_rust_shards_are_both_required(self):
+        def legs(matrix, fail_fast="false"):
+            return audit.actions.matrix_legs("llmlang-linux-syscalls / rust",
+                                             {"matrix": matrix, "fail-fast": fail_fast})
+
+        matrix = {"suite": ["general", "callbacks"]}
+        self.assertEqual(legs(matrix), ["general", "callbacks"])
+        for bad in ({"suite": ["general"]}, {"suite": ["callbacks"]}, {"suite": ["general", "other"]},
+                    {"group": matrix["suite"]}, dict(matrix, exclude=[{"suite": "callbacks"}])):
+            with self.assertRaisesRegex(ValueError, "Linux Rust shards"):
+                legs(bad)
+        with self.assertRaisesRegex(ValueError, "Linux Rust shards"):
+            legs(matrix, "true")
+
     def test_exact_candidate(self):
         head = audit.git("rev-parse", "HEAD").decode().strip()
         audit.pin(head)

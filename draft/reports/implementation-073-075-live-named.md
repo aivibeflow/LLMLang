@@ -122,7 +122,9 @@ apply. No instruction outcome was selected.
 
 145 distinct focused Rust tests passed across historical, graph,
 publication and migration groups, including five solver tests run
-explicitly. The 93 tooling tests passed. No final matrix ran.
+explicitly. The 94 tooling tests passed. The offline CI reader now requires both
+Linux Rust shards. It previously rejected the split workflow before
+reviewing any jobs. No final matrix ran.
 
 ## Remaining acceptance work
 

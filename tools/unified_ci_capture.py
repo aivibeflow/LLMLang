@@ -10,6 +10,17 @@ HEAD = "implement/adr-073-075"
 SCHEMA = "llmlang-required-ci-actions/v2"
 
 
+def matrix_legs(key, strategy):
+    matrix = strategy["matrix"]
+    if key == "llmlang-linux-syscalls / rust":
+        require(matrix == {"suite": ["general", "callbacks"]} and strategy.get("fail-fast") == "false",
+                "review Linux Rust shards")
+        return matrix["suite"]
+    require(set(matrix) == {"group"} and matrix["group"] and
+            len(set(matrix["group"])) == len(matrix["group"]), key)
+    return matrix["group"]
+
+
 def required_jobs(read):
     """Expand the exact local reusable workflows, including all matrix legs."""
     import yaml
@@ -31,13 +42,13 @@ def required_jobs(read):
                         spec["uses"] == "./.github/workflows/llmlang-server-build.yml", key)
                 expected[key] = "skipped"
             elif "strategy" in spec:
-                matrix = spec["strategy"]["matrix"]
-                require(set(matrix) == {"group"} and matrix["group"] and
-                        len(set(matrix["group"])) == len(matrix["group"]), key)
-                for group in matrix["group"]:
+                for group in matrix_legs(key, spec["strategy"]):
                     expected[f"{key} ({group})"] = "success"
             else:
+                require(key != "llmlang-linux-syscalls / rust", "missing Linux Rust matrix")
                 expected[key] = "success"
+    require(all(expected.get(f"llmlang-linux-syscalls / rust ({leg})") == "success"
+                for leg in ("general", "callbacks")), "missing Linux Rust shard")
     return expected
 
 
