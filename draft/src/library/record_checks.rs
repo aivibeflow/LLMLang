@@ -1,11 +1,13 @@
 //! Request-local reuse of pure SemanticFunction validation. This does not
 //! validate a manifest, package selection, graph edge or proof receipt.
 use crate::{semantic_identity::SemanticFunction, Result};
+use proc_macro2::TokenStream;
 use std::{cell::RefCell, collections::BTreeMap, time::Instant};
 
 #[derive(Default)]
 struct Scope {
     functions: BTreeMap<String, SemanticFunction>,
+    grammar: BTreeMap<&'static str, TokenStream>,
     retained_bytes: usize,
     timing: Option<BTreeMap<&'static str, (usize, u64)>>,
 }
@@ -59,6 +61,26 @@ pub(super) fn measure<T>(name: &'static str, operation: impl FnOnce() -> T) -> T
         }
     });
     result
+}
+
+/// Only built-in templates enter this map. The matcher still consumes
+/// fresh input tokens and a fresh capture map on every attempt. The
+/// source comes from the finite grammar compiled into this binary.
+pub(super) fn grammar(source: &'static str) -> TokenStream {
+    if let Some(tokens) = measure("lookup grammar", || {
+        CURRENT.with_borrow(|scope| scope.as_ref()?.grammar.get(source).cloned())
+    }) {
+        return tokens;
+    }
+    let tokens: TokenStream = measure("parse grammar", || {
+        source.parse().expect("fixed named function grammar")
+    });
+    CURRENT.with_borrow_mut(|scope| {
+        if let Some(scope) = scope {
+            scope.grammar.insert(source, tokens.clone());
+        }
+    });
+    tokens
 }
 
 pub(super) fn validate(row: &SemanticFunction, check: impl FnOnce() -> Result<()>) -> Result<()> {

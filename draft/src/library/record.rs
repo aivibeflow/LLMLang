@@ -400,6 +400,10 @@ pub struct SelectedVersionRow {
 pub(crate) fn parse_unified_selected_manifest(
     document: &Value,
 ) -> Result<(crate::selected_manifest::SelectedManifest, Vec<u8>)> {
+    crate::record_checks::measure("parse selected manifest", || parse_projection(document))
+}
+
+fn parse_projection(document: &Value) -> Result<(crate::selected_manifest::SelectedManifest, Vec<u8>)> {
     let manifest: crate::selected_manifest::SelectedManifest =
         serde_json::from_value(document.clone())
             .map_err(|error| invalid(format!("versions: {error}")))?;

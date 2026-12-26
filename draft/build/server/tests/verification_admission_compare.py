@@ -71,13 +71,15 @@ def measurements(base, candidate):
             count, ns = event(request, key)
             row[f"{label}_{name}_count"] = count
             row[f"{label}_{name}_ms"] = round(ns / 1e6, 3)
-    for name in ("read manifest", "read index", "scan dump", "stored graph", "content digest",
-                 "validate function", "compare function", "reuse function", "derive features",
-                 "check feature index", "generator input digest", "read receipt", "decode receipt"):
-        count, ns = event(candidate, "storage/" + name)
-        field = "candidate_" + name.replace(" ", "_")
-        row[field + "_count"] = count
-        row[field + "_ms"] = round(ns / 1e6, 3)
+        for name in ("read manifest", "read index", "scan dump", "stored graph", "content digest",
+                     "validate function", "compare function", "reuse function", "derive features",
+                     "check feature index", "generator input digest", "read receipt", "decode receipt",
+                     "lookup grammar", "parse grammar", "parse named form", "parse signature",
+                     "check named signature", "derive selected manifest", "parse selected manifest"):
+            count, ns = event(request, "storage/" + name)
+            field = label + "_" + name.replace(" ", "_")
+            row[field + "_count"] = count
+            row[field + "_ms"] = round(ns / 1e6, 3)
     return row
 
 

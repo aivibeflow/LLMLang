@@ -1006,7 +1006,9 @@ pub fn resolve_function_signature(
     hash: &str,
     text: &str,
 ) -> Result<FunctionSignature> {
-    let signature = parse_function_signature(manifest, text)?;
+    let signature = crate::record_checks::measure("parse signature", || {
+        parse_function_signature(manifest, text)
+    })?;
     if digest(manifest, text) != hash {
         return Err(invalid("function signature hash mismatch"));
     }
@@ -1061,8 +1063,10 @@ impl Package {
             .ok_or_else(|| invalid("missing function signature content"))?;
         let signature = resolve_linked_signature(&self.manifest, self.legacy_signatures.contains(hash), hash, text)?;
         if let Some(text) = function.get("named_text") {
-            serde_json::from_value::<crate::named_function_text::NamedFunctionText>(text.clone())?
-                .check_signature(&signature)?;
+            crate::record_checks::measure("check named signature", || {
+                serde_json::from_value::<crate::named_function_text::NamedFunctionText>(text.clone())?
+                    .check_signature(&signature)
+            })?;
         }
         Ok(signature)
     }

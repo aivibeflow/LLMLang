@@ -315,7 +315,7 @@ impl Form {
 
     fn render(self, names: &BTreeMap<String, String>) -> Result<String> {
         if matches!(self, Self::Search | Self::Update) {
-            let tokens = render_bindings(self.source().parse().expect("fixed sequence syntax"), names);
+            let tokens = render_bindings(crate::record_checks::grammar(self.source()), names);
             let syntax = syn::parse2(tokens).map_err(|error| invalid(error.to_string()))?;
             return compound::render(&syntax);
         }
@@ -326,12 +326,11 @@ impl Form {
         if matches!(self, Self::CommandScopedProjector)
             && names.contains_key(scoped_command_projector::BOUNDED_MARKER)
         {
-            let template = scoped_command_projector::bounded_source()
-                .parse().expect("fixed bounded scoped projector grammar");
+            let template = crate::record_checks::grammar(scoped_command_projector::bounded_source());
             return render_bindings(template, names).to_string();
         }
         if matches!(self, Self::LiteralChoice) {
-            return render_bindings(self.source().parse().expect("fixed literal choice syntax"), names).to_string();
+            return render_bindings(crate::record_checks::grammar(self.source()), names).to_string();
         }
         if matches!(self, Self::VectorPush) {
             return format!(
@@ -377,10 +376,10 @@ impl Form {
             return format!("{{\n    if {start} > {end} || {end} > slice::len({input}) || &{input}[{start}..{end}] != {literal} {{\n        return false;\n    }}\n    true\n}}");
         }
         if matches!(self, Self::TokenScan | Self::TokenGuard | Self::CallOperands | Self::TokenDecimal | Self::QuotedPin | Self::BinaryOperator | Self::BinaryBody | Self::SharedOrder | Self::SharedWindowSearch | Self::PrefixRewrite | Self::OffsetEmitter | Self::ReadEmitter | Self::RewriteValidator | Self::RewriteRenderer | Self::AuthenticatedRewrite | Self::LinkJoin | Self::LinkValidator | Self::RowProjector | Self::CallProjector | Self::GuardRewrite | Self::GuardDispatch | Self::FramingDecimal | Self::FramingJson | Self::CommandMulti | Self::CommandLeaf | Self::CommandFull | Self::CommandCombined | Self::CommandScopedProjector) {
-            return render_bindings(self.source().parse().expect("fixed bootstrap byte grammar"), names).to_string();
+            return render_bindings(crate::record_checks::grammar(self.source()), names).to_string();
         }
         if matches!(self, Self::FrameCapacity | Self::FrameOffset | Self::FrameLayout | Self::FramingHeader | Self::FramingUtf8Scan | Self::FramingHexScan | Self::FramingIdentifierScan) {
-            return render_bindings(self.source().parse().expect("fixed frame scalar grammar"), names).to_string();
+            return render_bindings(crate::record_checks::grammar(self.source()), names).to_string();
         }
         let bytes = &names["__bytes"];
         let index = &names["__index"];
@@ -1865,6 +1864,10 @@ impl NamedFunctionText {
     }
 
     fn parse(&self) -> Result<(Form, BTreeMap<String, String>)> {
+        crate::record_checks::measure("parse named form", || self.parse_form())
+    }
+
+    fn parse_form(&self) -> Result<(Form, BTreeMap<String, String>)> {
         if self.version != TEXT_VERSION || self.text.len() > crate::MAX_RECORD {
             return Err(invalid("unsupported named function text encoding or size"));
         }
@@ -1895,7 +1898,7 @@ impl NamedFunctionText {
         let mut names = BTreeMap::new();
         // The arms may contain equal bytes and the local may shadow the Bool
         // parameter. The token matcher still checks each use of each name.
-        if match_tokens(form.source().parse().expect("fixed literal choice syntax"), tokens.clone(), &mut names) {
+        if match_tokens(crate::record_checks::grammar(form.source()), tokens.clone(), &mut names) {
             return Ok((form, names));
         }
         for form in [Form::FrameLayout, Form::FrameCapacity, Form::FrameOffset, Form::Search, Form::Update, Form::SignedRead, Form::FieldEnd, Form::FramingHeader, Form::TokenScan, Form::TokenGuard, Form::CallOperands, Form::TokenDecimal, Form::QuotedPin, Form::BinaryOperator, Form::BinaryBody, Form::SharedOrder, Form::SharedWindowSearch, Form::PrefixRewrite, Form::OffsetEmitter, Form::ReadEmitter, Form::RewriteValidator, Form::RewriteRenderer, Form::AuthenticatedRewrite, Form::LinkJoin, Form::LinkValidator, Form::RowProjector, Form::CallProjector, Form::GuardRewrite, Form::GuardDispatch, Form::FramingDecimal, Form::FramingUtf8Scan, Form::FramingHexScan, Form::FramingIdentifierScan, Form::FramingJson, Form::CommandMulti, Form::CommandLeaf, Form::CommandFull, Form::CommandCombined, Form::CommandScopedProjector, Form::BoundedLiteral, Form::VectorExtend, Form::VectorPush, Form::VectorClone] {
@@ -1904,7 +1907,7 @@ impl NamedFunctionText {
             for template in std::iter::once(form.source()).chain(bounded) {
                 let mut names = BTreeMap::new();
                 if match_tokens(
-                    template.parse().expect("fixed byte sequence grammar"),
+                    crate::record_checks::grammar(template),
                     tokens.clone(),
                     &mut names,
                 ) && names.values().collect::<BTreeSet<_>>().len() == names.len()
@@ -2982,5 +2985,33 @@ pub fn signed_read_body() -> ScalarBody {
         ],
         result: BodyType::Scalar(I32),
         statements,
+    }
+}
+
+#[cfg(test)]
+mod grammar_tests {
+    use super::*;
+
+    #[test]
+    fn shared_grammar_keeps_captures_and_rejections_local() {
+        let parse = |source: &str| NamedFunctionText::parse_tokens(source.parse().unwrap());
+        let first = "{ if capacity < length { return 0_i32; } return 1_i32; }";
+        let second = "{ if available < needed { return 0_i32; } return 1_i32; }";
+        let changed = "{ if capacity <= length { return 0_i32; } return 1_i32; }";
+        for _ in 0..2 {
+            let mut counts = BTreeMap::new();
+            crate::with_record_checks(true, || {
+                let (form, names) = parse(first).unwrap();
+                assert!(matches!(form, Form::FrameCapacity));
+                assert_eq!(names["__capacity"], "capacity");
+                let (_, other) = parse(second).unwrap();
+                assert_eq!(other["__capacity"], "available");
+                assert_eq!(other["__length"], "needed");
+                assert!(parse(changed).is_err());
+                assert_eq!(parse(first).unwrap().1, names);
+            }, |name, count, _| { counts.insert(name.to_owned(), count); });
+            assert!(counts["parse grammar"] > 0);
+            assert!(counts["lookup grammar"] > counts["parse grammar"]);
+        }
     }
 }
