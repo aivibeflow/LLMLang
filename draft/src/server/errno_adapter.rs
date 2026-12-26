@@ -20,6 +20,9 @@ use syn::{parse_quote, Block};
 const BUILTIN: &str = "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc";
 const SYSCALLS: &str = "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d";
 const SCALARS: &str = "dcecb5001e22b5c8fb927ef3f2d7534e9821c000b38639c1a5ad29eb9a0ad008";
+// Exact union of the nine I/O and five scalar bindings. Each selected
+// descriptor still needs its own primitive, review and compatibility row.
+const COMBINED: &str = "d314db903912958e9b19e98dc370d886a0fa6dab5123d2788029ccd971e772e1";
 const TARGET: native::Target<'static> = native::LINUX_X86_64;
 pub(super) fn covers(row: &Value) -> bool {
     row["canonical_body"]["body"]["kind"] == KIND
@@ -188,7 +191,9 @@ pub(super) fn derive(
             (BUILTIN, json!({}))
         } else {
             (
-                if matches!(op, Op::Close | Op::Seek) {
+                if slot == "syscalls" && import.version.as_deref() == Some(COMBINED) {
+                    COMBINED
+                } else if matches!(op, Op::Close | Op::Seek) {
                     SYSCALLS
                 } else {
                     SCALARS
@@ -196,7 +201,7 @@ pub(super) fn derive(
                 json!({"builtin:native_package":BUILTIN}),
             )
         };
-        if import.version.is_none()
+        if import.version.as_deref() != Some(expected.0)
             || inputs["version_hash"] != expected.0
             || inputs["imports"] != expected.1
         {

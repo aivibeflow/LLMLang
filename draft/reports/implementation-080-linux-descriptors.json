@@ -1,0 +1,463 @@
+{
+  "builtin": {
+    "imports": {},
+    "inputs": "dfc7e175dca23dbab3affb809fad46b191db8ac26d483adaf86374fff887635e",
+    "obligations": "cb2b534f59ce18d1f94af0c8c42dc608b289d6aa292275bce3886ce15aea72c3",
+    "private": [],
+    "proof": {
+      "boundaries": [
+        {
+          "calls": [],
+          "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "implementation_hash": "1d25240410edd00cf130bb18ca43610c8da6ba0320be80c1b085c232bd5fd84d",
+          "kind": "primitive_conformance",
+          "primitive": "builtin__libc_thread_errno_slot",
+          "primitive_contract": {
+            "lifetime": "current OS thread",
+            "nullable": false,
+            "operation": "libc_thread_errno_slot",
+            "origin": "thread",
+            "slot_type": "C int",
+            "storage": "initialized and address-stable"
+          },
+          "primitive_contract_hash": "sha256:a15eb1eff556ad1ad7484f6326cd58c17b85a85070f407cadb67245cc2123479",
+          "primitive_runtime_digest": "sha256:3fc327f7e2b4e24f869e74c4266e989fe2a91c4f613cba6b180147ef6b664c09",
+          "status": "ASSUMED",
+          "target": {
+            "arch": "x86_64",
+            "os": "linux"
+          }
+        },
+        {
+          "calls": [],
+          "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "implementation_hash": "20a72f65da7ca1673667fbeb1fc87848988643e968f4556d88bd61d5d374165f",
+          "kind": "primitive_conformance",
+          "primitive": "builtin__libc_task_errno_slot",
+          "primitive_contract": {
+            "lifetime": "active task execution interval",
+            "nullable": true,
+            "operation": "libc_task_errno_slot",
+            "origin": "task",
+            "slot_type": "C int",
+            "storage": "initialized and address-stable"
+          },
+          "primitive_contract_hash": "sha256:dcd1b5fdeaa82dad3429d74c10925ea87f42770d63594c26f54ae61f2b0962ee",
+          "primitive_runtime_digest": "sha256:3fc327f7e2b4e24f869e74c4266e989fe2a91c4f613cba6b180147ef6b664c09",
+          "status": "ASSUMED",
+          "target": {
+            "arch": "x86_64",
+            "os": "linux"
+          }
+        },
+        {
+          "calls": [],
+          "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "implementation_hash": "211017b738173b852d702f73b7b2626c5e0acbea3a37d408198be12f49d7f8a2",
+          "kind": "primitive_conformance",
+          "primitive": "builtin__trap",
+          "primitive_contract": {
+            "effects": [
+              "terminate_process"
+            ],
+            "outcomes": [
+              {
+                "kind": "aborts_process"
+              }
+            ],
+            "primitive": "builtin__trap",
+            "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "requires": []
+          },
+          "primitive_contract_hash": "sha256:53c081e8b5c0249a4583f1018e308e0b9a6b7e635741ccdca286cd222425ae23",
+          "primitive_runtime_digest": "sha256:3fc327f7e2b4e24f869e74c4266e989fe2a91c4f613cba6b180147ef6b664c09",
+          "status": "ASSUMED",
+          "target": {
+            "arch": "x86_64",
+            "os": "linux"
+          }
+        },
+        {
+          "calls": [],
+          "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "implementation_hash": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+          "kind": "primitive_conformance",
+          "primitive": "builtin__syscall",
+          "primitive_contract": {
+            "effects": [
+              "selected_syscall"
+            ],
+            "outcomes": [
+              {
+                "continuation_calls": [
+                  15,
+                  58,
+                  335
+                ],
+                "continuation_result": -38,
+                "kind": "raw_linux_syscall_result"
+              }
+            ],
+            "primitive": "builtin__syscall",
+            "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "requires": [
+              {
+                "kind": "linux_x86_64_syscall_arguments",
+                "number": "number",
+                "words": [
+                  "arg0",
+                  "arg1",
+                  "arg2",
+                  "arg3",
+                  "arg4",
+                  "arg5"
+                ]
+              }
+            ],
+            "result": "I64"
+          },
+          "primitive_contract_hash": "sha256:e577864888ecf0856f6025ca2505065bd9e6687a7cb02cb56c245361e16d469a",
+          "primitive_runtime_digest": "sha256:3fc327f7e2b4e24f869e74c4266e989fe2a91c4f613cba6b180147ef6b664c09",
+          "status": "ASSUMED",
+          "target": {
+            "arch": "x86_64",
+            "os": "linux"
+          }
+        }
+      ]
+    },
+    "runs": "51f2380811b3e3d77567e56e6ec0b7f9b12ab0b3dcc4c34f18c208b09dc2a5f1",
+    "selected": {
+      "builtin.libc_task_errno_slot": {
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "implementation": "20a72f65da7ca1673667fbeb1fc87848988643e968f4556d88bd61d5d374165f",
+        "interface": "b7d46be43714e167b06f0a78abd911f131a27fb4b4fd3af4460073de7ab3b6ea",
+        "scope": [
+          "x86_64",
+          "linux"
+        ]
+      },
+      "builtin.libc_thread_errno_slot": {
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "implementation": "1d25240410edd00cf130bb18ca43610c8da6ba0320be80c1b085c232bd5fd84d",
+        "interface": "5af1bf1ea60baa20436b3bd3c1a3d5cf5d855ca1d327974e1083e11b3b7b0bcd",
+        "scope": [
+          "x86_64",
+          "linux"
+        ]
+      },
+      "builtin.syscall": {
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "implementation": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+        "interface": "ff770f6fb402b2334146450bfb7ee3957f549f88449acffab47e42818e26bb6d",
+        "scope": [
+          "x86_64",
+          "linux"
+        ]
+      },
+      "builtin.trap": {
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "implementation": "211017b738173b852d702f73b7b2626c5e0acbea3a37d408198be12f49d7f8a2",
+        "interface": "bade2269c9d12db483a36295cf56f9864b34f66e8fbfe33777a5e12b08acaeb7",
+        "scope": [
+          "",
+          ""
+        ]
+      }
+    },
+    "semantic_files": "4bd089380fb5a12c2dedcc72f6359cf580dcf343c8c481567a28b59eaa30a532",
+    "source": "33797c04e93bd48f38bacfd20c41612b95bc6da3b5b377f1762c4f97c6ce60e1",
+    "status": "ASSUMPTIONS_RECORDED",
+    "version": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc"
+  },
+  "libc": {
+    "imports": {
+      "builtin:native_package": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+      "syscalls:native_package": "d314db903912958e9b19e98dc370d886a0fa6dab5123d2788029ccd971e772e1"
+    },
+    "inputs": "9010cb4602ed92758cb004052c1f64a746cabe4a691c8fe65056240ad1ee493a",
+    "obligations": "01f18ffa5d32c98b8044b3a9ce3dead6b41c356cbbe4baa7fc2f08f5f3986d08",
+    "private": [
+      "463e753baf78670b1ecc5e1118196f0eee7e4a615144d929c78d51373e35a943",
+      "66195ac55dfc3efedd3d738e5c3069e3aa604c7155e178710560750c557d9f2f",
+      "6c40184a85f11e7c14578713f86d0e7a94bb797b9e6f1d7db0f66c3cebbdd07d"
+    ],
+    "proof": {
+      "close": "1f2c9fe6ecd1f447542d8213cc709d12600345dba3e0b9ddfa5458b4e41eb160",
+      "diagnostic": "897586219bd95e2872cf19e5aa0bb353b9161744ade75e02e306cce646563176",
+      "dup": "6e78fff38a8e429a4f99e1dd95321e82c4cddf0efcfaa1e33261f049163dce95",
+      "dup3": "94d6d1cfeec02c210ab78bc24fe1d53be86a9b9dba83770522743fe9704eb735",
+      "errno_get": "f9d3713895b6e39a16379bcb6bd0add4fac99eaaac8c5f1ec2e526ba89bc98ec",
+      "errno_location": "384c1e6c627fe1e2286f8ca40f2a365ee0e2a39c8957a0733044abdc85bcc36b",
+      "errno_set": "76b03d3dc2164a5307b77950a16f1098613c234dfd11ad3c938f8c39b01b833d",
+      "fchmod": "402cb291af42d513bbf135b09e5a0a6427f11eacd4421844680f0deb16b08bc5",
+      "fsync": "80a32aa4c7d4a576b40092a9e9bcc751c73b98185403698ed5de71c3becffb60",
+      "ftruncate": "f51252c7a371b64a388c4d2614072e00d3218a4e78ebcaa20bde518d0d96836d",
+      "lseek": "3978681e90320358f95a38f0a4e24bea5c91637a3b4b4691566a8f32622e8b18",
+      "private_source": "ab3a6965bfd49c37e8df302a23530192b89f58b985be1aa5b3971d1447737820"
+    },
+    "runs": "51a707fd846f0a1fae5260f50dde27788cbb783e398d618982e990e73fdf95b1",
+    "selected": {
+      "libc.close": {
+        "contract": "47ea9c4a938f65b43c8b099df3d1dc56c6621ba5dbe06698d0fee23a1d2e4666",
+        "implementation": "646d8bab92158c8c4e158af4908ff56638b00625ca8bdd299c6b49fcb464de82",
+        "interface": "ecd8afa180bc4550684e370133002f87c0ab0867b6e8a0f0c131e8a08d10ac3e",
+        "scope": [
+          "x86_64",
+          "linux"
+        ]
+      },
+      "libc.dup": {
+        "contract": "ba9600b97461b0b1d4b48487de6e7c091b19710073e5b842ae2212dc2d88fc62",
+        "implementation": "94553f8ae0f3f497c9c0c531d5cfa3dcc42cfd3f287d0211296e845e9dde68ec",
+        "interface": "97993c66b7648e2734d49fcd1a76c3f4b1a7a288455d2c3599aec7e150efbea0",
+        "scope": [
+          "x86_64",
+          "linux"
+        ]
+      },
+      "libc.dup3": {
+        "contract": "38a23f5c8947ce2918efad33618d0868272e93dc6bb247d965e8a30eb531a851",
+        "implementation": "892434279e1cc2be372c4d87a0ed005b4d06fc715b052776f8cf2b59709dc4f7",
+        "interface": "5d02e6d25d1f8f17366d6cbe954d16c57db543a42ce595b364ce4d51b35b45ef",
+        "scope": [
+          "x86_64",
+          "linux"
+        ]
+      },
+      "libc.errno_get": {
+        "contract": "e299c22fb12394631f94858a1f95c9761eed5e2bb4c145783346a9c83ae19638",
+        "implementation": "f94dd24c9b3944221daaff2144bec2f806f58c31dc6d338d2a0ea5af6f250812",
+        "interface": "cdffaec547b9da145c1355ac70b54852a26a2f1ce80c6a7cec8b7902bf6ed00d",
+        "scope": [
+          "x86_64",
+          "linux"
+        ]
+      },
+      "libc.errno_location": {
+        "contract": "eddd3fa4890dbc2145f1d9d3b0cecd6a032964baa0d118965145198e11ed4a35",
+        "implementation": "966547bc0ab815088734eca87d0129a5b21cb684338c48fe6069eb38d426dc0c",
+        "interface": "1c4347afd4d5e7dcaa46f3dcfea47b65fbecb2036892ad2707d37866d234559f",
+        "scope": [
+          "x86_64",
+          "linux"
+        ]
+      },
+      "libc.errno_message": {
+        "contract": "28c9f3449615fd6f9bbe57d05d0c3581196ade5474f0beb7c9c29ee153346c14",
+        "implementation": "18791c53916bf23ba6ec8d2451bb4de61bbd988327c586e481cfcd87be222250",
+        "interface": "b555f4063c7ea131005e8cd83f3cd64646a4e465b8426fa709b84c6fc0f18f81",
+        "scope": [
+          "x86_64",
+          "linux"
+        ]
+      },
+      "libc.errno_set": {
+        "contract": "af3b7977fe7046ac06c5388beb8a304c99adc9fd63708753f0d059021a25e083",
+        "implementation": "2bce5495193319104bc541d4f3d22dbec3b2b77083eb25b092f3b06883d2fbde",
+        "interface": "b51e0bcdf03b5c2638bb55074de56cf65fd9ec481cd4f9e984673386dcb53d91",
+        "scope": [
+          "x86_64",
+          "linux"
+        ]
+      },
+      "libc.fchmod": {
+        "contract": "e0c6e41033f70d7131b9493013ce3523b10d513e921d3d215930db20c1e36435",
+        "implementation": "2aa1d6c9ed29eb428e0c6ab9984002f697efec27e0f9f68ee564614d8ff7f581",
+        "interface": "8a8beaddbf6858b3ae4bb365c3975d40c8273cda000667de7e6c38eaa761b6cb",
+        "scope": [
+          "x86_64",
+          "linux"
+        ]
+      },
+      "libc.fsync": {
+        "contract": "070ab7950b38b34d36eec8c3a92437a74fa2c2fa76d66c95bd9cc94f3f69d8b7",
+        "implementation": "0e5df0cb14c5899df86f83db6150a5d481ed9988396bcf2b02b7ffe0a85253c6",
+        "interface": "b5f25a6648f8b55d10f4a7f257ccb37a30f94eca45ab208a15875a4e557edfc7",
+        "scope": [
+          "x86_64",
+          "linux"
+        ]
+      },
+      "libc.ftruncate": {
+        "contract": "e5b1ac29bb987785429d004175380848efff03f8041167de73005b1c29521041",
+        "implementation": "1728b49b5da0f132a48334bbab9e4d798c9a84958c27922d75df21a87015ddce",
+        "interface": "56474b8b40f156ff4528267d4497c6552573af2cf5d0e58cdf3cf53d9ea2b18a",
+        "scope": [
+          "x86_64",
+          "linux"
+        ]
+      },
+      "libc.lseek": {
+        "contract": "add6f95ac9dc59dc92d847de67f03cb97f01cfe73256723202f8114cc53118a4",
+        "implementation": "5508735daf28f40b2f7c31f09cff7177c35ac934713b2010b6de456cf29048c7",
+        "interface": "bb8bc9078a859cbcb33f2def71bee845178c50db2738d4bf5fab4752f4f70b38",
+        "scope": [
+          "x86_64",
+          "linux"
+        ]
+      }
+    },
+    "semantic_files": "ee6faf157b8e891ec43c8302a86ecf6b2ee5dc6465a7c8987cc78b6a8524e6f1",
+    "source": "2196299ae5fd1d83adeb8d74cdd1bd6317b031421653d1cffffdcfb6762fa14d",
+    "status": "PARTIALLY_VERIFIED",
+    "version": "9b3af87aa29504033e921cf66cb08c9b63a2e7a3d8481d86dd3ac92852692f47"
+  },
+  "syscalls": {
+    "imports": {
+      "builtin:native_package": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc"
+    },
+    "inputs": "c6dc73cc931f181201eb8b82d05c53173dc7c3258a6a7dc0957453e8b89f81be",
+    "obligations": "5f3a9a86612ae6ed268b6cd3613d14f3f66a3b5c07bd6f313a8490e874ab6ad0",
+    "private": [],
+    "proof": {
+      "syscalls.close": "0e420c7572c721f27224920ae07fc63caf668f3e70a5a2863b5229cc4d5df77a",
+      "syscalls.dup": "5d7920a3c2ad0a46f7568e370bd7206a20dc213f618421cc932804cd9c2aa3a5",
+      "syscalls.dup3": "1d3435df3e5d982355a5f418632518b2e14c8162556dd55d14d835bbc7bfdb04",
+      "syscalls.fchmod": "b85bf8981ebd0b9c41090fa88052a6660ac6c46e644906b4010ad1a19794459a",
+      "syscalls.fcntl": "dead069833aa091fd143cd4782a24e372a1aee6028ae591dc07e8c386b9e447e",
+      "syscalls.fstat": "ab72176f3c799165fee06b4d1f0b0e698fd8c3fa08496434a19b7488feb3868b",
+      "syscalls.fsync": "c128ea2da39ab7e4e848e18340cfce84d08a7bc11e5f50d461efc381db23a002",
+      "syscalls.ftruncate": "ea76c5e464be9ea58ef98eca0815670e9cbbece9969a1bf54e9f5d7d88e973de",
+      "syscalls.lseek": "b1eb7f26a5a8ebf50f724de13ea8af5e9a283e89d4e7dcf44f6eafe6a4c985d7",
+      "syscalls.open": "bd9293859ad39462b807ac0ca3b3a38a445f5271f3d4a0e1d4418c72faf0ce07",
+      "syscalls.openat": "c719f567d1985d263d577e1455444cbfdcbd1932d2f554e4e544525f156ea2d5",
+      "syscalls.read": "d7b21abb9cddf4f385fa5599dd6ef36f996e185cbb31067d8e413f4f82029668",
+      "syscalls.stat": "c274a1c1a19fe668c346e259c607c8e6894664a2e034d82e5fd77f6dcb175119",
+      "syscalls.write": "c216737b62ca7ca5e33ca98039247dd294daa2e86b8a993133e86993fffc0037"
+    },
+    "runs": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "selected": {
+      "syscalls.close": {
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "implementation": "7b792bc42d2d36f1c6b0cd4a8e1910ac91f5c740d775c073811dd15d177cbcba",
+        "interface": "41b2b2cb8b0424afe9d48b6c82222d1d8958704f6ae87de9c3885262ceb724c7",
+        "scope": [
+          "x86_64",
+          "linux"
+        ]
+      },
+      "syscalls.dup": {
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "implementation": "50936240791d74927d6c2c484cd6caff37f40a53db5858f38495d543c8fae794",
+        "interface": "6981c87d525e4645a095573e95d32bcbacd1d645cec49e9b965c99caf9151be8",
+        "scope": [
+          "x86_64",
+          "linux"
+        ]
+      },
+      "syscalls.dup3": {
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "implementation": "379b0a330e864d361d1500685d0c0c35f4b2a46925950891edf8c52de8ae53bb",
+        "interface": "1817d7888d357c933bd6135fa41819d65bff4f586619be34483ed9ea29f23779",
+        "scope": [
+          "x86_64",
+          "linux"
+        ]
+      },
+      "syscalls.fchmod": {
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "implementation": "cdb9e78d14b69780582bbdd9072174515c276ec339c5d1221514e93d566bf8c8",
+        "interface": "011459195b21aa95402af221ce4133afa9237b31bce8abab233a1a3629957c88",
+        "scope": [
+          "x86_64",
+          "linux"
+        ]
+      },
+      "syscalls.fcntl": {
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "implementation": "1ef3fe38e94a88400ec07c62824f77f35182d66583ab7f0879c646cde5e58efd",
+        "interface": "f07d74a2b8baa51677a4135b619ad5a0c50ee04c61c18aafb4cdc569f6a5f585",
+        "scope": [
+          "x86_64",
+          "linux"
+        ]
+      },
+      "syscalls.fstat": {
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "implementation": "a0515dde50c8f1bc9f4425141dadc35f776634d9ee41ef036a79560bfa07e2f5",
+        "interface": "05d53f2dca7c0ad89bb33f3f5511758e77eb6c9edf943fc1bbc6d35edfb25787",
+        "scope": [
+          "x86_64",
+          "linux"
+        ]
+      },
+      "syscalls.fsync": {
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "implementation": "02409564876fd6fb4599afef1130769fa4e8f88c6b4dd88289e2273e9badb26d",
+        "interface": "68e46090d67c1b76d6898272bc87337cbf844498c8d89a8e3b585d6ad13e8bb1",
+        "scope": [
+          "x86_64",
+          "linux"
+        ]
+      },
+      "syscalls.ftruncate": {
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "implementation": "33d59a2b0937ba0be6034f57222a4ae006e309677094cd2c57f91e75624ccbe3",
+        "interface": "29776ea515d5afd05e0a5392ab72cc972b319e61c15ad87689090d32f5f60620",
+        "scope": [
+          "x86_64",
+          "linux"
+        ]
+      },
+      "syscalls.lseek": {
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "implementation": "29329a0a8524261b263cb27e7a73a677df4ca9737f88d02dc1a97ac951e9482f",
+        "interface": "53da54e9690356d30fc6f8bed593cb996180adc06fc03c24a8395075bc4f8484",
+        "scope": [
+          "x86_64",
+          "linux"
+        ]
+      },
+      "syscalls.open": {
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "implementation": "263e4dabc59b40bf192a659fea94e0190ed4a7192fb6bf1e86ba845beae6beb9",
+        "interface": "2a9db6cb1bbf00316f8e1d70a495517853070761d658b0c52b8c4579fa953aa5",
+        "scope": [
+          "x86_64",
+          "linux"
+        ]
+      },
+      "syscalls.openat": {
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "implementation": "16ed5b5bd490177652aaecbef79ed4815a697e760cc999b8caf381ecff601d06",
+        "interface": "634c478f094b8298102370008d37b11a27af69985f982e0eaf734879142db912",
+        "scope": [
+          "x86_64",
+          "linux"
+        ]
+      },
+      "syscalls.read": {
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "implementation": "ee30be7192c42af4629e78a1e56f32b68c6d21f1df37be1d25039d0746b91627",
+        "interface": "b6d5a4e68e346421c285e824941e3a7dca1714fe24db79359029436008a8df6e",
+        "scope": [
+          "x86_64",
+          "linux"
+        ]
+      },
+      "syscalls.stat": {
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "implementation": "c34b83bd8c36d3c5d07e0a045714fb7510eff7fcfaa5fa97a0d8e31a37616c8c",
+        "interface": "03211f99b4f12c6c18784176c47f10ef0fd521cea7fab5f31d39e7ef3b906b7f",
+        "scope": [
+          "x86_64",
+          "linux"
+        ]
+      },
+      "syscalls.write": {
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "implementation": "65e6369cadcce500030242b786c7380541fe5cc3064e6feb1703dd655ea2f97c",
+        "interface": "37a1a3eebb3bb09d9075bae07484c3137ca7465344564a952ba8d664cb8911b5",
+        "scope": [
+          "x86_64",
+          "linux"
+        ]
+      }
+    },
+    "semantic_files": "8d16475bebff9d19601003844a81f9b936760bc115e00067cdff154a3f609c7d",
+    "source": "2f24f434cd972fb7576b55a299144b385c66b228a5c7824ad34ec59b3ea3d6f1",
+    "status": "ASSUMPTIONS_RECORDED",
+    "version": "d314db903912958e9b19e98dc370d886a0fa6dab5123d2788029ccd971e772e1"
+  }
+}
