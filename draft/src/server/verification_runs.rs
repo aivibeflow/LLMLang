@@ -1251,9 +1251,18 @@ mod tests {
             let key = crate::boolean_certificates::key(&plan.request["package"]["manifest"], wire).unwrap();
             if check.get("c_string_providers").is_some() {
                 assert_eq!(key, CSTRING);
-                assert_eq!(history.trace_identity(check, Some(&key)).unwrap().0,
-                    "cc1bac2ad92a53bc313b3803fecc06cadfcfff788ac6ac64c5f84003c34c0bd2",
+                // U133 changed the trap runtime. Both certificates retain the same
+                // wire and find/append providers, but only the current one applies.
+                let current = "0af75fb35de38cbb0a8b4a27e12f42a67a0bc7a4d460d5bcdd1ff664925fcc73";
+                let prior = "cc1bac2ad92a53bc313b3803fecc06cadfcfff788ac6ac64c5f84003c34c0bd2";
+                assert_eq!(history.trace_identity(check, Some(&key)).unwrap().0, current,
                     "selected trap assumption and both providers must match the current run");
+                assert!(history.runs.contains_key(prior));
+                let mut candidates = history.sequence(check, &key);
+                let run = candidates.next().expect("current CString certificate");
+                assert_eq!(run["obligation_hash"], current);
+                assert_eq!(run["run_id"], "52a5288cc4697522a92d8abd27b9fa7dabea91f2b37599d423d3b8707c1a49dc");
+                assert!(candidates.next().is_none());
             }
             if history.sequence(check, &key).next().is_none() { continue; }
             matches.insert(key.clone());
