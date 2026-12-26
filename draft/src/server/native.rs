@@ -11,6 +11,7 @@ use super::{
     validation, Package, Path, Result, ServerError, BUILTIN,
 };
 mod direct_await;
+pub(super) mod scheduling;
 mod submitted;
 mod checked_callback;
 pub(super) mod dependent_tail;
@@ -1493,10 +1494,14 @@ impl VisitMut for SourceCalls<'_> {
                     }
                 }
             }
-            // A proven discarded computation never invokes its literal callback.
-            // Preserve ordinary treatment in contexts that may poll it.
-            let deferred_callback = discarded_callback
-                && self.callable_kind == llmlang_spg::CallableKind::Async
+            // The exact one-call forwarder cannot invoke its literal callback
+            // at construction. Direct awaits and selected submissions add their
+            // own activation edges. Preserve conservative treatment elsewhere.
+            let deferred_callback = literal_callback_argument(call.args.first()).is_some_and(|callback| {
+                self.callable_kind == llmlang_spg::CallableKind::Synchronous
+                    || discarded_callback && self.callable_kind == llmlang_spg::CallableKind::Async
+                    || self.awaited_callbacks.contains(&(name.clone(), callback))
+            })
                 && self.package.zip(self.catalog).zip(self.target)
                     .is_some_and(|((package, catalog), target)| {
                         exact_callback_factory(package, catalog, target, &name).unwrap_or(false)
@@ -2224,6 +2229,10 @@ fn exact_callback_edges(
 }
 
 struct SourceResolution {
+    cold: Vec<(String, String)>,
+    submitted_callback_count: usize,
+    offloaded: Vec<(String, String)>,
+    effects: scheduling::Local,
     direct_await: Option<direct_await::WrapperOccurrence>,
     calls: BTreeMap<String, Call>,
     resolved: BTreeSet<ResolvedCall>,
@@ -2256,6 +2265,9 @@ fn resolve_source_body(
     let movable = package.function_signature(row).map_err(validation)?.is_movable_fiber();
     let mut resolved = source.direct;
     let mut inline = Vec::new();
+    let mut cold = Vec::new();
+    let mut offloaded = Vec::new();
+    let mut effects = scheduling::Local::new(&source.thread_block);
     let mut thread_block = source.thread_block;
     for pin in &resolved {
         let callee = package.tables["functions"]
@@ -2274,6 +2286,7 @@ fn resolve_source_body(
         }
         if source.offload_direct.contains(pin) {
             check_offload_target(&signature)?;
+            offloaded.push((pin.callee_impl_hash.clone(), pin.callee_impl_hash.clone()));
         }
         let fiber_entry = source.fiber_entry_direct.get(pin);
         let delegated = source.offload_direct.contains(pin) && !source.ordinary_direct.contains(pin);
@@ -2296,6 +2309,11 @@ fn resolve_source_body(
         )?;
         if let Some(entries) = fiber_entry {
             check_fiber_entry_signature(&signature, entries)?;
+        }
+        if source.awaited_direct.contains(pin) {
+            effects.poll();
+        } else if signature.callable_kind() == llmlang_spg::CallableKind::Async {
+            cold.push((pin.callee_impl_hash.clone(), pin.callee_impl_hash.clone()));
         }
         if source.awaited_direct.contains(pin)
             || source.ordinary_direct.contains(pin) && signature.callable_kind() != llmlang_spg::CallableKind::Async
@@ -2369,6 +2387,7 @@ fn resolve_source_body(
         let signature = package.function_signature(callee).map_err(validation)?;
         if source.offload_names.contains(&source_name) {
             check_offload_target(&signature)?;
+            offloaded.push((source_name.clone(), implementation.into()));
         }
         let fiber_entry = source.fiber_entry_names.get(&source_name);
         let movable_entry = fiber_entry.is_some_and(|entries| entries.contains(&FiberEntryKind::Movable));
@@ -2426,6 +2445,9 @@ fn resolve_source_body(
         // the exact generic forwarder the concrete callback edge replaces
         // the unresolved parameter invocation in that body.
         let executes_inline = if signature.callable_kind() == llmlang_spg::CallableKind::Async {
+            if !source.awaited_names.contains(&source_name) {
+                cold.push((source_name.clone(), implementation.into()));
+            }
             source.awaited_names.contains(&source_name) && !invokes_first_task_parameter(package, callee)?
         } else {
             source.ordinary_names.contains(&source_name)
@@ -2512,7 +2534,12 @@ fn resolve_source_body(
                 suspending,
             }
         };
+        let polled = source.awaited_names.contains(&source_name);
+        if polled && matches!(call, Call::Source { .. }) {
+            effects.poll();
+        }
         if executes_inline {
+            effects.call(&call, polled);
             match &call {
                 Call::HostThread(primitive) => {
                     let effect = match primitive.thread_block() {
@@ -2575,6 +2602,7 @@ fn resolve_source_body(
             return Err(validation("task submission requires the exact hosted executor"));
         }
     }
+    let submitted_callback_count = activated_callbacks.len();
     activated_callbacks.extend(exact_callback_edges(package, &calls, source.awaited_callbacks, "awaited ")?);
     // Call compatibility links collapse occurrences. Keep this separate and
     // corroborate it with the native resolver's direct-await observation.
@@ -2599,6 +2627,8 @@ fn resolve_source_body(
         None
     };
     Ok(SourceResolution {
+        submitted_callback_count, cold, offloaded,
+        effects,
         direct_await,
         calls, resolved, inline, thread_block, local_cleanup_records: source.local_cleanup_records,
         activated_callbacks, submitted_tasks,
@@ -6589,6 +6619,8 @@ mod tests {
         });
         functions.insert(leaf.clone(), scalar_leaf.clone());
         let root = SourceResolution {
+            submitted_callback_count: 0, cold: Vec::new(), offloaded: Vec::new(),
+            effects: Default::default(),
             direct_await: None,
             calls: BTreeMap::new(),
             resolved: BTreeSet::new(),

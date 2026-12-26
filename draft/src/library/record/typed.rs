@@ -572,6 +572,22 @@ impl SchedulingEffectEvidence {
             excluded |= THREAD_BLOCK;
         }
 
+        self.check_absent(excluded)
+    }
+
+    /// The exact normalized may and unresolved sets, respectively.
+    pub fn masks(self) -> (u32, u32) {
+        (self.known_may_mask, self.unknown_mask)
+    }
+
+    /// Compare with a canonical upper bound. Its complement is already
+    /// expanded and must not be interpreted as a list of policy shorthands.
+    pub fn check_allowed_mask(self, allowed: u32) -> Result<SchedulingExclusionCheck> {
+        let bound = wire::SchedulingEffectBound { allowed_mask: Some(allowed) };
+        self.check_absent(KNOWN_SCHEDULING_EFFECTS & !bound.checked_mask()?)
+    }
+
+    fn check_absent(self, excluded: u32) -> Result<SchedulingExclusionCheck> {
         let known_conflicts = self.known_may_mask & excluded;
         let unresolved = self.unknown_mask & excluded;
         if known_conflicts != 0 {
@@ -1102,6 +1118,26 @@ mod scheduling_evidence_tests {
             }.normalized().unwrap();
             assert_eq!(evidence.known_may_mask, implied, "{label}");
             assert_eq!(evidence.unknown_mask, KNOWN_SCHEDULING_EFFECTS & !implied, "{label}");
+        }
+    }
+
+    #[test]
+    fn scheduling_effect_canonical_bound_is_subset_not_exclusion_closure() {
+        use SchedulingExclusionCheck::*;
+        for allowed in 0..=32 {
+            for known in 0..=31 {
+                let evidence = SchedulingEffectEvidence::from_masks(known, 0).unwrap();
+                let check = evidence.check_allowed_mask(allowed);
+                if allowed == 32 || allowed & COROUTINE_WAIT != 0 && allowed & COROUTINE_SWITCH == 0 {
+                    assert!(check.is_err());
+                    continue;
+                }
+                let conflict = evidence.masks().0 & !allowed;
+                assert_eq!(check.unwrap(), if conflict == 0 { Satisfied } else { Disallowed(conflict) });
+                let unknown = SchedulingEffectEvidence::from_masks(0, known).unwrap();
+                assert_eq!(unknown.check_allowed_mask(allowed).unwrap(),
+                    if conflict == 0 { Satisfied } else { Unresolved(conflict) });
+            }
         }
     }
 

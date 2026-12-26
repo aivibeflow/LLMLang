@@ -4173,6 +4173,7 @@ impl Server {
             "mcp-stage", "verify_revision/publication projection",
             || Ok::<_, ServerError>(publication::diagnostic(self, program)),
         )?;
+        let scheduling = native::scheduling::projection(self, program, &package)?;
         let changed_pins = self.changed_package_pins_diagnostic(workspace, program);
         // Re-run this gate in commit (which calls verify_revision), even
         // without a direct pin edit. An active transitive selection can
@@ -4432,6 +4433,9 @@ impl Server {
             "report": report,
             "failures": failures,
         });
+        if let Some(projection) = scheduling {
+            response["scheduling_projection"] = projection;
+        }
         if let Some(pins) = changed_pins {
             response["changed_package_pins"] = pins;
         }
@@ -4527,6 +4531,14 @@ impl Server {
                 {
                     return Err(validation("scoped syscall publication requires replayed conditional evidence"));
                 }
+            }
+        }
+        if let Some(previous) = workspace.reports.get(&args.expected_revision) {
+            if previous["report"]["ok"] == true && previous.get("scheduling_projection").is_some()
+                && previous["scheduling_projection"] != verification.response["scheduling_projection"]
+            {
+                return Err(ServerError::new("VerificationFailed",
+                    "scheduling inputs changed after verification; verify the workspace again"));
             }
         }
         if program.unified {

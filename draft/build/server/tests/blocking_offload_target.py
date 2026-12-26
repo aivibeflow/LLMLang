@@ -12,6 +12,37 @@ from mcp_e2e import apply_request, local, scope, server
 from run_timing import step
 
 
+def check_effect_reselection(client, opened, ids, scheduling, *, cleanup):
+    provider, caller, signature, body = (
+        ("release_value", "ordinary_dispose", "() -> I64", "{ return 11; }") if cleanup else
+        ("selected", "forward", "(value: I64) -> I64", "{ return value; }")
+    )
+    original = ids[provider]
+    changed = client.call("apply_change_set", apply_request(
+        opened["workspace_id"], opened["revision"], "safe-reselection", [
+            {"op": "set_version", "version": "safe-reselection", "expected_version": "1"},
+            {"op": "put_contract", "id": "plain", "rules": []},
+            function("replacement", signature, body),
+            {"op": "bind", "interface": ids[provider + "_api"], "implementation": local("replacement"),
+             "expected_implementation": original},
+        ],
+    ))
+    replacement = changed["identities"]["replacement"]
+    assert replacement != original
+    response = client.call("verify_workspace", scope(changed))
+    assert response["report"]["ok"], response["report"]
+    fresh = response["scheduling_projection"]
+    assert fresh["context"] != scheduling["context"]
+    row = fresh["functions"][ids[caller]]
+    assert [pin for _, pin in row["inline"]] == [replacement]
+    assert row["known_may_mask"] == row["unknown_mask"] == 0
+    assert scheduling["functions"][ids[caller]]["pins"] != row["pins"]
+    if cleanup:
+        assert fresh["functions"][ids["clean"]]["unknown_mask"] == 0
+        assert scheduling["functions"][ids["clean"]]["unknown_mask"] == 9
+    return fresh["context"]
+
+
 def check_submitted_callback_blocking(client, builtin, *, extended=False):
     workspace = client.call("create_package", {"name": "task_callback", "language_version": EDITION})
     workspace_id = workspace["workspace_id"]
@@ -326,7 +357,9 @@ def check_submitted_callback_blocking(client, builtin, *, extended=False):
             " -> task_callback::blocking -> builtin::thread_join_i64") in rebound["message"], rebound
     assert client.call("inspect_workspace", {"workspace_id": workspace_id})["revision"] == edited["revision"]
 
-    verified = client.call("verify_workspace", scope(edited))["report"]
+    response = client.call("verify_workspace", scope(edited))
+    scheduling = response["scheduling_projection"]
+    verified = response["report"]
     assert verified["ok"], verified
     report = verified["report"]
     assert report["status"] == "ASSUMPTIONS_RECORDED" and not report["checks"], report
@@ -358,7 +391,7 @@ def check_submitted_callback_blocking(client, builtin, *, extended=False):
         "snapshot_id": published["snapshot_id"], "target": "linux-x86_64",
     })
     subprocess.run([artifact["artifact"]], check=True, timeout=10)
-    return published, report, refusals
+    return published, report, refusals, scheduling, identities
 
 
 def check_coroutine_host_blocking(executable, root):
@@ -567,7 +600,9 @@ def check_coroutine_cleanup_blocking(executable, root, builtin=None, *, store=No
                 }
             }"""), *bind("main"),
         ]))
-        verified = client.call("verify_workspace", scope(setup))["report"]
+        response = client.call("verify_workspace", scope(setup))
+        scheduling = response["scheduling_projection"]
+        verified = response["report"]
         assert verified["ok"], verified
         control = client.call("commit_workspace", scope(setup))
         build = {"target": "linux-x86_64", "snapshot_id": control["snapshot_id"]}
@@ -650,7 +685,7 @@ def check_coroutine_cleanup_blocking(executable, root, builtin=None, *, store=No
             assert reason in error["message"], (label, error)
             refusals[label] = error
         return {"snapshot": control["snapshot_id"], "report": verified["report"], "refusals": refusals,
-                "identities": setup["identities"]}
+                "identities": setup["identities"], "scheduling": scheduling}
 
 
 def check_blocking_offload(executable, root):

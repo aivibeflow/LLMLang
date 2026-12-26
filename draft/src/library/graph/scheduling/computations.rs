@@ -186,6 +186,14 @@ impl Graph {
     }
 
     pub(in crate::graph) fn check_computations(&self) -> Result<()> {
+        self.computation_scheduling().map(drop)
+    }
+
+    /// Replay the exact checked scalar graph for source diagnostics. Do not
+    /// infer activated edges from deduplicated proof obligations.
+    pub fn computation_scheduling(&self) -> Result<
+        BTreeMap<&str, (SchedulingEffectEvidence, Vec<SchedulingBoundary<'_>>)>,
+    > {
         let mut roots = BTreeSet::new();
         for object in &self.objects {
             let Row::UnifiedFunction(f) = &object.row else {
@@ -224,7 +232,7 @@ impl Graph {
             }
         }
         if roots.is_empty() {
-            return Ok(());
+            return Ok(BTreeMap::new());
         }
         // This projection has no representation for a cold value escaping
         // into a synchronous body. Check actual AST pins, never obligation
@@ -278,6 +286,6 @@ impl Graph {
                 )));
             }
         }
-        Ok(())
+        Ok(graph)
     }
 }

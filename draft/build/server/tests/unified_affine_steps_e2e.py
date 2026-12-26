@@ -137,6 +137,18 @@ def author(client):
     assert client.call("inspect_workspace", {"workspace_id": w["workspace_id"]})["revision"] == w["revision"]
     verified = client.call("verify_workspace", scope(w))
     assert verified["report"]["ok"], verified
+    scheduling = verified["scheduling_projection"]
+    assert scheduling["scope"] == "portable_scalar_computation" and scheduling["native"] == "UNCHECKED"
+    rows = scheduling["functions"]
+    assert set(rows) == set(pins.values())
+    for name, pin in pins.items():
+        row = rows[pin]
+        assert row["known_may_mask"] == (0 if name in ("observe", "entry") else 6)
+        assert row["unknown_mask"] == 0 and row["compatibility"]["status"] == "satisfied"
+        assert row["forbids"]["thread_switch"]["status"] == "satisfied"
+        assert row["intrinsic_allowed_mask"] == 15
+    assert ["construct", pins["observe"]] in rows[pins["step"]]["cold"]
+    assert ["direct", pins["observe"]] in rows[pins["step"]]["inline"]
     report = verified["report"]["report"]
     print(report["status"], report["boogie_summary"], flush=True)
     expected = {("step", "observe", "identity"), ("exit_at_limit", "observe", "identity"),
@@ -177,7 +189,7 @@ def author(client):
             assert result == 0 < args["limit"]
         assert client.call("commit_workspace", scope(changed), succeeds=False)["code"] == "VerificationFailed"
         failures[key] = witness
-    return {"proof": report, "version": published["version_hash"], "pins": pins,
+    return {"scheduling": scheduling, "proof": report, "version": published["version_hash"], "pins": pins,
             "contracts": contracts, "failures": failures, "refusals": refusals}
 
 
@@ -246,7 +258,9 @@ def exercise(binary, work, store):
     with session(binary, work / "state", store) as client:
         fresh = client.call("open_workspace", {"package_name": NAME})
         for _ in range(2):
-            verified = client.call("verify_workspace", scope(fresh))["report"]
+            response = client.call("verify_workspace", scope(fresh))
+            assert response["scheduling_projection"] == evidence["scheduling"]
+            verified = response["report"]
             assert verified["ok"], verified
             replay = verified["report"]
             proof = evidence["proof"]

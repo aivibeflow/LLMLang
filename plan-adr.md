@@ -2523,6 +2523,81 @@ and one on cancellation with a pending computation before peer completion
 observation. Spent controls could not be reused. Native status remains
 `unchecked`. The guard is test instrumentation only.
 
+### Scheduling at checked source calls (005, 018, ADR-070)
+
+The [source scheduling check](draft/src/server/native/scheduling.rs)
+runs in ordinary workspace verification and again during commit. It
+reuses the [typed scalar computation edges](draft/src/library/graph/scheduling/computations.rs)
+and the hosted resolver's selected implementations. It propagates
+known and unresolved bits to a fixed point across inline calls, polls,
+concrete callback activations and selected cleanup. Constructing cold
+work does not invoke its provider. A submitted task or offloaded helper
+has its own interval. Captures, submission, waiting and result handling
+stay with the caller. The hosted projection groups calls by exact
+target. Its cold list identifies unpolled targets, not a count of
+individual constructions.
+
+The response field `scheduling_projection` reports local and transitive
+masks, exact pins, invocation edges and the result of each individual
+`forbids` check. Unknown bits cannot establish an exclusion. A canonical
+allowed mask uses ordinary set inclusion, without expanding its
+complement as another list of exclusions. Every coroutine interval has
+the intrinsic thread-block exclusion, including movable and pinned
+stackful functions. A synchronous caller may join an OS thread. An
+activated opaque callback cannot discharge the exclusion. An unused
+generic forwarder retains unresolved evidence until a concrete
+activation supplies its exact callback.
+
+The projection context covers target, server digest, dependencies,
+resolved providers, contracts, call obligations and effect summaries.
+Replaying a changed successful projection requires fresh verification.
+The published package and behavioral proof identities are unchanged.
+A source summary describes the modeled calls only. Hosted adapters
+retain unresolved platform effects. There is no registered independent
+OS-yield operation in this set. Worker placement changes count as task
+switches. Native execution remains `unchecked`. Named foreign and
+hosted boundaries retain their existing assumption gates. No stored
+`scheduling_effects` rule is enabled. A language edition and repository
+profile must adopt that arm before a user can publish a scheduling bound
+or use one in an imported contract.
+
+From `draft/build/server` with the locked unified-conformance binary,
+the focused replay commands are
+
+```sh
+for case in affine_submission affine_cleanup unified_affine_steps unified_affine_loop
+do
+    PYTHONPATH=.:tests python "tests/${case}_e2e.py" target/debug/llmlang-server --evidence "/tmp/${case}.json"
+done
+```
+
+File and SQLite agreed on each of the following source contexts with
+the same Linux x86_64 debug server, SHA-256
+`7872f155fc2bf226d105338ba0789aa8e0789b93b8d54d4706f22fc1d6e67cda`.
+These observations are specific to that executable.
+
+| Fixture | Scheduling context | After compatible provider change |
+| --- | --- | --- |
+| Selected callback | `921e0c88ffd01c802e020cdb7a34c0af38846a7b2a7b61400b97f9771657355a` | `cbc1302f6a45f0dcb7371e2f4afe2d0b535a28c379598ea45558d565f3ca5678` |
+| Implicit cleanup | `3cab23390f3783400b9e2af7e531e8879f3aec7c3a8ae9461065b28a55a41e45` | `14085d3b3e63d44b5cc100377b412f192913eff7c1a1bede6ec6319e6987d1f3` |
+| Imported caller | `07931aacd7cd3b1a43b54a48bda7972169f03c2081f3e87e6ee979be3691769f` | Original pinned snapshot |
+| Guarded scalar steps | `5091eff9252f6614504a64d096e41231547e40b5f3fa515e1db1f11cc576a210` | Original pinned graph |
+
+Each store reproduced 38 submission and 22 cleanup refusals. The
+imported caller published snapshot
+`84faf3ab24896ec226c918fec476f56375e033de58f05c6b8246875be7be6337`.
+Its synchronous bridge inherited kernel entry and thread blocking.
+Calling that bridge from an async body by name or from a suspending
+body by direct pin failed with the path through the imported provider
+to the thread join. An offloading coroutine inherited task wait and
+switch only among known effects. The cleanup loop with a cooperative
+yield inherited switch without wait. Replacing its cleanup helper
+with a scalar constant removed both unresolved platform bits.
+The two hosted fixtures and both guarded scalar fixtures ran after
+restart at O0 and O3. The guarded steps retained their fourteen verified
+procedures and four input-domain probes under Boogie 3.5.5.0 and
+Z3 4.13.3. No hosted or native behavioral certificate was issued.
+
 ## Imported records, projected loans and partial initialization (005, 008, 009, 011, 012, 014, 018)
 
 The [implementation notes](draft/adr/implementation-073-075-ast.md#imported-records-conditional-moves-and-partial-construction-005-008-009-011-012-014-018)
