@@ -1791,6 +1791,12 @@ mod unified_admission {
         .unwrap();
         let caller = graph.get("functions", &[&fixture.caller]).unwrap();
         assert_eq!(caller.call_references().count(), 1);
+        let expected: llmlang_spg::canonical_ast::PackageCall = serde_json::from_value(
+            fixture.package.tables["functions"][&fixture.package_caller]
+                ["canonical_body"]["body"]["statements"][0]["value"]["reference"].clone(),
+        ).unwrap();
+        let restored = graph.get("functions", &[&fixture.package_caller]).unwrap();
+        assert_eq!(restored.package_references(), &std::collections::BTreeSet::from([expected]));
         assert_eq!(graph.unified_imports().len(), 2);
     }
 
