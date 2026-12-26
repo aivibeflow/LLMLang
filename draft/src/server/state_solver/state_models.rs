@@ -317,22 +317,32 @@ impl InputSat {
 
 #[cfg(test)]
 mod tests {
-    use super::super::Cache;
+    use super::super::{generation, Cache};
     use super::*;
     use std::time::Duration;
 
     fn accepts(section: &str, job: &Value, structures: &Value, row: &Value) -> bool {
         let dir = tempfile::tempdir().unwrap();
+        let manifest = json!({
+            "language_version": "language",
+            "language_component_registry_digest": "registry",
+        });
+        let queries = crate::record_result::Cache::default();
+        let inputs = generation::Inputs {
+            queries: &queries,
+            structures,
+            manifest: &manifest,
+        };
         let cache = Cache {
             scope: "local".into(),
-            semantics: json!(["language", "registry"]),
+            semantics: json!([manifest["language_version"], manifest["language_component_registry_digest"]]),
             directory: dir.path().into(),
         };
         let key = cache.key(section, job, structures).unwrap();
         cache.save(&key, std::slice::from_ref(row));
         let deadline = Instant::now() + Duration::from_secs(5);
         cache
-            .read(&key, section, job, structures, deadline)
+            .read(&key, section, job, &inputs, deadline)
             .is_some()
     }
 
