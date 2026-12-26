@@ -28,6 +28,7 @@ def summarize(folder, identities):
 
     # These cold groups have one planning pass and one proof pass in report order.
     groups = []
+    quarters = []
     for line in (folder / "journal").read_text().splitlines():
         e = json.loads(line)
         if e["step"] == "floating contract obligations":
@@ -35,6 +36,8 @@ def summarize(folder, identities):
         elif e["category"] == "solver" and e["step"] == "Z3":
             groups[-1][0] += 1
             groups[-1][1] += e["elapsed_ns"]
+        elif e["step"] == "F64 quarter":
+            quarters.append(round(e["elapsed_ns"] / 1e9, 4))
         elif e["step"] == "identical F64 query UNSAT":
             groups[-1][2] += 1
     assert len(groups) == 2 * len(checks) and not any(any(g) for g in groups[:len(checks)])
@@ -50,7 +53,7 @@ def summarize(folder, identities):
                 server=m["image"], identity=identity, wall=round(m["wall_ns"] / 1e9, 3),
                 solver_seconds=round(m["solver_ns"] / 1e9, 3), cpu=round(m["server_cpu_ns"] / 1e9, 3),
                 status=m["counts"], z3=m["solver_commands"], shared=shared,
-                prior=m["cache"]["verdicts"], bodies=detail)
+                prior=m["cache"]["verdicts"], bodies=detail, quarters=quarters)
 
 
 if __name__ == "__main__":

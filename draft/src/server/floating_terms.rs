@@ -293,6 +293,22 @@ impl Formula {
         self.render_assertions(&fixed, terms, None)
     }
 
+    /// The top two bits are sign and the high exponent bit. Each
+    /// assignment leaves 62 independent bits, including every NaN payload.
+    pub(super) fn f64_quarters(&self, input: Symbol, terms: &[Symbol]) -> Option<[String; 4]> {
+        if input.sort != Sort::Word(64) || self.declarations[input.id].1.is_some() {
+            return None;
+        }
+        let mut fixed = self.fixed_assertion_bits(terms)?;
+        if fixed.contains_key(&input) {
+            return None;
+        }
+        Some(std::array::from_fn(|prefix| {
+            fixed.insert(input, (3 << 62, (prefix as u128) << 62));
+            self.render_assertions(&fixed, terms.iter().copied(), None)
+        }))
+    }
+
     /// Divide the remaining fraction range of a packed F80 input into
     /// four exhaustive cases. Keep every original assertion in each case.
     pub(super) fn f80_quarters(&self, terms: &[Symbol]) -> Option<[String; 4]> {
@@ -321,20 +337,6 @@ impl Formula {
         let declarations = self.declaration_cone(terms);
         let fixed = self.fixed_assertion_bits(&terms).unwrap_or_default();
         self.render_assertions(&fixed, terms, Some(&declarations))
-    }
-
-    /// Retain every assertion and every term requested in a countermodel.
-    /// Other define-fun declarations are pure, acyclic abbreviations. They
-    /// cannot constrain the input domain or affect an observed model.
-    pub(super) fn observed_assertions(
-        &self,
-        terms: impl IntoIterator<Item = Symbol>,
-        observed: &BTreeSet<Symbol>,
-    ) -> String {
-        let terms: Vec<_> = terms.into_iter().collect();
-        let needed = self.declaration_cone(terms.iter().chain(observed).copied());
-        let fixed = self.fixed_assertion_bits(&terms).unwrap_or_default();
-        self.render_assertions(&fixed, terms, Some(&needed))
     }
 
     fn declaration_cone(&self, terms: impl IntoIterator<Item = Symbol>) -> BTreeSet<usize> {

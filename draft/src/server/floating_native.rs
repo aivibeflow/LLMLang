@@ -674,13 +674,12 @@ impl<'a, 'b> Prover<'a, 'b> {
             && self.row["kind"] == "body_conformance"
             && values.get("result").is_some_and(|t| t.kind == Kind("F64"))
             && self.body.primitive_assumptions.is_empty()
+            && !self.dense_cases
+            && !self.body.direct_summaries.is_empty()
+            && self.body.bound_premises.is_empty()
             && self.solver.fingerprint.is_some();
         let terms = self.body.constraints.iter().copied().chain([assumptions, negated]);
-        let assertions = if share {
-            self.formula.observed_assertions(terms, &observed)
-        } else {
-            self.formula.specialize_assertions(terms)
-        };
+        let assertions = self.formula.specialize_assertions(terms);
         let names = observed.iter().map(ToString::to_string).collect::<Vec<_>>();
         let names = names.iter().map(String::as_str).collect::<Vec<_>>();
         let uses_summary = !self.body.summarized_bodies.is_empty();
@@ -700,16 +699,47 @@ impl<'a, 'b> Prover<'a, 'b> {
                 return run_timing::measure("backend-detail", "reuse floating guard UNSAT", || Ok(None));
             }
         }
+        // Only schedule this partition for the unary truncation-summary
+        // floor/ceil proofs. The spelling is a performance hint. Even if
+        // it matches another expression, every assertion remains in force.
+        let partition = share && values.len() == 2
+            && matches!(rule.and_then(|r| r["predicate"].as_str()),
+                Some("bits(result) == bits(floor(value))" | "bits(result) == bits(ceil(value))"))
+            && assertions.contains("(fp.roundToIntegral RTZ ");
         let local = share.then(|| json!([
             self.row["provided_contract_hash"], self.body.direct_summaries,
-            self.body.bound_premises, self.dense_cases, bitvectors, names,
+            self.body.bound_premises, self.dense_cases, bitvectors, partition, names,
         ]).to_string());
         if let Some(context) = &local {
             if Instant::now() < self.deadline && self.unsat.queries.contains(&(context.clone(), assertions.clone())) {
                 return run_timing::measure("backend-detail", "identical F64 query UNSAT", || Ok(None));
             }
         }
-        let outcome = if bitvectors {
+        let quarters = if partition {
+            let terms = self.body.constraints.iter().copied()
+                .chain([assumptions, negated]).collect::<Vec<_>>();
+            values.get("value").filter(|t| t.kind == Kind("F64"))
+                .and_then(|input| self.formula.f64_quarters(input.bits, &terms))
+        } else {
+            None
+        };
+        let outcome = if let Some(queries) = quarters {
+            // Stop at the first countermodel or inconclusive branch. Only
+            // four UNSAT results may discharge the original, unsplit key.
+            let mut check = |query: &str| {
+                run_timing::measure("backend-detail", "F64 quarter", || {
+                    self.solver.check_bitvectors(query, &names, self.deadline, false, true)
+                })
+            };
+            let mut result = check(&queries[0])?;
+            for query in &queries[1..] {
+                if !matches!(result, Outcome::Unsat(_)) {
+                    break;
+                }
+                result = check(query)?;
+            }
+            result
+        } else if bitvectors {
             self.solver.check_bitvectors(
                 &assertions,
                 &names,
@@ -1138,40 +1168,61 @@ mod tests {
 
     #[test]
     #[ignore = "requires Z3"]
-    fn f64_observation_cone_preserves_solver_models() {
-        use super::super::floating_terms::Sort;
+    fn f64_rounding_quarters_preserve_countermodels() {
         let mut solver = Solver::spawn().unwrap();
         let mut f = Formula::default();
-        let input = f.input(Kind("F64")).unwrap();
-        let spare = f.input(Kind("F64")).unwrap();
-        let unused = f.input(Kind("F64")).unwrap();
-        let sign = f.bv(64, 1 << 63);
-        let flipped = f.apply(Sort::Word(64), "bvxor", &[input.bits, sign]);
-        let observed = BTreeSet::from([input.bits, flipped, spare.bits]);
-        let names = [input.bits.to_string(), flipped.to_string(), spare.bits.to_string()];
+        let x = f.input(Kind("F64")).unwrap();
+        let rounded = ["trunc", "floor", "ceil"].map(|op| f.predicate(op, &[x]).unwrap().bits);
+        // A deliberately false postcondition. Reconstruct every model through
+        // the original input symbol and compare with hand-encoded answers.
+        let tautology = f.equal(rounded[0], rounded[0]);
+        let original = f.specialize_assertions([tautology]);
+        let quarters = f.f64_quarters(x.bits, &[tautology]).unwrap();
+        assert!(f.f64_quarters(rounded[0], &[tautology]).is_none());
+        let zero = f.bv(64, 0);
+        let fixed = f.equal(x.bits, zero);
+        assert!(f.f64_quarters(x.bits, &[fixed]).is_none());
+        let names = [x.bits, rounded[0], rounded[1], rounded[2]].map(|s| s.to_string());
         let refs = names.each_ref().map(String::as_str);
-        for raw in [0, 1, 1 << 63, 0x7ff0_0000_0000_0000, 0x7ff8_0000_0000_0001] {
-            let original = f.bv(64, raw);
-            let other = f.bv(64, raw ^ (1 << 63));
-            let fixed = f.equal(input.bits, original);
-            let correct = f.equal(flipped, other);
-            let wrong = f.not(correct);
-            for (claim, sat) in [(correct, true), (wrong, false)] {
-                let full = f.specialize_assertions([fixed, claim]);
-                let reduced = f.observed_assertions([fixed, claim], &observed);
-                assert!(full.contains(&format!("declare-const {} ", unused.bits)));
-                assert!(!reduced.contains(&format!("declare-const {} ", unused.bits)));
-                for query in [full, reduced] {
-                    match solver.check(&query, &refs, false, Instant::now() + Duration::from_secs(5)).unwrap() {
-                        Outcome::Sat(values) if sat => {
-                            assert_eq!(values.len(), 3);
-                            assert_eq!(values[0], format!("#x{raw:016x}"));
-                            assert_eq!(values[1], format!("#x{:016x}", raw ^ (1 << 63)));
+        let one = 0x3ff0_0000_0000_0000_u64;
+        let two = 0x4000_0000_0000_0000_u64;
+        let three = 0x4008_0000_0000_0000_u64;
+        let inf = 0x7ff0_0000_0000_0000_u64;
+        let quiet = inf | (1 << 51) | 0xabc;
+        for (magnitude, down, up) in [
+            (0, 0, 0), (1, 0, one), ((1 << 52) - 1, 0, one), (1 << 52, 0, one),
+            (one, one, one), (one + (1 << 51), one, two), (two - 1, one, two),
+            (two, two, two), (two + 1, two, three), (inf - 1, inf - 1, inf - 1),
+            (inf, inf, inf), (inf + 1, inf + 1, inf + 1), (quiet, quiet, quiet),
+        ] {
+            for sign in [0, 1_u64 << 63] {
+                let raw = magnitude | sign;
+                let (floor, ceil) = if sign == 0 { (down, up) } else { (up, down) };
+                let expected = [raw, sign | down, sign | floor, sign | ceil]
+                    .map(|v| format!("#x{v:016x}"));
+                let mut models = 0;
+                for (index, query) in std::iter::once(&original).chain(&quarters).enumerate() {
+                    let assertion = format!(
+                        "{query}(assert (= {} #x{raw:016x}))\n(assert (not (= {} #x{:016x})))\n",
+                        x.bits, rounded[1], (sign | floor) ^ 1,
+                    );
+                    let deadline = Instant::now() + Duration::from_secs(5);
+                    let result = if index == 0 {
+                        solver.check(&assertion, &refs, false, deadline).unwrap()
+                    } else {
+                        solver.check_bitvectors(&assertion, &refs, deadline, false, true).unwrap()
+                    };
+                    match result {
+                        Outcome::Sat(values) => {
+                            assert!(index == 0 || index - 1 == (raw >> 62) as usize);
+                            assert_eq!(values, expected);
+                            models += 1;
                         }
-                        Outcome::Unsat(_) if !sat => (),
-                        _ => panic!("wrong result for {raw:x}"),
+                        Outcome::Unsat(_) if index > 0 => (),
+                        _ => panic!("unexpected outcome for {raw:x} case {index}"),
                     }
                 }
+                assert_eq!(models, 2);
             }
         }
     }
