@@ -552,6 +552,143 @@ mod unified_function_wire_tests {
     use crate::semantic_identity::SemanticFunction;
     use crate::unified_imports::{ForeignDeclaration, ImportType};
 
+    #[test]
+    fn active_named_stdlib_wire_binds_versions_identities_and_references() {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../packages/profiles/linux-framing/stdlib");
+        let package = crate::load(
+            &path,
+            crate::SUPPORTED_LANGUAGE_VERSIONS,
+            crate::LoadOptions::default(),
+        )
+        .unwrap();
+        let mut missing = [0; 5];
+        for (key, row) in &package.tables["functions"] {
+            let bytes = encode_unified_function_row(key, row).unwrap();
+            let (pin, decoded) = decode_unified_function_row(&bytes).unwrap();
+            assert_eq!(&decoded, row);
+            assert_eq!(encode_unified_function_row(&pin, &decoded).unwrap(), bytes);
+            let original = wire::SemanticFunctionRecord::decode(bytes.as_slice()).unwrap();
+            assert!(original.canonical_body.is_none());
+            let reject = |mutate: &dyn Fn(&mut wire::SemanticFunctionRecord)| {
+                let mut changed = original.clone();
+                mutate(&mut changed);
+                assert!(
+                    decode_unified_function_row(&changed.encode_to_vec()).is_err(),
+                    "{key}"
+                );
+            };
+            for version in [None, Some(2)] {
+                reject(&|r| r.canonical_text.as_mut().unwrap().version = version);
+            }
+            reject(&|r| r.body_hash = Some("fa".repeat(32)));
+            reject(&|r| r.impl_hash = Some("fa".repeat(32)));
+            reject(&|r| r.function_signature_hash = Some("fa".repeat(32)));
+            reject(&|r| r.provided_contract_hash = Some("fa".repeat(32)));
+            // Trivia is normalized on input. Durable text must already be canonical.
+            reject(&|r| {
+                r.canonical_text
+                    .as_mut()
+                    .unwrap()
+                    .text
+                    .as_mut()
+                    .unwrap()
+                    .push(' ')
+            });
+            for (index, count) in missing.iter_mut().enumerate() {
+                let mut changed = original.clone();
+                let text = changed.canonical_text.as_mut().unwrap();
+                match index {
+                    0 => text.package_references.clear(),
+                    1 => text.scalar_references.clear(),
+                    2 => text.record_constructor_type_hash = None,
+                    3 => text.record_field_type = None,
+                    _ => text.vector_clone_trap = None,
+                }
+                if changed != original {
+                    assert!(
+                        decode_unified_function_row(&changed.encode_to_vec()).is_err(),
+                        "{key} {index}"
+                    );
+                    *count += 1;
+                }
+            }
+        }
+        assert_eq!(missing, [13, 6, 1, 1, 1]);
+    }
+
+    /// Mutate the actual selected FUNCTIONS envelopes before admission. Rebuilding
+    /// a corrupt dump without repairing its index would only test archive seals.
+    #[test]
+    #[ignore = "wave 7 profile wire replay"]
+    fn profile_named_wire_rejects_stale_identity_and_missing_references() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let index: Value = serde_json::from_str(include_str!(
+            "../../build/server/tests/fixtures/active_named_profiles.json"
+        ))
+        .unwrap();
+        let (mut total, mut package_refs, mut scalar_refs, mut callbacks) = (0, 0, 0, 0);
+        for (path, selected) in index.as_object().unwrap() {
+            let package = crate::load(
+                &root.join(path),
+                crate::SUPPORTED_LANGUAGE_VERSIONS,
+                crate::LoadOptions::default(),
+            )
+            .unwrap();
+            let rows = &package.tables["functions"];
+            assert_eq!(rows.len() as u64, selected["rows"].as_u64().unwrap());
+            for (key, row) in rows {
+                let bytes = encode_unified_function_row(key, row).unwrap();
+                let wire = wire::SemanticFunctionRecord::decode(bytes.as_slice()).unwrap();
+                assert!(wire.canonical_body.is_none());
+                let text = wire.canonical_text.as_ref().unwrap();
+                let reject = |field: &str, mutate: &dyn Fn(&mut wire::SemanticFunctionRecord)| {
+                    let mut bad = wire.clone();
+                    mutate(&mut bad);
+                    assert!(
+                        decode_unified_function_row(&bad.encode_to_vec()).is_err(),
+                        "{path} {key} {field}"
+                    );
+                };
+                reject("version", &|r| {
+                    r.canonical_text.as_mut().unwrap().version = Some(99)
+                });
+                reject("identity", &|r| r.impl_hash = Some("ab".repeat(32)));
+                if !text.package_references.is_empty() {
+                    package_refs += 1;
+                    reject("package", &|r| {
+                        r.canonical_text.as_mut().unwrap().package_references.pop();
+                    });
+                    reject("contract", &|r| {
+                        r.canonical_text.as_mut().unwrap().package_references[0]
+                            .required_contract_hash = "ab".repeat(32)
+                    });
+                }
+                if !text.scalar_references.is_empty() {
+                    scalar_refs += 1;
+                    reject("scalar", &|r| {
+                        r.canonical_text.as_mut().unwrap().scalar_references.pop();
+                    });
+                }
+                if text
+                    .scalar_signature
+                    .as_deref()
+                    .is_some_and(|s| s.contains("Callable"))
+                {
+                    callbacks += 1;
+                    reject("callback", &|r| {
+                        r.canonical_text.as_mut().unwrap().scalar_signature = None
+                    });
+                }
+                total += 1;
+            }
+        }
+        assert_eq!(
+            (total, package_refs, scalar_refs, callbacks),
+            (303, 42, 75, 14)
+        );
+    }
+
     fn scalar_envelope(value: i64) -> Value {
         json!({"encoding_version":1,"body":{"parameters":[],"result":"i64",
             "statements":[{"kind":"return","value":{"kind":"i64","value":value}}]}})

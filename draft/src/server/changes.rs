@@ -5629,3 +5629,120 @@ mod tests {
         );
     }
 }
+
+/// A successful duplicate put can legitimately reuse a stored presentation.
+/// Remove the subject first so this also checks freshly printed local names,
+/// reference sidecars and ASTs against every selected named record.
+#[cfg(test)]
+fn reauthor_named_rows(path: &str) -> usize {
+    // Match the MCP worker stack for deeply nested numerical expressions.
+    let path = path.to_owned();
+    std::thread::Builder::new()
+        .stack_size(16 * 1024 * 1024)
+        .spawn(move || reauthor_on_worker(&path))
+        .unwrap()
+        .join()
+        .unwrap()
+}
+
+#[cfg(test)]
+fn reauthor_on_worker(path: &str) -> usize {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let mut checked = 0;
+    let (program, _) = crate::Server::load_snapshot(&root.join(path)).unwrap();
+    let mut package = program.package();
+    for (pin, row) in &program.tables["functions"] {
+        let sig = package.function_signature(row).unwrap();
+        let source = row["named_text"]["text"].as_str().unwrap();
+        package
+            .tables
+            .get_mut("functions")
+            .unwrap()
+            .remove(pin)
+            .unwrap();
+        let trial = if let Some(source) = source.strip_prefix('{') {
+            json!(format!("{{ /* replay */ {source}"))
+        } else {
+            json!(format!("/* replay */ {source}"))
+        };
+        if row["canonical_body"]["body"]["kind"] == "file_write_all" {
+            // Explicit hash literals never supply a missing local selection.
+            let mut unbound = package.clone();
+            let writer = &row["canonical_body"]["body"]["writer"]["reference"]["impl_hash"];
+            unbound
+                .tables
+                .get_mut("bindings")
+                .unwrap()
+                .retain(|_, binding| &binding["impl_hash"] != writer);
+            let rejection = put_unified_function(
+                &program.name,
+                &mut unbound,
+                &sig,
+                &trial,
+                false,
+                row["provided_contract_hash"].as_str().unwrap(),
+                ("x86_64", "linux"),
+            )
+            .unwrap_err();
+            assert!(rejection.message.contains("stdlib.io.write binding"));
+            assert!(!unbound.tables["functions"].contains_key(pin));
+        }
+        let provided = row["provided_contract_hash"].as_str().unwrap();
+        let scope = (row["arch"].as_str().unwrap(), row["os"].as_str().unwrap());
+        let rebuilt = if let Some(declaration) = unified_foreign_body(&trial).unwrap() {
+            put_unified_foreign_declaration(&mut package, &sig, declaration, provided, scope)
+        } else {
+            put_unified_function(
+                &program.name,
+                &mut package,
+                &sig,
+                &trial,
+                false,
+                provided,
+                scope,
+            )
+        }
+        .unwrap_or_else(|e| panic!("{path} {pin}: {}", e.message));
+        assert_eq!(&rebuilt, pin, "{path}");
+        assert_eq!(&package.tables["functions"][pin], row, "{path} {pin}");
+        checked += 1;
+    }
+    checked
+}
+
+#[test]
+#[ignore = "full wave 6 named publication replay"]
+fn active_named_reauthor() {
+    let paths = [
+        "packages/profiles/linux-framing/builtin",
+        "packages/profiles/linux-framing/syscalls",
+        "packages/profiles/linux-framing/stdlib",
+        "packages/bootstrap_scalar_stdio",
+        "packages/bootstrap_spg_framing",
+        "packages/bootstrap_rust_compiller",
+    ];
+    assert_eq!(
+        paths.into_iter().map(reauthor_named_rows).sum::<usize>(),
+        132
+    );
+}
+
+#[test]
+#[ignore = "wave 7 named profile replay"]
+fn profile_named_reauthor() {
+    let index: Value = serde_json::from_str(include_str!(
+        "../../build/server/tests/fixtures/active_named_profiles.json"
+    ))
+    .unwrap();
+    let mut count = 0;
+    for (path, selection) in index.as_object().unwrap() {
+        let checked = reauthor_named_rows(path);
+        assert_eq!(
+            checked as u64,
+            selection["rows"].as_u64().unwrap(),
+            "{path}"
+        );
+        count += checked;
+    }
+    assert_eq!(count, 303);
+}
