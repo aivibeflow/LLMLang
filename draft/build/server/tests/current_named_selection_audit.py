@@ -176,7 +176,7 @@ def audit():
             ("bootstrap_rust_compiller", 9),
         )
     }
-    assert digest(selected) == "2ed593d9d034fbf798b03a9bb8ff62c8deaae80cff9c8eff0313f7099c79e443"
+    assert digest(selected) == "a190b092fe0d8f59a14be86f02e121cf55a83e303ab0af648d99a41cb133d73f"
     print(len(selected), dict(counts), digest(selected))
 
 

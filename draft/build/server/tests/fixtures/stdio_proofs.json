@@ -8,27 +8,27 @@
     "reader_edge": "ee30be7192c42af4629e78a1e56f32b68c6d21f1df37be1d25039d0746b91627"
   },
   "stdin": {
-    "assembly_query_hash": "fe62765fc06f9bd03099f55cfe8b739791c25845d0e4ecfdd0b6846856340cec",
+    "assembly_query_hash": "b92130b27c36094be735d5156723c0003090bd1135de2d51210d5cb051c13b1c",
     "cleanup": "d38325f79efe330b761c7b671a5abc4a77d6808db0c79a98d808f6b10524a276",
     "implementation": "8b54b85a93923bde13e3e412a9be4c7e3bf5149198ccb45d07c90250bda581a5",
-    "ownership_query_hash": "355dbdd33c78eec078f57a77a90543644ba24fd315ef66c9e1e712c9937a60e0",
+    "ownership_query_hash": "9431c8bc36d5108acd6ded2fc2018ad2cd220f8f18d4e6ccde0c1a163dae1d21",
     "provider": "a1566fb6a00dd9ac6a6777aa7497bad439dc8a662ab8da3cd2a7019d7bf2584d"
   },
   "stdout": {
-    "assembly_query_hash": "0682f528a7899fe3a6632150d6abd3c63e5c4c72ca11c908c4ff6b91c5d98daf",
+    "assembly_query_hash": "b32d3f18d09244ce04d487354cad3a76ebb2f85d722319e8a3cd3fc17d0d1ad0",
     "cleanup": "d38325f79efe330b761c7b671a5abc4a77d6808db0c79a98d808f6b10524a276",
     "implementation": "b598e3b11ee8e537986fa41b08e6cb320f3618ee7a3b76075c3400ea2e7e2204",
-    "ownership_query_hash": "8afe3999092251ac7cab78462b998ad1ab31a7cd1fbe47df716d6e05a2ed9099",
+    "ownership_query_hash": "870f2cf8bcb413a326379dbf8f43efb2e0abb075541e161f20d528d63dca97aa",
     "provider": "a881d7c90ac56acbd979847e274c85f0117c24af343a99e550ebe758b17ac4fd"
   },
   "write_all": {
-    "assembly_query_hash": "1fbe574b3a75a0588367314c14e402d9957e3da17b0b782427ed35d6e09ff421",
+    "assembly_query_hash": "85bd2be76b910b4165ae724c74379b83202cb940de6da6cbd1db396189403b40",
     "cleanup": "d38325f79efe330b761c7b671a5abc4a77d6808db0c79a98d808f6b10524a276",
     "implementation": "ee366eca4a3f213d5d96c3b9f70fa59a3f0a2335045ada0793fc56a5f4fadf1e",
     "loop_edge": "e32eed431d29857f2a603bb43421e1baabb931b4c11659e1b3b53b5214abbd52",
     "primitive_edge": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
     "provider": "2c724c22bc2c1b0e48ad24d7bbf36fb94833b1d5138b0e61159c918540cf0e97",
-    "write_query_hash": "51c65e5204d1d4d0190805297988de0119f62b49ffc37b9e215b420fd78ec7b9",
+    "write_query_hash": "948a2fe8ca814ca7835884ec8ed4fc6316ac3849fdfdbab2628eed99df496507",
     "writer_edge": "65e6369cadcce500030242b786c7380541fe5cc3064e6feb1703dd655ea2f97c"
   }
 }
