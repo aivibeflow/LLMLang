@@ -2063,17 +2063,22 @@ impl NamedFunctionText {
         })
     }
 
-    fn foreign(&self) -> Result<crate::unified_imports::ForeignDeclaration> {
+    /// Read the existing declaration syntax during authoring. Only source
+    /// accepts trivia. The stored reader below requires exact printer output.
+    pub fn authored_foreign(source: &str) -> Result<Option<crate::unified_imports::ForeignDeclaration>> {
         use crate::unified_imports::{ForeignDeclaration, ImportType};
-        if self.version != TEXT_VERSION || self.text.len() > crate::MAX_RECORD {
-            return Err(invalid(
-                "unsupported foreign function text encoding or size",
-            ));
+        let start = source.trim_start();
+        if !start.starts_with("extern") && !start.starts_with('/') {
+            return Ok(None);
         }
-        let tokens: TokenStream = self
-            .text
-            .parse()
+        if source.len() > crate::MAX_RECORD {
+            return Err(invalid("foreign function text exceeds the record limit"));
+        }
+        let tokens: TokenStream = source.parse()
             .map_err(|_| invalid("invalid foreign function text"))?;
+        if !matches!(tokens.clone().into_iter().next(), Some(TokenTree::Ident(name)) if name == "extern") {
+            return Ok(None);
+        }
         let items: Vec<_> = tokens.into_iter().collect();
         let [external, convention, from, library, using, policy, symbol_key, symbol, end] =
             items.as_slice()
@@ -2090,9 +2095,12 @@ impl NamedFunctionText {
             return Err(invalid("invalid foreign function text syntax"));
         }
         let literal = |token: &TokenTree| -> Result<String> {
-            syn::parse_str::<syn::LitStr>(&token.to_string())
-                .map(|value| value.value())
-                .map_err(|_| invalid("invalid foreign function text literal"))
+            let value = syn::parse2::<syn::LitStr>(TokenStream::from(token.clone()))
+                .map_err(|_| invalid("invalid foreign function text literal"))?;
+            if !value.suffix().is_empty() {
+                return Err(invalid("unexpected foreign string suffix"));
+            }
+            Ok(value.value())
         };
         let declaration = ForeignDeclaration {
             library: literal(library)?,
@@ -2100,6 +2108,13 @@ impl NamedFunctionText {
             symbol: literal(symbol)?,
             calling_convention: literal(convention)?,
         };
+        declaration.validate()?;
+        Ok(Some(declaration))
+    }
+
+    fn foreign(&self) -> Result<crate::unified_imports::ForeignDeclaration> {
+        let declaration = Self::authored_foreign(&self.text)?
+            .ok_or_else(|| invalid("expected foreign declaration"))?;
         if &Self::from_foreign(&declaration)? != self {
             return Err(invalid("noncanonical foreign function text"));
         }
@@ -2226,6 +2241,11 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn project(&self, contract: &str) -> Result<Value> {
+        // A declaration has no code references or alternate signature.
+        // Reject stray metadata before dispatching on any of those fields.
+        if self.text.starts_with("extern ") {
+            return self.foreign()?.canonical_body();
+        }
         if crate::canonical_ast::hosted::recognizes(self) {
             return crate::canonical_ast::hosted::replay(self);
         }
@@ -2393,9 +2413,6 @@ impl NamedFunctionText {
         }
         if self.adapter_reference.is_some() {
             return self.syscall_adapter_body();
-        }
-        if self.text.starts_with("extern ") {
-            return self.foreign()?.canonical_body();
         }
         if let Some((envelope, _)) = self.frame_layout_body()? {
             return Ok(serde_json::to_value(envelope)?);

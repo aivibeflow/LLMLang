@@ -63,7 +63,7 @@ Fn ptr_{key}(Fn a, Fn b, P n) {{
         yield result
 
 
-def vendor(client):
+def vendor(client, named):
     ops = base() + [interface("pick", unary("remote")),
                     function("pick", unary("remote"), "{ remote }", local("plain")), binding("pick")]
     for key, policy in POLICIES.items():
@@ -75,6 +75,12 @@ def vendor(client):
     bad = copy.deepcopy(ops)
     bad[-2]["canonical_body"]["foreign"]["callingConvention"] = "unknown"
     apply(client, ws, "wrong-convention", bad, succeeds=False)
+    if named:
+        for op in ops:
+            if op["op"] == "put_function" and op["id"].startswith("ptr_"):
+                d = op["canonical_body"]["foreign"]
+                op["canonical_body"] = (f'extern "C" from "{d["library"]}" /* callback */ '
+                                        f'using {d["type"]} symbol "{d["symbol"]}";')
     return publish(client, stage(client, ws, "provider", *ops))
 
 
@@ -157,7 +163,7 @@ def check(binary, work):
         root = work / variable
         with session(binary, root / "state") as client:
             client.install_archives(*libs)
-            provider = vendor(client)
+            provider = vendor(client, named=bool(candidates))
             package, receipts = author(client, provider["version_hash"], variable)
             checkouts = [clean_git_package(root / p["package_name"], p) for p in (provider, package)]
             rows = [read(client, name) for name in ("vendor", "client")]
@@ -166,6 +172,9 @@ def check(binary, work):
             candidates.append((checkouts, rows, pins, receipts))
     first, second = candidates
     assert first[2] == second[2]
+    assert first[1][0] == second[1][0]
+    for table in ("functions", "function_signatures"):
+        assert (first[0][0] / (table + ".dump")).read_bytes() == (second[0][0] / (table + ".dump")).read_bytes()
     for table in ("bindings", "function_signatures", "interfaces", "imports"):
         assert first[1][1][table] == second[1][1][table]
     assert first[1][1]["functions"].keys() == second[1][1]["functions"].keys()
@@ -189,7 +198,6 @@ def check(binary, work):
             bad = copy.deepcopy(request)
             bad["expected_native_resolutions"][0]["pointer_callbacks"] = {}
             assert client.call("build_package", bad, succeeds=False)["code"] == "MissingDependency"
-            result = client.call("build_package", request)
             source = state / "client.c"
             source.write_text("""typedef const unsigned char *P;
 typedef P (*Fn)(P);
@@ -199,9 +207,13 @@ int main(void) {
     return !a || !b || a(&n)!=&n || b(&n)!=&n || a(0) || b(0);
 }
 """)
-            subprocess.run(["cc", "-Werror", "-include", result["header"], source,
-                            result["artifact"], "-o", state / "test"], check=True)
-            subprocess.run([state / "test"], check=True)
+            for optimize in (False, True):
+                result = client.call("build_package", dict(request, optimize=optimize))
+                assert result["verification_status"] == "unchecked"
+                assert result["verification_context"]["foreign_assumptions"] == "ASSUMED"
+                subprocess.run(["cc", "-Werror", "-include", result["header"], source,
+                                result["artifact"], "-o", state / "test"], check=True)
+                subprocess.run([state / "test"], check=True)
             print(store, "restored and ran both named pointer adapters")
 
 

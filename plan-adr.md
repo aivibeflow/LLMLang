@@ -1726,7 +1726,7 @@ do not block regeneration of current development packages.
 | 024 | Register the new SPG wire profile among the Toolchain's supported profiles and give it an explicit identity. Do not infer the profile solely from the presence of the IMPORTS table. | The Toolchain distinguishes the new and historical profiles without interpreting the data heuristically. | DONE | Manifest registration selects the reader before row decoding and rejects unknown or inconsistent profiles even when both layouts contain IMPORTS. [record.rs](draft/src/library/record.rs) `WireProfile` [unified_profile.rs](draft/build/library/tests/unified_profile.rs) `manifest_members_identify_the_registered_profiles` | 023 | library/record.rs, spg.rs, language_version.rs, spg.proto; wire codec and indexes |
 | 025 | Update the Protobuf IMPORTS schema for the new profile. Use `library`, `type`, optional `version` and the composite key `(library, type)`. Exclude importHash, ABI and callingConvention from the import record. | All five import types serialize and deserialize. Historical records retain their original encoding. | DONE | All five policies round-trip with the composite library and type key and optional version while historical import and symbol records retain their encoding. [spg.proto](draft/build/library/proto/spg.proto) [unified_profile.rs](draft/build/library/tests/unified_profile.rs) `all_five_import_types_round_trip_through_the_unified_read_path` [persistence.rs](draft/build/library/tests/persistence.rs) `preserves_legacy_imports_and_round_trips_v17_symbol_references` | 024 | library/record.rs, spg.rs, language_version.rs, spg.proto; wire codec and indexes |
 | 026 | Implement the Protobuf FUNCTIONS schema for the new profile with canonical LLMLang text from the name-preserving AST, BodyHash, ImplHash, FunctionSignatureHash, ProvidedContractHash, arch and os. | New function records have a strict deterministic representation and verifiable identities. | PARTIAL | The named Protobuf record carries canonical text, the exact scalar prototype and typed references for direct and qualified scalar calls. The codec proves byte-identical re-encoding and rejects changed text, altered types and missing metadata. The pure entry replay retains `() -> ExitStatus` while checking the I32 body projection. The decimal record constructor carries the exact result TypeHash in its named context and validates LayoutHash against the selected declaration. The owned Text projections retain exact references in the same Protobuf metadata. The standalone affine transfer reconstructs the typed allocation conversion and both result variants without additional wire fields. The experimental AST records remain readable. [record.rs](draft/src/library/record.rs) `named_ordinary_scalar_wire_replays_the_carried_prototype` [unified_profile.rs](draft/build/library/tests/unified_profile.rs) `unified_function_identity_substitution_fails_closed` | 025 | library/record.rs, spg.rs, language_version.rs, spg.proto; wire codec and indexes |
-| 027 | Implement the Protobuf representation of the new foreign declarations and callingConvention. Reject missing or unsupported calling conventions. | Foreign declarations round-trip without changing semantics. | PARTIAL | The experimental AST envelope carries the foreign declaration and C convention once, preserving the exact pair and rejecting missing or unsupported conventions. The reversible canonical foreign declaration text remains pending under U150. [record.rs](draft/src/library/record.rs) `foreign_records_carry_the_envelope_as_their_single_encoding` [unified_profile.rs](draft/build/library/tests/unified_profile.rs) `unified_foreign_declaration_resolves_the_exact_pair_through_graph_admission` | 026 | library/record.rs, spg.rs, language_version.rs, spg.proto; wire codec and indexes |
+| 027 | Implement the Protobuf representation of the new foreign declarations and callingConvention. Reject missing or unsupported calling conventions. | Foreign declarations round-trip without changing semantics. | DONE | The [selected declaration replay](#u027-and-u150-reversible-foreign-declarations) checks the single named Protobuf body for all ten selected foreign declarations and restores both Linux callback routes. Both authoring forms preserve the exact native import pair, symbol and C convention. Missing or unsupported conventions fail. The earlier AST envelope has separate compatibility vectors. [record.rs](draft/src/library/record.rs) `foreign_records_carry_the_envelope_as_their_single_encoding` [unified_profile.rs](draft/build/library/tests/unified_profile.rs) `unified_foreign_declaration_resolves_the_exact_pair_through_graph_admission` | 026 | library/record.rs, spg.rs, language_version.rs, spg.proto; wire codec and indexes |
 | 028 | Implement the VERSIONS Protobuf schema for the new profile with VersionHash and without the historical version and bindingHash fields. Store either SelectedManifest or fully reconstructible membership. | The selected content uniquely determines the publication version. | DONE | Version records retain VersionHash and the typed Protobuf selection, with inconsistent digests and divergent stored membership rejected. [record.rs](draft/src/library/record.rs) `canonical_version_records_round_trip_byte_exact` [graph.rs](draft/build/library/tests/graph.rs) `unified_readers_reject_inconsistent_publication_membership` | 027 | library/record.rs, spg.rs, language_version.rs, spg.proto; wire codec and indexes |
 | 029 | Update the schemas of related tables, including BINDINGS, STRUCTURE_BINDINGS, EXPORTS, STATIC_VARIABLES and any other objects the new profile requires. Preserve all existing semantic guarantees for these objects. | All new records and foreign keys conform to the shared profile specification. | DONE | Graph admission checks stamped bindings, structure bindings and exports against the selection and tests the provisional static identity against its owner and exact structure revision. The formula remains unapproved. [graph_membership.rs](draft/src/library/graph_membership.rs) `check_version_stamped_tuples` [graph.rs](draft/build/library/tests/graph.rs) `unified_static_variable_identity_binds_the_supplied_package` | 028 | library/record.rs, spg.rs, language_version.rs, spg.proto; wire codec and indexes |
 | 030 | Strictly validate new-profile records on read and write. Check required fields, permitted types, primary keys, encoding versions, canonical form, hashes and prohibited fields. | Corrupted, tampered and noncanonical records are rejected. | PARTIAL | Storage and graph tests reject malformed keys, stale identities and inconsistent publication records, but validation lacks a complete family-by-edition matrix. [spg.rs](draft/src/library/spg.rs) `check_semantic_record` [graph.rs](draft/src/library/graph.rs) `from_unified_package` | 029 | library/record.rs, spg.rs, language_version.rs, spg.proto; wire codec and indexes |
@@ -11707,3 +11707,46 @@ The relay stayed at `c53e0aa410d445ce73e87eb50fec32cdfdb20f8868495c7ac672944c2b8
 and the root at `acf5f064f77b44789ac2c432b6120ea129ce542d3b79c22c5b0be17e80e251df`.
 All eight interruption cases restored the original selection after the journal
 write and the edited selection after the switch, according to the exit point.
+
+### U027 and U150 reversible foreign declarations
+
+In the unified conformance profile, `put_function.canonical_body` accepts
+the printed declaration as well as the structured ADR-073 object. For
+example, `extern "C" from "System" using shared_library_only symbol "write";`
+selects exactly the shared-only System import. Both forms resolve the
+same package-local pair. Source accepts trivia. Stored text must match
+the printer exactly. Only C is supported. The wire schema is unchanged.
+
+The [HTTP MCP test](draft/build/server/tests/unified_foreign_text_e2e.py)
+scans the product roots, checks the ten selected V17 `darwin_io` bindings
+and authors an independent unified publication using the approved shared
+System selection. It retains the ten named signatures, all nine contract
+rules, the exact contracts and the aarch64 macOS scopes. It reconstructs
+each uncompressed Protobuf record independently. Tag 8 contains version 1
+and the UTF-8 text. No second AST is present. The signature pin resolves
+to the original named prototype. Semantic projection restores the encoding
+version, library, type, symbol and explicit `callingConvention`. The two
+`fcntl` rows share a BodyHash and require separate signatures and ImplHashes.
+Swapping their bindings fails.
+
+Structured File authoring and named SQLite authoring both produced
+VersionHash `a50c47e0ec439cd4316583d61b0d3d7ac473b45a19b1b24be834fc3d32ee722c`
+and FUNCTIONS dump SHA-256
+`569855527d760f2e28caf4602b00b2cdcc03e88dfe45f26949b319cd1ff56a32`.
+Both independent Git restores checked exact dumps and indexes, reconstructed
+ASTs, hashes and bindings after restart. Removing signatures, imports or
+bindings blocks import. Wire controls reject absent or unknown conventions,
+noncanonical text, extra metadata, dual body encodings and forged hash
+columns. Historical function record byte vectors remain unchanged.
+
+From `draft/build/server` build the locked `llmlang-server` binary with
+`--features unified-conformance`. Run
+`PYTHONPATH=.:tests python tests/unified_foreign_text_e2e.py target/debug/llmlang-server --evidence /tmp/foreign-evidence.json`
+for the per-row pins and
+`PYTHONPATH=.:tests python tests/unified_named_pointer_e2e.py target/debug/llmlang-server`
+for the Linux x86-64 archive and shared-library callback signatures.
+The latter compares both authoring forms and rejects missing callback pins
+before running both clean restores at O0 and O3. Foreign assumptions remain
+ASSUMED and native observations unchecked. The Darwin checks are declaration
+and storage evidence only. No shipped selection, ABI, ownership policy or
+cross-catalog presentation rule changed. Broader U150 remains open.
