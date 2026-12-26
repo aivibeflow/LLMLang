@@ -14,7 +14,8 @@
         "r6": "research/formal-verification/RT-32/RT-32-TWO-EDGE-PREMISE-AUTHORITY.md",
         "r7": "research/formal-verification/RT-33/RT-33-VCG-REQUIRED-FFI-LEAVES.md",
         "r8": "research/formal-verification/RT-36/RT-36-PREMISE-IMPACT.md",
-        "r9": "research/formal-verification/RT-36/SIGNED-PREMISE-POLICIES-01/REPORT.md"
+        "r9": "research/formal-verification/RT-36/SIGNED-PREMISE-POLICIES-01/REPORT.md",
+        "r10": "research/formal-verification/RT-36/LOCAL-CLAIM-LEDGER-01/REPORT.md"
       },
       "criteria": [
         {
@@ -37,7 +38,8 @@
             "r6",
             "r7",
             "r8",
-            "r9"
+            "r9",
+            "r10"
           ]
         }
       ]
