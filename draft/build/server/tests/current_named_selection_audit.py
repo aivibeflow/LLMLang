@@ -51,6 +51,9 @@ def manifest(path, decode, bindings, reachable):
 
 def audit():
     wave = json.loads((DRAFT / "reports/implementation-073-075-integration-wave11.json").read_bytes())
+    wave["unified"]["examples/profiles/managed/managed_balance_transfer"] = dict(
+        rows=3, pins="aa313b564d3cd7e05aa2debe8522d5d67d4a2dc4e23773c182bf16a2685d7d2a"
+    )
     decode = independent_decoder()
     counts = Counter()
     selected = {}
@@ -113,18 +116,18 @@ def audit():
                 for key in ("function_signatures", "contracts", "contract_rules", "imports")
             },
         )
-    assert len(selected) == 39
+    assert len(selected) == 40
     assert detached.keys() == {
         "packages/profiles/linux-core/libc",
         "packages/profiles/linux-descriptors/libc",
     }
     assert len(set.union(*detached.values())) == 3 and all(len(x) == 3 for x in detached.values())
     assert counts == dict(
-        bindings=640,
+        bindings=643,
         different_contracts=72,
-        public_rules=388,
-        bound=600,
-        bound_with_rules=417,
+        public_rules=389,
+        bound=603,
+        bound_with_rules=418,
         external=245,
         local=553,
         declaration=10,
@@ -134,7 +137,7 @@ def audit():
         directives=4,
     )
     pins = {k for v in selected.values() for k in v["functions"]}
-    assert len(pins) == 358
+    assert len(pins) == 361
     variants = Counter()
     ambiguous = Counter()
     for path, v in selected.items():
@@ -176,7 +179,7 @@ def audit():
             ("bootstrap_rust_compiller", 9),
         )
     }
-    assert digest(selected) == "340a33db620de8cc444b16d817134002a9ecc9c3ab812920bc7b7be4adc05d10"
+    assert digest(selected) == "03d1a8f9cb3af6caffbf28f4cd251d37d078cf57638e3b0c3ea24a670ab51da4"
     print(len(selected), dict(counts), digest(selected))
 
 

@@ -790,6 +790,23 @@ fn operation_schema() -> Value {
                 ("name", string()), ("payload", json!({"type": "array", "items": string()})),
             ], &[], false)})),
         ], &[]),
+        // The current static constructor names a local layout and type.
+        // Binding a public structure type remains a separate capability.
+        operation("put_structure_layout", &[
+            ("id", string()), ("structure", object_ref()),
+            ("target_abi_profile", record(&[
+                ("abi", json!({"type":"string", "pattern":"^[^:]+$"})),
+                ("version", json!({"type":"integer", "minimum":1, "maximum":u64::MAX})),
+            ], &[], false)),
+            ("fields", json!({"type":"array", "items":record(&[
+                ("name", string()),
+                ("options", json!({"type":"array", "items":{"oneOf":[
+                    record(&[("byte_order", json!({"enum":["le","be","net","host"]}))], &[], false),
+                    record(&[("layout_hash", object_ref())], &[], false),
+                ]}})),
+            ], &[], false)})),
+        ], &["fields"]),
+        operation("put_structure_type", &[("id", string()), ("layout", object_ref())], &[]),
         put("put_static_variable", &[
             ("name", json!({"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"})),
             ("structure", object_ref()),

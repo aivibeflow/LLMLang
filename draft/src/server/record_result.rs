@@ -269,9 +269,9 @@ pub(super) fn job(
     let forward = super::record_call::covers(function);
     let named = forward || mutation || function["named_text"]["record_constructor_type_hash"].is_string();
     let declaration = native_record::declaration(package, record)?;
-    let projected = function["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::parent_record::KIND;
+    let is_parent_record = function["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::parent_record::KIND;
     let signed = declaration.fields.iter().any(|f| matches!(&f.kind,MemberType::Scalar(k) if matches!(k.as_str(),"I8"|"I16"|"I32"|"I64")));
-    if projected || (forward && typed["parameters"].as_array().is_some_and(|p| p.len()==1))
+    if is_parent_record || (forward && typed["parameters"].as_array().is_some_and(|p| p.len()==1))
         || (named && signed) {
         return typed::job(package,implementation,obligation,rule,&typed,&claim).map(Some);
     }

@@ -145,7 +145,7 @@ mod tests {
         let mut prepare = vec![
             json!({"op":"put_contract","id":"plain","rules":[]}),
             json!({"op":"put_structure","id":"inner","name":format!("{name}.Count"),"parents":[],"copy_policy":"copyable",
-                "fields":[{"name":"n","type":"I8"}]}),
+                "fields":[{"name":"n","type":"I8"},{"name":"min","type":"I64"},{"name":"max","type":"U64"}]}),
             json!({"op":"put_structure","id":"state","name":format!("{name}.State"),"parents":[],"copy_policy":"copyable",
                 "fields":[{"name":"ready","type":"Bool"},{"name":"count","type":{"struct_impl_hash":{"local":"inner"}}}]}),
         ];
@@ -178,7 +178,7 @@ mod tests {
         let inner = first["identities"]["inner"].as_str().unwrap();
         let mut make = init::constructor(pin, "", contract);
         make["canonical_body"] = json!(format!(
-            "{{ Record_{pin} {{ ready: true, count: Record_{inner} {{ n: {value}i8 }} }} }}"
+            "{{ Record_{pin} {{ ready: true, count: Record_{inner} {{ n: {value}i8, min: -9223372036854775808i64, max: 18446744073709551615u64 }} }} }}"
         ));
         let function = server.call("apply_change_set", json!({"workspace_id":id,"expected_revision":first["revision"],
             "idempotency_key":"initializer","operations":[make]}))?;
