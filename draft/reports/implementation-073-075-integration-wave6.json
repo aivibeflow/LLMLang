@@ -1,0 +1,378 @@
+{
+  "boot": {
+    "admission": false,
+    "bios": "fc6d2ea888862e6b26d53fb877ab712324726eb8f44eb6baf076c64a31f1c3fb",
+    "bzImage": "3b8cb71caf642d7d254e4fb0ceb4138452dbda98e8fa20263dd6b73dc877bc92",
+    "conditional_bounds": {
+      "answers": [
+        "sat",
+        "unsat",
+        "sat",
+        "unsat",
+        "unsat",
+        "sat",
+        "unsat",
+        "sat"
+      ],
+      "query": "47531c16fe3fc4dd0c7086298dbe943d124b0c7a27ee1ea3b1daf040b546abf0"
+    },
+    "config": "c5ddc841f60a52b9facfccc91adbc6d0bd9140b7963aeb8a0833ef7e4c3ce497",
+    "firmware": "08e33c5b398f5115bcce1312a7144f6b52cd140a4300de9b9a115d243f195983",
+    "inspection": "874710c0320ed8e9da58d7ea7cda853f0b61543cbb3ec0bfa9fa9abd8eca7492",
+    "libc": "4f379209c5e3ea3ab5c839fdd87b6630b07e2851d6a53e9b6177ec6019d71589",
+    "providers": {
+      "builtin": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+      "syscalls": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+    },
+    "qemu": "d3c1a558ad220e77a4412048c8d96b44f8c2b41c7ad2a4ecfe522a4b122fe067",
+    "server": "b67ac67f77b148539022ce64f6e1ebce748f7c4c06f6d656457f3ec85ecc7ed5",
+    "status": "PRIVATE_OBSERVATIONS_ONLY",
+    "stores": {
+      "file": {
+        "files": {
+          "bridge.rs": "a3f295973c906eacdda0c8f4d27fffd77f2710b6a479a6b144c427288e5ebc51",
+          "checked.rs": "5f672f633351fc9abcee8e22575fbe76808df93746c4ecad30dcc77a085bddeb",
+          "guest.rs": "c9e2aacc4ab597899a0a592e7eae2f69b4a31f984e1de4e69a07f11dbe0fe12d",
+          "init": "63cfbc9f2a2da77cb1eff85bb83f972739802b75a7594dd88daf325da43fab98",
+          "initrd": "be68550f19d61c76e3e4f0e137e967be23fcec29420a7344826fd1032f6c39cb",
+          "libkernel.rlib": "a4c252667d2daadb7b29d12b7fbe556221970c31610e038ba9a821a791565581",
+          "libslots.rlib": "37378706a122b211d858d994b6dd9371732506d58ca612b34874b0422e6c31e8",
+          "plans.json": "ccbb23211958eed19e0b53715c259f3d1eb045acc0f1ee13d6d4a17a009c54a3",
+          "slots.o": "b611e5c44ed3c8629484d0381e560f8e1183a18458bc4085a23c040132350e55"
+        },
+        "observations": [
+          {
+            "banner": "Linux version 6.12.0 (llmlang@io) (gcc (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #1 2024-11-17 00:00:00 UTC",
+            "checks": 0,
+            "clearcpuid": null,
+            "cpuid_fsrm": false,
+            "guest_status": 1,
+            "rep_selected": false,
+            "statfs": 0,
+            "ubuf": {
+              "_copy_to_iter": "e8343c0400",
+              "copy_page_from_iter_atomic": "e8a9320400"
+            },
+            "user_ceiling": "0x7fffffffefff"
+          },
+          {
+            "banner": "Linux version 6.12.0 (llmlang@io) (gcc (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #1 2024-11-17 00:00:00 UTC",
+            "checks": 63,
+            "clearcpuid": null,
+            "cpuid_fsrm": true,
+            "guest_status": 0,
+            "rep_selected": true,
+            "statfs": 2240043254,
+            "ubuf": {
+              "_copy_to_iter": "f3a40f1f00",
+              "copy_page_from_iter_atomic": "f3a40f1f00"
+            },
+            "user_ceiling": "0x7fffffffefff"
+          },
+          {
+            "banner": "Linux version 6.12.0 (llmlang@io) (gcc (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #1 2024-11-17 00:00:00 UTC",
+            "checks": 63,
+            "clearcpuid": 580,
+            "cpuid_fsrm": true,
+            "guest_status": 0,
+            "rep_selected": false,
+            "statfs": 2240043254,
+            "ubuf": {
+              "_copy_to_iter": "e8343c0400",
+              "copy_page_from_iter_atomic": "e8a9320400"
+            },
+            "user_ceiling": "0x7fffffffefff"
+          }
+        ]
+      },
+      "sqlite": {
+        "files": {
+          "bridge.rs": "a3f295973c906eacdda0c8f4d27fffd77f2710b6a479a6b144c427288e5ebc51",
+          "checked.rs": "5f672f633351fc9abcee8e22575fbe76808df93746c4ecad30dcc77a085bddeb",
+          "guest.rs": "c9e2aacc4ab597899a0a592e7eae2f69b4a31f984e1de4e69a07f11dbe0fe12d",
+          "init": "9f9e84f1bb1bc209352575097c32a600def62720ba34745eb1f59165b9141342",
+          "initrd": "343c9603f0391b87936cdef0272313779a06883d1d67eb05b7d7dda85b221400",
+          "libkernel.rlib": "8594b54fb88fe8812c131d279ec93f85e6a92decfe903ea2a8555f81847bde31",
+          "libslots.rlib": "2014334cab2be3f7c8a32065cb585c7f1a77292fed3630e09f2041015241ff06",
+          "plans.json": "ccbb23211958eed19e0b53715c259f3d1eb045acc0f1ee13d6d4a17a009c54a3",
+          "slots.o": "4c8d2e765c7a3897b8a70dff684abfe313e33909434f9708bcf8cb259f31eb27"
+        },
+        "observations": [
+          {
+            "banner": "Linux version 6.12.0 (llmlang@io) (gcc (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #1 2024-11-17 00:00:00 UTC",
+            "checks": 0,
+            "clearcpuid": null,
+            "cpuid_fsrm": false,
+            "guest_status": 1,
+            "rep_selected": false,
+            "statfs": 0,
+            "ubuf": {
+              "_copy_to_iter": "e8343c0400",
+              "copy_page_from_iter_atomic": "e8a9320400"
+            },
+            "user_ceiling": "0x7fffffffefff"
+          },
+          {
+            "banner": "Linux version 6.12.0 (llmlang@io) (gcc (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #1 2024-11-17 00:00:00 UTC",
+            "checks": 63,
+            "clearcpuid": null,
+            "cpuid_fsrm": true,
+            "guest_status": 0,
+            "rep_selected": true,
+            "statfs": 2240043254,
+            "ubuf": {
+              "_copy_to_iter": "f3a40f1f00",
+              "copy_page_from_iter_atomic": "f3a40f1f00"
+            },
+            "user_ceiling": "0x7fffffffefff"
+          },
+          {
+            "banner": "Linux version 6.12.0 (llmlang@io) (gcc (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #1 2024-11-17 00:00:00 UTC",
+            "checks": 63,
+            "clearcpuid": 580,
+            "cpuid_fsrm": true,
+            "guest_status": 0,
+            "rep_selected": false,
+            "statfs": 2240043254,
+            "ubuf": {
+              "_copy_to_iter": "e8343c0400",
+              "copy_page_from_iter_atomic": "e8a9320400"
+            },
+            "user_ceiling": "0x7fffffffefff"
+          }
+        ]
+      }
+    },
+    "vmlinux": "6cb2774eb586283e7c15db8747dc49e4b56e431d3cbe32aedd80d529ad6b05fe"
+  },
+  "cache": {
+    "bootstrap_scalar_stdio": {
+      "cold": {
+        "projection": "ff4446a7d7a8352d33e9c46d12b651a2a5348447ca61e64ee39767ada2b29402",
+        "status": "ASSUMPTIONS_RECORDED"
+      },
+      "commit": {
+        "version": "f70491eabf661bb289473b93672cb784a29722c307249a2dd2dd72e713772ef7"
+      },
+      "restart": {
+        "projection": "ff4446a7d7a8352d33e9c46d12b651a2a5348447ca61e64ee39767ada2b29402",
+        "status": "ASSUMPTIONS_RECORDED"
+      },
+      "warm": {
+        "projection": "ff4446a7d7a8352d33e9c46d12b651a2a5348447ca61e64ee39767ada2b29402",
+        "status": "ASSUMPTIONS_RECORDED"
+      }
+    },
+    "builtin": {
+      "cold": {
+        "projection": "948d33b83dc6e5f87151ffb63ba2c80cad4b4993ea5433970182850bc1ddb0f4",
+        "status": "ASSUMPTIONS_RECORDED"
+      },
+      "commit": {
+        "version": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc"
+      },
+      "restart": {
+        "projection": "948d33b83dc6e5f87151ffb63ba2c80cad4b4993ea5433970182850bc1ddb0f4",
+        "status": "ASSUMPTIONS_RECORDED"
+      },
+      "warm": {
+        "projection": "948d33b83dc6e5f87151ffb63ba2c80cad4b4993ea5433970182850bc1ddb0f4",
+        "status": "ASSUMPTIONS_RECORDED"
+      }
+    },
+    "syscalls": {
+      "cold": {
+        "projection": "6e00b614f9540f2311697b38460686009b72b29eaa0ba619b8c3ce6785432405",
+        "status": "ASSUMPTIONS_RECORDED"
+      },
+      "commit": {
+        "version": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+      },
+      "restart": {
+        "projection": "6e00b614f9540f2311697b38460686009b72b29eaa0ba619b8c3ce6785432405",
+        "status": "ASSUMPTIONS_RECORDED"
+      },
+      "warm": {
+        "projection": "6e00b614f9540f2311697b38460686009b72b29eaa0ba619b8c3ce6785432405",
+        "status": "ASSUMPTIONS_RECORDED"
+      }
+    }
+  },
+  "compiler": {
+    "emitted": "8549b76428dd4108f1725e45a40c5117db0f7e6f367f833fcab71c9d9df793dc",
+    "fixture": "836c37464fd5ad0ee372ce0da5b1ddbd69e3e565ff30e4b98e71801af21a89aa",
+    "imports": {
+      "stdlib:native_package": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918"
+    },
+    "launcher": "2307109571f07b9eabee890eca2f69703c5e50ea4f295f83d7a6d1e5d7fbc0f4",
+    "profile": "llmlang.stage0.linux-x86_64.checked-unified.v1",
+    "seed": "dc6902de7a1fce462d07ba67b311550f9342d3c9aee82478d81b0ae7fcf94b99",
+    "selection": "a1c289816dc88a3bd503f497015463c6f0494226040aceac548191e5f502d1e7",
+    "status": "unchecked",
+    "tables": {
+      "bindings": {
+        "dump": "6f8ac7599c1855ca14942753aca18b6750672e7efeae56956e5cf0430e173b62",
+        "rows": 35
+      },
+      "functions": {
+        "dump": "94d7eb38a9d76b20313b33079fc65f53422514160b460b58e35ee2e1bcfe89f9",
+        "rows": 35
+      },
+      "verification_obligations": {
+        "dump": "79ad4d605a61bc5e82098676a545733a8b7f007aa9f68c04e0c9db329ce5466f",
+        "rows": 62
+      },
+      "verification_runs": {
+        "dump": "5e9c6dfaf8cb62fdc82ab22ec210a8ce42420416ace3b8614958f75ed7cf3c57",
+        "rows": 6
+      }
+    },
+    "version": "316b7414f7158e8aa24baf338015e2122d25689f54409987a2faf3f59c1a6e8d"
+  },
+  "executables": {
+    "default": "df581ec70edf83ab69c772a91856d06a5a05350998023c837d907553f66a2ad3",
+    "server": "b67ac67f77b148539022ce64f6e1ebce748f7c4c06f6d656457f3ec85ecc7ed5",
+    "stage0-conformance": "1235f600a83bf2ed1a3af30757adb108229a590c231c63a4ca1d96c8a5c1067f"
+  },
+  "generated_source": [
+    "8278b226b966530446cec224dc4939a9ae2312e229fe69c21c727cbc9fe7bcdc",
+    "b5839f792eb98b0abc75d07e1966813205ead778bc509613f404ab1ccd367914"
+  ],
+  "inventory": {
+    "active": "8762ccaef25b4f69415161cedf59963cf8a1ce75ef620c0cf208fa33b0b63378",
+    "catalog": {
+      "bound": 580,
+      "compiler_replaced": 33,
+      "detached": {
+        "packages/syscalls": [
+          "20e8194f9f7f3c8a75fa8b61ce361c295af23531a469224ec0da9a34e6a86387",
+          "b3922babfa59d46d5c4347f8b3b4b39e5db59f4b031884e4314cf4350aa1c13a",
+          "ce9b206068f3e980ddde81b3d91b2ef04a46e59e404d50da2dc86db29b206d82"
+        ]
+      },
+      "private": 19,
+      "roots": 23,
+      "stdio_replaced": 4,
+      "unified": 132
+    },
+    "helpers": [
+      "convert_reserved_output",
+      "reserve_output"
+    ],
+    "labeled": {
+      "examples/0001-hello-world": {
+        "pins": "ce2d4c7268b16729aee4846ed77b30e3a3db03e6c2327702077dbb5c5eb59d32",
+        "rows": 1,
+        "version": "1"
+      },
+      "examples/0002-echo": {
+        "pins": "57246a1c45e0f3857cb70c0662093a774eddf5797551a7bec731ba0cf117daf0",
+        "rows": 1,
+        "version": "1"
+      },
+      "examples/0003-calculator": {
+        "pins": "a6b17be5f24d81b531505b3cdd37d1fe9a05740cf409bb7ebfc1970efef0c3b6",
+        "rows": 5,
+        "version": "1"
+      },
+      "examples/0004-syscall-echo": {
+        "pins": "0a80e998b1eab89202b99d24f9606b54cda4c44e7b07f943d5e61132d38fbbf3",
+        "rows": 1,
+        "version": "6"
+      },
+      "examples/0005-syscall-copy": {
+        "pins": "f6cb5d0869ded0c078d3f3cc427d321f48819fc1a5a9a055a50ecb4ed1f8a5eb",
+        "rows": 1,
+        "version": "6"
+      },
+      "examples/0006-syscall-pipe-poll": {
+        "pins": "ca59497b5f304e5b4fb4677c355ecde29c771ac68e62a9ac5a835e62a1076cfd",
+        "rows": 1,
+        "version": "1"
+      },
+      "examples/0007-syscall-child": {
+        "pins": "04cf1e021d48702461fb145fb2735ffb9bedbcab36acc7af52e103029161f5fc",
+        "rows": 1,
+        "version": "1"
+      },
+      "examples/0008-syscall-tcp-echo": {
+        "pins": "e3c0bf4b876d6a34506fd854c37258178458ca90318a223d5ca2027d085e6bd7",
+        "rows": 1,
+        "version": "1"
+      },
+      "examples/0009-syscall-hello-world": {
+        "pins": "c960be44b2dbddf9c74a8b541a0daab83a70f5d633cfd874c090ba72d6b16608",
+        "rows": 1,
+        "version": "1"
+      },
+      "examples/0010-balance-transfer": {
+        "pins": "87aa785c2e25169a5e0d42a8a07f89452a44c8f5c35971a1ae03169d725c2f6a",
+        "rows": 5,
+        "version": "1"
+      },
+      "packages/builtin": {
+        "pins": "a3cc1771d7710233e0de8d715ad44ad62db578c018280e082edc0f30415f8c45",
+        "rows": 4,
+        "version": "0.4.32"
+      },
+      "packages/darwin_io": {
+        "pins": "c094e7977a1baedf692f124f16da9ad133f4a7d52121d7edf7407ac1b8eac41f",
+        "rows": 10,
+        "version": "0.3.0"
+      },
+      "packages/libc": {
+        "pins": "54b397486c1ec9dc073e96eeb2f6d3a31cea5cda5bfd94ba81ef9ff57069ea41",
+        "rows": 23,
+        "version": "57"
+      },
+      "packages/libm": {
+        "pins": "f8af1ec87508f470c4f257077a77e15ed2f2af3118ed690d1199369eeefaff1d",
+        "rows": 134,
+        "version": "0.6.32"
+      },
+      "packages/linux_net": {
+        "pins": "724a6e088c1076ae48a221c90b954b8d33e3d4fdaf72c18dd40517b8bf5b0de7",
+        "rows": 2,
+        "version": "0.1.2"
+      },
+      "packages/stdlib": {
+        "pins": "9d65f236f75524f45abf1d734a7e34d56290028fc3fbce20f2cb64e482918800",
+        "rows": 53,
+        "version": "0.9.42"
+      },
+      "packages/syscalls": {
+        "pins": "5611488ee12faabba660159a358789ae97b72710e4a8bb3335f3401961ec7593",
+        "rows": 358,
+        "version": "39"
+      }
+    },
+    "retired": "e95207be9ba8e7efcbf82153930c6553b8b72a10a96a9187f38743cde23689c2",
+    "unified": {
+      "packages/bootstrap_rust_compiller": {
+        "pins": "6b196675a1393ce3a4a6a72f362d5797f205322de40c78d235b30e2d5da08841",
+        "rows": 35
+      },
+      "packages/bootstrap_scalar_stdio": {
+        "pins": "4143950a863de4871ca200df0f6a4ae9899e341b2a2702b0de5ee1d045e6c220",
+        "rows": 4
+      },
+      "packages/bootstrap_spg_framing": {
+        "pins": "e46242d466b93590fb9450e1436fb8affd200bedaae65b9073c380bfdacd8a0e",
+        "rows": 55
+      },
+      "packages/profiles/linux-framing/builtin": {
+        "pins": "f47d7c5bcc1fbed944cb0aedd0ef2313d12ebbf0833c965caa1597cbb74ecc8e",
+        "rows": 4
+      },
+      "packages/profiles/linux-framing/stdlib": {
+        "pins": "c140c40d6b429221cbd88e917cafda4231836dcf74c92030dbd2d16666f9302d",
+        "rows": 25
+      },
+      "packages/profiles/linux-framing/syscalls": {
+        "pins": "449a1b7f0a7a911d82276527e8e872d65c25a1d74d90396ad04e42e20165e574",
+        "rows": 9
+      }
+    }
+  },
+  "runtime": "sha256:3fc327f7e2b4e24f869e74c4266e989fe2a91c4f613cba6b180147ef6b664c09"
+}
