@@ -122,18 +122,25 @@ def run(binary, archives, work, names):
             previous = count
         raise AssertionError("floating verification did not complete")
 
+    def open_args(name, phase):
+        args = scope(record(name, phase, "open_workspace", {"package_name": name}))
+        if name == "0001-hello-world":
+            # The maintained entry requires its five process rules.
+            args["run_process_cases"] = True
+        return args
+
     projections = {}
     with session(binary, state) as (client, cpu_ns):
         for name in names:
             load(name)
-            args = scope(record(name, "open", "open_workspace", {"package_name": name}))
+            args = open_args(name, "open")
             projections[name] = verify(name, "cold", args)
             assert verify(name, "warm", args) == projections[name]
             record(name, "commit", "commit_workspace", args)
             inspect(name)
     with session(binary, state) as (client, cpu_ns):
         for name in names:
-            args = scope(record(name, "reopen", "open_workspace", {"package_name": name}))
+            args = open_args(name, "reopen")
             assert verify(name, "restart", args) == projections[name]
 
 

@@ -99,6 +99,30 @@ Freshness checks and workspace planning remain costly even at zero
 solver starts. Differences outside the changed code and concurrent load
 limit attribution.
 
+### Hosted consumers
+
+The hosted3 group adds four scalar stdio implementations and one
+hello-world entry, all bound. The ordinary hello-world request first
+returned PROCESS_CASES_PENDING on both servers. For the measured group
+I started fresh stores and requested the five required process cases on
+all hello-world verification and commit calls. Status stayed
+TESTED_WITH_ASSUMPTIONS for hello-world and ASSUMPTIONS_RECORDED for
+stdio. These cases still run on a proof cache hit.
+
+| Two calls per row | Base wall s | New wall s | Base CPU s | New CPU s |
+| --- | ---: | ---: | ---: | ---: |
+| First verify | 82.187 | 80.370 | 62.75 | 62.95 |
+| Warm verify | 89.239 | 80.316 | 67.38 | 63.10 |
+| Commit | 86.139 | 95.826 | 67.40 | 75.52 |
+| Restart verify | 116.578 | 96.721 | 87.27 | 52.47 |
+
+Both arms required ten direct Z3 checks on stdlib import. All four
+workspace phases then reused 20 verdicts each with no solver starts
+or certificate rechecks. Restart had four disk hits without misses.
+Commit regressed in CPU and wall time. The candidate spent 57.702 s
+on dependency upgrade during commit against 49.955 s in the baseline.
+Projection time increased on repeat, commit and restart for this pair.
+
 ## Proof controls
 
 Both servers emitted identical nine-row cache journals in the separate
@@ -142,7 +166,8 @@ I used the reviewed Linux providers in
 copied builtin and syscalls into the input file catalog for
 [active_size_closure](../../tools/bootstrap/active_size_closure.py)
 action `private_consumers`, and took the four consumers from its SQLite
-publication tree. The linux_net publication came from
+publication tree. The two hosted consumers came from the same Linux
+provider recipe as stdlib. The linux_net publication came from
 `expand_size_catalog.linux.network.check_backend` with SQLite, equality
 and levels (0,). Both arms read copies of these same publications.
 
@@ -153,7 +178,9 @@ python -B "$driver" "$base" "$archives" "$out/base" "$@" &
 baseline=$!
 python -B "$driver" "$server" "$archives" "$out/current" "$@"
 wait "$baseline"
-# Repeat in fresh output directories with set -- stdlib for the hosted group.
+# Repeat with fresh output directories for each of the following groups.
+# hosted   set -- stdlib
+# hosted3  set -- bootstrap_scalar_stdio 0001-hello-world
 ```
 
 This targeted comparison leaves U135 open. No final matrix, target support,
