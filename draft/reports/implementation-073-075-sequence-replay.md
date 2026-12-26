@@ -156,7 +156,7 @@ python3 -B -c 'from framing_certificates_target import compare,Path; import sys;
 
 ## Checks and evidence
 
-NEW is . The machine observations use the inventory
+NEW is `2aac377ddb9c89b2e4f83247ac8e84a1b2acd55f`. The machine observations use the inventory
 indices for solved and replayed queries and a digest of the full
 ordered query list. All six fresh consumers agreed on sorted query
 identities, per-check status digest, publication projection and
