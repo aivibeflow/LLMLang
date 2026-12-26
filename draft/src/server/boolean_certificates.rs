@@ -15,7 +15,48 @@ const MAX_INPUT: usize = 8192;
 const KEY_BYTES: usize = 64;
 const MAX_PAYLOAD: usize = KEY_BYTES + (1 << MAX_VARIABLES);
 
+// The only variables in a certificate remain Boolean. A sequence exit
+// code can be a literal or a choice between two literals on one of those
+// variables. No integer assignment, arithmetic or solver model is assumed.
+enum ExitCode {
+    Literal(i64),
+    Choice { flag: usize, yes: i64, no: i64 },
+}
+
+fn literal(token: &str) -> Option<i64> {
+    // Accept the sequence emitter's canonical decimal spelling only.
+    let number = token.parse::<i64>().ok()?;
+    (number.to_string() == token).then_some(number)
+}
+
+impl ExitCode {
+    fn parse<'a>(
+        tokens: &mut impl Iterator<Item = &'a str>,
+        symbols: &BTreeMap<&str, usize>,
+    ) -> Option<Self> {
+        let token = tokens.next()?;
+        if token != "(" {
+            return Some(Self::Literal(literal(token)?));
+        }
+        if tokens.next()? != "ite" {
+            return None;
+        }
+        let flag = *symbols.get(tokens.next()?)?;
+        let yes = literal(tokens.next()?)?;
+        let no = literal(tokens.next()?)?;
+        (tokens.next()? == ")").then_some(Self::Choice { flag, yes, no })
+    }
+
+    fn value(&self, valuation: usize) -> i64 {
+        match *self {
+            Self::Literal(n) => n,
+            Self::Choice { flag, yes, no } => if valuation & (1 << flag) != 0 { yes } else { no },
+        }
+    }
+}
+
 enum Term {
+    Different(ExitCode, ExitCode),
     Constant(bool),
     Variable(usize),
     Not(Box<Term>),
@@ -28,6 +69,7 @@ enum Term {
 impl Term {
     fn value(&self, valuation: usize) -> bool {
         match self {
+            Self::Different(a, b) => a.value(valuation) != b.value(valuation),
             Self::Constant(value) => *value,
             Self::Variable(index) => valuation & (1 << index) != 0,
             Self::Not(term) => !term.value(valuation),
@@ -55,6 +97,28 @@ impl Term {
             });
         }
         let op = tokens.next()?;
+        // Compare closed literal atoms in the exact generated wire.
+        // Keep Boolean equality below separate from literal equality.
+        let atom = match op {
+            "distinct" => Some(Self::Different(
+                ExitCode::parse(tokens, symbols)?,
+                ExitCode::parse(tokens, symbols)?,
+            )),
+            "<=" => {
+                let low = literal(tokens.next()?)?;
+                let n = literal(tokens.next()?)?;
+                let high = literal(tokens.next()?)?;
+                Some(Self::Constant(low <= n && n <= high))
+            }
+            ">" => Some(Self::Constant(literal(tokens.next()?)? > literal(tokens.next()?)?)),
+            "=" if literal(tokens.peek()?).is_some() => {
+                Some(Self::Constant(literal(tokens.next()?)? == literal(tokens.next()?)?))
+            }
+            _ => None,
+        };
+        if let Some(term) = atom {
+            return (tokens.next()? == ")").then_some(term);
+        }
         let mut args = Vec::new();
         while tokens.peek().copied()? != ")" {
             args.push(Self::parse(tokens, symbols, depth + 1)?);
@@ -195,6 +259,36 @@ fn annotate(report: &mut Value, key: &str, payload: &[u8], source: &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn sequence_exit_atoms_still_require_every_boolean_assignment() {
+        let wire = "(declare-const x Bool)(declare-const y Bool)
+            (assert (or (not (<= -1 0 1)) (> 1 2) (= 1 0)
+                        (distinct (ite x 1 2) (ite x 1 2))))";
+        let query = Query::parse(wire).unwrap();
+        let key = key(&json!({}), wire).unwrap();
+        let proof = query.issue(&key).unwrap();
+        assert_eq!(&proof[KEY_BYTES..], &[0; 4]);
+        assert!(query.check(&key, &proof));
+        for (before, after) in [
+            ("-1 0 1", "-1 2 1"), ("-1 0 1", "-1 -2 1"),
+            ("> 1 2", "> 3 2"), ("= 1 0", "= 1 1"),
+            ("ite x 1 2", "ite x 1 0"), ("ite x 1 2", "ite x 0 2"),
+            ("ite x 1 2", "ite y 1 2"),
+        ] {
+            let changed = Query::parse(&wire.replacen(before, after, 1)).unwrap();
+            assert!(changed.issue(&key).is_none());
+            assert!(!changed.check(&key, &proof));
+        }
+        for atom in [
+            "(distinct x 1)", "(distinct 1 1 2)", "(distinct (ite x 1 true) 1)",
+            "(distinct (ite z 1 2) 2)", "(= 1 true)", "(> (+ 0 1) 2)", "(<= 1 1)",
+            "(<= -1 0 1 2)", "(= 01 1)", "(= +1 1)", "(> 9223372036854775808 1)",
+        ] {
+            let text = format!("(declare-const x Bool)(assert {atom})");
+            assert!(Query::parse(&text).is_none(), "{atom}");
+        }
+    }
 
     #[test]
     fn checks_the_entire_domain_and_the_exact_query() {

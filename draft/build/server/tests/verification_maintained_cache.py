@@ -41,7 +41,7 @@ def session(binary, root, store):
             yield TestSession(connection, root), cpu_ns
 
 
-def check_reuse(row):
+def check_reuse(row, framing_certificates=0):
     stats = row["cache"]
     events = row["events"]
     assert stats["boogie_batches_started"] == events.get("solver/Boogie and Z3", [0])[0]
@@ -50,8 +50,9 @@ def check_reuse(row):
         assert stats["direct_z3_checks_started"] == stats["boogie_batches_started"] == 0, row
         if row["package"] == "bootstrap_spg_framing":
             runs = stats["verification_runs"]
-            assert runs["local_rows"] == runs["solver_checks_avoided"] == 52, row
-            assert runs["package_rows"] == runs["certificates_rechecked"] == 0, row
+            assert runs["solver_checks_avoided"] == 52, row
+            assert runs["local_rows"] == 52 - framing_certificates, row
+            assert runs["package_rows"] == runs["certificates_rechecked"] == framing_certificates, row
             if row["phase"] == "restart":
                 assert stats["generation_disk"]["hits"] > 0, row
 
@@ -127,7 +128,7 @@ def run(binary, archives, work, names, store="sqlite", reapply=False, wave6=Fals
                 "revision", "identities", "affected_functions", "diagnostics")})
         if operation in ("verify_workspace", "commit_workspace"):
             row["cache"] = reply["cache_stats"]
-            check_reuse(row)
+            check_reuse(row, 2 if wave6 else 0)
         if operation == "verify_workspace":
             row["ok"] = reply["report"]["ok"]
             row["status"] = reply["report"]["report"]["status"]

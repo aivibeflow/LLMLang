@@ -98,3 +98,9 @@ after provider drift, and five after root drift. The patched daemon
 refused all fourteen and returned the original response after restoration.
 Use `--inspection-only` on the replay command for this small two-package
 control. The full replay also checks the framing root and transitive builtin.
+
+The current history includes two optional complete-valuation certificates
+from an ordinary workspace commit. On a fresh store the verifier can replay
+`ordering_trit(result)` and `selected_record_writes()` against the freshly
+lowered queries. The other history rows confer no portable verdict.
+See the [paired replay and publication procedure](../../reports/implementation-073-075-package-replay.md).
