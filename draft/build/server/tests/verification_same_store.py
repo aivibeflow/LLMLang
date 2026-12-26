@@ -23,7 +23,7 @@ def evidence(row):
             if e["route"] == "sequence"}
 
 
-def replay(binary, root, store, optimized):
+def replay(binary, root, store, optimized, *, integrated=False):
     root.mkdir(parents=True)
     journal, timing = root / "ci", root / "timing"
     timing.touch()
@@ -56,8 +56,16 @@ def replay(binary, root, store, optimized):
             stats = row["cache_stats"]
             if phase != "cold":
                 assert stats["direct_z3_checks_started"] == stats["boogie_batches_started"] == 0
-                if name == FRAMING:
+                if name == FRAMING and not integrated:
                     assert stats["verification_runs"]["local_rows"] == 52
+            if integrated:
+                # The maintained publications now supply portable proofs.
+                # Keep the older comparison on its own input and denominators.
+                history = stats["verification_runs"]
+                package = 51 if name == FRAMING else 7
+                assert history["certificates_rechecked"] == history["package_rows"] == package
+                assert history["local_rows"] == int(name == FRAMING and phase != "cold")
+                assert len(evidence(row)) == (3 if name == FRAMING else 2)
             counts, elapsed = Counter(), Counter()
             for event in lines(timing):
                 if event["step"] in ("check named signature", "reuse named signature", "encode named signature"):
@@ -126,7 +134,8 @@ def compare(baseline, candidate):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("base", type=Path)
+    parser.add_argument("base", type=Path, nargs="?")
+    parser.add_argument("--integrated", action="store_true", help="check current certificate-bearing roots without a historical timing comparison")
     parser.add_argument("candidate", type=Path)
     parser.add_argument("root", type=Path)
     parser.add_argument("store", choices=["file", "sqlite"])
@@ -134,6 +143,19 @@ if __name__ == "__main__":
     if not __debug__:
         parser.error("requires assertions")
     root = args.root.resolve() / args.store
+    if args.integrated:
+        if args.base:
+            parser.error("the integrated check takes only the current binary")
+        replay(args.candidate.resolve(), root, args.store, True, integrated=True)
+        journal = lines(root / "ci")
+        assert [r["operation"] for r in journal[5:]] == (
+            ["build_verification", "build_verification", "verify_workspace", "verify_workspace", "commit_workspace"] * 2
+            + ["verify_workspace", "verify_workspace"])
+        assert [r["cache_stats"]["direct_z3_checks_started"] for r in journal[5:]] == [
+            3, 0, 3, 0, 0, 4, 0, 1, 0, 0, 0, 0]
+        raise SystemExit(0)
+    if not args.base:
+        parser.error("the paired benchmark requires a base binary")
     for binary in (args.base, args.candidate):
         print(binary, sha256(binary.read_bytes()).hexdigest(), flush=True)
     compare(replay(args.base.resolve(), root / "before", args.store, False),
