@@ -6,6 +6,7 @@ from collections import Counter
 from pathlib import Path
 
 import regenerate_size_roster as roster
+import darwin_file_local
 from current_core_providers import CORE, REPORT as CORE_REPORT, SOURCES, VERSIONS, io, read, save, package_tables, catalog
 from unified_cycle_e2e import publish, verify
 from unified_size_spelling_e2e import digest
@@ -137,7 +138,7 @@ def layouts(tables):
     return result
 
 
-def probe(client):
+def probe(client, requests):
     ws = client.call("open_workspace", {"package_name": "stdlib"})
     tables = package_tables(client, "stdlib")
     provider = package_tables(client, "darwin_io")
@@ -200,6 +201,7 @@ def probe(client):
         evidence = row.pop("verification")["darwin_file"]
         assert evidence["status"] == "REQUIRES_PROOF"
         request = evidence["request"]
+        requests[name] = request
         assert evidence["source_digest"] == catalog.fingerprint(["llmlang-darwin-file-source/v1",
             manifest["language_version"], manifest["language_component_registry_digest"], request])
         assert request["operation"] == name and request["contract"] == f["providedContractHash"]
@@ -323,7 +325,11 @@ def replay(server, work, store):
             assert not inputs["resolved_dependencies"] and not inputs["imports"] and not inputs["native_resolutions"]
             assert {b["impl_hash"] for b in inputs["bindings"]} == selected
             item["linux"] = dict(inputs=catalog.fingerprint(inputs), status=built["verification_status"])
-        result["refusals"] = probe(client)
+        requests = {}
+        result["refusals"] = probe(client, requests)
+        # Run after the portable build, without adding a production dependency.
+        result["local_lemmas"] = darwin_file_local.exercise(
+            server, client, work / store, store, requests, result["refusals"]["candidates"])
     print(store, result["stdlib"]["obligations"], result["stdlib"]["runs"], flush=True)
     return result
 

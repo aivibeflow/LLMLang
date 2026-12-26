@@ -88,6 +88,43 @@ binding remains blocked on the cleanup lifecycle. No pending operation
 is in the product catalog. The original [stdlib](../../stdlib) and
 [darwin_io](../../darwin_io) remain available for existing consumers.
 
+## Local arithmetic and outcome checks
+
+[The local proof runner](../../../../tools/bootstrap/darwin_file_local.py)
+reads the checked named requests above. It selects 15 scalar projections
+in a temporary MCP test package with macOS AArch64 scope. Its VersionHash
+is `6ed61d856143c9b8fc129bf990e5f801a033c7d48de3f6a2f531c09fea3e5e1e`.
+The receipt links each helper to the source digests of the wrappers
+that use that expression. No production package imports the helpers.
+The projections have independent scalar contracts. The server checks
+body conformance and public refinement for each projection and verifies
+that both contract domains are inhabited.
+
+For write_all and read_exact, let `t` be the transferred byte count and
+`n` the length. At a loop head with `t < n`, the USize suffix index
+preserves the U64 value. If a successful step reports `0 < count <= n - t`,
+then `t + count` fits U64, increases strictly, stays within the buffer
+and strictly reduces the remaining length. An interrupted retry leaves
+`t` unchanged. An error preserves the partial count. On exit the bound
+and failed loop guard imply `t == n`. Removing either count premise
+produces a confirmed counterexample. Nothing proves a native provider
+satisfies those premises or that retries eventually stop.
+
+The remaining checks cover the request cap, positive count conversion,
+guarded seek offset and return conversion, the open path copy index,
+errno widening and four error maps using the declaration order of
+IoError. For a failed open the creation flag, stat status and regular
+file predicate are inputs. No proof infers initialized metadata from
+a status code. Separate finite checks exercise 25 valid flag combinations
+and all 65,536 mode values. None grant memory or descriptor authority.
+
+Replay uses ordinary apply, verify and commit followed by clean Git
+import and fresh workspace verification on each store. It also checks
+six counterexamples, refusal of a mutated package commit and Linux
+`MissingImplementation` for the helper selection. The 30 obligations
+and 60 runs in `local_lemmas` are separate from the portable stdlib
+and the eleven still-pending File operations.
+
 ## Replay
 
 Use the unified-conformance server and verification tools described in

@@ -112,6 +112,186 @@
     "verification": "NO_OBLIGATIONS",
     "version": "a50c47e0ec439cd4316583d61b0d3d7ac473b45a19b1b24be834fc3d32ee722c"
   },
+  "local_lemmas": {
+    "boogie": "387e81b33fcf8decb8b38bc09d44268a979963f33bed24da61b262110ac9e406",
+    "linux": "MissingImplementation",
+    "mutations": {
+      "excess": [
+        "body-postcondition"
+      ],
+      "skip": [
+        "body-postcondition"
+      ],
+      "wrong_errno": [
+        "body-postcondition"
+      ],
+      "wrong_open": [
+        "body-postcondition"
+      ],
+      "wrong_partial": [
+        "body-postcondition"
+      ],
+      "zero": [
+        "body-postcondition"
+      ]
+    },
+    "obligations": 30,
+    "pins": {
+      "advance": {
+        "body": "93ec6eeaf3b42ed957eb7ee74a1419fb98e808eb92cd4f884d8e44657fa40989",
+        "contract": "ddd3b5eb173859620fa06c67a4d51c567b3d49165eb27ac58f4378adffc91345",
+        "implementation": "3fc583fab7a636628bc0d667591d34a5589eba9edfff8918d6d160572d9bef31",
+        "owners": [
+          "read_exact",
+          "write_all"
+        ]
+      },
+      "cap": {
+        "body": "7894fb0b7135cdd84cac62dc7d594a015f2b0eb0df558dc1a8deaa5c9f503856",
+        "contract": "58524d29deadb77625747860b9cd457b32654312dc15276b47b5a47b5abdaa40",
+        "implementation": "a4ee12a3d99e21b7facb8260533b5ce39f3cc430e276e9929af05bd53eed452a",
+        "owners": [
+          "read",
+          "write"
+        ]
+      },
+      "common_errno": {
+        "body": "22e71ff03ee37581ab76916311961b9b737e6dd95b5136ff03558835977ddd73",
+        "contract": "ab422e68daf6e33d1eb13ddc9d6c5c64c4f7f86d3b4ae18e56469dc3bd61ca7c",
+        "implementation": "b0aea7c80db2a43490d718257747f38d32eb650bbc9cde4ecce6b918d3d1f8ac",
+        "owners": [
+          "read",
+          "write",
+          "close",
+          "open"
+        ]
+      },
+      "copy_step": {
+        "body": "647e6a3be67922eb0bb085102f8d531791502e2552e61951fd1cc7f675941fc0",
+        "contract": "abe88abbecb7e54b089283530f475820d5f744100009e4966505e12aa33d647c",
+        "implementation": "f85a90ceb0a5439b64870caa5823af4ca51c86a24336eced111043fa277430b6",
+        "owners": [
+          "open"
+        ]
+      },
+      "errno_widen": {
+        "body": "d6549486821aa1126598d03f97aa61da49eec75da4674c0b0bb2e59281ae3fcf",
+        "contract": "8eafde41646bfdd1222a167ac203776f317902ba97a3fdc5370f7571c387cdf9",
+        "implementation": "0b40db162f4e4a0e5651c213462f75630be6d6c796a351abf7e2e747b52c6c48",
+        "owners": [
+          "close",
+          "open",
+          "read",
+          "seek",
+          "stderr",
+          "stdin",
+          "stdout",
+          "write"
+        ]
+      },
+      "finished": {
+        "body": "296263aa34669ed585239de1819f6cefdb7f00bd47c3d0513c824c6994592fb0",
+        "contract": "52de4f1be3ec7b9fadd511f5bee3a5b1fe2b83bfe2ac7509030a07aa5b6cddaf",
+        "implementation": "309c9f2a04d2c840be2e192f69dc635504bc06f10b9dcad5a927d8b193297ea3",
+        "owners": [
+          "read_exact",
+          "write_all"
+        ]
+      },
+      "length": {
+        "body": "13c4d5540bfe1b4a0fc03bcc295d5eab571403227dca57fbbe58927982c94864",
+        "contract": "1b84dd1ad1b5cb46908675fa18762f277bd5680f690d066e31535c570001cccf",
+        "implementation": "1867432682394a46a286e15cf3e1412e9d2e017a823d5e3638d814356ecdefdd",
+        "owners": [
+          "read_exact",
+          "write_all"
+        ]
+      },
+      "open_errno": {
+        "body": "0429d5cc0be5a5bf8e1ee96e77aa68fd6ab063449b63b833df86b64fc652bba1",
+        "contract": "d0e73250fd27e7d806f0d03fe109364b1cf43be71d8819538d7b566b8406c32b",
+        "implementation": "71b7859cba3f3a5eab51d096c3dc9b9c7556dc1226bdd592b6809f7aa9223187",
+        "owners": [
+          "open"
+        ]
+      },
+      "partial": {
+        "body": "296263aa34669ed585239de1819f6cefdb7f00bd47c3d0513c824c6994592fb0",
+        "contract": "5c39f5a67065b9bf4e55a8663cf9924b58cfe6998da07e564cf3d93372bb0bf4",
+        "implementation": "b9a9c18c6a4d7cbf405870b57e31f7c89b6bd82c9a2fa0ce2986544a0b06e4f4",
+        "owners": [
+          "read_exact",
+          "write_all"
+        ]
+      },
+      "position": {
+        "body": "e955d072dfa8a7721389211fdb8dc5fb40598dec216a1a72da1ae1d300d0823e",
+        "contract": "476a834f584c7356b9474cbc024f6e33415655ba63b17772fdf4226da7ca4275",
+        "implementation": "bbce52753f988d52b042e028d0e7f9f388a2ff19e41a3980f7371de4599dad55",
+        "owners": [
+          "seek"
+        ]
+      },
+      "positive": {
+        "body": "83fe99cd5fd3b9aae7076986a5685a571cd3afce28beb9aea7dc584554c6cf03",
+        "contract": "12379965ae76a3c9cef6c71e72617fa91d1f60c4df5d819e235b44b895b616da",
+        "implementation": "f9ca41c3f4798f8f10e8cd9622ace27b07d2326b9a9b0b1ef047d24481971e0c",
+        "owners": [
+          "read",
+          "write"
+        ]
+      },
+      "seek_errno": {
+        "body": "7f310903ba6db4a151b1bf15c9293eace0e842046c299960e4ae9d4d771f0bcc",
+        "contract": "d919850304d27e68ca71f3871637c5d523d4131b04572f9a5da94da9952a0890",
+        "implementation": "2d65fd16ea5a73810f48d5c8e78a75988bbd2ea0157cc609c950daae519fcdad",
+        "owners": [
+          "seek"
+        ]
+      },
+      "start": {
+        "body": "fabca45ccbd3169e3b78de84f7168730d8b066092dafd2503cab548abae144bc",
+        "contract": "30ae8dea944ada99ff57d342b5440c08e2128255d31fb99f21d77c791e45a1fa",
+        "implementation": "1b75143781bc78b99a913ea698fbbf1e56d94978e478a1ce51248c6d3b468718",
+        "owners": [
+          "seek"
+        ]
+      },
+      "stream_errno": {
+        "body": "2348b33fc9ea3073cf8a9e5c15b1cfb642e17d0b831a02924cff437c5f5e41b4",
+        "contract": "3975dbad40867566974f213a26c4c1e9e38245b99a3994a32ab8d112cc3595cf",
+        "implementation": "507b730c969152d92317429c4edd4b727c6d4957adce7f5ac796c3c5f1149fa8",
+        "owners": [
+          "stdin",
+          "stdout",
+          "stderr"
+        ]
+      },
+      "suffix": {
+        "body": "5a55c55a578a8b292023766d7613802552510f5db8bc953a43bfd82fd6421749",
+        "contract": "5c39f5a67065b9bf4e55a8663cf9924b58cfe6998da07e564cf3d93372bb0bf4",
+        "implementation": "a426625fa7601f0dabe5fbfbcdd970a5183c3b8293e465c5a77c51b0ab36bae2",
+        "owners": [
+          "read_exact",
+          "write_all"
+        ]
+      }
+    },
+    "runs": 60,
+    "sources": {
+      "close": "eb690f991309a8b651ce2db81e0f1e358553ae7ef17f0a9fa43a7908495bd1ac",
+      "open": "0acb172142abb5f5d8d110dbc33d50c71e454d1f0518e2613e3f601274410d81",
+      "read": "724dc8d74ae702c37dd638fd315f801943b44178f1b9888e5592c5b745a5a8df",
+      "read_exact": "e390440e98e4887de379d26049eccb3926d19e7c1ab031608486e80d51aba3db",
+      "seek": "a893d79102c3dad4ccdd78d7b5f33ddf033ede423ca8a0a20e795273a639a564",
+      "stderr": "024f3b7ff1a7fb9245d5447087e6950565697365a37e9dc0f99c699926b726e4",
+      "stdin": "67ba639dbd4214095e6ba8f3c4d61a97bcdbb64fa6e4c4b6fdd318b323734dbe",
+      "stdout": "c890f237704856c26309756628512d94aff1ac36b75d365918d2d4b424b92834",
+      "write": "ef68b77472ac1b3771caf3d0d3588290cc3f2b94978a62bd800b9612e7e47fd8",
+      "write_all": "6af21976a08c162e67b0651901ab31120327d2f70aadb680286c0908b846ac22"
+    },
+    "version": "6ed61d856143c9b8fc129bf990e5f801a033c7d48de3f6a2f531c09fea3e5e1e"
+  },
   "refusals": {
     "candidates": {
       "close": {
