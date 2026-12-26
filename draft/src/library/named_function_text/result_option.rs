@@ -17,6 +17,7 @@ pub fn parameter(typed: &Value) -> Option<&str> {
     let [ok, error] = typed["type_parameters"].as_array()?.as_slice() else { return None };
     let (ok, error) = (ok.as_str()?, error.as_str()?);
     let [input] = typed["parameters"].as_array()?.as_slice() else { return None };
+    super::parametric_sum::check_binders(&[ok.to_owned(), error.to_owned()]).ok()?;
     (ok != error
         && input["type"] == format!("Result<{ok},{error}>")
         && typed["result"] == format!("Option<{ok}>")

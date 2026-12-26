@@ -23,7 +23,7 @@ pub fn scalar(t: &str) -> bool {
 }
 
 pub fn prototype(sig: &Value) -> Result<RecordCallSignature> {
-    if !parametric_sum::covers(sig) {
+    if !parametric_sum::covers(sig) && super::result_option_parameter(sig).is_none() {
         return Err(invalid("expected an abstract by-value sum provider"));
     }
     let vars = sig["type_parameters"]
@@ -437,6 +437,33 @@ mod tests {
         }
         named.text = named.text.replace("U8, I64", "I64, U8");
         assert!(replay(&named).is_err());
+    }
+
+    #[test]
+    fn result_projection_keeps_ordered_binders_and_explicit_error_type() {
+        let provider = decode_signature("<Item, Fault>(value: Result<Item,Fault>) -> Option<Item>").unwrap();
+        let original = decode_signature("<T, E>(value: Result<T,E>) -> Option<T>").unwrap();
+        let abstract_sig = prototype(&provider).unwrap();
+        assert_eq!(abstract_sig, prototype(&original).unwrap());
+        let caller = decode_signature("(input: Result<U8,I32>) -> Option<U8>").unwrap();
+        let reference = Reference::Direct(DirectCall {
+            impl_hash: "a".repeat(64),
+            required_contract_hash: "b".repeat(64),
+        });
+        let (mut named, tree) = project(
+            &caller,
+            "{ projections::ok::<U8, I32>(input) }",
+            reference,
+            abstract_sig,
+        ).unwrap();
+        assert_eq!(tree["body"]["call"]["type_arguments"], json!(["U8", "I32"]));
+        assert_eq!(decode_body(&encode_body(&tree).unwrap()).unwrap(), tree);
+        assert_eq!(replay(&named).unwrap(), Some(tree.clone()));
+        // Changing the discarded error type still changes the input.
+        named.text = named.text.replace("I32", "U32");
+        assert!(replay(&named).is_err());
+        let shadow = decode_signature("<U8, E>(value: Result<U8,E>) -> Option<U8>").unwrap();
+        assert!(prototype(&shadow).is_err());
     }
 
     #[test]

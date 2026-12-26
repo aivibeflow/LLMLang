@@ -485,6 +485,24 @@ pub(super) struct CheckedRow {
 pub(super) fn checked_generic_sum(
     package: &Package, row: &Value, signature: &FunctionSignature,
 ) -> Result<CheckedRow> {
+    // This earlier projection has its own exact named reader. Reuse its
+    // check for declaration admission, selection and concrete replay.
+    if llmlang_spg::named_function_text::result_option_parameter(&signature.typed).is_some()
+        && !row["named_text"].is_null()
+    {
+        let text: NamedFunctionText = serde_json::from_value(row["named_text"].clone()).map_err(validation)?;
+        let provided = row["provided_contract_hash"].as_str()
+            .ok_or_else(|| validation("missing Result-to-Option contract"))?;
+        let body = check_option_projection(package, signature, provided, &text)?;
+        let named = NamedFunctionText::from_result_option(&text.text, signature).map_err(validation)?;
+        if named != text || row["canonical_body"] != serde_json::to_value(body)? {
+            return Err(validation("stored Result projection does not match its exact typed body"));
+        }
+        return Ok(CheckedRow {
+            body: syn::parse_str(&text.text).map_err(validation)?,
+            layouts: BTreeMap::new(),
+        });
+    }
     if !llmlang_spg::named_function_text::parametric_sum::covers(&signature.typed) {
         return Err(validation("unsupported generic function outside builtin and stdlib"));
     }
@@ -559,23 +577,11 @@ pub(super) fn checked_row(package: &Package, row: &Value) -> Result<Option<Check
         }
         return Ok(Some(checked));
     }
-    if llmlang_spg::named_function_text::parametric_sum::covers(&signature.typed) {
-        return checked_generic_sum(package, row, &signature).map(Some);
-    }
-    if llmlang_spg::named_function_text::result_option_parameter(&signature.typed).is_some()
-        && !row["named_text"].is_null()
+    if llmlang_spg::named_function_text::parametric_sum::covers(&signature.typed)
+        || (llmlang_spg::named_function_text::result_option_parameter(&signature.typed).is_some()
+            && !row["named_text"].is_null())
     {
-        let text: NamedFunctionText = serde_json::from_value(row["named_text"].clone()).map_err(validation)?;
-        let provided = row["provided_contract_hash"].as_str()
-            .ok_or_else(|| validation("missing Result-to-Option contract"))?;
-        let body = check_option_projection(package, &signature, provided, &text)?;
-        if row["canonical_body"] != serde_json::to_value(body)? {
-            return Err(validation("stored Result projection does not match its exact typed body"));
-        }
-        return Ok(Some(CheckedRow {
-            body: syn::parse_str(&text.text).map_err(validation)?,
-            layouts: BTreeMap::new(),
-        }));
+        return checked_generic_sum(package, row, &signature).map(Some);
     }
     if !signature.typed["result"]["result"].is_array() || row["named_text"].is_null() {
         return Ok(None);
