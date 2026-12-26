@@ -7916,7 +7916,7 @@ impl ScalarBody {
 
     pub fn validate(&self) -> Result<()> {
         if matches!(self.statements.last(), Some(Statement::Return { value: Expression::SharedCStrMatch { .. } })) {
-            return if self == &crate::named_function_text::bounded_c_str::shape() { Ok(()) }
+            return if crate::named_function_text::bounded_c_str::extent(self).is_some() { Ok(()) }
                 else { Err(invalid("shared C-string match requires exact binding and length guard")) };
         }
         if let [Statement::Return { value: Expression::LiteralCStrMatch { length, bytes } }]

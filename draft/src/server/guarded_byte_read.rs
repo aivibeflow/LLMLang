@@ -61,6 +61,7 @@ pub(super) fn checked_lowering(
             Some("reject_unless(n0 == 40)" | "frame_header_le()") => is_framing_header(signature),
             Some("reject_unless(n0 == 64)" | "accept_empty_input()" | "utf8_bytes()" | "lower_hex_key()") =>
                 signature["result"] == "Bool" && body.parameters == [sequence()],
+            Some("reject_unless(1 <= n0 <= 64)") if llmlang_spg::named_function_text::bounded_c_str::extent(body).is_some() => true,
             Some("reject_unless(1 <= n0 <= 64)" | "identifier_bytes()") => signature["result"] == "Bool"
                 && body.parameters == [sequence(), BodyType::Scalar(ScalarType::Bool)],
             _ => false,
@@ -78,10 +79,10 @@ pub(super) fn checked_lowering(
             "guarded byte reads require an ordinary synchronous body",
         ));
     }
-    if *body == llmlang_spg::named_function_text::bounded_c_str::shape() {
+    if let Some(width) = llmlang_spg::named_function_text::bounded_c_str::extent(body) {
         use llmlang_spg::{canonical_ast::byte_program::refusal, named_function_text::bounded_c_str};
         super::unified_source::check_c_str_intrinsic(package)?;
-        if refusal::scalar_rule(provided) != Some(bounded_c_str::RULE)
+        if refusal::scalar_rule(provided) != bounded_c_str::rule(width)
             || signature["result"] != "Bool" || signature["parameters"].as_array().map(Vec::len) != Some(1)
             || signature["parameters"][0]["type"] != "ByteSlice"
             || package.tables["interfaces"].values().any(|row| row["name"] == "slice.len")
@@ -90,7 +91,7 @@ pub(super) fn checked_lowering(
         }
         let input = parameter(signature, 0)?;
         return Ok(syn::parse_quote!({
-            if #input.len() != 64 { return Ok(false); }
+            if #input.len() != #width { return Ok(false); }
             Ok(core::ffi::CStr::from_bytes_with_nul(#input).is_ok())
         }));
     }

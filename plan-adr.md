@@ -12751,6 +12751,9 @@ ordinary MCP and clean Git recovery. It has no process or descriptor.
 The [shared ByteSlice check](draft/reports/implementation-074-bounded-c-str.md)
 now accepts runtime inputs under the existing length-64 refusal rule.
 The stronger terminal and interior byte facts stay internal to the body.
+The [finite guard replay](draft/reports/implementation-074-finite-c-str.md)
+adds lengths 1, 8 and 16 with the existing range refusal rule. Only the
+internal check uses exact NUL placement. These cases impose no general cap.
 Freestanding main still performs signal setup and exit, and selected File
 acquisition still requires hosted support.
 Hosted runtime effects remain unproved, so the environment premise stays

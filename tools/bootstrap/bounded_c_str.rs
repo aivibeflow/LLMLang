@@ -28,23 +28,23 @@ fn main() {
         run(slice, false);
         if let Some(last) = slice.last_mut() {
             *last = 0;
-            run(slice, len == 64);
+            run(slice, len == WIDTH);
         }
     }
-    let mut fixed = [0u8; 64];
+    let mut fixed = [0u8; WIDTH];
     for value in 1..=255u8 {
         fixed.fill(value);
-        fixed[63] = 0;
+        fixed[WIDTH - 1] = 0;
         run(&fixed, true);
-        for i in 0..63 {
+        for i in 0..WIDTH - 1 {
             fixed[i] = 0;
             run(&fixed, false);
             fixed[i] = value;
         }
-        fixed[63] = value;
+        fixed[WIDTH - 1] = value;
         run(&fixed, false);
     }
     assert_eq!(before, EVENTS.load(SeqCst));
-    assert_eq!(checked, 16834);
+    assert_eq!(checked, 259 + 255 * (WIDTH + 1));
     println!("{checked}");
 }

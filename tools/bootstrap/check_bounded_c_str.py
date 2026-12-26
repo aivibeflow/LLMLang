@@ -1,4 +1,4 @@
-"""Exercise the existing length-64 public rule on a borrowed C-string match."""
+"""Check exact finite guards under existing necessary length conditions."""
 from concurrent.futures import ThreadPoolExecutor
 from collections import Counter
 from copy import deepcopy
@@ -13,6 +13,7 @@ NAME = "bounded"
 SIG = "(bytes: ByteSlice) -> Bool"
 BODY = "{ if slice::len(bytes) != 64 { return false; } match slice::as_c_str(bytes) { Some(_) => true, None => false, } }"
 RULE = "reject_unless(n0 == 64)"
+RANGE = "reject_unless(1 <= n0 <= 64)"
 
 
 def ops(sig=SIG, text=BODY, predicate=RULE):
@@ -20,7 +21,7 @@ def ops(sig=SIG, text=BODY, predicate=RULE):
     return [contract, *io.public_function(NAME, "test", sig, text)]
 
 
-def controls(c, ws):
+def controls(c, ws, width):
     errors = {}
     for key, args in {
         "wrong_type": dict(sig="(bytes: U64) -> Bool"),
@@ -44,18 +45,30 @@ def controls(c, ws):
         error = io.apply(c, ws, key, ops(**args), succeeds=False)
         assert error["code"] in ("ValidationFailed", "InvalidArguments", "InvalidRequest"), error
         errors[key] = error["code"]
+    if width != 64:
+        text = BODY.replace("64", str(width))
+        for key, bad, predicate in (
+            ("stronger_length", text, RULE),
+            ("unsupported_guard", BODY.replace("64", "7"), RANGE),
+            ("wrong_operand", text.replace("as_c_str(bytes)", "as_c_str(other)"), RANGE),
+            ("escape_finite", text.replace("Some(_) => true", "Some(s) => save(s)"), RANGE),
+            ("false_nul", text.replace("None => false", "None => true"), RANGE),
+        ):
+            error = io.apply(c, ws, key, ops(text=bad, predicate=predicate), succeeds=False)
+            assert error["code"] == "ValidationFailed", error
+            errors[key] = error["code"]
     assert c.call("inspect_workspace", {"workspace_id": ws["workspace_id"]})["revision"] == 0
     return errors
 
 
-def proof(c, ws, pin):
+def proof(c, ws, pin, contract, rule):
     result = verify(c, ws)
     report = result["report"]["report"]
     assert report["status"] == "VERIFIED" and not report.get("calls", [])
     checks = report["sequence_checks"]
     assert len(checks) == 2 and {q["kind"] for q in checks} == {"body_conformance", "public_refinement"}
-    assert all(q["contract_hash"] == "a051ba5fd31f74b7b76d5321d4e85316040436eb0efafda8ca1b9c4616d9e5fd" for q in checks)
-    assert all(q["implementation_hash"] == pin and q["predicate"] == RULE
+    assert all(q["contract_hash"] == contract for q in checks)
+    assert all(q["implementation_hash"] == pin and q["predicate"] == rule
                and q["status"] == "VERIFIED" for q in checks)
     query, = {q["history_query_digest"] for q in checks if "history_query_digest" in q}
     return dict(query=query, solver_checks=sum(q["solver_check"] for q in checks), cache=result["cache_stats"])
@@ -78,7 +91,7 @@ def history(tables, pin, contract):
     return dict(obligations=rows, run_counts=counts)
 
 
-def native(c, pub, tables, work, pin, level):
+def native(c, pub, tables, work, pin, level, width):
     built = io.build(c, pub, bool(level))
     assert built["verification_status"] == "unchecked"
     inputs = built["build_inputs"]
@@ -91,7 +104,7 @@ def native(c, pub, tables, work, pin, level):
     symbol = built["exports"][NAME + ".test"]
     assert symbol == "llmlang_source_" + pin
     driver = work / f"driver{level}.rs"
-    driver.write_text(f"use llmlang_native::{symbol} as test;\n"
+    driver.write_text(f"const WIDTH: usize = {width};\nuse llmlang_native::{symbol} as test;\n"
                       + Path(__file__).with_name("bounded_c_str.rs").read_text())
     exe = work / f"driver{level}"
     compile_rust(work, level, driver, exe, "--extern", "llmlang_native=" + built["artifact"])
@@ -99,16 +112,18 @@ def native(c, pub, tables, work, pin, level):
     return dict(status="unchecked", cases=int(count), allocator_events=0)
 
 
-def run(server, base, store):
+def run(server, base, store, width=64):
+    rule = RULE if width == 64 else RANGE
+    source = BODY.replace("64", str(width))
     work = base / store
     with group.session(server, work, store, request_timeout=300) as c:
         ws = io.create(c, NAME)
-        errors = controls(c, ws)
-        edit = io.apply(c, ws, "valid", ops())
+        errors = controls(c, ws, width)
+        edit = io.apply(c, ws, "valid", ops(text=source, predicate=rule))
         pin = edit["identities"]["test"]
         contract = edit["identities"]["plain"]
-        cold = proof(c, edit, pin)
-        warm = proof(c, edit, pin)
+        cold = proof(c, edit, pin, contract, rule)
+        warm = proof(c, edit, pin, contract, rule)
         pub = publish(c, edit)
         assert not pub["imports"]
         published = group.package_tables(c, NAME)
@@ -118,7 +133,7 @@ def run(server, base, store):
         restored = c.call("import_package", {"path": str(clean)})
         assert restored["version_hash"] == pub["version_hash"]
         reopened = c.call("open_workspace", {"package_name": NAME})
-        fresh = proof(c, reopened, pin)
+        fresh = proof(c, reopened, pin, contract, rule)
         assert cold["query"] == warm["query"] == fresh["query"]
         for result, expected in ((cold, 1), (warm, 0), (fresh, 1)):
             assert result["cache"]["direct_z3_checks_started"] == result["solver_checks"] == expected
@@ -128,19 +143,19 @@ def run(server, base, store):
         for table in ("verification_runs", "verification_obligations", "functions", "bindings"):
             assert tables[table] == published[table]
         row = tables["functions"][pin]
-        assert row["canonicalBody"] == BODY and row["arch"] == row["os"] == ""
+        assert row["canonicalBody"] == source and row["arch"] == row["os"] == ""
         assert row["providedContractHash"] == contract
         guard, tail = row["semanticBody"]["body"]["statements"]
         assert guard["condition"]["left"]["operand"] == dict(kind="binding", id=0)
-        assert guard["condition"]["right"] == dict(kind="integer", ty="usize", value="64")
+        assert guard["condition"]["right"] == dict(kind="integer", ty="usize", value=str(width))
         assert tail == dict(kind="return", value=dict(kind="shared_c_str_match", binding=0))
-        again = ops(text=BODY.replace("match ", "match   "))[1]
+        again = ops(text=source.replace("match ", "match   "))[1]
         again["provided_contract"] = contract
         repeat = io.apply(c, reopened, "format", [again])
         assert repeat["identities"]["test"] == pin
-        observed = {str(i): native(c, dict(pub, package_path=clean), tables, work, pin, i) for i in (0, 3)}
+        observed = {str(i): native(c, dict(pub, package_path=clean), tables, work, pin, i, width) for i in (0, 3)}
         print(store, pub["version_hash"], cold["solver_checks"], warm["solver_checks"], fresh["solver_checks"])
-        return dict(version=pub["version_hash"], row=row, rule=RULE, receipts=receipts, controls=errors,
+        return dict(version=pub["version_hash"], row=row, rule=rule, receipts=receipts, controls=errors,
                     native=observed, cold=cold, warm=warm, recovery=fresh)
 
 
@@ -149,7 +164,18 @@ if __name__ == "__main__":
         raise SystemExit("requires assertions")
     server, base = Path(sys.argv[1]).resolve(strict=True), Path(sys.argv[2]).resolve()
     base.mkdir(parents=True)
+    results = {}
+    widths = (1, 8, 16, 64) if sys.argv[3:] == ["--finite"] else (64,)
     with ThreadPoolExecutor(2) as pool:
-        file, sqlite = pool.map(lambda store: run(server, base, store), ("file", "sqlite"))
-    assert file == sqlite
-    (base / "bounded.json").write_text(json.dumps(file, sort_keys=True, indent=2) + "\n")
+        for width in widths:
+            folder = base / str(width)
+            file, sqlite = pool.map(lambda store: run(server, folder, store, width), ("file", "sqlite"))
+            assert file == sqlite
+            results[str(width)] = file
+    assert len({r["row"]["implHash"] for r in results.values()}) == len(widths)
+    assert len({r["cold"]["query"] for r in results.values()}) == len(widths)
+    if len(widths) > 1:
+        prior = group.DRAFT / "reports/implementation-074-bounded-c-str.json"
+        assert results["64"] == json.loads(prior.read_bytes())
+        (base / "finite.json").write_text(json.dumps(results, sort_keys=True, indent=2) + "\n")
+    (base / "bounded.json").write_text(json.dumps(results["64"], sort_keys=True, indent=2) + "\n")

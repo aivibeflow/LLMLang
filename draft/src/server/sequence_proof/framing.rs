@@ -230,21 +230,26 @@ fn prefix(stmts: &[Value], index: u64, empty: bool) -> Result<String> {
 
 // Refine the actual bounded discriminant to the existing necessary length
 // condition. A first-zero scan and independent prefix/terminal specification
-// must agree on every possible initialized 64-byte input. Other lengths
+// must agree on every possible initialized input of the guarded length. Other lengths
 // return false before the intrinsic. No bytes are required on the short path.
-fn bounded_c_str(body: &Value) -> Result<String> {
-    let shape = llmlang_spg::named_function_text::bounded_c_str::shape();
+fn bounded_c_str(body: &Value, predicate: &str) -> Result<String> {
+    use llmlang_spg::named_function_text::bounded_c_str;
+    let shape = serde_json::from_value(body.clone())?;
+    let width = bounded_c_str::extent(&shape).ok_or_else(unsupported)?;
+    if bounded_c_str::rule(width) != Some(predicate) { return Err(unsupported()); }
+    let last = width - 1;
+    let violation = if predicate == bounded_c_str::RULE { "(distinct n 64)" } else { "(not (<= 1 n 64))" };
     if *body != serde_json::to_value(shape)? { return Err(unsupported()); }
     let mut q = String::from("(declare-const n Int)\n(assert (>= n 0))\n");
-    for i in 0..64 {
+    for i in 0..width {
         q.push_str(&format!("(declare-const b{i} Int)\n(assert (<= 0 b{i} 255))\n"));
     }
-    let first = (0..64).rev().fold("64".to_owned(), |rest, i| {
+    let first = (0..width).rev().fold(width.to_string(), |rest, i| {
         format!("(ite (= b{i} 0) {i} {rest})")
     });
-    let prefix = (0..63).map(|i| format!("(distinct b{i} 0)")).collect::<Vec<_>>().join(" ");
-    q.push_str(&format!("(define-fun hit () Bool (ite (distinct n 64) false (= {first} 63)))\n\
-        (assert (or (and hit (distinct n 64)) (xor hit (and (= n 64) {prefix} (= b63 0)))))\n"));
+    let prefix = (0..last).map(|i| format!("(distinct b{i} 0)")).collect::<Vec<_>>().join(" ");
+    q.push_str(&format!("(define-fun hit () Bool (ite (distinct n {width}) false (= {first} {last})))\n\
+        (assert (or (and hit {violation}) (xor hit (and (= n {width}) {prefix} (= b{last} 0)))))\n"));
     Ok(q)
 }
 
@@ -258,8 +263,8 @@ pub(super) fn conditions(row: &Value, predicate: &str) -> Result<String> {
         "lower_hex_key()" => classification::scan(stmts, false),
         "identifier_bytes()" => classification::scan(stmts, true),
         "reject_unless(n0 == 40)" => guard(stmts, "(distinct n 40)", "0"),
-        "reject_unless(n0 == 64)" if body["statements"][1]["value"]["kind"] == "shared_c_str_match" =>
-            bounded_c_str(body),
+        _ if body["statements"][1]["value"]["kind"] == "shared_c_str_match" =>
+            bounded_c_str(body, predicate),
         "reject_unless(n0 == 64)" => guard(stmts, "(distinct n 64)", "false"),
         "reject_unless(1 <= n0 <= 64)" => guard(stmts, "(not (<= 1 n 64))", "false"),
         "reject_unless(n0 >= 64)" => guard(stmts, "(< n 64)", "false"),
@@ -282,8 +287,17 @@ fn bounded_c_str_rejects_changed_extent_and_nul_tests() {
     let mut solve = |wire: &str| {
         solver.check(wire, &[], false, std::time::Instant::now() + std::time::Duration::from_secs(5)).unwrap()
     };
-    let mut body = json!(llmlang_spg::named_function_text::bounded_c_str::shape());
-    let query = bounded_c_str(&body).unwrap();
+    use llmlang_spg::named_function_text::bounded_c_str::{shape, RULE, RANGE};
+    for width in [1,8,16] {
+        let body = json!(shape(width));
+        assert!(bounded_c_str(&body, RULE).is_err());
+        let wire = bounded_c_str(&body, RANGE).unwrap();
+        assert!(matches!(solve(&wire), Outcome::Unsat(_)));
+        let changed = wire.replacen(&format!("(= b{} 0)", width-1), "true", 1);
+        assert!(matches!(solve(&changed), Outcome::Sat(_)));
+    }
+    let mut body = json!(shape(64));
+    let query = bounded_c_str(&body, RULE).unwrap();
     assert!(matches!(solve(&query), Outcome::Unsat(_)));
     for (old, new) in [
         ("(distinct n 64)", "(distinct n 63)"),
@@ -300,5 +314,5 @@ fn bounded_c_str_rejects_changed_extent_and_nul_tests() {
         assert!(matches!(solve(&changed), Outcome::Sat(_)), "{old} -> {new}");
     }
     body["statements"][1]["value"]["binding"] = json!(1);
-    assert!(bounded_c_str(&body).is_err());
+    assert!(bounded_c_str(&body, RULE).is_err());
 }

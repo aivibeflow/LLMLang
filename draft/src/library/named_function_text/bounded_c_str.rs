@@ -4,7 +4,30 @@ use quote::ToTokens;
 
 pub const RULE: &str = "reject_unless(n0 == 64)";
 
-pub fn shape() -> ScalarBody {
+pub const RANGE: &str = "reject_unless(1 <= n0 <= 64)";
+const EXTENTS: [usize; 4] = [1, 8, 16, 64];
+
+pub fn rule(extent: usize) -> Option<&'static str> {
+    match extent {
+        64 => Some(RULE),
+        1 | 8 | 16 => Some(RANGE),
+        _ => None,
+    }
+}
+
+pub fn extent(body: &ScalarBody) -> Option<usize> {
+    if !matches!(
+        body.statements.last(),
+        Some(Statement::Return {
+            value: Expression::SharedCStrMatch { binding: 0 }
+        })
+    ) {
+        return None;
+    }
+    EXTENTS.into_iter().find(|&n| body == &shape(n))
+}
+
+pub fn shape(width: usize) -> ScalarBody {
     ScalarBody {
         callable_kind: ScalarCallableKind::Synchronous,
         callable_form: ScalarCallableForm::Ordinary,
@@ -22,7 +45,7 @@ pub fn shape() -> ScalarBody {
                     }),
                     right: Box::new(Expression::Integer {
                         ty: ScalarType::Usize,
-                        value: "64".into(),
+                        value: width.to_string(),
                     }),
                 },
                 then_branch: vec![Statement::Return {
@@ -38,16 +61,23 @@ pub fn shape() -> ScalarBody {
 }
 
 fn render(body: &ScalarBody, name: &str) -> Result<NamedFunctionText> {
-    if body != &shape() || name == "slice" || name.starts_with("r#") {
-        return Err(invalid("expected exact shared C-string test"));
+    let width = extent(body).ok_or_else(|| invalid("unsupported shared C-string guard"))?;
+    if name == "slice" || name.starts_with("r#") {
+        return Err(invalid("invalid shared parameter"));
     }
     let _: Ident = syn::parse_str(name).map_err(|_| invalid("invalid shared slice parameter"))?;
-    Ok(NamedFunctionText{
-        version:TEXT_VERSION,
-        text:format!("{{ if slice::len({name}) != 64 {{ return false; }} match slice::as_c_str({name}) {{ Some(_) => true, None => false, }} }}"),
-        primitive_reference:None,adapter_reference:None,vector_clone_trap:None,
-        package_references:vec![],scalar_signature:Some(format!("({name}: ByteSlice) -> Bool")),
-        scalar_references:vec![],record_field_type:None,record_constructor_type_hash:None,
+    let text=format!("{{ if slice::len({name}) != {width} {{ return false; }} match slice::as_c_str({name}) {{ Some(_) => true, None => false, }} }}");
+    Ok(NamedFunctionText {
+        version: TEXT_VERSION,
+        text,
+        primitive_reference: None,
+        adapter_reference: None,
+        vector_clone_trap: None,
+        package_references: vec![],
+        scalar_signature: Some(format!("({name}: ByteSlice) -> Bool")),
+        scalar_references: vec![],
+        record_field_type: None,
+        record_constructor_type_hash: None,
     })
 }
 
@@ -59,17 +89,27 @@ pub fn author(
     let name = signature.typed["parameters"][0]["name"]
         .as_str()
         .ok_or_else(|| invalid("missing shared slice"))?;
-    let named = render(&shape(), name)?;
+
     let block = |s: &str| {
         syn::parse_str::<syn::Block>(s)
             .map(|b| b.to_token_stream().to_string())
             .map_err(|_| invalid("invalid C-string match"))
     };
+    let actual = block(source)?;
+    let mut selected = None;
+    for width in EXTENTS {
+        let candidate = render(&shape(width), name)?;
+        if block(&candidate.text)? == actual {
+            selected = Some(candidate);
+            break;
+        }
+    }
+    let named =
+        selected.ok_or_else(|| invalid("expected exact finite guard and shared C-string match"))?;
     if named.scalar_signature.as_deref() != Some(&crate::function_signature_text(&signature.typed)?)
-        || block(source)? != block(&named.text)?
     {
         return Err(invalid(
-            "expected the length-64 guard and nonescaping match on the same shared ByteSlice",
+            "expected a supported length guard and nonescaping match on the same shared ByteSlice",
         ));
     }
     let body = replay(&named, contract)?.ok_or_else(|| invalid("missing shared match"))?;
@@ -90,10 +130,12 @@ pub(super) fn replay(named: &NamedFunctionText, contract: &str) -> Result<Option
         .and_then(|s| s.strip_prefix('('))
         .and_then(|s| s.strip_suffix(": ByteSlice) -> Bool"))
         .ok_or_else(|| invalid("wrong shared signature"))?;
-    let body = shape();
-    if crate::canonical_ast::byte_program::refusal::scalar_rule(contract) != Some(RULE)
-        || &render(&body, name)? != named
-    {
+    let width = EXTENTS
+        .into_iter()
+        .find(|&n| render(&shape(n), name).as_ref().ok() == Some(named))
+        .ok_or_else(|| invalid("changed shared C-string guard or binding"))?;
+    let body = shape(width);
+    if crate::canonical_ast::byte_program::refusal::scalar_rule(contract) != rule(width) {
         return Err(invalid(
             "shared C-string test requires exact guarded length contract and source",
         ));
