@@ -108,3 +108,23 @@ shares Python, cryptography, raw MCP responses and the trusted server.
 The owner controls the ledger and delivery of votes. No claim about a
 remote issuer, OS rollback, concurrency races, general theorem checking or
 withdrawal inside commit_workspace is tested. Retain any unmet part of c2.
+
+## Amendment 1 before collection
+
+The published protocol at `06b32a5fc61fc4e8d961017f2a23cb28e452663a`
+failed its mandatory input check. The original manifest pinned the MCP
+client from the development base. The integrated tree already included
+`82c7331e69ab06245d6ea362415fff75b025716b`, adding the offline Boolean
+evidence branch to the command-line main function. The imported MCP
+transport and calls used here are unchanged. A second checksum-only
+inspection on the clean original commit preserved the [diagnostic
+receipt](preflight-06b32a5f.json), including the expected and actual hashes.
+Twelve other files matched. No build, collection, vote, decision or audit
+was attempted on that revision. Initial elapsed time was not separately
+recorded. The receipt times only the diagnostic check.
+
+Pin the integrated MCP client in [the manifest](inputs.sha256). Keep the
+other inputs, eligibility rules, commands and budgets unchanged. Run the
+single planned series only after publication of this amendment, with
+PROTOCOL_SHA set to its confirmed shared commit. Require a clean tree and
+all thirteen matching files before starting the build.
