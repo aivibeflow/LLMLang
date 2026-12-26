@@ -184,7 +184,7 @@ pub(crate) fn provider_closure<'a>(
 ) -> Result<BTreeSet<&'static str>> {
     if let Some(row) = owner.tables["functions"].get(root) {
         if llmlang_spg::checked_record_transform::covers(&row["canonical_body"]) {
-            return Ok(BTreeSet::new());
+            return records::closed_leaf(&owner.package(), row);
         }
         if llmlang_spg::checked_callback::identity_leaf(&row["canonical_body"]) {
             identity_leaf(&owner.package(), row)?;

@@ -26,10 +26,20 @@ impl Model {
             std::iter::once(&typed["result"]),
         )
         .map_err(validation)?;
-        let mapping: BTreeMap<_, _> = transform::fields(ast)
-            .map_err(validation)?
-            .into_iter()
-            .collect();
+        transform::validate(&package.tables, root, ast).map_err(validation)?;
+        let mut mapping = BTreeMap::new();
+        for (key, projection) in transform::fields(ast).map_err(validation)? {
+            match projection {
+                transform::Projection::Copy(src) => {
+                    mapping.insert(format!(".{key}"), src);
+                }
+                transform::Projection::Rebuild { fields, .. } => {
+                    for (member, src) in fields {
+                        mapping.insert(format!(".{key}.{member}"), src);
+                    }
+                }
+            }
+        }
         let mut fields = Vec::new();
         let mut pending = vec![(root.to_owned(), String::new(), String::new())];
         while let Some((pin, path, from)) = pending.pop() {
@@ -44,14 +54,8 @@ impl Model {
                 ));
             }
             for field in &d.fields {
-                let src = if path.is_empty() {
-                    mapping
-                        .get(&field.name)
-                        .ok_or_else(|| validation("missing projection"))?
-                } else {
-                    &field.name
-                };
                 let name = format!("{path}.{}", field.name);
+                let src = mapping.get(&name).unwrap_or(&field.name);
                 let source = format!("{from}.{src}");
                 match &field.kind {
                     MemberType::Structure { struct_impl_hash } => {
@@ -84,6 +88,13 @@ impl Model {
             parameters: args.join(", "),
             bounds: bounds.join(" && "),
         })
+    }
+
+    fn features(&self) -> BTreeSet<&'static str> {
+        self.fields
+            .iter()
+            .filter_map(|(_, _, bits)| (*bits == 64).then_some("lang.type.i64"))
+            .collect()
     }
 
     fn term(&self, text: &str, post: bool) -> Result<(String, Option<u32>)> {
@@ -177,6 +188,18 @@ impl Model {
     }
 }
 
+// No empty effect set from a kind tag alone. Recheck the closed grammar,
+// every nested layout and the absence of state, resources and cleanup.
+pub(super) fn closed_leaf(p: &Package, row: &Value) -> Result<BTreeSet<&'static str>> {
+    if !unified_source::is_unified_row(p, row)
+        || llmlang_spg::target_scope(row).map_err(validation)? != ("", "")
+    {
+        return Err(validation("expected portable source record callback"));
+    }
+    let typed = p.function_signature(row).map_err(validation)?.typed;
+    Ok(Model::new(p, &typed, &row["canonical_body"])?.features())
+}
+
 pub(crate) fn implementation(p: &Package, row: &Value) -> Result<Value> {
     let typed = p.function_signature(row).map_err(validation)?.typed;
     let model = Model::new(p, &typed, &row["canonical_body"])?;
@@ -221,7 +244,8 @@ pub(crate) fn selection(
         .map(|l| l.exact)
         .map_err(validation)
     };
-    if layouts(owner)? != layouts(provider)? {
+    let exact = layouts(provider)?;
+    if layouts(owner)? != exact {
         return Err(validation("callback layout closure differs"));
     }
     let model = Model::new(provider, &typed, &row["canonical_body"])?;
@@ -232,7 +256,21 @@ pub(crate) fn selection(
     let proof = model.prove(format!(
         "assert {rp};\nassert ({rp}) ==> ({pp});\nassert (({rp}) && ({pq})) ==> ({rq});"
     ))?;
-    Ok(json!({"refinement_proof":proof,"implementation_proof":implementation(provider,row)?}))
+    // The only transitive effects of this source leaf could come from
+    // construction or destruction. Every reachable declaration was checked
+    // above. This evidence is local to the callback, never the C adapter.
+    let layouts: BTreeMap<_, _> = exact
+        .iter()
+        .map(|(pin, l)| (pin, l.layout_hash()))
+        .collect();
+    let mut implementation = implementation(provider, row)?;
+    implementation["record_effects"] = json!({
+        "scope":"owned_record_transform", "features":model.features(), "layouts":layouts, "calls":[], "cleanup":[],
+        "body_hash":hash(&row["canonical_body"])?, "signature":call.function_signature_hash,
+        "public_contract":public, "required_contract":call.required_contract_hash,
+        "target":native::LINUX_X86_64,
+    });
+    Ok(json!({"refinement_proof":proof,"implementation_proof":implementation}))
 }
 
 /// Normal verifier job. Report a counterexample in source field names.
