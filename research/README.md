@@ -10,6 +10,8 @@ The [RT-11 fixed-toolchain trial](toolchain-and-collaboration/RT-11/FIXED-TOOLCH
 
 The [offline Boolean client study](formal-verification/RT-33/CLIENT-BOOL-01/REPORT.md) checks certificate identity, evidence selection and interruption through the typed client and command line.
 
+The [starter transfer protocol](language-design/RT-01/STARTER-TRANSFER-01/PROTOCOL.md) maps 55 public starting points and proposes independent imports of one gross-only pricing package for T02 and T03.
+
 The [public assignment results](language-design/RT-01/DEV-DISCRIMINATION-01/REPORT.md) trace 69 unreviewed cards and show how equal converted totals can hide line allocation and refund errors.
 
 The [public assignment discrimination protocol](language-design/RT-01/DEV-DISCRIMINATION-01/PROTOCOL.md) separates 69 starter reviews and composed payment checks from private variant commissioning.
