@@ -5761,5 +5761,5 @@ fn profile_named_reauthor() {
         );
         count += checked;
     }
-    assert_eq!(count, 308);
+    assert_eq!(count, 309);
 }

@@ -296,6 +296,14 @@ def catalog_inventory(base):
             raise ValueError(f"{name}: changed compiler identity")
         if sum(named.count(pin) for pin in retired) != row["historical_literals"]:
             raise ValueError(f"{name}: changed historical literal count")
+    # The compiler receipt above counts historical stdio and compiler
+    # literals only. Retired framing pins have no such exemption.
+    framing = "bootstrap_spg_framing"
+    archive = tests / "fixtures" / framing / "functions.json"
+    retired_framing = {row["implHash"] for row in json.loads(archive.read_bytes())}
+    retired.update(retired_framing)
+    if len(retired_framing) != 55 or len(retired) != 92:
+        raise ValueError("retired bootstrap implementation inventory drift")
     if publication["tables"].keys() != {"functions", "bindings", "verification_obligations", "verification_runs"}:
         raise ValueError("missing compiler table receipt")
     for table, report in publication["tables"].items():
@@ -357,15 +365,14 @@ def catalog_inventory(base):
                 for table in ("functions", "bindings", "verification_obligations", "imports"):
                     for block in records(table):
                         raw = decode(MAGIC + block)
-                        if root in (live, descriptor) and table == "functions":
-                            # Exact named and semantic projector bytes are pinned above.
-                            continue
-                        if any(pin.encode() in raw for pin in retired):
+                        projector = root in (live, descriptor) and table == "functions"
+                        forbidden = retired_framing if projector else retired
+                        if any(pin.encode() in raw for pin in forbidden):
                             raise ValueError(f"{label}: retired implementation pin in {table}")
                 totals["unified"] += len(records("functions"))
                 continue
 
-            if {owner, compiler}.intersection(json.loads((root / "manifest.json").read_bytes())["dependencies"]):
+            if {owner, compiler, framing}.intersection(json.loads((root / "manifest.json").read_bytes())["dependencies"]):
                 raise ValueError(f"{label}: stale V15 selection")
             version = json.loads((root / "package.json").read_bytes())["selection"]["version"]
             selected, = (v["versionHash"] for v in rows("versions") if v["version"] == version)
@@ -376,7 +383,7 @@ def catalog_inventory(base):
                 raise ValueError(f"{label}: invalid function roster")
             edges = [(row["callerImplHash"], row["calleeImplHash"]) for row in rows("verification_obligations")
                      if row["kind"] == "call_compatibility"]
-            if any(callee in retired for _, callee in edges):
+            if any(caller in retired or callee in retired for caller, callee in edges):
                 raise ValueError(f"{label}: stale implementation call")
             reached = set(bound)
             while extra := {dst for src, dst in edges if src in reached and dst in local} - reached:
