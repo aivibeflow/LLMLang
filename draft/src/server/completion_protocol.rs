@@ -10,6 +10,7 @@ use syn::{Block, Expr, ImplItem, Item, Stmt, Type};
 mod deferred;
 mod entry;
 mod handoff;
+mod lifecycle;
 mod settlement;
 
 const RUNTIME: &str = include_str!("native_local_tasks.rs");
@@ -250,7 +251,7 @@ fn project(source: &str, policy: &str) -> Result<Value> {
         }
     }
     Ok(
-        json!({"source_hash":hash(&digests)?, "settlement":settlement::derive(&blocks)?, "handoff":handoff::derive(&blocks, support)?, "entry":entry::derive(&blocks,owners,&dispatch.body,&body.block,policy)?, "deferred":deferred::derive(&blocks, extra, &body.block,policy)?, "functions":digests,
+        json!({"source_hash":hash(&digests)?, "suspension":lifecycle::guards(&blocks,outcome)?, "settlement":settlement::derive(&blocks)?, "handoff":handoff::derive(&blocks, support)?, "entry":entry::derive(&blocks,owners,&dispatch.body,&body.block,policy)?, "deferred":deferred::derive(&blocks, extra, &body.block,policy)?, "functions":digests,
         "cleanup":cleanup,"priority":priority,"wait":checks}),
     )
 }
@@ -363,7 +364,7 @@ fn model(source: &Value) -> Result<Value> {
         return Err(invalid());
     }
     Ok(
-        json!({"entry":source["entry"],"deferred":source["deferred"],"handoff":source["handoff"],"settlement":source["settlement"],"slot_edges":edges,"observations":observations,"terminal":[14,15],
+        json!({"lifecycle":lifecycle::compose(source)?,"entry":source["entry"],"deferred":source["deferred"],"handoff":source["handoff"],"settlement":source["settlement"],"slot_edges":edges,"observations":observations,"terminal":[14,15],
         "reachable_pairs":seen.len(),"pair_edges":transitions,"pair_take_from":pair_take}),
     )
 }
@@ -515,6 +516,48 @@ mod tests {
         ] {
             assert!(extract(&changed).is_err());
         }
+    }
+
+    #[test]
+    fn lifecycle_rejects_early_exit_and_lost_suspension() {
+        for source in [
+            edit(
+                "if pending_wake || (slot.cancel_requested",
+                "if pending_wake && (slot.cancel_requested",
+            ),
+            edit(
+                "DispatchEnd::Quantum => Execution::Runnable",
+                "DispatchEnd::Quantum => Execution::Waiting",
+            ),
+            edit(
+                "state.outstanding == 0 && !state.admission_open",
+                "state.outstanding <= 1 && !state.admission_open",
+            ),
+            edit(
+                "if slot.generation != interval.generation",
+                "if slot.generation == interval.generation",
+            ),
+            edit(
+                "queue.state.lock().unwrap().finish_pending(interval, end, None, cpu_ns);",
+                "",
+            ),
+        ] {
+            let input = extract(&source).unwrap();
+            assert!(lifecycle::compose(&input).is_err());
+        }
+        let syntax = extract(RUNTIME).unwrap();
+        let graph = lifecycle::compose(&syntax).unwrap();
+        assert_eq!(graph["ordinary"]["states"].as_array().unwrap().len(), 141);
+        assert_eq!(graph["heavy"]["states"].as_array().unwrap().len(), 79);
+        assert_eq!(graph["products"]["shared"], json!([1073, 2450, 16]));
+        for (index, replacement) in [(0, "clear"), (1, "take_frame"), (5, "sample"), (7, "hook")] {
+            let mut input = syntax.clone();
+            input["entry"]["steps"][index] = json!(replacement);
+            assert!(lifecycle::compose(&input).is_err());
+        }
+        let mut leak = syntax;
+        leak["deferred"]["grant"][0][5] = json!(false);
+        assert!(lifecycle::compose(&leak).is_err());
     }
 
     #[test]
