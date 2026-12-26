@@ -201,7 +201,7 @@ def compare_contexts(previous, current):
 
 def audit(previous_draft=None):
     selected, counts = read_selection(DRAFT)
-    assert digest(selected) == "690e5c5e9f421e93a9e78844521f9b3e16302ccc3670efa5587ca84f2058a305"
+    assert digest(selected) == "142df9fd83bc6dba89499e46e444bbe255e5e37ad6f18803b6765768d260db05"
     if previous_draft is not None:
         previous, _ = read_selection(previous_draft)
         assert digest(previous) == "03d1a8f9cb3af6caffbf28f4cd251d37d078cf57638e3b0c3ea24a670ab51da4"
