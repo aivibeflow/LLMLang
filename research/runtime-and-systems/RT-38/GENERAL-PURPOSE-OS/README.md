@@ -113,7 +113,7 @@ Sweep 16 B, 4 KiB and 1 MiB at depths 1, 8 and 64. Match useful work and offered
 
 The [single-slot model](CQ-ARM-01/REPORT.md) used three conditional signals versus six unconditional signals across six schedules. Both policies directly woke the client twice. The stock seL4 comparison remains open. In the [two-generation model](CQ-ARM-02/REPORT.md), four of six histories required another wait cycle after an empty inspection. Omitting the recheck left a blocked client with a ready reply in the rearm-gap control.
 
-The [Linux eventfd protocol](CQ-EVENTFD-01/protocol.md) compares one signal per batch with one per reply across wrap, full reservations and reversed publication. It also specifies a 100-record burst in 128 slots.
+In the [Linux eventfd prototype](CQ-EVENTFD-01/REPORT.md), one counter read returned 1 for 100 shared replies after producer exit. Using that value as queue depth stranded a reply in a two-slot control.
 
 ## OS-04 CPU policy and scaling
 

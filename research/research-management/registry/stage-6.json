@@ -779,7 +779,8 @@
       "status": "partial",
       "reports": {
         "cq1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-ARM-01/REPORT.md",
-        "cq2": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-ARM-02/REPORT.md"
+        "cq2": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-ARM-02/REPORT.md",
+        "eventfd1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-EVENTFD-01/REPORT.md"
       },
       "criteria": [
         {
@@ -788,7 +789,8 @@
           "status": "open",
           "evidence": [
             "cq1",
-            "cq2"
+            "cq2",
+            "eventfd1"
           ]
         },
         {

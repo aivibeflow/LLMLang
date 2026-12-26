@@ -318,6 +318,7 @@ The [Boolean wire study](formal-verification/RT-33/BOOL-WIRE-REFINEMENT-01/REPOR
 - [OS-05 two-root model](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C1/REPORT.md) — both policies agreed on 48 pairs. Relaying the reply added one message per open.
 - [OS-03 single-slot completion model](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-ARM-01/REPORT.md) — six paired schedules and five injected faults.
 - [OS-03 repeated waits](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-ARM-02/REPORT.md) — delayed signals and cancellation across two generations.
+- [OS-03 Linux eventfd ring](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-EVENTFD-01/REPORT.md) — one successful read covered 100 shared records after producer exit.
 - [OS-05 namespace lookup protocol](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C1/protocol.md) — planned comparison of message counts, routes and translator launches across two client roots.
 
 ## Contract formalization evaluation corpus
