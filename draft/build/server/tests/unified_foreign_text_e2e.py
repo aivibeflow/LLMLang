@@ -18,6 +18,7 @@ from unified_stdlib_byte_sequence_e2e import clean_git_package
 DRAFT = Path(__file__).resolve().parents[3]
 OWNER = "darwin_io"
 SOURCE = DRAFT / "packages" / OWNER
+UNIFIED = DRAFT / "packages/profiles/darwin" / OWNER
 POLICY = "shared_library_only"
 IMPORT = {"op": "put_import", "library": "System", "type": POLICY}
 
@@ -29,6 +30,7 @@ def table(name):
 def inventory():
     # Include every active target, independently selected provider and private helper.
     selected = set()
+    declarations = set()
     for tree in ("packages", "examples"):
         for dump in (DRAFT / tree).rglob("functions.dump"):
             path = dump.parent
@@ -41,7 +43,10 @@ def inventory():
                 ast = set()
                 rows = archived_function_rows(path, ast_only=ast)
                 assert not ast, (path, ast)
-                assert not any(row[-1].startswith("extern ") for row in rows.values()), path
+                declarations.update((path, pin) for pin, row in rows.items() if row[-1].startswith("extern "))
+    expected = archived_function_rows(UNIFIED)
+    assert len(expected) == 10
+    assert declarations == {(UNIFIED, pin) for pin in expected}
     assert selected == {("packages/" + OWNER, b["implHash"]) for b in table("bindings")}
     assert len(selected) == 10
 
@@ -203,7 +208,8 @@ def run(server, root, store):
         assert check(client, live, pub["version_hash"]) == evidence
         for name in ("functions", "function_signatures", "bindings", "imports"):
             for suffix in (".dump", ".index.pb"):
-                assert (live / (name + suffix)).read_bytes() == (checkout / (name + suffix)).read_bytes()
+                file = name + suffix
+                assert (live / file).read_bytes() == (checkout / file).read_bytes() == (UNIFIED / file).read_bytes()
     return evidence | {"refused": rejected}
 
 
