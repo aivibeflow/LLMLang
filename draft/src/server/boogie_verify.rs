@@ -495,7 +495,7 @@ pub(super) fn verify(
     )
     .replace("\r\n", "\n");
     let probes = run_timing::measure("backend-detail", "replay Boogie counterexamples", || {
-        boogie_report::record(&output, &mut checks, program, contracts, &reused)
+        boogie_report::record(&request["package"], &output, &mut checks, program, contracts, &reused)
     })?;
     let summary = SUMMARY.captures(&output).and_then(|matched| {
         Some((

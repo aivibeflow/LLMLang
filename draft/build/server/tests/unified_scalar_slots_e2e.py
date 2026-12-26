@@ -60,6 +60,10 @@ def author(binary, root, store):
         assert not rejected["ok"] and rejected["code"] == "VerificationFailed", rejected
         example, = rejected["report"]["checks"][0]["body_counterexamples"]
         assert example["arguments"]["x"] != example["arguments"]["y"]
+        assert rejected["report"]["status"] == "REJECTED" and example["status"] == "confirmed-contract"
+        assert example["public_call"]["arguments"] == dict(x=example["arguments"]["y"], y=example["arguments"]["x"])
+        assert example["contract_outcome"] == dict(value=example["arguments"]["y"], error=None)
+        assert "observed_outcome" not in example
         failed = c.call("commit_workspace", scope(bad), succeeds=False)
         assert failed["code"] == "VerificationFailed"
         print(store, "imported false result", rejected["report"]["status"], example["status"], flush=True)

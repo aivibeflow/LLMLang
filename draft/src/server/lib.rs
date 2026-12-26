@@ -4766,7 +4766,9 @@ impl Server {
             }
         }
         let failures = if portable.is_none() {
-            verification_report::failures(&package, &report["report"])?
+            let mut failures = verification_report::failures(&package, &report["report"])?;
+            verification_report::bind_forwarded_failures(program, upgrade.as_ref(), &mut failures)?;
+            failures
         } else {
             Vec::new()
         };

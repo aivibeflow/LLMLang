@@ -6,6 +6,8 @@ use serde_json::{json, Map, Value};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::LazyLock;
 
+mod forwarded;
+
 type WitnessResult<T> = Result<T, String>;
 type Model<'a> = BTreeMap<&'a str, &'a str>;
 
@@ -145,6 +147,7 @@ fn admits(
 }
 
 struct Replayer<'a> {
+    package: &'a Value,
     program: &'a Value,
     contracts: &'a Value,
     error_tags: BTreeMap<i64, String>,
@@ -293,6 +296,9 @@ impl Replayer<'_> {
         let expected = messages
             .lines()
             .find_map(|message| message.strip_prefix(boogie_lower::CALL_REQUIREMENT));
+        if forwarded::replay(self, name, expected, &arguments, completed, row)? {
+            return Ok(());
+        }
         if let Some(callee) = expected {
             let declaration = &self.contracts[callee];
             if let Some(identity) = declaration["declaration_identity"].as_str() {
@@ -473,6 +479,7 @@ fn record_domain(domain: &mut Value, section: &str, function: &Value, contract: 
 }
 
 pub(super) fn record(
+    package: &Value,
     output: &str,
     checks: &mut [Value],
     program: &Value,
@@ -496,6 +503,7 @@ pub(super) fn record(
         .ok_or_else(|| super::ServerError::new("ToolError", "missing typed scalar functions"))?;
     let tags = boogie_lower::error_tags(functions, contracts)?;
     let replayer = Replayer {
+        package,
         program,
         contracts,
         error_tags: tags
@@ -595,7 +603,7 @@ mod tests {
         let callee = body[0][1][1].as_str().unwrap().to_owned();
         let message = format!("{}{callee}", boogie_lower::CALL_REQUIREMENT);
         let witness = |program: &Value, obligation, message, arg: &str| Replayer {
-            program, contracts: &contracts, error_tags: BTreeMap::new(),
+            package: &Value::Null, program, contracts: &contracts, error_tags: BTreeMap::new(),
         }.witness("portable_caller", obligation, message,
             &format!("*** STATE <initial>\n  arg_0 -> {arg}\n*** END_STATE\n"));
         let checked = witness(&program, "body", &message, "0");
