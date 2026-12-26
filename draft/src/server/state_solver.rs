@@ -54,24 +54,29 @@ fn constant(value: &Value) -> Result<String> {
         .ok_or_else(|| invalid("state rule has an invalid literal"))
 }
 
+fn integer_bounds(kind: &str) -> Result<(String,u128)> {
+    let signed = kind.starts_with('I');
+    let width = match kind {
+        "I8" | "U8" => 8,
+        "I16" | "U16" => 16,
+        "I32" | "U32" => 32,
+        "I64" | "U64" => 64,
+        _ => return Err(invalid(format!("unsupported state scalar type {kind}"))),
+    };
+    let maximum = (1_u128 << (width - u32::from(signed))) - 1;
+    let minimum = if signed {
+        format!("(- {})", maximum + 1)
+    } else {
+        "0".into()
+    };
+    Ok((minimum, maximum))
+}
+
 fn variable(script: &mut String, name: String, kind: &str) -> Result<String> {
     if kind == "Bool" {
         writeln!(script, "(declare-const {name} Bool)").unwrap();
     } else {
-        let signed = kind.starts_with('I');
-        let width = match kind {
-            "I8" | "U8" => 8,
-            "I16" | "U16" => 16,
-            "I32" | "U32" => 32,
-            "I64" | "U64" => 64,
-            _ => return Err(invalid(format!("unsupported state scalar type {kind}"))),
-        };
-        let maximum = (1_u128 << (width - u32::from(signed))) - 1;
-        let minimum = if signed {
-            format!("(- {})", maximum + 1)
-        } else {
-            "0".into()
-        };
+        let (minimum, maximum) = integer_bounds(kind)?;
         write!(script, "(declare-const {name} Int)\n(assert (>= {name} {minimum}))\n(assert (<= {name} {maximum}))\n").unwrap();
     }
     Ok(name)
@@ -131,6 +136,10 @@ fn first_field(operand: &Value) -> Result<&str> {
     }
 }
 
+fn field_kind(ty: &Value) -> Result<&str> {
+    text(ty.get("constant_hash").unwrap_or(ty))
+}
+
 fn field_type<'a>(shape: &'a Value, path: &[String], structures: &'a Value) -> Result<&'a str> {
     if let Some(fields) = shape["fields"].as_array() {
         let entry = fields
@@ -142,7 +151,7 @@ fn field_type<'a>(shape: &'a Value, path: &[String], structures: &'a Value) -> R
                 })
             })
             .ok_or_else(|| invalid("state role field is missing from its shape"))?;
-        return text(&entry["type"]);
+        return field_kind(&entry["type"]);
     }
     let mut revision = text(&shape["struct_impl_hash"])?;
     for (index, member) in path.iter().enumerate() {
@@ -158,7 +167,7 @@ fn field_type<'a>(shape: &'a Value, path: &[String], structures: &'a Value) -> R
                 .find(|row| row["name"] == *member)
                 .ok_or_else(|| invalid("state role field is missing from its declaration"))?;
             if index + 1 == path.len() {
-                return text(&field["type"]);
+                return field_kind(&field["type"]);
             }
             revision = text(&field["type"]["struct_impl_hash"])?;
         }
@@ -166,8 +175,8 @@ fn field_type<'a>(shape: &'a Value, path: &[String], structures: &'a Value) -> R
     Err(invalid("state predicate requires a scalar field"))
 }
 
-fn record_variable(job: &Value, script: &mut String, name: String, kind: &str) -> Result<String> {
-    if !matches!(kind,"IWord"|"UWord") { return variable(script,name,kind); }
+fn storage_kind<'a>(job: &Value, kind: &'a str) -> Result<&'a str> {
+    if !matches!(kind,"IWord"|"UWord") { return Ok(kind); }
     let scope = &job["record_words"];
     let abi: llmlang_spg::structure_layout::TargetAbiProfile =
         serde_json::from_value(scope["target_abi_profile"].clone())
@@ -178,7 +187,20 @@ fn record_variable(job: &Value, script: &mut String, name: String, kind: &str) -
     {
         return Err(invalid("record word inputs differ from ABI"));
     }
-    variable(script,name,llmlang_spg::target_word::record_scalar(&abi,kind).map_err(super::validation)?)
+    llmlang_spg::target_word::record_scalar(&abi,kind).map_err(super::validation)
+}
+
+fn record_variable(job: &Value, script: &mut String, name: String, kind: &str) -> Result<String> {
+    if let Some(decl) = job["record_enums"].get(kind) {
+        let variants = list(&decl["variants"])?;
+        if variants.is_empty() || decl["copy_policy"] != "copyable"
+            || variants.iter().any(|v| v["payload"] != json!([])) {
+            return Err(invalid("expected exact copyable unit enum"));
+        }
+        writeln!(script,"(declare-const {name} Int)\n(assert (and (<= 0 {name}) (< {name} {})))",variants.len()).unwrap();
+        return Ok(name);
+    }
+    variable(script,name,storage_kind(job,kind)?)
 }
 
 fn evaluate_compatibility(
@@ -532,6 +554,26 @@ pub(super) fn bind_record_words(job: &mut Value, structures: &Value, scope: &Val
     Ok(())
 }
 
+pub(super) fn bind_record_enums(job: &mut Value, structures: &Value, scope: &Value) -> Result<()> {
+    let mut root = job.clone();
+    if let Some(pin) = job["construction"].get("root_struct_impl_hash") {
+        root["struct_impl_hash"] = pin.clone();
+    }
+    let dependencies = structure_dependencies(&root, structures)?;
+    let mut enums = Map::new();
+    let views = list(&job["signature"]["roles"])?.iter().map(|role| &role["shape"]);
+    for shape in views.chain(dependencies.values().copied()) {
+        for field in shape["fields"].as_array().into_iter().flatten() {
+            if let Some(pin) = field["type"]["constant_hash"].as_str() {
+                let decl = scope.get(pin).ok_or_else(|| invalid("missing state enum pin"))?;
+                enums.insert(pin.to_string(),decl.clone());
+            }
+        }
+    }
+    if !enums.is_empty() { job["record_enums"] = Value::Object(enums); }
+    Ok(())
+}
+
 fn composition_jobs(request: &Value, structures: &Value) -> Result<Value> {
     let composition = &request["state_composition"];
     let mut jobs = Vec::new();
@@ -547,6 +589,9 @@ fn composition_jobs(request: &Value, structures: &Value) -> Result<Value> {
                 job["contracts"] = Value::Object(contracts);
                 if let Some(scope) = composition.get("record_words") {
                     bind_record_words(&mut job, structures, scope)?;
+                }
+                if let Some(scope) = composition.get("record_enums") {
+                    bind_record_enums(&mut job, structures, scope)?;
                 }
                 jobs.push(job);
             }
@@ -681,7 +726,11 @@ fn evaluate_construction(
     }
     // Bind the premise in the checked formula itself. Even when two
     // revisions have identical projected fields, their assumptions differ.
-    let premise = if let Some(words) = job.get("record_words") {
+    let premise = if let Some(enums) = job.get("record_enums") {
+        Some(json!(["enum-record-construction/v1", enums, job["record_words"], job["static_revision"],
+            job["struct_impl_hash"], job["contract_hash"], job["layout_hash"],
+            job["root_layout_hash"], construction["component_path"]]))
+    } else if let Some(words) = job.get("record_words") {
         // A checked certificate keys the formula itself, independently of
         // whole-job caching. Keep the selected word inputs in that key.
         Some(json!(["word-record-construction/v1", words, job["static_revision"],
@@ -737,7 +786,7 @@ fn evaluate_construction(
                 result[key] = observation[key].clone();
             }
         }
-        for key in ["record_words","type_hash", "layout_hash", "root_type_hash", "root_layout_hash", "observation_call_chain", "initializer_call", "partial_initialization", "cleanup_sequence"] {
+        for key in ["record_enums","record_words","type_hash", "layout_hash", "root_type_hash", "root_layout_hash", "observation_call_chain", "initializer_call", "partial_initialization", "cleanup_sequence"] {
             if let Some(pin) = job.get(key) {
                 result[key] = pin.clone();
             }
@@ -880,6 +929,16 @@ fn evaluate_composed_mutation(
     let mut script = String::new();
     let mut before = BTreeMap::new();
     let mut changes = vec![BTreeMap::new()];
+    let calculations = job["calculations"].as_array().into_iter().flatten()
+        .filter(|calc| calc["branch"] == "both" || calc["branch"] == job["exit"])
+        .collect::<Vec<_>>();
+    let mut temps = BTreeMap::new();
+    for calc in &calculations {
+        let index = calc["temp"].as_u64().ok_or_else(|| invalid("missing expression slot"))?;
+        let name = format!("calc_{index}");
+        writeln!(script,"(declare-const {name} Int)").unwrap();
+        temps.insert(index,name);
+    }
     for (write, path) in writes.iter().zip(&write_paths) {
         let field = path.join(".");
         let leaf = |path: &[&str]| field_type(&shape, &path.iter().map(|s| s.to_string()).collect::<Vec<_>>(), structures);
@@ -890,7 +949,9 @@ fn evaluate_composed_mutation(
             before.insert(field.clone(), name);
         }
         let mut updated = changes.last().expect("entry state present").clone();
-        let value = if let Some(source) = write.get("source") {
+        let value = if let Some(temp) = write["temp"].as_u64() {
+            temps.get(&temp).cloned().ok_or_else(|| invalid("missing arithmetic result"))?
+        } else if let Some(source) = write.get("source") {
             let source = list(source)?.iter().map(text).collect::<Result<Vec<_>>>()?;
             if leaf(&source)? != kind { return Err(invalid("record field types differ")); }
             let key = source.join(".");
@@ -911,6 +972,44 @@ fn evaluate_composed_mutation(
         };
         updated.insert(field, value);
         changes.push(updated);
+    }
+    // Define mathematical results without assuming they fit. Every intermediate
+    // range is a proof goal, including unused bindings and exit expressions.
+    let mut bounds = Vec::new();
+    for calc in &calculations {
+        let mut operand = |input: &Value| -> Result<String> {
+            if let Some(temp) = input["temp"].as_u64() {
+                return temps.get(&temp).cloned().ok_or_else(|| invalid("inactive expression input"));
+            }
+            if let Some(source) = input.get("source") {
+                let path = list(source)?.iter().map(|s| Ok(text(s)?.to_owned())).collect::<Result<Vec<_>>>()?;
+                let kind = field_type(&shape,&path,structures)?;
+                if input["kind"] != kind { return Err(invalid("wrong expression field kind")); }
+                let key = path.join(".");
+                let state = input["source_at"].as_u64().and_then(|n| changes.get(n as usize))
+                    .ok_or_else(|| invalid("invalid expression snapshot"))?;
+                if let Some(v) = state.get(&key).or_else(|| before.get(&key)) { return Ok(v.clone()); }
+                let name = record_variable(job,&mut script,format!("before_{}",before.len()),kind)?;
+                before.insert(key,name.clone());
+                return Ok(name);
+            }
+            constant(&input["value"])
+        };
+        let left = operand(&calc["left"])?;
+        let expression = match text(&calc["op"])? {
+            "convert" => left,
+            op => {
+                let op = match op {
+                    "add" => "+", "sub" => "-", "mul" => "*",
+                    _ => return Err(invalid("unsupported field arithmetic")),
+                };
+                format!("({op} {left} {})",operand(&calc["right"])?)
+            }
+        };
+        let temp = &temps[&calc["temp"].as_u64().unwrap()];
+        let (lo,hi) = integer_bounds(storage_kind(job,text(&calc["kind"])?)?)?;
+        writeln!(script,"(assert (= {temp} {expression}))").unwrap();
+        bounds.push(format!("(and (<= {lo} {temp}) (<= {temp} {hi}))"));
     }
     let mut guarantees = Vec::new();
     for scope in list(&mutation["scopes"])? {
@@ -989,14 +1088,30 @@ fn evaluate_composed_mutation(
         state
     }).collect::<Vec<_>>();
     let entry = solver.check(&script, &[], false, deadline)?;
+    // Prove ranges before asking for any post-state model. An overflowing
+    // U64 product, for instance, is not a representable field value.
+    let mut ranges = json!({});
+    if !bounds.is_empty() && matches!(entry, Outcome::Sat(_)) {
+        let flags: BTreeMap<_,_> = calculations.iter().zip(&bounds)
+            .map(|(calc,bound)| (calc["temp"].to_string(),bound.clone())).collect();
+        prove(solver, &script, format!("(and {})",bounds.join(" ")),
+            &[("before",&states[0]), ("in_range",&flags)], &mut ranges, deadline)?;
+        if ranges["status"] == "REJECTED" {
+            let failed = calculations.iter().find(|calc| ranges["in_range"][calc["temp"].to_string()] == false)
+                .ok_or_else(|| invalid("missing overflow counterexample"))?;
+            ranges["overflow"] = json!(failed);
+            ranges["reason"] = json!("record arithmetic exceeds the selected integer range");
+        }
+    }
     let mut reports = Vec::new();
     for (scope, rule, guarantee, before, after, boundary) in guarantees {
         let mut result = base_result(job, rule, "structure_mutation");
+        if !bounds.is_empty() { result["checked_expressions"] = json!(calculations); }
         result["struct_impl_hash"] = scope["struct_impl_hash"].clone();
         result["contract_hash"] = scope["contract_hash"].clone();
         result["component_path"] = scope["component_path"].clone();
         result["root_struct_impl_hash"] = job["struct_impl_hash"].clone();
-        for key in ["exit","error_code","owner_exit","selected_cleanups","record_words"] {
+        for key in ["exit","error_code","owner_exit","selected_cleanups","record_words","record_enums"] {
             if let Some(value) = job.get(key) { result[key] = value.clone(); }
         }
         if job["owner_exit"] == "destroy" { result["cleanup_sequence"] = job["selected_cleanups"].clone(); }
@@ -1056,6 +1171,9 @@ fn evaluate_composed_mutation(
             Outcome::Unsat(_) => {
                 result["status"] = json!("REJECTED");
                 result["reason"] = json!("entry invariants admit no state");
+            }
+            Outcome::Sat(_) if !bounds.is_empty() && ranges["status"] != "VERIFIED" => {
+                result.as_object_mut().unwrap().extend(obj(&ranges)?.clone());
             }
             Outcome::Sat(_) => prove(solver, &script, guarantee,
                 &[("before", &states[before]), ("after", &states[after])], &mut result, deadline)?,

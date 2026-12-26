@@ -52,6 +52,7 @@ pub enum Initializer {
     },
     I64(i64),
     Pod(Pod),
+    Variant { constant_hash: String, name: String },
     Bool(bool),
     Factory {
         kind: String,
@@ -76,6 +77,15 @@ impl Initializer {
     fn parse_root(expr: &Expr, mut factory: Option<(usize, Self)>) -> Result<Self> {
         let bad = || invalid("expected explicit parent record or exact scalar initializer");
         match expr {
+            Expr::Path(p) if p.attrs.is_empty() && p.qself.is_none()
+                && p.path.leading_colon.is_none() && p.path.segments.len() == 2
+                && p.path.segments.iter().all(|s| s.arguments.is_empty()) => {
+                let symbol = p.path.segments[0].ident.to_string();
+                let pin = crate::constant::source_constant_pin(&symbol).ok_or_else(bad)?;
+                let name = p.path.segments[1].ident.to_string();
+                if symbol.starts_with("r#") || name.starts_with("r#") { return Err(bad()); }
+                Ok(Self::Variant { constant_hash: pin.into(), name })
+            }
             Expr::Struct(s)
                 if s.attrs.is_empty()
                     && s.qself.is_none()
@@ -148,6 +158,12 @@ impl Initializer {
         }
     }
     fn validate(&self, prefix: usize) -> Result<()> {
+        if let Self::Variant {constant_hash, name} = self {
+            crate::check_hash(constant_hash)?;
+            if name.starts_with("r#") || syn::parse_str::<syn::Ident>(name).is_err() {
+                return Err(invalid("invalid enum variant"));
+            }
+        }
         if matches!(self, Self::Factory { .. }) {
             return Err(invalid("unexpected initializer call"));
         }
