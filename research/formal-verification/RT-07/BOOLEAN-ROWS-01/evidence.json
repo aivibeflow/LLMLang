@@ -1,0 +1,305 @@
+{
+  "settings": {
+    "CARGO_HOME": "/workspace/cargo",
+    "RUSTUP_HOME": "/workspace/rustup",
+    "CARGO_NET_OFFLINE": "true",
+    "CARGO_BUILD_JOBS": "2",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "VERUS": "/workspace/verus-x86-linux/verus"
+  },
+  "distribution_sha256": [
+    "a14503644128c174e29f47060b3777ead9a73cafe68f872ea36de31f204f067b verus-x86-linux/vstd.vir",
+    "0c1b4a23ad31bd3b19dafb9b65bc0a140d9e0b09dc2377c1fdcbcfcb6c39d3a4 verus-x86-linux/cargo-verus",
+    "0bcec024e8a386129355508fdcd72369a867d6c7523ff6e19c06fc6d42f53eae verus-x86-linux/libverus_builtin.rlib",
+    "e3ae645e2621ca57ad29425dbd440fde8ea6e9616b051daf8d08951849530cb8 verus-x86-linux/verus",
+    "e583c4186a45e72411fa2cb2048401eed03f0f8e5f24694676a8f6271a50b765 verus-x86-linux/z3",
+    "16343159c9d0ec025ced9fbb8f5af6fc9d2ec16d3d0cce7ebec246eab48abc2f verus-x86-linux/libverus_builtin_macros.so",
+    "4b8720ff4a9770ba9235ff0623fa5240c31ffd35f2a9e40e180f04415b99e175 verus-x86-linux/libvstd.rlib",
+    "0b9c19ddff20ce8320b86e4a8be7caa38fbcf05387badec23338a9586ba416d1 verus-x86-linux/version.json",
+    "e2c9adb90db2b5c5421601a7ce015fa1a7dffbbbc40c7aed49871772de52e18e verus-x86-linux/rust_verify",
+    "5eedb090a7665dfdc153b83f963eb00963b86ed29abc39b3d6ae71dc28b537ed verus-x86-linux/libverus_state_machines_macros.so"
+  ],
+  "commands": [
+    {
+      "name": "pins",
+      "cwd": "/workspace/c4",
+      "argv": [
+        "git",
+        "log",
+        "-4",
+        "--format=%H %T"
+      ],
+      "start_utc": "2026-12-26T20:17:31.780745+00:00",
+      "exit": 0,
+      "elapsed_seconds": 0.00433382700009588,
+      "total_seconds": 0.004858702999968045,
+      "stdout": "c3a7bcd556ffb88852cf6482324f729764023d26 44551f3631f1c01965bc86a619727defad705ba0\n6e2cd825bbfc7885f7723a0de37ca5024ff6b1ee 9fb30dc9e1d76f4ed4bc8fd45cb58b4f07ecdf04\n4d8302107437bccc5ac7bcf1727a8c108d624d73 4ffa30e6dfa5f8b1ab37bbc7334272b19bbfabc6\na059d732f4d629e09a2e4cf010a732895e943311 0200659cf91461857f56fea887d37d481648044a\n",
+      "stderr": ""
+    },
+    {
+      "name": "platform",
+      "cwd": "/workspace",
+      "argv": [
+        "uname",
+        "-sm"
+      ],
+      "start_utc": "2026-12-26T20:17:31.786008+00:00",
+      "exit": 0,
+      "elapsed_seconds": 0.003872052000019721,
+      "total_seconds": 0.009677882999994836,
+      "stdout": "Linux x86_64\n",
+      "stderr": ""
+    },
+    {
+      "name": "rustc",
+      "cwd": "/workspace",
+      "argv": [
+        "rustc",
+        "-Vv"
+      ],
+      "start_utc": "2026-12-26T20:17:31.792000+00:00",
+      "exit": 0,
+      "elapsed_seconds": 0.15678267600003437,
+      "total_seconds": 0.1685917709999103,
+      "stdout": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.1\nLLVM version: 23.1.5\n",
+      "stderr": ""
+    },
+    {
+      "name": "python",
+      "cwd": "/workspace",
+      "argv": [
+        "python3",
+        "-V"
+      ],
+      "start_utc": "2026-12-26T20:17:31.950270+00:00",
+      "exit": 0,
+      "elapsed_seconds": 0.01141691699990588,
+      "total_seconds": 0.18149458699997467,
+      "stdout": "Python 3.12.14\n",
+      "stderr": ""
+    },
+    {
+      "name": "cargo",
+      "cwd": "/workspace",
+      "argv": [
+        "cargo",
+        "-V"
+      ],
+      "start_utc": "2026-12-26T20:17:31.962219+00:00",
+      "exit": 0,
+      "elapsed_seconds": 0.08392388599997957,
+      "total_seconds": 0.26595268599999144,
+      "stdout": "cargo 1.100.1 (3acc79c0c 2026-11-05)\n",
+      "stderr": ""
+    },
+    {
+      "name": "archive",
+      "cwd": "/workspace",
+      "argv": [
+        "sha256sum",
+        "/workspace/verus.zip"
+      ],
+      "start_utc": "2026-12-26T20:17:32.057799+00:00",
+      "exit": 0,
+      "elapsed_seconds": 0.1995461989999967,
+      "total_seconds": 0.4771318779999092,
+      "stdout": "eadaef1792343e7bb8c220d63411d228d898085f5a66bca79e15754cf443b365  /workspace/verus.zip\n",
+      "stderr": ""
+    },
+    {
+      "name": "verus",
+      "cwd": "/workspace",
+      "argv": [
+        "/workspace/verus-x86-linux/verus",
+        "--version"
+      ],
+      "start_utc": "2026-12-26T20:17:34.669954+00:00",
+      "exit": 0,
+      "elapsed_seconds": 0.065597055000012,
+      "total_seconds": 2.9553529699999217,
+      "stdout": "Verus\n  Version: 0.2026.12.20.7c69201\n  Profile: release\n  Platform: linux_x86_64\n  Toolchain: 1.100.1-x86_64-unknown-linux-gnu (overridden by environment variable RUSTUP_TOOLCHAIN)\n\n",
+      "stderr": ""
+    },
+    {
+      "name": "z3",
+      "cwd": "/workspace",
+      "argv": [
+        "/workspace/verus-x86-linux/z3",
+        "--version"
+      ],
+      "start_utc": "2026-12-26T20:17:34.736918+00:00",
+      "exit": 0,
+      "elapsed_seconds": 0.008114105999993626,
+      "total_seconds": 2.964828541999964,
+      "stdout": "Z3 version 4.16.0 - 64 bit\n",
+      "stderr": ""
+    },
+    {
+      "name": "checkout",
+      "cwd": "/workspace/c4",
+      "argv": [
+        "git",
+        "worktree",
+        "add",
+        "--quiet",
+        "--detach",
+        "/workspace/rows-clean",
+        "4d8302107437bccc5ac7bcf1727a8c108d624d73"
+      ],
+      "start_utc": "2026-12-26T20:17:34.745368+00:00",
+      "exit": 0,
+      "elapsed_seconds": 6.566712067000026,
+      "total_seconds": 9.531879675999903,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "clean",
+      "cwd": "/workspace/rows-clean",
+      "argv": [
+        "git",
+        "status",
+        "--porcelain"
+      ],
+      "start_utc": "2026-12-26T20:17:41.314628+00:00",
+      "exit": 0,
+      "elapsed_seconds": 0.16127481399996668,
+      "total_seconds": 9.695708745999923,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "dependencies",
+      "cwd": "/workspace/rows-clean",
+      "argv": [
+        "cargo",
+        "fetch",
+        "--offline",
+        "--locked",
+        "--manifest-path",
+        "draft/build/server/Cargo.toml"
+      ],
+      "start_utc": "2026-12-26T20:17:41.477000+00:00",
+      "exit": 0,
+      "elapsed_seconds": 0.1907825689999072,
+      "total_seconds": 9.88759078999999,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "sources",
+      "cwd": "/workspace/rows-clean",
+      "argv": [
+        "sha256sum",
+        "research/formal-verification/RT-07/BOOLEAN-ROWS-01/prove.py",
+        "draft/src/server/boolean_rows.rs",
+        "draft/src/server/boolean_certificates.rs",
+        "draft/src/server/sequence_proof.rs",
+        "draft/build/server/Cargo.lock"
+      ],
+      "start_utc": "2026-12-26T20:17:41.668389+00:00",
+      "exit": 0,
+      "elapsed_seconds": 0.012853440999947452,
+      "total_seconds": 9.901050960999896,
+      "stdout": "7da28808bcc8317a403c4aef01852253c81ae8649a5c0dc78c5b50b06f701e83  research/formal-verification/RT-07/BOOLEAN-ROWS-01/prove.py\nf1ac263be1f7351e435c9ea858b086c470defd6ca0a711c2f457f46e9380b0cd  draft/src/server/boolean_rows.rs\n6b0827f7f11ff17c4f9f6459d2fae0f21edb2fa3543f2155e2fba65e175e3b85  draft/src/server/boolean_certificates.rs\n65fc45553a4c93221c1774941061ff021d33d4c5d77d5695142f1b13b0ea16ca  draft/src/server/sequence_proof.rs\n0836396db7325a4f0056ccebbc6c4a065b4af5f9d6f0b3fb9519ffa5b6734b6f  draft/build/server/Cargo.lock\n",
+      "stderr": ""
+    },
+    {
+      "name": "proof",
+      "cwd": "/workspace/rows-clean",
+      "argv": [
+        "python3",
+        "research/formal-verification/RT-07/BOOLEAN-ROWS-01/prove.py",
+        "/workspace/verus-x86-linux/verus"
+      ],
+      "start_utc": "2026-12-26T20:17:41.681772+00:00",
+      "exit": 0,
+      "elapsed_seconds": 3.1566204640000706,
+      "total_seconds": 13.058198013999913,
+      "stdout": "verification results:: 4 verified, 0 errors\n",
+      "stderr": ""
+    },
+    {
+      "name": "tests",
+      "cwd": "/workspace/rows-clean",
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--manifest-path",
+        "draft/build/server/Cargo.toml",
+        "--lib",
+        "boolean_certificates::"
+      ],
+      "start_utc": "2026-12-26T20:17:44.839575+00:00",
+      "exit": 0,
+      "elapsed_seconds": 275.6886038019999,
+      "total_seconds": 288.7479744069999,
+      "stdout": "\nrunning 2 tests\ntest boolean_certificates::tests::replay_only_annotates_a_complete_refutation_of_the_parsed_wire ... ok\ntest boolean_certificates::tests::checks_the_entire_domain_and_the_exact_query ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 153 filtered out; finished in 0.01s\n\n",
+      "stderr": "   Compiling unicode-ident v1.0.27\n   Compiling quote v1.0.47\n   Compiling proc-macro2 v1.0.107\n   Compiling libc v0.2.191\n   Compiling version_check v0.9.5\n   Compiling cfg-if v1.0.5\n   Compiling syn v3.0.10\n   Compiling anyhow v1.0.105\n   Compiling find-msvc-tools v0.1.15\n   Compiling itoa v1.0.19\n   Compiling shlex v2.0.1\n   Compiling cc v1.11.3\n   Compiling syn v2.0.119\n   Compiling either v1.19.0\n   Compiling bitflags v2.13.2\n   Compiling bytes v1.12.2\n   Compiling itertools v0.14.0\n   Compiling pin-project-lite v0.2.18\n   Compiling generic-array v0.14.7\n   Compiling rustix v0.38.44\n   Compiling futures-core v0.3.34\n   Compiling serde_core v1.0.229\n   Compiling prost-derive v0.13.5\n   Compiling http v1.5.0\n   Compiling errno v0.3.15\n   Compiling prettyplease v0.2.37\n   Compiling memchr v2.8.3\n   Compiling hashbrown v0.17.2\n   Compiling equivalent v1.0.3\n   Compiling linux-raw-sys v0.4.15\n   Compiling regex-syntax v0.8.12\n   Compiling fastrand v2.5.0\n   Compiling once_cell v1.21.4\n   Compiling typenum v1.20.1\n   Compiling zerocopy v0.8.66\n   Compiling prost v0.13.5\n   Compiling regex-automata v0.4.19\n   Compiling indexmap v2.14.2\n   Compiling http-body v1.1.0\n   Compiling signal-hook-registry v1.4.8\n   Compiling getrandom v0.2.17\n   Compiling tokio-macros v2.7.2\n   Compiling socket2 v0.6.5\n   Compiling mio v1.2.5\n   Compiling ahash v0.8.16\n   Compiling httparse v1.10.1\n   Compiling zmij v1.0.23\n   Compiling autocfg v1.5.1\n   Compiling fixedbitset v0.5.9\n   Compiling num-traits v0.2.19\n   Compiling tempfile v3.15.0\n   Compiling petgraph v0.7.1\n   Compiling tokio v1.54.1\n   Compiling regex v1.13.2\n   Compiling prost-types v0.13.5\n   Compiling lz4-sys v1.11.1+lz4-1.10.0\n   Compiling protoc-bin-vendored-win32 v3.3.0\n   Compiling protoc-bin-vendored-macos-x86_64 v3.3.0\n   Compiling protoc-bin-vendored-macos-aarch_64 v3.3.0\n   Compiling protoc-bin-vendored-linux-x86_64 v3.3.0\n   Compiling protoc-bin-vendored-linux-x86_32 v3.3.0\n   Compiling protoc-bin-vendored-linux-s390_64 v3.3.0\n   Compiling protoc-bin-vendored-linux-ppcle_64 v3.3.0\n   Compiling protoc-bin-vendored-linux-aarch_64 v3.3.0\n   Compiling multimap v0.10.1\n   Compiling log v0.4.35\n   Compiling vcpkg v0.2.15\n   Compiling pkg-config v0.3.34\n   Compiling tower-service v0.3.3\n   Compiling smallvec v1.16.6\n   Compiling heck v0.5.0\n   Compiling serde_json v1.0.154\n   Compiling prost-build v0.13.5\n   Compiling libsqlite3-sys v0.30.1\n   Compiling protoc-bin-vendored v3.3.0\n   Compiling block-buffer v0.10.4\n   Compiling crypto-common v0.1.7\n   Compiling thiserror v2.0.21\n   Compiling sync_wrapper v1.0.2\n   Compiling serde v1.0.229\n   Compiling httpdate v1.0.3\n   Compiling tower-layer v0.3.3\n   Compiling atomic-waker v1.1.2\n   Compiling slab v0.4.12\n   Compiling futures-task v0.3.34\n   Compiling futures-util v0.3.34\n   Compiling hyper v1.13.0\n   Compiling digest v0.10.7\n   Compiling hashbrown v0.14.5\n   Compiling llmlang-spg v0.1.0 (/workspace/rows-clean/draft/build/library)\n   Compiling http-body-util v0.1.5\n   Compiling aho-corasick v1.1.5\n   Compiling serde_derive v1.0.229\n   Compiling thiserror-impl v2.0.21\n   Compiling mime v0.3.18\n   Compiling cpufeatures v0.2.17\n   Compiling sha2 v0.10.9\n   Compiling axum-core v0.5.6\n   Compiling lz4 v1.28.1\n   Compiling hashlink v0.9.1\n   Compiling num-integer v0.1.47\n   Compiling hyper-util v0.1.21\n   Compiling tower v0.5.3\n   Compiling serde_path_to_error v0.1.20\n   Compiling base64 v0.22.1\n   Compiling hex v0.4.3\n   Compiling matchit v0.8.4\n   Compiling fallible-iterator v0.3.0\n   Compiling fallible-streaming-iterator v0.1.9\n   Compiling percent-encoding v2.3.2\n   Compiling rusqlite v0.32.1\n   Compiling axum v0.8.9\n   Compiling num-bigint v0.4.8\n   Compiling fs2 v0.4.3\n   Compiling subtle v2.6.1\n   Compiling llmlang-server v0.1.0 (/workspace/rows-clean/draft/build/server)\nwarning: unused imports: `os::unix::ffi::OsStrExt` and `path::Path as FilePath`\n    --> ../../src/server/sequence_proof.rs:3049:15\n     |\n3049 |     use std::{os::unix::ffi::OsStrExt, path::Path as FilePath, time::{Duration, Instant}};\n     |               ^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^\n     |\n     = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default\n\nwarning: unused imports: `os::unix::ffi::OsStrExt` and `path::Path as FilePath`\n    --> ../../src/server/sequence_proof.rs:3093:15\n     |\n3093 |     use std::{os::unix::ffi::OsStrExt, path::Path as FilePath, time::{Duration, Instant}};\n     |               ^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^\n\nwarning: `llmlang-server` (lib test) generated 2 warnings (run `cargo fix --lib -p llmlang-server --tests` to apply 2 suggestions)\n    Finished `test` profile [unoptimized] target(s) in 4m 35s\n     Running unittests ../../src/server/lib.rs (draft/build/server/target/debug/build/llmlang-server/63bef0cf5c559abf/out/llmlang_server-63bef0cf5c559abf)\n"
+    },
+    {
+      "name": "copy",
+      "cwd": "/workspace/c4",
+      "argv": [
+        "git",
+        "worktree",
+        "add",
+        "--quiet",
+        "--detach",
+        "/workspace/rows-mutant",
+        "4d8302107437bccc5ac7bcf1727a8c108d624d73"
+      ],
+      "start_utc": "2026-12-26T20:22:20.531760+00:00",
+      "exit": 0,
+      "elapsed_seconds": 5.736870580000186,
+      "total_seconds": 294.48843235999993,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "before",
+      "cwd": "/workspace/rows-mutant",
+      "argv": [
+        "git",
+        "status",
+        "--porcelain"
+      ],
+      "start_utc": "2026-12-26T20:22:26.270978+00:00",
+      "exit": 0,
+      "elapsed_seconds": 0.22755032500003836,
+      "total_seconds": 294.71833512800004,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "diff",
+      "cwd": "/workspace/rows-mutant",
+      "argv": [
+        "git",
+        "diff"
+      ],
+      "start_utc": "2026-12-26T20:22:26.500055+00:00",
+      "exit": 0,
+      "elapsed_seconds": 0.17917672899989157,
+      "total_seconds": 294.8990386369999,
+      "stdout": "diff --git a/draft/src/server/boolean_rows.rs b/draft/src/server/boolean_rows.rs\nindex 3ee2b4f..924c0f5 100644\n--- a/draft/src/server/boolean_rows.rs\n+++ b/draft/src/server/boolean_rows.rs\n@@ -22,7 +22,7 @@ pub(super) fn check_rows<F: Fn(usize, usize) -> bool>(\n         }\n         i += 1;\n     }\n-    let mut row = 0;\n+    let mut row = 1;\n     while row < valuations {\n         let selected = payload[KEY_BYTES + row] as usize;\n         if selected >= assertions || value(row, selected) {\n",
+      "stderr": ""
+    },
+    {
+      "name": "mutant",
+      "cwd": "/workspace/rows-mutant",
+      "argv": [
+        "python3",
+        "research/formal-verification/RT-07/BOOLEAN-ROWS-01/prove.py",
+        "/workspace/verus-x86-linux/verus"
+      ],
+      "start_utc": "2026-12-26T20:22:26.679861+00:00",
+      "exit": 1,
+      "elapsed_seconds": 3.4604330390000086,
+      "total_seconds": 298.3601001249999,
+      "stdout": "verification results:: 3 verified, 1 errors\n",
+      "stderr": "note: function body check: not all errors may have been reported; rerun with a higher value for --multiple-errors to find other potential errors in this function\n  --> /tmp/tmpmj75lwi0/rows.rs:11:1\n   |\n11 | / pub(super) fn check_rows<F: Fn(usize, usize) -> bool>(\n12 | |     key: &[u8],\n13 | |     payload: &[u8],\n14 | |     valuations: usize,\n...  |\n17 | |     Ghost(eval): Ghost<spec_fn(usize, usize) -> bool>,\n18 | | ) -> (ok: bool)\n   | |______________^\n\nerror: invariant not satisfied before loop\n  --> /tmp/tmpmj75lwi0/rows.rs:56:13\n   |\n56 |             forall|r: usize| r < row ==> !#[trigger] satisfies(eval, r, assertions),\n   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nerror: invariant not satisfied before loop\n  --> /tmp/tmpmj75lwi0/rows.rs:62:13\n   |\n62 | /             forall|r: int| 0 <= r < row ==>\n63 | |                 (#[trigger] payload[64 + r] < assertions\n64 | |                  && !eval(r as usize, payload[64 + r] as usize)),\n   | |________________________________________________________________^\n\nerror: aborting due to 2 previous errors\n\nTraceback (most recent call last):\n  File \"/workspace/rows-mutant/research/formal-verification/RT-07/BOOLEAN-ROWS-01/prove.py\", line 71, in <module>\n    subprocess.run([sys.argv[1], \"--no-cheating\", \"--crate-type=lib\", str(path)], check=True)\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py\", line 571, in run\n    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command '['/workspace/verus-x86-linux/verus', '--no-cheating', '--crate-type=lib', '/tmp/tmpmj75lwi0/rows.rs']' returned non-zero exit status 1.\n"
+    }
+  ]
+}
