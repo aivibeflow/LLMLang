@@ -41,6 +41,7 @@ mod compound;
 pub mod byte_program;
 mod byte_copy;
 mod byte_reservation;
+pub mod fallible_copy;
 pub mod owned_cursor;
 pub use byte_reservation::signature as byte_reservation_signature;
 mod file_acquisition;
@@ -168,6 +169,7 @@ enum Form {
     Update,
     BorrowedUpdate,
     OwnedUpdate,
+    FallibleCopy,
     SignedRead,
     FrameCapacity,
     FrameOffset,
@@ -327,6 +329,7 @@ impl Form {
 }"#,
             Self::BoundedLiteral => r#"{ if __start > __end || __end > slice::len(__input) || &__input[__start..__end] != b"__bounded_literal" { return false; } true }"#,
             Self::SignedRead => "{ if __offset < 0_i32 { return -1_i32; } let __index = __offset as USize; if __index >= slice::len(__bytes) { return -1_i32; } return __bytes[__index] as I32; }",
+            Self::FallibleCopy => fallible_copy::SOURCE,
             Self::OwnedUpdate => r#"{
                 let mut __storage = __owner;
                 let __written = call("__writer", "__writer_contract", &mut __storage[..], __index, __value);
@@ -342,7 +345,7 @@ impl Form {
     }
 
     fn render(self, names: &BTreeMap<String, String>) -> Result<String> {
-        if matches!(self, Self::Search | Self::Update | Self::BorrowedUpdate | Self::OwnedUpdate) {
+        if matches!(self, Self::Search | Self::Update | Self::BorrowedUpdate | Self::FallibleCopy | Self::OwnedUpdate) {
             let tokens = render_bindings(crate::record_checks::grammar(self.source()), names);
             let syntax = syn::parse2(tokens).map_err(|error| invalid(error.to_string()))?;
             return compound::render(&syntax);
@@ -414,7 +417,7 @@ impl Form {
         match self {
             Self::LiteralChoice => unreachable!("rendered above"),
             Self::FrameCapacity | Self::FrameOffset | Self::FrameLayout | Self::VectorExtend | Self::VectorPush | Self::VectorClone | Self::FieldEnd | Self::FramingHeader | Self::FramingUtf8Scan | Self::FramingHexScan | Self::FramingIdentifierScan | Self::BoundedLiteral | Self::TokenScan | Self::TokenGuard | Self::CallOperands | Self::TokenDecimal | Self::QuotedPin | Self::BinaryOperator | Self::BinaryBody | Self::SharedOrder | Self::SharedWindowSearch | Self::PrefixRewrite | Self::OffsetEmitter | Self::ReadEmitter | Self::RewriteValidator | Self::RewriteRenderer | Self::AuthenticatedRewrite | Self::LinkJoin | Self::LinkValidator | Self::RowProjector | Self::CallProjector | Self::GuardRewrite | Self::GuardDispatch | Self::FramingDecimal | Self::FramingJson | Self::CommandMulti | Self::CommandLeaf | Self::CommandFull | Self::CommandCombined | Self::CommandScopedProjector => unreachable!("rendered above"),
-            Self::Search | Self::Update | Self::BorrowedUpdate | Self::OwnedUpdate => unreachable!("compound renderer"),
+            Self::Search | Self::Update | Self::BorrowedUpdate | Self::FallibleCopy | Self::OwnedUpdate => unreachable!("compound renderer"),
             Self::SignedRead => {
                 let offset = &names["__offset"];
                 format!(
@@ -491,6 +494,9 @@ impl Form {
                 ("__contract", "ByteSlice"), ("__result", "&mut [U8]")], "Bool"),
             Self::TokenScan => (&[("__input", "ByteSlice"), ("__start", "USize"), ("__token", "ByteSlice")], "USize"),
             Self::BoundedLiteral => (&[("__input", "ByteSlice"), ("__start", "USize"), ("__end", "USize")], "Bool"),
+            Self::FallibleCopy => (
+                &[("__input", "ByteSlice"), ("__spare", "USize"), ("__failure", "U8")], "Result<ByteVec, U8>",
+            ),
             Self::OwnedUpdate => (
                 &[("__owner", "ByteVec"), ("__index", "USize"), ("__value", "U8")], "ByteVec",
             ),
@@ -511,6 +517,10 @@ impl Form {
             Self::VectorExtend | Self::VectorPush | Self::VectorClone | Self::PrefixRewrite | Self::OffsetEmitter | Self::ReadEmitter | Self::RewriteValidator | Self::RewriteRenderer | Self::AuthenticatedRewrite | Self::LinkJoin | Self::LinkValidator | Self::RowProjector | Self::CallProjector | Self::GuardRewrite | Self::GuardDispatch | Self::FramingDecimal | Self::FramingJson | Self::CommandMulti | Self::CommandLeaf | Self::CommandFull | Self::CommandCombined | Self::CommandScopedProjector => unreachable!("package reference projection checked separately"),
             Self::Search => byte_search_body(),
             Self::Update => byte_update_body(),
+            Self::FallibleCopy => fallible_copy::body(crate::canonical_ast::DirectCall {
+                impl_hash: names["__writer"].clone(),
+                required_contract_hash: names["__writer_contract"].clone(),
+            }),
             Self::OwnedUpdate => owned_update_body(crate::canonical_ast::DirectCall {
                 impl_hash: names["__writer"].clone(),
                 required_contract_hash: names["__writer_contract"].clone(),
@@ -1309,6 +1319,17 @@ impl NamedFunctionText {
         })
     }
 
+    pub fn fallible_copy(&self, signature: &FunctionSignature) -> Result<ScalarBody> {
+        let (form, names) = self.parse()?;
+        if !matches!(form, Form::FallibleCopy) || names.values().any(|name|
+            name.starts_with("r#") || matches!(name.as_str(), "Some" | "None" | "Ok" | "Err" | "call" | "slice" | "allocation"))
+        {
+            return Err(invalid("expected guarded reservation and bounded copy into fresh storage"));
+        }
+        self.check_signature(signature)?;
+        Ok(form.body(&names))
+    }
+
     pub fn owned_update(&self, signature: &FunctionSignature) -> Result<ScalarBody> {
         let (form, names) = self.parse()?;
         if !matches!(form, Form::OwnedUpdate) {
@@ -1326,7 +1347,7 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn has_checked_borrowed_shape(&self) -> bool {
-        self.parse().is_ok_and(|(form, _)| matches!(form, Form::OwnedUpdate | Form::BorrowedUpdate | Form::TokenGuard | Form::CallOperands | Form::TokenDecimal | Form::QuotedPin | Form::BinaryOperator | Form::BinaryBody | Form::SharedWindowSearch))
+        self.parse().is_ok_and(|(form, _)| matches!(form, Form::FallibleCopy | Form::OwnedUpdate | Form::BorrowedUpdate | Form::TokenGuard | Form::CallOperands | Form::TokenDecimal | Form::QuotedPin | Form::BinaryOperator | Form::BinaryBody | Form::SharedWindowSearch))
     }
 
     pub fn is_quoted_pin(&self) -> bool {
@@ -1944,7 +1965,7 @@ impl NamedFunctionText {
         if self.text.len() > limit {
             return Err(invalid("unsupported named function text size"));
         }
-        if matches!(form, Form::Search | Form::Update | Form::BorrowedUpdate | Form::OwnedUpdate) {
+        if matches!(form, Form::Search | Form::Update | Form::BorrowedUpdate | Form::FallibleCopy | Form::OwnedUpdate) {
             let syntax = compound::parse(&self.text)?;
             compound::check_canonical(&syntax, &self.text)?;
         } else if form.render(&names)? != self.text {
@@ -1971,7 +1992,7 @@ impl NamedFunctionText {
                 return Ok((form, names));
             }
         }
-        for form in [Form::OwnedUpdate, Form::FrameLayout, Form::FrameCapacity, Form::FrameOffset, Form::Search, Form::Update, Form::SignedRead, Form::FieldEnd, Form::FramingHeader, Form::TokenScan, Form::TokenGuard, Form::CallOperands, Form::TokenDecimal, Form::QuotedPin, Form::BinaryOperator, Form::BinaryBody, Form::SharedOrder, Form::SharedWindowSearch, Form::PrefixRewrite, Form::OffsetEmitter, Form::ReadEmitter, Form::RewriteValidator, Form::RewriteRenderer, Form::AuthenticatedRewrite, Form::LinkJoin, Form::LinkValidator, Form::RowProjector, Form::CallProjector, Form::GuardRewrite, Form::GuardDispatch, Form::FramingDecimal, Form::FramingUtf8Scan, Form::FramingHexScan, Form::FramingIdentifierScan, Form::FramingJson, Form::CommandMulti, Form::CommandLeaf, Form::CommandFull, Form::CommandCombined, Form::CommandScopedProjector, Form::BoundedLiteral, Form::VectorExtend, Form::VectorPush, Form::VectorClone] {
+        for form in [Form::FallibleCopy, Form::OwnedUpdate, Form::FrameLayout, Form::FrameCapacity, Form::FrameOffset, Form::Search, Form::Update, Form::SignedRead, Form::FieldEnd, Form::FramingHeader, Form::TokenScan, Form::TokenGuard, Form::CallOperands, Form::TokenDecimal, Form::QuotedPin, Form::BinaryOperator, Form::BinaryBody, Form::SharedOrder, Form::SharedWindowSearch, Form::PrefixRewrite, Form::OffsetEmitter, Form::ReadEmitter, Form::RewriteValidator, Form::RewriteRenderer, Form::AuthenticatedRewrite, Form::LinkJoin, Form::LinkValidator, Form::RowProjector, Form::CallProjector, Form::GuardRewrite, Form::GuardDispatch, Form::FramingDecimal, Form::FramingUtf8Scan, Form::FramingHexScan, Form::FramingIdentifierScan, Form::FramingJson, Form::CommandMulti, Form::CommandLeaf, Form::CommandFull, Form::CommandCombined, Form::CommandScopedProjector, Form::BoundedLiteral, Form::VectorExtend, Form::VectorPush, Form::VectorClone] {
             let bounded = matches!(form, Form::CommandScopedProjector)
                 .then(scoped_command_projector::bounded_source);
             for template in std::iter::once(form.source()).chain(bounded) {
@@ -2589,6 +2610,9 @@ impl NamedFunctionText {
         }
         let (parameters, result) = form.prototype();
         let typed = &signature.typed;
+        let result = if matches!(form, Form::FallibleCopy) {
+            serde_json::json!({"result":["ByteVec","U8"]})
+        } else { Value::from(result) };
         if typed["result"] != result
             || typed.get("safety").is_some()
             || typed.get("callable_kind").is_some()

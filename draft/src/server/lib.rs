@@ -204,6 +204,7 @@ mod size_spelling;
 mod obligations;
 mod owned_byte_vec;
 mod owned_byte_update;
+mod fallible_copy;
 mod owned_text;
 mod owned_c_string;
 mod utf8_transfer;
@@ -2224,6 +2225,7 @@ impl Server {
         for &id in &emitted {
             if frame_layout::checked_row(package, &package.tables["functions"][id])?.is_some()
                 || owned_byte_update::checked_row(package, &package.tables["functions"][id])?.is_some()
+                || fallible_copy::checked_row(package, &package.tables["functions"][id])?.is_some()
             {
                 frame_requirements.insert(id);
             }
@@ -2307,6 +2309,7 @@ impl Server {
             let missing_layout_evidence = bindings.layout_sizes.values().any(|plan| !plan.verified(&report["report"]));
             let missing_buffer_evidence = byte_update::missing_proof(package, emitted.iter().copied(), &report["report"])?
                 || owned_byte_update::missing_proof(package, emitted.iter().copied(), &report["report"])?
+                || fallible_copy::missing_proof(package, emitted.iter().copied(), &report["report"])?
                 || buffer_requirements.iter().any(|(implementation, rule)| {
                     !report["report"]["sequence_checks"].as_array().is_some_and(|checks| checks.iter().any(|check| {
                         check["kind"] == "body_conformance" && check["status"] == "VERIFIED"
@@ -2611,6 +2614,11 @@ impl Server {
                         .ok_or_else(|| validation("missing byte cursor binding catalog"))?;
                     let op = owned_cursor::check_row(package, row, &signature)?;
                     owned_cursor::check_intrinsics(package, catalog, &op)?;
+                }
+                if fallible_copy::covers(&signature.typed) {
+                    let catalog = catalogs.interfaces.get(implementation)
+                        .ok_or_else(|| validation("missing byte copy binding catalog"))?;
+                    fallible_copy::check_intrinsics(package, catalog)?;
                 }
                 if llmlang_spg::named_function_text::byte_reservation_signature(&signature) {
                     let catalog = catalogs.interfaces.get(implementation)
@@ -3835,6 +3843,10 @@ impl Server {
                     frame_proofs.insert(hash);
                     sequence_checks.push(job);
                 }
+                if let Some(job) = fallible_copy::proof_job(package, &package.tables["functions"][hash])? {
+                    frame_proofs.insert(hash);
+                    sequence_checks.push(job);
+                }
                 if let Some(job) = frame_layout::proof_job(package, &package.tables["functions"][hash])? {
                     frame_proofs.insert(hash);
                     sequence_checks.push(job);
@@ -4583,11 +4595,13 @@ impl Server {
                 &package, program.tables["functions"].keys().map(String::as_str), &report["report"],
             )? || owned_byte_update::missing_proof(
                 &package, program.tables["functions"].keys().map(String::as_str), &report["report"],
+            )? || fallible_copy::missing_proof(
+                &package, program.tables["functions"].keys().map(String::as_str), &report["report"],
             )?)
         {
             report["ok"] = json!(false);
             report["report"]["status"] = json!("REJECTED");
-            report["message"] = json!("byte update requires its exact body and local provider proofs");
+            report["message"] = json!("byte operation requires its exact body and local provider proofs");
         }
         if report["ok"] == true
             && sequence_proof::missing_record_suffix_evidence(&package, &program.tables["functions"], &report["report"])?

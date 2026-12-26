@@ -3969,6 +3969,16 @@ fn lower_body_inner(
             requirements.requires_std = true;
             return Ok((body, BTreeSet::new()));
         }
+        if let Some(call) = super::fallible_copy::checked_row(package, row)? {
+            let implementation = row["impl_hash"].as_str().ok_or_else(|| validation("missing byte copy implementation"))?;
+            let catalog = bindings.interfaces.get(implementation)
+                .ok_or_else(|| validation("missing byte copy binding catalog"))?;
+            super::fallible_copy::check_intrinsics(package, catalog)?;
+            pending.insert(call.callee_impl_hash.clone());
+            requirements.requires_std = true;
+            let body = super::fallible_copy::lower(&declaration.typed, &call)?;
+            return Ok((body, BTreeSet::from([call])));
+        }
         if llmlang_spg::named_function_text::byte_reservation_signature(&declaration) {
             let implementation = row["impl_hash"].as_str().ok_or_else(|| validation("missing byte reservation implementation"))?;
             let catalog = bindings.interfaces.get(implementation)

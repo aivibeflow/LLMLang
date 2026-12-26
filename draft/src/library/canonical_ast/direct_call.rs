@@ -112,6 +112,9 @@ impl DirectCallSignature {
     pub fn borrowed(parameters: Vec<BodyType>, result: BodyType) -> Result<Self> {
         use ArgumentRole::{Exclusive, Shared, Value};
         let roles = match parameters.as_slice() {
+            [BodyType::Owner { element, kind: OwnerKind::Allocation, borrow: OwnerBorrow::Exclusive }, input]
+                if **element == BodyType::Scalar(ScalarType::U8) && shared_bytes(input)
+                    && result == BodyType::boolean() => vec![Exclusive, Shared],
             [BodyType::Sequence { element, role: BorrowRole::Exclusive },
                 BodyType::Scalar(ScalarType::Usize), BodyType::Scalar(ScalarType::U8)]
                 if **element == BodyType::Scalar(ScalarType::U8) && result == BodyType::Scalar(ScalarType::Usize)
@@ -196,6 +199,18 @@ impl DirectCallSignature {
         };
         if *self != Self::borrowed(parameters.clone(), result.clone())? || parameters.len() != arguments.len() {
             return Err(invalid("invalid direct argument roles or arity"));
+        }
+        if argument_roles == &[ArgumentRole::Exclusive, ArgumentRole::Shared] {
+            // Only the fresh Some payload can be lent. No call can run
+            // between acquisition and this loan, or retain the view.
+            if !ids.checked_fallible_copy
+                || !matches!(arguments, [Expression::Binding { id: 6 }, Expression::Binding { id: 0 }])
+                || active.get(&0) != Some(&parameters[1])
+                || !active.get(&6).is_some_and(|ty| role_compatible(&parameters[0], ty, ArgumentRole::Exclusive))
+            {
+                return Err(invalid("expected a fresh exclusive allocation and the complete shared input"));
+            }
+            return Ok(result.clone());
         }
         if argument_roles == &[ArgumentRole::Exclusive, ArgumentRole::Value, ArgumentRole::Value] {
             if ids.checked_owned_update {

@@ -14,8 +14,7 @@ extern "C" {
 
 static DENIED: AtomicBool = AtomicBool::new(false);
 
-unsafe fn deny(size: usize) -> bool {
-    let mut cursor = getenv(c"LLMLANG_TEST_DENY_BYTES".as_ptr());
+unsafe fn matches_size(size: usize, mut cursor: *const c_char) -> bool {
     if !cursor.is_null() {
         let mut target = 0_usize;
         while let digit @ b'0'..=b'9' = *cursor as u8 {
@@ -28,25 +27,72 @@ unsafe fn deny(size: usize) -> bool {
             target = next;
             cursor = cursor.add(1);
         }
-        if target != 0 && *cursor == 0 && target == size && !DENIED.swap(true, Ordering::Relaxed) {
-            let marker = b"launcher reservation denied\n";
-            write(2, marker.as_ptr(), marker.len());
-            return true;
-        }
+        return target != 0 && *cursor == 0 && target == size;
+    }
+    false
+}
+
+unsafe fn deny(size: usize) -> bool {
+    if matches_size(size, getenv(c"LLMLANG_TEST_DENY_BYTES".as_ptr()))
+        && !DENIED.swap(true, Ordering::Relaxed)
+    {
+        let marker = b"launcher reservation denied\n";
+        write(2, marker.as_ptr(), marker.len());
+        return true;
     }
     false
 }
 
 #[no_mangle]
 unsafe extern "C" fn malloc(size: usize) -> *mut c_void {
-    if deny(size) { std::ptr::null_mut() } else { __libc_malloc(size) }
+    if deny(size) {
+        return std::ptr::null_mut();
+    }
+    let pointer = __libc_malloc(size);
+    #[cfg(trace_echo)]
+    if !pointer.is_null() && matches_size(size, getenv(c"LLMLANG_TEST_WATCH_BYTES".as_ptr())) {
+        WATCH.store(pointer, Ordering::Relaxed);
+        write(2, b"reserved\n".as_ptr(), 9);
+    }
+    pointer
 }
 
 #[no_mangle]
 unsafe extern "C" fn realloc(allocation: *mut c_void, size: usize) -> *mut c_void {
+    #[cfg(trace_echo)]
+    if !allocation.is_null() && allocation == WATCH.load(Ordering::Relaxed) {
+        write(2, b"resized\n".as_ptr(), 8);
+    }
     if !getenv(c"LLMLANG_TEST_DENY_RESIZE".as_ptr()).is_null() && deny(size) {
         std::ptr::null_mut()
     } else {
         __libc_realloc(allocation, size)
     }
+}
+
+// Observe only the selected output size. A resize or a second matching
+// allocation changes the marker stream and fails the test.
+#[cfg(trace_echo)]
+static WATCH: std::sync::atomic::AtomicPtr<c_void> =
+    std::sync::atomic::AtomicPtr::new(std::ptr::null_mut());
+
+#[cfg(trace_echo)]
+#[no_mangle]
+unsafe extern "C" fn free(pointer: *mut c_void) {
+    extern "C" {
+        fn __libc_free(pointer: *mut c_void);
+    }
+    if !pointer.is_null()
+        && WATCH
+            .compare_exchange(
+                pointer,
+                std::ptr::null_mut(),
+                Ordering::Relaxed,
+                Ordering::Relaxed,
+            )
+            .is_ok()
+    {
+        write(2, b"released\n".as_ptr(), 9);
+    }
+    __libc_free(pointer)
 }
