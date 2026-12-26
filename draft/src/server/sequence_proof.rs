@@ -4,6 +4,8 @@
 //! outcomes, including calls with external effects. Byte update conditions
 //! use an array term for the initial slice and symbolic indexed stores.
 
+mod index_certificate;
+
 use super::z3_solver::{Outcome, Solver};
 use super::{
     primitive_contracts::Boundaries, proof_receipts::{digest, ProofReceipts},
@@ -2431,6 +2433,11 @@ pub(super) fn job(
     if signature.get("callable_kind").is_some() || signature.get("safety").is_some() {
         return Ok(None);
     }
+    if rules.len() == 3 && !boundaries.dependencies.contains_key(implementation) {
+        if let Some(job) = index_certificate::job(package, implementation, check, rules, catalog) {
+            return Ok(Some(job));
+        }
+    }
     if let ([rule], Some(source)) = (rules, row["canonical_body"].as_str()) {
         if signature.get("type_parameters").is_none() {
             if let Some(catalog) = catalog {
@@ -2784,6 +2791,19 @@ fn sequence_job(
     job["predicate"] = rule["predicate"].clone();
     job["conditions"] = json!(conditions);
     job
+}
+
+pub(super) fn replay_index(package: &Package, checks: &mut [Value]) -> Result<bool> {
+    if !checks.iter().any(|job| job.get("index_proof").is_some()) {
+        return Ok(false);
+    }
+    index_certificate::validate(package, checks).ok_or_else(unsupported)?;
+    for check in checks {
+        check["status"] = json!("VERIFIED");
+        check["solver_check"] = json!(false);
+        check["solver"] = json!({"checker":"native-signed-byte-index/1"});
+    }
+    Ok(true)
 }
 
 pub(super) fn solve(
