@@ -4,6 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from mcp_e2e import local
+from unified_parameter_discovery import exact, query
 from unified_size_spelling_e2e import digest
 from unified_nested_failure import function
 from unified_nested_cleanup import (TARGET, apply, create, declaration, field, public_function,
@@ -27,6 +28,24 @@ def caller(ids, root, arg, expr, types=None):
         Ok(Record_{ids[root]} {{ parent: base, {field(root)}: 3i64 }})
     }}"""
     return function(ids, "make" + root, "fail: Bool", root, body)
+
+
+def discover(client, selection, ids, functions):
+    # These two explicit type arguments are proof contexts for forward.
+    # Only the two concrete callers have independently callable signatures.
+    for arg in ("part", "branch"):
+        assert query(client, selection, [exact({"struct_impl_hash": ids[arg]})]) == {"matches": []}
+    rows = query(client, selection, [exact("Bool", "value")])["matches"]
+    assert len(rows) == 4
+    assert {row["impl_hash"] for row in rows} == {functions["makebranch"], functions["makewhole"]}
+    for row in rows:
+        key = "makebranch" if row["impl_hash"] == functions["makebranch"] else "makewhole"
+        assert row["contract_hash"] == ids["plain"]
+        assert row["function_signature_content"].startswith("(fail: Bool) ->")
+        if "interface_name" in row:
+            assert row["interface_name"] == "nested." + key
+            assert row["interface_hash"] == functions[key + "_api"]
+    return rows
 
 
 def exercise(server, work):
@@ -79,7 +98,10 @@ def exercise(server, work):
             rows = [r for r in checks if r["implementation_hash"] == draft["identities"]["make" + root]]
             assert len(rows) == count
             assert all(r["initializer_call"]["type_arguments"] == [ids[arg + "type"]] for r in rows)
+        discover(client, scope(draft), ids, draft["identities"])
+        assert client.call("inspect_spg", {"workspace_id": draft["workspace_id"]})["tables"] == tables
         package = client.call("commit_workspace", scope(draft))
+        expected = discover(client, {"package_name": "nested"}, ids, draft["identities"])
         edited = client.call("open_workspace", {"package_name": "nested"})
         bad = caller(ids, "whole", "branch", branch.replace("1i64", "-1i64"))
         bad[2]["expected_implementation"] = draft["identities"]["makewhole"]
@@ -88,21 +110,23 @@ def exercise(server, work):
         assert not report["ok"] and any(r["status"] == "REJECTED" and r["component_path"] == ["parent", "parent"]
                                        for r in report["report"]["state_construction_checks"]), report
         client.call("commit_workspace", scope(broken), succeeds=False)
-    with session(server, work / "cold", "sqlite") as client:
-        assert client.call("import_package", {"path": package["package_path"]})["version_hash"] == package["version_hash"]
-        for level in [0, 3]:
-            built = client.call("build_package", {"package_name": "nested", "target": "linux-x86_64", "optimize": bool(level)})
-            assert "nested.forward" not in built["exports"], built["exports"]
-            make = "llmlang_native::" + built["exports"]["nested.makewhole"]
-            short = "llmlang_native::" + built["exports"]["nested.makebranch"]
-            program = f"""fn main() {{
-                assert!(matches!({make}(true),Err(1)));
-                assert!(matches!({short}(true),Err(1)));
-                let value = {make}(false).unwrap();
-                assert_eq!((value.parent.parent.part_value,value.parent.branch_value,value.whole_value),(1,2,3));
-                assert_eq!({short}(false).unwrap().parent.part_value,1);
-            }}"""
-            run_native_witness(work, built, level, "generic", program)
+    for store in ("file", "sqlite"):
+        with session(server, work / store, store) as client:
+            assert client.call("import_package", {"path": package["package_path"]})["version_hash"] == package["version_hash"]
+            assert discover(client, {"package_name": "nested"}, ids, draft["identities"]) == expected
+            for level in [0, 3]:
+                built = client.call("build_package", {"package_name": "nested", "target": "linux-x86_64", "optimize": bool(level)})
+                assert "nested.forward" not in built["exports"], built["exports"]
+                make = "llmlang_native::" + built["exports"]["nested.makewhole"]
+                short = "llmlang_native::" + built["exports"]["nested.makebranch"]
+                program = f"""fn main() {{
+                    assert!(matches!({make}(true),Err(1)));
+                    assert!(matches!({short}(true),Err(1)));
+                    let value = {make}(false).unwrap();
+                    assert_eq!((value.parent.parent.part_value,value.parent.branch_value,value.whole_value),(1,2,3));
+                    assert_eq!({short}(false).unwrap().parent.part_value,1);
+                }}"""
+                run_native_witness(work, built, level, store + "_generic", program)
 
 
 if __name__ == "__main__":

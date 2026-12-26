@@ -445,6 +445,7 @@ fn descriptor_shape(kind: &Value) -> bool {
             let name = name.strip_prefix('[').and_then(|name| name.strip_suffix(']')).unwrap_or(name);
             name.as_bytes().first().is_some_and(|byte| byte.is_ascii_alphabetic() || *byte == b'_')
                 && name.bytes().all(|byte| byte.is_ascii_alphanumeric() || b"_.:<>-,".contains(&byte))
+                && argument_lists(name)
                 && !name.contains("Structure<") && !name.contains("Enum<")
         }
         Value::Array(items) => items.iter().all(descriptor_shape),
@@ -462,6 +463,43 @@ fn descriptor_shape(kind: &Value) -> bool {
         }),
         _ => false,
     }
+}
+
+// The signature reader balances brackets but otherwise preserves bare
+// descriptors verbatim. Check list boundaries here without resolving type
+// variables, normalizing spellings or assigning arities to opaque names.
+fn argument_lists(name: &str) -> bool {
+    let mut stack = Vec::new();
+    let mut start = 0;
+    let mut closed = false;
+    for (i, delimiter) in name.match_indices(['<', ',', '>']) {
+        let atom = &name[start..i];
+        // An argument is either a nonempty atom or one completed application.
+        if atom.is_empty() != closed {
+            return false;
+        }
+        match delimiter {
+            "<" => {
+                if closed {
+                    return false;
+                }
+                stack.push((atom, 1usize));
+            }
+            "," => {
+                let Some((_, count)) = stack.last_mut() else { return false };
+                *count += 1;
+            }
+            _ => {
+                let Some((constructor, count)) = stack.pop() else { return false };
+                if (constructor == "Option" && count != 1) || (constructor == "Result" && count != 2) {
+                    return false;
+                }
+            }
+        }
+        closed = delimiter == ">";
+        start = i + 1;
+    }
+    stack.is_empty() && (start == 0 || (closed && start == name.len()))
 }
 
 fn matching_signature<'a>(
