@@ -1,0 +1,46 @@
+{
+  "normal": {
+    "failing_heads": [
+      0,
+      0
+    ],
+    "sat": [],
+    "refusals": 4,
+    "published": true
+  },
+  "reverse": {
+    "failing_heads": [
+      0,
+      0
+    ],
+    "sat": [],
+    "refusals": 5,
+    "published": true
+  },
+  "inclusive": {
+    "failing_heads": [
+      9,
+      0
+    ],
+    "sat": [
+      "rank_entry",
+      "body",
+      "preservation",
+      "rank_domain"
+    ],
+    "refusals": 1,
+    "published": false
+  },
+  "premature": {
+    "failing_heads": [
+      0,
+      36
+    ],
+    "sat": [
+      "rank_exhaustion",
+      "exit"
+    ],
+    "refusals": 1,
+    "published": false
+  }
+}

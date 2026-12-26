@@ -4210,6 +4210,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 — Countdown termination support and missing obligation history](research/formal-verification/RT-33/RT-33-VCG-TERMINATION-ADMISSION.md)
   - [RT-33 — ordinary two-member recursion admission and its acyclic control](research/formal-verification/RT-33/VCG-MUTUAL-ADMISSION-01/REPORT.md)
   - [RT-33 • Same-verdict changes to projected calls](research/formal-verification/RT-33/VCG-MODULAR-REBIND-01/REPORT.md)
+  - [RT-33 exhaustive loop guards and backedge decrease](research/formal-verification/RT-33/VCG-GUARD-EXHAUSTION-01/REPORT.md)
 - **vcg-05-direct-smt** (completed) — Bind typed scalar conditions to exact Z3 and cvc5 requests and classify witness and process outcomes.
   - [RT-33 — Typed scalar verification conditions through direct SMT adapters](research/formal-verification/RT-33/RT-33-NATIVE-VCG-DIRECT-SMT.md)
   - [RT-33 direct SMT process dispositions and recovery](research/formal-verification/RT-33/RT-33-NATIVE-VCG-PROCESS.md)
