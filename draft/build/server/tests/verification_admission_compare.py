@@ -40,6 +40,9 @@ def measurements(base, candidate):
         "store", "package", "phase", "status", "version", "projection",
         "dependency_digest", "dependency_checks",
     )}
+    if "archive_digest" in base:
+        row["archive_digest"] = base["archive_digest"]
+        row["identity_digest"] = base.get("identity_digest", "")
     for name, counter in (("generation", stats.get("generation")),
                           ("disk", stats.get("generation_disk")),
                           ("verdict", stats.get("verdicts")),
@@ -93,6 +96,10 @@ def compare(paths):
         assert trace and all(row["store"] == store for row in trace)
         assert {r["package"] for r in trace if r["phase"] == "cold"} == {
             r["package"] for r in trace if r["phase"] == "restart"} != set()
+    if "archive_digest" in traces[0][0]:
+        identities = [json.loads((Path(path) / "identities.json").read_bytes()) for path in paths]
+        assert all(snapshot == identities[0] for snapshot in identities)
+        assert identities[0].keys() == {r["package"] for r in traces[0] if r["phase"] == "import"}
     writer = None
     images = [trace[0]["server"] for trace in traces[:2]]
     assert images[0] != images[1]
