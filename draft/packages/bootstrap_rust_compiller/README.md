@@ -226,3 +226,84 @@ separate authenticated archive and entry ABI described above. The scalar
 proofs are verified, the composed package remains partially verified and
 the native compiler build remains unchecked. No compiler source, runtime
 authority or maintained package selection changes.
+
+## Can a running compiler select a second package?
+
+**No for the current hosted archive ABI.** Reuse both sets of Stage 1
+and Stage 2 executables above. The [boundary check](../../build/server/tests/current_compiler_archive_boundary_e2e.py)
+uses ordinary MCP publication and Git restore. It takes no Stage 0 or
+self-build linker argument and never rebuilds either compiler.
+
+```sh
+python3 -B draft/build/server/tests/current_compiler_archive_boundary_e2e.py \
+  "$bin/llmlang-server" "$work/check/selfbuild" "$work/widths/selfbuild" "$work/boundary"
+```
+
+[ADR-016](../../adr/016-compiler-bootstrap.md) places runtime support in
+the trusted build chain. [ADR-039](../../adr/039-unified-compilation-and-contract-verification.md)
+retains the direct implementation and required contract. [ADR-069](../../adr/069-package-verification-run-history.md#proof-cache-admission)
+requires current applicable obligations and evidence. None defines a
+transfer from a verified publication to a running compiler's member list.
+
+* [Entry construction](../../src/server/bootstrap_package_entry.rs) resolves
+  the import closure and embeds the root version, file sizes and digests,
+  dump paths and selected root members. Dependency files are also pinned.
+  Their presence does not select dependency functions for emission.
+  For the direct scalar call, `vector_ticket` requires a unique provider
+  and a checked native source symbol. `call_ticket` binds two 64-byte pins,
+  18 bytes of ABI information and a bounded qualification field in 242 bytes.
+  The bytes carry no independent proof or package authorization.
+* [Dispatch](../../src/server/bootstrap_package_runtime.rs) rejects the
+  private selector on argv. Public emission matches version, name,
+  implementation, scope and all pinned files. Single-directory compilation
+  uses those same files and the compiled roster. Extra files grant no
+  members. [Record admission](../../src/server/bootstrap_package_member.rs)
+  checks stored ranges, hashes, identity fields, named source and prototype.
+  Only the adapter supplies the member's authority to the hosted branch.
+  Stock projection commands do not select another archive.
+
+The test holds the `capacity` implementation fixed across both compiler
+versions. Each generation emits it under its own seal and rejects the other
+version and the other files independently. A valid four-member package
+with its own index fails even though its functions exactly match the four
+added records. Placing it beside the 35-member bundle leaves `capacity`
+usable and cannot add `step_reverse`. Only the 39-member seal emits those
+four members for the native driver. A fresh publication under the same
+39-member VersionHash changes only the verification run dump and index.
+The seal rejects even that change, as well as run records transplanted
+from the independent proof context. These are file comparisons. Supplying
+genuine or forged receipt paths as extra arguments fails the arity check.
+The executable does no independent receipt verification.
+
+### Proposed decision for a separate compilation input
+
+This proposal has no runtime implementation or admission effect. The
+smallest candidate would authorize the trusted publication host to submit
+**one verified callable unit** to an already built compiler. Start with
+the four portable scalar declarations in the comparison receipt on Linux
+x86-64, no imports, no hosted entry, one exact intra-package direct call
+and Rust source output only.
+
+1. Bind the request to the compiler seal, callable profile, target and
+   exact requested package VersionHash. Have the host restore and freeze
+   the input bytes, resolve the public bindings and recheck every applicable
+   obligation and run against that snapshot. Refuse partial or unchecked
+   input. Keep the compiler's own conditional build status separate.
+2. Derive a separate ordered member list from those checked rows. Bind
+   record ranges and digests, signature, body, named text, provided and
+   public contracts, scope, implementation and every required call edge.
+   Define how the host establishes the callee ABI and symbol availability
+   for this unit before emission. Today's checked symbol set belongs to
+   the compiler build. A matching signature alone cannot supply that fact.
+3. Specify a trusted host-to-compiler handoff binding that immutable snapshot
+   and its derived tickets to this invocation. The channel and its
+   authentication are open decisions. A user-supplied path, digest or JSON
+   receipt cannot issue tickets. Preserve the existing private selector
+   refusal and compiler seal. Require complete validation within the
+   existing size budgets before any output.
+4. Require both generations to reproduce the four pinned Rust emissions
+   and native results from the **35-member** build with no embedded input
+   members. Reject swapped snapshots, stale runs, caller or callee changes,
+   cross-version tickets, missing symbols, unsupported forms and partial
+   output. A general package entry ABI and provider closure remain separate
+   decisions.
