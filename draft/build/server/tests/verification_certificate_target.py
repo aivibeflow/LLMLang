@@ -8,6 +8,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+from alethe_unit import publication
 from mcp_e2e import (
     apply_request, local, published_verification_runs, scope, server,
     shutdown_suite_daemons, stop_suite_daemon,
@@ -78,6 +79,13 @@ def test(executable, root):
         assert run["status"] == "VERIFIED" and run["certificate"] == original
         assert replay["verification_run_reuse"]["run_id"] == run["runId"]
         assert obligation["callerImplHash"] == positive["identities"]["make"]
+        # Independent, stricter regression profile for the authored U64 identity.
+        # Keep the existing Carcara replays and signed-range controls mandatory.
+        manifest = json.loads((Path(committed["package_path"]) / "manifest.json").read_bytes())
+        refs = publication(manifest, positive["identities"], fresh, run, obligation, (64,), 0)
+        print(json.dumps({"manifest": manifest, "identities": positive["identities"],
+                          "fresh": fresh, "run": run, "obligation": obligation,
+                          "resolution": refs}, sort_keys=True), flush=True)
 
         # Change the state input range from U64 to I64. Derivation must use the
         # current signed range, which can violate the nonnegative invariant.
