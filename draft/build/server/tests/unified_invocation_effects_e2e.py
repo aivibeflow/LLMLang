@@ -114,12 +114,12 @@ def controls(c, pub):
         error = c.call("apply_change_set", dict(**scope(base), idempotency_key=f"negative{index}",
                        operations=ops), succeeds=False)
         assert reason in error["message"], error
-    # Generated Drop bindings currently require an empty public contract.
+    # Implicit release cannot impose an ordinary precondition.
     from unified_parent_cleanup import cleanup, declaration
     parts = declaration("clean", "part", "amount")
     parts[1]["cleanup"] = "release"
     base = apply(c, create(c, "clean"), "base",
-                 dict(op="put_contract", id="plain", rules=[rule(ZERO)]), *parts)
+                 dict(op="put_contract", id="plain", rules=[rule(ZERO), dict(kind="requires", predicate="true")]), *parts)
     error = c.call("apply_change_set", dict(**scope(base), idempotency_key="cleanup",
                    operations=cleanup("clean", "part", base["identities"], 4)), succeeds=False)
     assert "record mutation requires" in error["message"], error

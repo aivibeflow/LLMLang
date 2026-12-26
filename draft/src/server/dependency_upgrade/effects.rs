@@ -2,6 +2,7 @@
 //! Resolve source facts independently of allowlists. The separate static
 //! gate also replays lowering and compiles each restricted scalar closure.
 mod concrete;
+pub(crate) mod cleanup;
 pub(super) mod scheduling;
 use super::*;
 use llmlang_spg::scheduling::{
@@ -505,7 +506,10 @@ pub(super) fn limit<'a>(owner: &'a Program, pin: &str) -> Option<&'a Value> {
 
 // Check the emitted artifact as well as the subject compiled in isolation.
 // Additional exports can introduce runtime dependencies into a shared unit.
-pub(crate) fn check_runtime(output: &native::Output, executable: bool) -> Result<()> {
+pub(crate) fn check_runtime(program: &Program, output: &native::Output, target: native::Target<'_>, executable: bool) -> Result<()> {
+    if output.requires_state_verification && !executable {
+        return cleanup::artifact(program, output, target);
+    }
     closed_runtime(output, executable, false)
 }
 
@@ -909,6 +913,10 @@ pub(super) fn check_limits_in(
     }
     for (root, target, pin) in jobs {
         if restricted(owner, pin) {
+            if cleanup::covers(&owner.tables["functions"][root]) {
+                contexts.insert(cleanup::check(server, owner, root, target, pin)?);
+                continue;
+            }
             match view.function_signature(&owner.tables["functions"][root]).map_err(validation)?.callable_kind() {
                 llmlang_spg::CallableKind::Async => {
                     contexts.insert(scheduling::computation(server, owner, root, target, pin, &graph, replacement)?);

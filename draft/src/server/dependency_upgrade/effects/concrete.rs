@@ -23,7 +23,7 @@ fn unsupported() -> ServerError {
     )
 }
 
-fn scalar(kind: &str, features: &mut Features) -> Result<()> {
+pub(super) fn scalar(kind: &str, features: &mut Features) -> Result<()> {
     match kind {
         "IWord" | "UWord" => {
             let abi =
@@ -45,7 +45,7 @@ fn scalar(kind: &str, features: &mut Features) -> Result<()> {
     Ok(())
 }
 
-fn layout(
+pub(super) fn layout(
     package: &Package,
     pin: &str,
     seen: &mut BTreeSet<String>,

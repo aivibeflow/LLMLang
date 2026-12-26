@@ -17,6 +17,40 @@ use llmlang_spg::{
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
 
+// ADR-063 uses the ordinary associated target binding. The selected
+// public contract is the implicit caller requirement, never the body claim.
+pub(super) fn bounded(package: &Package, contract: &str) -> Result<bool> {
+    changes::check_exact_function_contract(package, contract)?;
+    let mut rules = package.tables["contract_rules"].values().filter(|r| r["contract_hash"] == contract);
+    match (rules.next(), rules.next()) {
+        (None, None) => Ok(false),
+        (Some(rule), None) if rule["kind"] == "scheduling_effects" => Ok(true),
+        _ => Err(validation("expected an empty or scheduling-only record contract")),
+    }
+}
+
+pub(super) fn release<'a>(package: &'a Package, name: &str) -> Result<(&'a Value, &'a str, &'a Value)> {
+    let table = &package.tables;
+    let mut matches = table["bindings"].values().filter_map(|binding| {
+        let interface = table["interfaces"].get(binding["interface_hash"].as_str()?)?;
+        (interface["name"] == name && binding["arch"] == "x86_64" && binding["os"] == "linux")
+            .then_some((binding, interface))
+    });
+    let (binding, interface) = matches.next().ok_or_else(|| validation(format!("missing exact {name} binding")))?;
+    let id = binding["impl_hash"].as_str().ok_or_else(|| validation("missing cleanup pin"))?;
+    let provider = table["functions"].get(id).ok_or_else(|| validation("missing cleanup provider"))?;
+    let required = interface["public_contract_hash"].as_str().ok_or_else(|| validation("missing cleanup requirement"))?;
+    let provided = provider["provided_contract_hash"].as_str().ok_or_else(|| validation("missing cleanup declaration"))?;
+    if matches.next().is_some() || provider["impl_hash"] != id
+        || provider["function_signature_hash"] != interface["function_signature_hash"]
+        || llmlang_spg::target_scope(provider).map_err(validation)? != native::LINUX_X86_64
+        || bounded(package, required)? != bounded(package, provided)?
+    {
+        return Err(validation(format!("ambiguous or incompatible {name} cleanup binding")));
+    }
+    Ok((provider, required, interface))
+}
+
 struct Plan<'a> {
     package: &'a Package,
     available: BTreeMap<String, ExactLayout>,
@@ -64,13 +98,7 @@ impl Plan<'_> {
                 return Err(validation("only static non-resource cleanup is modeled"));
             }
             let name = format!("{}.{operation}", d.name);
-            let empty = changes::contract_identity(
-                &self.package.manifest,
-                "function",
-                &Value::Null,
-                std::iter::empty(),
-            )?;
-            let provider = super::decimal_write::provider(self.package, &name, &empty)?;
+            let (provider, required, interface) = release(self.package, &name)?;
             if provider["canonical_body"]["body"]["kind"]
                 != llmlang_spg::named_function_text::record_mutation::KIND
             {
@@ -89,10 +117,15 @@ impl Plan<'_> {
             {
                 return Err(validation("wrong exact parent cleanup operation"));
             }
-            self.cleanups
-                .push(json!({"component_path":path,"struct_impl_hash":pin,
-                "callee_impl_hash":provider["impl_hash"],"required_contract_hash":empty,
-                "type_hash":exact.type_hash().map_err(validation)?,"layout_hash":layout}));
+            let mut edge = json!({"component_path":path,"struct_impl_hash":pin,
+                "callee_impl_hash":provider["impl_hash"],"required_contract_hash":required,
+                "type_hash":exact.type_hash().map_err(validation)?,"layout_hash":layout});
+            // Preserve existing empty-contract evidence byte for byte.
+            if bounded(self.package, required)? {
+                edge["interface_hash"] = interface["interface_hash"].clone();
+                edge["provided_contract_hash"] = provider["provided_contract_hash"].clone();
+            }
+            self.cleanups.push(edge);
         }
         Ok(())
     }
@@ -365,15 +398,9 @@ pub(super) fn project(
     source: &str,
     target: native::Target<'_>,
 ) -> Result<(NamedFunctionText, Value, CheckedRow, Vec<Value>)> {
-    changes::check_exact_function_contract(package, provided)?;
-    if target != native::LINUX_X86_64
-        || package.tables["contract_rules"]
-            .values()
-            .any(|r| r["contract_hash"] == provided)
-    {
-        return Err(validation(
-            "parent record requires Linux x86-64 and an empty function contract",
-        ));
+    let scheduled = bounded(package, provided)?;
+    if target != native::LINUX_X86_64 {
+        return Err(validation("parent record requires Linux x86-64"));
     }
     let mut plan = Plan {
         package,
@@ -659,6 +686,9 @@ pub(super) fn project(
         job["root_type_hash"] = json!(ty);
         job["root_layout_hash"] = json!(layout);
         job["construction"]["root_struct_impl_hash"] = json!(root);
+    }
+    if scheduled && (plan.cleanups.is_empty() || plan.jobs.is_empty()) {
+        return Err(validation("bounded constructor requires a checked cleanup plan"));
     }
     let checked = CheckedRow {
         body: syntax,

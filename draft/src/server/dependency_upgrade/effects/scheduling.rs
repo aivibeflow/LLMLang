@@ -21,7 +21,7 @@ pub(super) fn bound(owner: &Program, contract: &str) -> Result<Option<Bound>> {
     Ok(Some(Bound::from_mask(mask).map_err(validation)?))
 }
 
-fn subset(required: Bound, provided: Option<Bound>, site: &str) -> Result<()> {
+pub(super) fn subset(required: Bound, provided: Option<Bound>, site: &str) -> Result<()> {
     match required.check_provider(provided) {
         Check::Satisfied => Ok(()),
         Check::Disallowed(mask) | Check::Unresolved(mask) => {

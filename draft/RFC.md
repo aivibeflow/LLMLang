@@ -564,8 +564,17 @@ Both success and a declared scalar failure return a completed outcome.
 The selected closure, checker revision, canonical rule and
 native profile enter the existing effect evidence.
 
+On Linux x86-64 the compiler also checks closed synchronous record
+constructors, affine updates and static cleanup. The target binding of
+the associated operation supplies the public requirement. An empty
+release contract supplies no scheduling guarantee. Charge the selected
+public effects on destruction, including early failure and destruction of
+completed subobjects during partial initialization. A borrow or successful
+transfer retains the selection without running cleanup at the handoff.
+
 The compiler refuses declarations where it cannot check all helpers and
-exits. Examples include general stackful bodies, owned cleanup, external callbacks,
+exits. Examples include general stackful bodies, coroutine-owned cleanup,
+resource cleanup, external callbacks,
 recursion, foreign operations and startup. No syscall annotation is admitted by this transport.
 
 #### Classification in the LLMLang execution model
