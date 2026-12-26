@@ -184,8 +184,8 @@
     "upgrade": "919dc77d42e5040aa9a4b56075dc18a3453997d0e8687e61b51e5c5a97cc7a33"
   },
   "original": {
-    "compiler": "97da9ed821c97e2de6dc0427c71abd46bfebdfb88c0f94f545c20a7ba769b65e",
+    "compiler": "c680d49ab758b00757dbc3a5b55e576c74f60934ecf9ec7fc3207e3c7f812260",
     "framing": "ff991dc11ec75621e3f7f183b1170fc69a5ffb82c9f0a38db1fd8d3692bd9205",
-    "launcher": "8d50d30b303a16d51ba3546b6855a7b81948b3b037ace6059cf3bffd43f69058"
+    "launcher": "afc25b983affa5d28babe76ecfee2d3157335298adc91c75d0ce58a6752ee24f"
   }
 }
