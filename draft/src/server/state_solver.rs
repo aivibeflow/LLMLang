@@ -721,7 +721,7 @@ fn evaluate_construction(
     let query = generation::get(inputs, "construction", job, || {
         generation::construction(job).map(Material::Construction)
     })?;
-    let Material::Construction(Construction { script, arguments, values, before, predicates, input_premise, sites, boolean_fields }) = query.as_ref() else {
+    let Material::Construction(Construction { script, arguments, values, before, predicates, input_premise, sites, arithmetic, boolean_fields }) = query.as_ref() else {
         return Err(invalid("wrong state construction material"));
     };
     let construction = &job["construction"];

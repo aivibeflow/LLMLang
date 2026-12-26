@@ -13,7 +13,7 @@ from verification_maintained_cache import CATALOG, COMPILER, digest, scope, sess
 
 STDIO = "bootstrap_scalar_stdio"
 FORMAT = "llmlang-frame-offsets/v1"
-WIRE = "83d7d22cc4ed7a79967881189572066290b5b0575ccbf75b66965d9969245991"
+WIRE = "f09036c3f46a280bbf317dca948e2f8f7bb5092946c100a02709d515fa9a6e31"
 HISTORY = ("verification_runs", "verification_obligations")
 NEGATIVE = ("bad", "swap")
 
@@ -86,7 +86,7 @@ def measure(work, mode, manifest):
     inputs = [wire for log in logs.iterdir() for wire in re.findall(
         rb"^\(set-option :timeout \d+\)\n(.*?)\n\(check-sat\)\n",
         log.read_bytes(), re.MULTILINE | re.DOTALL)]
-    assert [len(wire) for wire in inputs] == [1053] * requests
+    assert [len(wire) for wire in inputs] == [1271] * requests
     assert queries_sent(logs, manifest) == ({WIRE} if requests else set())
     assert requests == phases[COMPILER]["direct"] == int(mode != "current")
     assert phases[COMPILER]["passed"] == int(mode == "current")

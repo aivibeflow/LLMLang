@@ -43,6 +43,7 @@ pub(crate) struct Construction {
     pub(super) before: Option<Symbols>,
     pub(super) input_premise: Option<String>,
     pub(super) sites: Vec<(String, Symbols)>,
+    pub(super) arithmetic: Vec<String>,
     pub(super) boolean_fields: BTreeSet<String>,
     pub(super) predicates: Vec<String>,
 }
@@ -118,6 +119,7 @@ pub(super) fn construction(job: &Value) -> Result<Construction> {
         values.insert(field.clone(), value_at(&arguments, text(argument)?)?);
     }
     let mut sites = Vec::new();
+    let mut arithmetic = Vec::new();
     let mut boolean_fields = BTreeSet::new();
     if let Some(body) = construction.get("record_expression") {
         let inputs = list(&construction["ordered_inputs"])?.iter()
@@ -127,6 +129,7 @@ pub(super) fn construction(job: &Value) -> Result<Construction> {
         boolean_fields = model.boolean_fields();
         values = model.result;
         sites = model.sites;
+        arithmetic = model.arithmetic;
     }
     // Bind the premise in the checked formula itself. Even when two
     // revisions have identical projected fields, their assumptions differ.
@@ -194,6 +197,6 @@ pub(super) fn construction(job: &Value) -> Result<Construction> {
         arguments,
         values,
         before,
-        predicates, input_premise, sites, boolean_fields,
+        predicates, input_premise, sites, arithmetic, boolean_fields,
     })
 }

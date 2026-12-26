@@ -48,9 +48,9 @@ def validate(records, mode):
     imports = records[:4]
     assert [r["package"] for r in imports] == [*PROVIDERS, FRAMING]
     # The previous reader solved the provider while importing stdlib.
-    # Publication 330 retains the earlier CString certificate alongside
+    # Publication 331 retains the earlier CString certificates alongside
     # the one bound to the current runtime. Only one can satisfy this job.
-    repinned = imports[2]["runs"] == 330
+    repinned = imports[2]["runs"] == 331
     records_present = repinned or imports[2]["certificates"] == 19
     cstring = records_present or imports[2]["certificates"] == 15
     before_cstring = mode == "cstring-previous"
@@ -71,7 +71,7 @@ def validate(records, mode):
     assert [r["direct"] for r in imports] == [0, 0, 10 - nested_hits, later]
     count = imports[3]["certificates"]
     assert count == {"publish": 53, "lane-publish": 55}.get(mode, 57)
-    assert [r["certificates"] for r in imports[:3]] == [0, 0, 20 if repinned else 19 if records_present else 15 if cstring else 13 if trim else 11]
+    assert [r["certificates"] for r in imports[:3]] == [0, 0, 21 if repinned else 19 if records_present else 15 if cstring else 13 if trim else 11]
     assert not any(r["batches"] for r in records)
     phases = {"lane-publish": ["commit"], "lane-damaged": ["cold"], "publish": ["commit"], "damaged": ["cold"], "word-damaged": ["cold"]}.get(
         mode, ["cold", "warm", "commit", "restart"])
@@ -285,7 +285,9 @@ def run(binary, root, source, mode, store, *, stdlib_path=None):
                 path = stdlib_path
             call(name, "import", "import_package", {"path": str(path)})
             runs = inspect(client, name)
-            if name == "stdlib" and len(runs) == 330:
+            if name == "stdlib" and len(runs) == 331:
+                assert runs["f74523adcae8095a860091d5617136619ca272a6e39cad0f9ad3396e11b5cfc8"]["obligationHash"] == (
+                    "b153dcac3dc1a6c78524474f0c4bc6d48f6d47a90e445898685a1708957cfae6")
                 assert runs["f71f89e97657a0a5f3458dc7305e779c107e065977edd1931160d78168f6445e"]["obligationHash"] == (
                     "73269a7aed6c84b6213c937137c136178afd0c3824504baa64908efcfc0868b7")
                 assert runs["d0a795552f1c290179741d2a9e0ebc73c75ffc1b0f57a0dc17255ecacc9b61ac"]["obligationHash"] == (

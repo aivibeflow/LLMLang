@@ -16,11 +16,12 @@ KEY = SEARCH
 
 
 def current_witness(rows, selector):
-    # The same CString wire was published against two distinct trap assumptions.
-    if selector == 9 and len(rows) == 2:
+    # The same CString wire was published against three distinct trap assumptions.
+    if selector == 9 and len(rows) == 3:
         prior = "2bb7afbaa41d165258ddcec41985b7aa72380b5a3d63340091fb6db450d5e5d2"
-        active = "73269a7aed6c84b6213c937137c136178afd0c3824504baa64908efcfc0868b7"
-        assert {r["obligationHash"] for r in rows} == {prior, active}
+        previous = "73269a7aed6c84b6213c937137c136178afd0c3824504baa64908efcfc0868b7"
+        active = "b153dcac3dc1a6c78524474f0c4bc6d48f6d47a90e445898685a1708957cfae6"
+        assert {r["obligationHash"] for r in rows} == {prior, previous, active}
         return next(r for r in rows if r["obligationHash"] == active)
     only, = rows
     return only

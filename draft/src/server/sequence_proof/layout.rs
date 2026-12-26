@@ -24,18 +24,21 @@ const WIRE: &str = concat!(
         (define-fun in-range ((at Int)) Bool (and (<= 0 at) (< at length)))
         (define-fun invariant ((i Int) (e Int)) Bool
           (and (<= 0 i count) (= e (+ 4 (* i 5))) (=> (> i 0) (<= e length))))
-        (assert (and valid-count (<= 0 length)))
+        (define-fun accepts () Bool (and valid-count (= length (+ 4 (* count 5)))))
+        (assert (<= 0 length))
         (assert (not (and
-          (invariant 0 4)
-          (=> (and (invariant index end) (< index count))
+          (=> (or (< count 1) (> count 256)) (not accepts))
+          (=> valid-count (invariant 0 4))
+          (=> (and valid-count (invariant index end) (< index count))
             (and (<= 0 index 255)
                  (<= 4 offset 1279)
                  (<= 8 last 1283)
                  (<= 9 (+ last 1) 1284)
                  (< index (+ index 1))
+                 (=> (not (in-range last)) (not accepts))
                  (=> (in-range last) (invariant (+ index 1) (+ last 1)))))
-          (=> (and (invariant index end) (= index count))
-            (= (not (in-range end)) (= length end))))))
+          (=> (and valid-count (invariant index end) (= index count))
+            (= (not (in-range end)) accepts)))))
 "#,
     "    "
 );
@@ -54,6 +57,10 @@ fn check(wire: &str, key: &str, payload: &[u8]) -> Option<()> {
     }
     let trace = payload.strip_prefix(key.as_bytes())?;
     let end = |i: usize| i32::from(u16::from_le_bytes([trace[2 * i], trace[2 * i + 1]]));
+    // The exact schema defines accepts as a conjunction with valid-count.
+    // Outside 1..=256 it is false for every length and all three guarded
+    // induction clauses are vacuous. Within that range the trace must
+    // cover every possible terminal index, not just the maximum.
     // Initialization is unconditional for count >= 1. No initial read
     // or constraint 4 <= length is required by this invariant at i=0.
     if end(0) != 4 {
@@ -70,7 +77,8 @@ fn check(wire: &str, key: &str, payload: &[u8]) -> Option<()> {
         // Test its two exhaustive order cells: equality and strictly above.
         if i > 0 {
             for length in [offset, offset + 1] {
-                if (!(0 <= offset && offset < length)) != (length == offset) {
+                let accepts = (1..=256).contains(&index) && length == 4 + index * 5;
+                if (!(0 <= offset && offset < length)) != accepts {
                     return None;
                 }
             }
@@ -82,7 +90,12 @@ fn check(wire: &str, key: &str, payload: &[u8]) -> Option<()> {
         // Integer last<length gives last+1<=length for every length.
         let last = offset.checked_add(4)?;
         let next = last.checked_add(1)?;
+        // For a short read, length <= last (last is nonnegative).
+        // A valid terminal count lies in i+1..=256. Even its smallest
+        // accepted length is strictly larger than this failed index.
+        let min_accepted = 4 + (index + 1) * 5;
         if !(0..=255).contains(&index)
+            || last >= min_accepted
             || !(4..=1279).contains(&offset)
             || !(8..=1283).contains(&last)
             || !(9..=1284).contains(&next)
@@ -138,20 +151,24 @@ pub(super) fn solve(
         .ok()?;
         Some(cert)
     };
+    let mut saw_candidate = false;
     let hit = history
         .sequence(job, &key)
+        .inspect(|_| saw_candidate = true)
         .find_map(|run| Some((run, verify(&run["certificate"])?)));
-    cache_stats::history_lookup(hit.is_some());
     // A build on import can precede workspace verification. Cache the
     // checked witness itself, never a verdict, for that second check.
     let local = receipts.and_then(|c| Some((c, c.key(&json!([FORMAT, key]))?)));
     let mut checked = false;
     let (cert, source) = if let Some((run, cert)) = hit {
+        cache_stats::history_lookup(true, saw_candidate, true);
         history.certificate_hit(job, run);
         (cert, "replayed")
     } else if let Some(cert) = local.as_ref().and_then(|(c, k)| verify(&c.read(k)?)) {
+        cache_stats::history_lookup(false, saw_candidate, true);
         (cert, "replayed")
     } else {
+        cache_stats::history_lookup(false, saw_candidate, false);
         checked = true;
         let result = solver.check(wire, &[], false, Instant::now() + Duration::from_secs(5))?;
         let reason = match result {
@@ -194,7 +211,7 @@ mod tests {
     use crate::Server;
     use std::path::Path;
 
-    const QUERY: &str = "83d7d22cc4ed7a79967881189572066290b5b0575ccbf75b66965d9969245991";
+    const QUERY: &str = "f09036c3f46a280bbf317dca948e2f8f7bb5092946c100a02709d515fa9a6e31";
     #[test]
     fn complete_payload_and_schema() {
         let proof = witness(QUERY);
@@ -239,14 +256,17 @@ mod tests {
             ("1283", "1282"),
             ("1284", "1283"),
             ("(< index (+ index 1))", "(< index index)"),
-            ("(in-range last)", "(in-range offset)"),
+            ("(not (in-range last))", "(not (in-range (+ last 1)))"),
+            ("(=> (in-range last)", "(=> (in-range offset)"),
+            ("(and valid-count (= length", "(and true (= length"),
+            ("(not accepts))\n                 (=>", "accepts)\n                 (=>"),
             (
                 "(invariant (+ index 1) (+ last 1))",
                 "(invariant (+ index 1) last)",
             ),
             ("(<= e length)", "true"),
             ("(< at length)", "(<= at length)"),
-            ("(= length end)", "(>= length end)"),
+            ("(= length (+ 4 (* count 5)))", "(>= length (+ 4 (* count 5)))"),
         ] {
             let wire = WIRE.replacen(a, b, 1);
             assert_ne!(wire, WIRE);

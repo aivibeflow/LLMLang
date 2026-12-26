@@ -31,15 +31,18 @@ def check_integrated(row, name, phase):
     # All current package witnesses replay independently, including the
     # trimmed suffix and framing lane. A bounded journal is only a sample.
     history = row["cache_stats"]["verification_runs"]
-    package = 55 if name == FRAMING else 13
+    package = 56 if name == FRAMING else 14
     assert history["certificates_rechecked"] == history["package_rows"] == package
+    # The two scopes of the same wire both require replay. Only the first
+    # avoids a distinct solver query.
+    assert history["package_solver_checks_avoided"] == history["solver_checks_avoided"] == package - 1
     assert history["local_rows"] == 0
     trace = row["trace"]
     assert trace["unavailable"] == 0
     local = 3 if name == FRAMING or phase == "restart" else 0
-    assert trace["dropped"] == (42 if name == FRAMING else 1 + local)
+    assert trace["dropped"] == (44 if name == FRAMING else 4 + local)
     assert len(evidence(row)) == local
-    assert len(evidence(row, integrated=True)) == (32 if name == FRAMING else 10 + local)
+    assert len(evidence(row, integrated=True)) == (32 if name == FRAMING else 11 + local)
     events = Counter((e["route"], e["decision"], e["outcome"]) for e in trace["events"])
     assert events["boolean_certificate", "package", "verified"] == (29 if name == FRAMING else 29 - local)
     assert events["sequence", "local", "verified"] == local

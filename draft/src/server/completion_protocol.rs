@@ -476,6 +476,7 @@ mod tests {
     #[test]
     fn queue_scope_rejects_lock_and_callback_changes() {
         for source in [
+            edit("state.preparing_batch = false;","state.preparing_batch = true;"),
             edit(
                 "drop(state);\n            drop(previous);",
                 "drop(previous); drop(state);",

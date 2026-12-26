@@ -1178,7 +1178,7 @@ mod tests {
             if check.get("c_string_providers").is_some() {
                 assert_eq!(key, CSTRING);
                 assert_eq!(history.trace_identity(check, Some(&key)).unwrap().0,
-                    "73269a7aed6c84b6213c937137c136178afd0c3824504baa64908efcfc0868b7",
+                    "b153dcac3dc1a6c78524474f0c4bc6d48f6d47a90e445898685a1708957cfae6",
                     "selected trap assumption and both providers must match the current run");
             }
             if history.sequence(check, &key).next().is_none() { continue; }

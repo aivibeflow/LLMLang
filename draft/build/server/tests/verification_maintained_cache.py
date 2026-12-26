@@ -48,7 +48,7 @@ def comparable_queries(checks):
     """Compare unchanged checks across introduction of scoped history keys."""
     for check in checks:
         if check["kind"] == "checked_frame_layout" and check.get("history_query_digest"):
-            assert check["certificate_evidence"]["wire_digest"] == "83d7d22cc4ed7a79967881189572066290b5b0575ccbf75b66965d9969245991"
+            assert check["certificate_evidence"]["wire_digest"] == "f09036c3f46a280bbf317dca948e2f8f7bb5092946c100a02709d515fa9a6e31"
             assert check["implementation_hash"] == "e73407dc02d4c2c0644b34e186a58d2eac39d07c5179fe86afee709efbc6546c"
             yield dict(check, history_query_digest=None)
         elif check.get("history_query_digest") == CSTRING:
@@ -111,7 +111,7 @@ def wave6_sources(inventory):
         version=fixture["version"], imports=fixture["imports"],
         rows=len(pins), selected=len(pins), bindings=digest(pins),
         # Raw inspect_spg functions projection for the four checked dumps.
-        functions="482598e9974222db4beae5dddb15c16e29fc3aac4aaa1002b8e355232208ad55",
+        functions="5c5dd49716a82ad435d32cdf2837a9cdaa44b5d358bbdef62d7423e93b3f9f5f",
     )
     return paths, roots, fixture["rows"]
 
