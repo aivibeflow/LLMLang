@@ -267,6 +267,11 @@ fn verifier_report() -> Value {
         &[
             ("status", string()),
             ("checks", checks),
+            ("identities", dictionary(record(&[
+                ("implementation_hash", digest()),
+                ("provided_contract_hash", digest()),
+                ("required_or_public_contract_hash", digest()),
+            ], &[], false))),
             ("boogie_source_sha256", digest()),
             ("tools", tool_versions()),
             ("diagnostic", json!({"type":"string"})),
@@ -291,6 +296,7 @@ fn verifier_report() -> Value {
         ],
         &[
             "checks",
+            "identities",
             "boogie_source_sha256",
             "tools",
             "diagnostic",
@@ -390,7 +396,7 @@ pub(super) fn verification() -> Value {
             ("changed_package_pins", package_pins_schema()),
             ("dependency_upgrade", dependency_upgrade()),
             ("cache_stats", cache_stats_schema()),
-            ("run_ids", array(string())),
+            ("run_ids", array(digest())),
             (
                 "failures",
                 array(json!({"oneOf":[

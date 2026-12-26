@@ -6221,7 +6221,7 @@ struct Build {
     runtime_profile: RuntimeProfile,
     #[serde(default)]
     optimize: bool,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "present_build_option")]
     pinned_heavy_loop: Option<String>,
     #[serde(default, deserialize_with = "present_build_option")]
     pinned_heavy_quantum_ns: Option<u64>,
