@@ -15,6 +15,11 @@ Runnable examples are in [draft/examples](../examples/README.md).
 | [syscalls](syscalls/README.md) | `39` | `builtin` `0.4.32` |
 | [stdlib](stdlib/README.md) | [`0.9.42`](stdlib/manifest.json) | `builtin` `0.4.32`, `syscalls` `39`, `darwin_io` `0.3.0` |
 
+The [Linux framing publication](bootstrap_spg_framing/README.md)
+uses a separate [unified provider selection](profiles/linux-framing)
+with exact content-addressed pins. Import that closure into its own
+catalog. The table above describes the historical labeled selections.
+
 Import dependencies before their consumers. Follow the
 [MCP bootstrap guide](../docs/bootstrap.md) for the import steps.
 Superseded historical snapshots remain recoverable from Git history.

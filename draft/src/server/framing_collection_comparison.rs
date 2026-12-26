@@ -467,7 +467,7 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
 fn archived_framing_collections_render_records_and_reject_bad_fields() -> Result<()> {
     use std::{fs, process::Command};
 
-    let package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?
+    let package = Server::load_snapshot(&Path::new(PACKAGES).join(crate::framing_projection::ARCHIVE))?
         .0
         .package();
     let bootstrap = lower(&package)?;

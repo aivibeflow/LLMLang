@@ -286,7 +286,7 @@ fn archived_framing_record_renders_json_and_rejects_bad_delegates() -> Result<()
     use super::native_projection::PACKAGES;
     use std::{fs, path::Path, process::Command};
 
-    let package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?
+    let package = Server::load_snapshot(&Path::new(PACKAGES).join(crate::framing_projection::ARCHIVE))?
         .0
         .package();
     let bootstrap = lower(&package)?;

@@ -24,7 +24,7 @@ from bootstrap_scalar_own_guard_e2e import project, publish_exact_slice
 from bootstrap_scalar_own_read_e2e import guarded_read
 from bootstrap_scalar_own_validator_e2e import cases as validator_cases
 from bootstrap_scalar_own_validator_e2e import observe_functions, publish_exact_validator
-from bootstrap_spg_framing_e2e import make_byte_observer
+from bootstrap_spg_framing_e2e import historical_package, make_byte_observer
 from mcp_e2e import server, shutdown_suite_daemons
 
 
@@ -497,7 +497,7 @@ def main():
         work = Path(directory)
         try:
             with server(daemon, work / "state") as client:
-                deps = {name: client.call("import_package", {"path": str(PACKAGES / name)})
+                deps = {name: client.call("import_package", {"path": str(historical_package(name))})
                         for name in ("builtin", "syscalls", "darwin_io", "stdlib", COMPILER, "bootstrap_spg_framing")}
                 assert deps[COMPILER]["snapshot_id"] == COMPILER_SNAPSHOT
                 fixture = client.call("import_package", {"path": str(LOWERING)})

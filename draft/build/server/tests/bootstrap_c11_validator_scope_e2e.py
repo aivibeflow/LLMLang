@@ -26,7 +26,7 @@ from bootstrap_scalar_lsx_e2e import constant, program, record as frame_record
 from bootstrap_scalar_own_validator_e2e import (
     cases, check_source_rejections, observe_functions, project_validator_closure, publish_exact_validator,
 )
-from bootstrap_spg_framing_e2e import make_byte_observer
+from bootstrap_spg_framing_e2e import historical_package, make_byte_observer
 from libc_fixtures import export, publish_package
 from mcp_e2e import server, shutdown_suite_daemons
 
@@ -1072,7 +1072,7 @@ def main():
         try:
             with server(server_binary, work / "state") as client:
                 imported = {
-                    name: client.call("import_package", {"path": str(PACKAGES / name)})
+                    name: client.call("import_package", {"path": str(historical_package(name))})
                     for name in ("builtin", "syscalls", "darwin_io", "stdlib", COMPILER, "bootstrap_spg_framing")
                 }
                 assert imported[COMPILER]["snapshot_id"] == COMPILER_SNAPSHOT

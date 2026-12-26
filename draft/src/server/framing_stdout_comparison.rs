@@ -314,7 +314,7 @@ fn archived_framing_stdout_preserves_results_and_descriptor_lifetimes() -> Resul
         process::{Command, Stdio},
     };
 
-    let package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?
+    let package = Server::load_snapshot(&Path::new(PACKAGES).join(crate::framing_projection::ARCHIVE))?
         .0
         .package();
     let (output, providers) = lower(&package)?;

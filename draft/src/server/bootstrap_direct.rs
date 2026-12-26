@@ -419,7 +419,7 @@ fn archived_scalar_renderer_preserves_body_and_exact_calls() -> Result<()> {
 fn exact_byte_calls_preserve_the_target_roles_and_argument_order() -> Result<()> {
     use super::{native_projection::PACKAGES, Server};
     use serde_json::json;
-    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(OWNER))?.0.package();
+    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(crate::framing_projection::ARCHIVE))?.0.package();
     let imports = bootstrap_calls::byte_vectors(&package)?;
     let project = |input: &Package, id: &str, source: &str| {
         let signature = input.function_signature(&input.tables["functions"][id]).map_err(validation)?;

@@ -9,7 +9,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 from bootstrap_decimal_reference import arithmetic, binding, compare, integer, local, return_value
-from bootstrap_interval_measure_reference import COMPARE, CONTRACT, SEARCHES, prove
+from bootstrap_interval_measure_reference import COMPARE, CONTRACT, SEARCHES, PACKAGE as ARCHIVE, prove
 from bootstrap_length_reference import fingerprint
 from bootstrap_order_reference import comparator_hash
 from mcp_e2e import DRAFT
@@ -130,7 +130,7 @@ fn main() {{
 
 
 def exercise(server, work, stage0=None):
-    archive = DRAFT / "packages" / PACKAGE
+    archive = ARCHIVE
     rows = {row["implHash"]: row for row in json.loads((archive / "functions.json").read_bytes())}
     signatures = {row["functionSignatureHash"]: row["functionSignatureContent"]
                   for row in json.loads((archive / "function_signatures.json").read_bytes())}

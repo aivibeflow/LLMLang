@@ -151,7 +151,7 @@ pub(super) fn compare(package: &Package, bootstrap: &Bootstrap, file: &syn::File
 #[test]
 fn archived_payload_renderer_keeps_wire_spans_and_padding() -> Result<()> {
     use super::{native_projection::PACKAGES, Server};
-    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(OWNER))?.0.package();
+    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(crate::framing_projection::ARCHIVE))?.0.package();
     let bootstrap = framing_projection::lower_entry(OWNER, &package)?;
     let file = syn::parse_file(&bootstrap.output.source).map_err(validation)?;
     check_archive(&package, &bootstrap, &file)?;
@@ -174,7 +174,7 @@ fn archived_payload_renderer_matches_base64_and_format_examples() -> Result<()> 
     use super::{native_projection::PACKAGES, Server};
     use std::{path::Path, process::Command};
 
-    let package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?.0.package();
+    let package = Server::load_snapshot(&Path::new(PACKAGES).join(crate::framing_projection::ARCHIVE))?.0.package();
     let bootstrap = framing_projection::lower_entry(OWNER, &package)?;
     let name = native::source_symbol(PAYLOAD);
     let driver = quote! {

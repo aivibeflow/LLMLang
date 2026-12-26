@@ -42,6 +42,25 @@ change normal dependency replacement, single-version resolution, or
 replay with exact inputs within a supported format. The choice of direct or staged release paths, downgrade support
 and cross-version ABI compatibility are separate decisions. Server state recovery remains separate.
 
+## Pre-release function replacement
+
+Before the first language release, maintain the current functions in
+each development catalog. Replace obsolete implementations with reviewed
+current bodies. Recompute body and implementation identities, repin callers
+and providers, regenerate bindings, manifests and indexes, and verify the
+new graph and proof inputs before removing superseded records. Check for
+remaining references across the supported selections. Keep live alternative
+profiles and required private helpers. A missing public binding alone is
+insufficient evidence of obsolescence.
+
+Preserve provenance in Git. Retain a separate test fixture only when
+needed for comparison, rejection or replay. Never count a correction as
+proof of equivalence with a rejected body. Compare supported unchanged
+programs under their exact inputs and test corrected functions against
+their current contracts. Record the disposition of every affected row.
+No release pair exists before the first release. Once releases exist,
+the release rules above apply to their immutable artifacts.
+
 ## Agent procedure
 
 For small, unambiguous format changes the agent making the change also

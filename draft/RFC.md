@@ -181,6 +181,17 @@ in the current change. Regenerate affected packages, pins and indexes and
 verify the result on the current toolchain. If the mapping could change
 semantics, report the ambiguity and leave published data intact.
 
+Until the first language release, replace obsolete development functions
+with reviewed current implementations. Recompute BodyHash and ImplHash,
+update every dependent reference, regenerate bindings, manifests and
+indexes, and verify the resulting graph and proof applicability. Remove
+superseded rows only after all live selections have moved. Preserve
+private dependencies and alternate profiles still in use. Keep prior
+revisions in Git and isolate necessary comparison and rejection inputs
+as test fixtures. Account for corrections separately from equivalence
+checks on unchanged supported programs. A successful correction establishes
+no equivalence to its predecessor. Release artifacts remain immutable.
+
 The historical codecs, migration examples and archived evidence below
 describe particular inputs. They impose no general requirement to maintain
 builds or replay for past development revisions. Exact same-format replay,

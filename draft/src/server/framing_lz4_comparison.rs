@@ -152,7 +152,7 @@ pub(super) fn compare(package: &Package, bootstrap: &Bootstrap, file: &syn::File
 #[test]
 fn archived_lz4_preserves_copy_order_and_bounds() -> Result<()> {
     use super::{native_projection::PACKAGES, Server};
-    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(OWNER))?.0.package();
+    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(crate::framing_projection::ARCHIVE))?.0.package();
     let bootstrap = framing_projection::lower_entry(OWNER, &package)?;
     let file = syn::parse_file(&bootstrap.output.source).map_err(validation)?;
     let (old, new) = compare(&package, &bootstrap, &file)?;
@@ -176,7 +176,7 @@ fn archived_lz4_preserves_copy_order_and_bounds() -> Result<()> {
 fn archived_lz4_observes_literal_and_match_sequences() -> Result<()> {
     use super::{native_projection::PACKAGES, Server};
     use std::{path::Path, process::Command};
-    let package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?.0.package();
+    let package = Server::load_snapshot(&Path::new(PACKAGES).join(crate::framing_projection::ARCHIVE))?.0.package();
     let bootstrap = framing_projection::lower_entry(OWNER, &package)?;
     let file = syn::parse_file(&bootstrap.output.source).map_err(validation)?;
     historical(framing_projection::emitted(&file, native::source_symbol(DECODE))?)?;

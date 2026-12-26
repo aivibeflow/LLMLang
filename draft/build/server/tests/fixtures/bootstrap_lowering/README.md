@@ -20,7 +20,7 @@ exact frame-span caller and its loop.
 ## Reachable source
 
 The current fixture uses binding version `2` and pins
-[`bootstrap_spg_framing`](../../../../../packages/bootstrap_spg_framing/README.md)
+[`bootstrap_spg_framing`](../bootstrap_spg_framing/README.md)
 at version `2`. Updating the reader dependency changed the publication
 and verification context. The 51 function implementations retain their
 identities.

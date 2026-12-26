@@ -78,6 +78,36 @@ def bootstrap_gaps(inventory):
     return {"first_diagnostics": diagnostics, "candidate_only": candidates}
 
 
+def framing_replacements(base, rows):
+    """Check the binary roster, without crediting a correction as equivalence."""
+    tests = base / "build/server/tests"
+    sys.path.insert(0, str(tests))
+    try:
+        from bootstrap_current_unified_boundary_e2e import archived_function_rows
+        from framing_contract_pins import PINS
+    finally:
+        sys.path.remove(str(tests))
+    label = "packages/bootstrap_spg_framing"
+    original = {r["impl_hash"]: r for r in rows if r["package"] == label}
+    current = archived_function_rows(base / label)
+    fixture = json.loads((tests / "fixtures/framing_readiness.json").read_bytes())
+    if (len(original) != 55 or len(PINS) != len(current) or len(current) != 55
+            or {pin[:4] for pin in original} != PINS.keys()
+            or set(PINS.values()) != current.keys() or current.keys() & original.keys()):
+        raise ValueError("framing replacement inventory drift")
+    gaps = {pin for pin, r in original.items() if r["status"] in GAPS}
+    if len(gaps) != 5 or {pin[:4] for pin in gaps} != fixture["rows"].keys():
+        raise ValueError("unaccounted framing refusal")
+    for key, pair in fixture["rows"].items():
+        active = pair["active"]
+        if (pair["original"]["implHash"] not in gaps or not pair["original"]["implHash"].startswith(key)
+                or PINS[key] != active["implHash"]
+                or current[PINS[key]][:5] != tuple(active[k] for k in (
+                    "functionSignatureHash", "bodyHash", "providedContractHash", "arch", "os"))):
+            raise ValueError("incorrect replacement for " + key)
+    return {"retired": len(original), "current": len(current), "corrected_refusals": len(gaps)}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bootstrap-gaps", action="store_true",
@@ -86,24 +116,27 @@ def main():
                         help="fail on any body without matching canonical projections")
     args = parser.parse_args()
     base = ROOT / "draft"
-    sources = (
+    sources = [
         (path.parent.relative_to(base).as_posix(), row)
         for directory in ("examples", "packages")
         for path in sorted((base / directory).glob("*/functions.json"))
         for row in json.loads(path.read_text(encoding="utf-8"))
-    )
+    ]
     try:
+        fixture = SNAPSHOT.parent / "bootstrap_spg_framing/functions.json"
+        sources.extend(("packages/bootstrap_spg_framing", row) for row in json.loads(fixture.read_bytes()))
         rows = json.loads(SNAPSHOT.read_text(encoding="utf-8"))["rows"]
         counts, gaps = account(sources, rows)
         probes = bootstrap_gaps(rows)
+        framing = framing_replacements(base, rows)
     except (ValueError, KeyError, TypeError, OSError) as exc:
         sys.exit(f"Invalid unified coverage evidence — {exc}")
-    summary = {"rows": sum(counts.values()), "status": counts, "gaps": gaps}
+    summary = {"rows": sum(counts.values()), "status": counts, "gaps": gaps, "framing": framing}
     if args.bootstrap_gaps:
         summary["bootstrap"] = probes
     print(json.dumps(summary, sort_keys=True))
     if args.require_complete and gaps:
-        sys.exit(f"AG-2/AG-3 blocked by {sum(gaps.values())} unconfirmed executable bodies")
+        sys.exit(f"{sum(gaps.values())} historical comparisons lack equivalence. Corrections are checked separately.")
 
 
 if __name__ == "__main__":

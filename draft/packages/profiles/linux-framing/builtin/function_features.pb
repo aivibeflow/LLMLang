@@ -1,0 +1,33 @@
+HR
+package_name:builtinRS
+registry_digest:@64a50c5cad2271810f9ecff0975bde5612169244229c7238552fab32ab6c24dfR¡
+rowsHRÔ
+Å1d25240410edd00cf130bb18ca43610c8da6ba0320be80c1b085c232bd5fd84d:76ae3bf99006c5bb2b0c1815b2a175eb76e84b681fb55e81c0a6dfb8bcebadd7HR[
+analysis_context_digest:@76ae3bf99006c5bb2b0c1815b2a175eb76e84b681fb55e81c0a6dfb8bcebadd7Rè
+diagnostics@R~:|ValidationFailed: unsupported callback helper effect or ABI 1d25240410edd00cf130bb18ca43610c8da6ba0320be80c1b085c232bd5fd84dR
+direct_featuresRM
+	impl_hash:@1d25240410edd00cf130bb18ca43610c8da6ba0320be80c1b085c232bd5fd84dR
+status:
+incompleteRÔ
+Å20a72f65da7ca1673667fbeb1fc87848988643e968f4556d88bd61d5d374165f:aaa13290b435c2e43006f0380e3cc642551cef0bb7c87fccac5271ee080c367fHR[
+analysis_context_digest:@aaa13290b435c2e43006f0380e3cc642551cef0bb7c87fccac5271ee080c367fRè
+diagnostics@R~:|ValidationFailed: unsupported callback helper effect or ABI 20a72f65da7ca1673667fbeb1fc87848988643e968f4556d88bd61d5d374165fR
+direct_featuresRM
+	impl_hash:@20a72f65da7ca1673667fbeb1fc87848988643e968f4556d88bd61d5d374165fR
+status:
+incompleteR•
+Å211017b738173b852d702f73b7b2626c5e0acbea3a37d408198be12f49d7f8a2:d2ffe791e3ffac78485a96ead906ce93a92e0037906f99bc1f1b305e1db0e09aHR[
+analysis_context_digest:@d2ffe791e3ffac78485a96ead906ce93a92e0037906f99bc1f1b305e1db0e09aRF
+diagnostics@R5:3ValidationFailed: unsupported scalar signature typeR
+direct_featuresRM
+	impl_hash:@211017b738173b852d702f73b7b2626c5e0acbea3a37d408198be12f49d7f8a2R
+status:
+incompleteR™
+Å7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037:746fbb59fa639c750ac4272f9dc88c99920953ed36425d40063a049a5ddf68e6HR[
+analysis_context_digest:@746fbb59fa639c750ac4272f9dc88c99920953ed36425d40063a049a5ddf68e6RK
+diagnostics@R::8ValidationFailed: unsupported callback helper type usizeR
+direct_featuresRM
+	impl_hash:@7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037R
+status:
+incompleteRP
+version_hash:@6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc

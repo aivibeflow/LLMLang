@@ -8,7 +8,7 @@ from pathlib import Path
 import subprocess
 
 
-PACKAGE = Path(__file__).resolve().parents[3] / "packages" / "bootstrap_spg_framing"
+PACKAGE = Path(__file__).resolve().parent / "fixtures/bootstrap_spg_framing"
 COMPARE = "9923e5d411d550274da51ad6103e2cfb84d7798761e446739cbd85813401cdda"
 CONTRACT = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
 SEARCHES = (

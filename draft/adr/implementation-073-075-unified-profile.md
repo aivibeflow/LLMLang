@@ -1735,7 +1735,7 @@ The profile is enabled in the production wire only when every gate holds. A part
 | Gate | Must hold | Evidence |
 |---|---|---|
 | AG-1 | Implement and review the approved O-6 ContentHash rule. The manifest profile equals the language version. The unified profile has no whole-package identity. | Recorded decision and conformance evidence |
-| AG-2 | Semantic equivalence (item 018): every supported program passes from the old frontend representation to the canonical AST with no detected change of semantics, package-wide and for each edition to be enabled. | Item 018 criteria met |
+| AG-2 | Semantic equivalence (item 018): compare unchanged supported programs across frontends package-wide for each edition to be enabled. For pre-release corrections, account for every retired row and verify the current implementation, contracts and dependent graph separately. Preserve rejection evidence without asserting equivalence. | Item 018 criteria met |
 | AG-3 | AST family completeness for the initially enabled edition `2.5.8.1.1` (owner decision of 2026-12-12): every row of the AST coverage contract is implemented and admitted for that edition, including the families of O-1. Enabling any further edition requires the edition admission matrix of O-2 and the same completeness for that edition. | Items 005 to 017 criteria met |
 | AG-4 | Publication closure: the production membership projection, closure validation and `VersionHash` computation omit no semantically significant object. | Items 019 and 020 criteria met |
 | AG-5 | Check V15, V16 and V17 codec vectors and rejection of an unknown unified profile. Require historical builds and migration replay only for supported release cases. | Items 024, 025 and 031 criteria met |

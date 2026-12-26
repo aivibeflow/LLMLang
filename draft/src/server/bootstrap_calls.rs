@@ -206,7 +206,7 @@ fn bootstrap_call_sites_and_requirements_agree() -> Result<()> {
     const AFTER_WIDENING: &str = "af528ad2a9d1134944965f1a5040bfc6db6fd4438b9e45e8567ccc2b98d6d2fb";
     let mut additional = None;
     for (owner, callers, counts) in [(OWNER, 31, [7, 4, 233]), ("bootstrap_rust_compiller", 19, [0, 0, 89])] {
-        let package = Server::load_snapshot(&Path::new(PACKAGES).join(owner))?.0.package();
+        let package = Server::load_snapshot(&crate::native_projection::archive_path(owner))?.0.package();
         let Bootstrap {
             output,
             linked,
@@ -311,7 +311,7 @@ fn site_comparison_detects_argument_borrow_order_and_multiplicity_changes() {
 
 #[test]
 fn byte_vector_projection_keeps_the_selected_prototype_and_order() -> Result<()> {
-    let mut package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?.0.package();
+    let mut package = Server::load_snapshot(&Path::new(PACKAGES).join(crate::framing_projection::ARCHIVE))?.0.package();
     let mut provider = Server::load_snapshot(&Path::new(PACKAGES).join("stdlib"))?.0;
     let imports = resolve(&package, &provider, BYTE_VECTORS)?;
     let row = &package.tables["functions"][super::bootstrap_path::PATH];
@@ -362,7 +362,7 @@ fn byte_vector_projection_keeps_the_selected_prototype_and_order() -> Result<()>
 #[test]
 fn full_literal_inputs_preserve_bytes_and_every_append_site() -> Result<()> {
     use llmlang_spg::canonical_ast::{Expression, Statement};
-    let package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?.0.package();
+    let package = Server::load_snapshot(&Path::new(PACKAGES).join(crate::framing_projection::ARCHIVE))?.0.package();
     let imports = byte_vectors(&package)?;
     let row = &package.tables["functions"][super::bootstrap_path::CONTENT];
     let signature = package.function_signature(row).map_err(validation)?;

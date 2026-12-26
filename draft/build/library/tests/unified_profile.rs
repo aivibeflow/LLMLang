@@ -234,14 +234,41 @@ fn empty_unified_package_builds_the_graph() {
     assert_eq!(loaded.objects().count(), 0);
 }
 
+fn historical_packages() -> Vec<std::path::PathBuf> {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut paths = fs::read_dir(root.join("../../packages")).unwrap()
+        .map(|entry| entry.unwrap().path())
+        .filter(|path| path.join("manifest.json").is_file())
+        .collect::<Vec<_>>();
+    paths.push(root.join("../server/tests/fixtures/bootstrap_spg_framing"));
+    paths
+}
+
+#[test]
+fn current_framing_closure_resaves_canonical_binary_tables() {
+    let packages = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages");
+    let providers = packages.join("profiles/linux-framing");
+    let root = tempfile::tempdir().unwrap();
+    for path in [
+        providers.join("builtin"), providers.join("syscalls"), providers.join("stdlib"),
+        packages.join("bootstrap_spg_framing"),
+    ] {
+        assert!(!path.join("manifest.json").exists());
+        let package = load(&path, SUPPORTED_LANGUAGE_VERSIONS, LoadOptions::default()).unwrap();
+        assert!(package.is_unified_profile());
+        let resave = root.path().join(path.file_name().unwrap());
+        save(&resave, &package, SaveOptions::default()).unwrap();
+        for file in fs::read_dir(&resave).unwrap() {
+            let file = file.unwrap();
+            let original = path.join(file.file_name());
+            assert_eq!(fs::read(file.path()).unwrap(), fs::read(&original).unwrap(), "{}", original.display());
+        }
+    }
+}
+
 #[test]
 fn historical_manifests_of_shipped_packages_keep_reading() {
-    let packages = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages");
-    for entry in fs::read_dir(&packages).unwrap() {
-        let path = entry.unwrap().path();
-        if !path.join("manifest.json").is_file() {
-            continue;
-        }
+    for path in historical_packages() {
         let stored = fs::read_to_string(path.join("manifest.json")).unwrap();
         let manifest: serde_json::Value = serde_json::from_str(&stored).unwrap();
         assert!(
@@ -2009,13 +2036,8 @@ fn fs_extra_copy(source: &Path, destination: &Path) {
 fn historical_packages_resave_byte_identical() {
     // The unified increments leave the historical profiles untouched: every
     // shipped package reloads and re-saves with byte-identical artifacts.
-    let packages = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages");
     let root = tempfile::tempdir().unwrap();
-    for entry in fs::read_dir(&packages).unwrap() {
-        let path = entry.unwrap().path();
-        if !path.join("manifest.json").is_file() {
-            continue;
-        }
+    for path in historical_packages() {
         let package = load(&path, SUPPORTED_LANGUAGE_VERSIONS, LoadOptions::default())
             .unwrap_or_else(|error| panic!("{}: {error}", path.display()));
         assert!(!package.is_unified_profile());

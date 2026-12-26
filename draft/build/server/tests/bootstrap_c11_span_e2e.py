@@ -22,7 +22,7 @@ from bootstrap_scalar_own_frame_loop_e2e import (
     check_rejections, emit, publish_exact_span, row_bytes,
 )
 from bootstrap_scalar_own_guard_e2e import project, publish_exact_slice
-from bootstrap_spg_framing_e2e import bundled_fields_row, make_byte_observer
+from bootstrap_spg_framing_e2e import historical_package, bundled_fields_row, make_byte_observer
 from libc_fixtures import export, publish_package
 from mcp_e2e import server, shutdown_suite_daemons
 
@@ -557,7 +557,7 @@ def main():
         try:
             with server(host, work / "state") as client:
                 imports = {
-                    name: client.call("import_package", {"path": str(PACKAGES / name)})
+                    name: client.call("import_package", {"path": str(historical_package(name))})
                     for name in ("builtin", "syscalls", "darwin_io", "stdlib", COMPILER, "bootstrap_spg_framing")
                 }
                 assert imports[COMPILER]["snapshot_id"] == COMPILER_SNAPSHOT

@@ -8,8 +8,15 @@ use std::{collections::BTreeMap, path::Path};
 
 pub(super) const PACKAGES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../packages");
 
+pub(super) fn archive_path(owner: &str) -> std::path::PathBuf {
+    Path::new(PACKAGES).join(match owner {
+        crate::framing_projection::OWNER => crate::framing_projection::ARCHIVE,
+        name => name,
+    })
+}
+
 pub(super) fn shipped(owner: &str, package: &Package) -> Result<Program> {
-    let (program, _) = Server::load_snapshot(&Path::new(PACKAGES).join(owner))?;
+    let (program, _) = Server::load_snapshot(&archive_path(owner))?;
     if program.name != owner
         || program.unified
         || package.is_unified_profile()
