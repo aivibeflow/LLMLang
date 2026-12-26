@@ -1,0 +1,80 @@
+warning: variants `Loan` and `Moved` are never constructed
+  --> draft/src/server/native_resource/affine.rs:35:5
+   |
+33 | enum Binding {
+   |      ------- variants in this enum
+34 |     Owner(Resource),
+35 |     Loan(Resource, ReceiverMode),
+   |     ^^^^
+...
+38 |     Moved,
+   |     ^^^^^
+   |
+   = note: `Binding` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` on by default
+
+warning: field `identity` is never read
+  --> draft/src/server/native_resource/affine.rs:47:5
+   |
+46 | struct Scope<'a> {
+   |        ----- field in this struct
+47 |     identity: Rc<()>,
+   |     ^^^^^^^^
+   |
+   = note: `Scope` has derived impls for the traits `Default` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: variants `InvalidLoanMode` and `MismatchedBranchScopes` are never constructed
+  --> draft/src/server/native_resource/affine.rs:57:5
+   |
+52 | enum Error {
+   |      ----- variants in this enum
+...
+57 |     InvalidLoanMode,
+   |     ^^^^^^^^^^^^^^^
+...
+63 |     MismatchedBranchScopes,
+   |     ^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `Error` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: methods `join`, `move_to`, `borrow`, and `use_binding` are never used
+   --> draft/src/server/native_resource/affine.rs:106:8
+    |
+76  | impl<'a> Checker<'a> {
+    | -------------------- methods in this implementation
+...
+106 |     fn join<T>(
+    |        ^^^^
+...
+149 |     fn move_to(&mut self, source: &str, destination: &'a str) -> Result<(), Error> {
+    |        ^^^^^^^
+...
+157 |     fn borrow(
+    |        ^^^^^^
+...
+174 |     fn use_binding(&self, name: &str) -> Result<Resource, Error> {
+    |        ^^^^^^^^^^^
+
+warning: method `merge` is never used
+   --> draft/src/server/native_resource/affine.rs:259:8
+    |
+254 | impl Scope<'_> {
+    | -------------- method in this implementation
+...
+259 |     fn merge(&mut self, mut incoming: Self) {
+    |        ^^^^^
+
+warning: constant `CANVAS` is never used
+   --> draft/src/server/native_resource/affine.rs:277:7
+    |
+277 | const CANVAS: AdmittedAcquisition = AdmittedAcquisition { kind: "CanvasHandle" };
+    |       ^^^^^^
+
+warning: function `canvas` is never used
+   --> draft/src/server/native_resource/affine.rs:279:4
+    |
+279 | fn canvas<'a>(checker: &mut Checker<'a>, name: &'a str, displayed: u32) -> (u32, Resource) {
+    |    ^^^^^^
+
+warning: 7 warnings emitted
+
