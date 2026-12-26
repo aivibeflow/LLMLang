@@ -1008,3 +1008,100 @@ trusted. Neither successful allocation nor eventual I/O or process
 termination is proved. The result covers structural output and control.
 Timing and side channels remain outside it. It supplies no general Rust correctness
 theorem, production verification upgrade or new input authority.
+
+### Conditional scalar semantic preservation
+
+For a v2 import-free unit satisfying the admission, source correspondence
+and execution premises below, every selected function has the same
+result in the typed LLMLang model and the emitted Rust subset model for
+every pair of arguments of its declared type. Outcomes distinguish
+`Ok(value)` from `Err(ArithmeticOverflow)`. This result applies to each
+member, including a call whose target occurs later in the emitted text.
+
+Run the [translation check](../../build/server/tests/current_scalar_semantics_e2e.py)
+with the frozen installation above and an empty output directory.
+
+```sh
+python3 -B draft/build/server/tests/current_scalar_semantics_e2e.py \
+  draft/build/server/target/debug/llmlang-server "$work/verified" \
+  "$work/host-build.jsonl" "$work/scalar-semantics"
+z3 "$work/scalar-semantics/preservation.smt2"
+```
+
+The file contains 54 unsatisfiable disagreement queries followed by
+65 satisfiable negative controls. The [stable receipt](../../build/server/tests/fixtures/compiler_scalar_semantics.json)
+binds the two projections, exact sources, rule queries and deployment
+example. The run adds its installation and unit digest to `semantics.json`.
+Neither file is a credential or an MCP verification verdict.
+
+**From the named body to the two syntax trees.**
+
+1. Use the ordinary host's validated named projection, exact public and
+   provided contracts, current proof obligations and authenticated call
+   edge. [Row validation](../../src/library/semantic_identity.rs) checks
+   semantic and implementation identity. [Ordinary scalar replay](../../src/library/named_function_text/ordinary_scalar.rs)
+   projects the named body with its retained references and checks both
+   the rendered spelling and the reference list. The checker reads the
+   actual encoding-v1 AST through MCP and matches every statement and
+   expression field. It reconstitutes the spelling and binds each direct
+   call to the exact typed leaf, required contract and argument slots.
+2. The only possible leaf decisions are a comparison on bindings 0 and
+   1, three return expressions on the true path and three on the false
+   path. The false path falls through an empty else to a second return.
+   With three widths there are 27 typed leaf productions. A caller can
+   reach exactly one such production after swapping the two bindings.
+   The checker demands equality with this entire set of 54 shapes.
+   It uses an unpublished MCP workspace for syntax subjects. No draft
+   is submitted to an installed compiler, linked or executed. Some
+   signed shapes can overflow and may fail production verification.
+3. Replay the symbolic launcher above. Reverse the literal lifting,
+   concrete matches, concrete byte reads and hex test and require the
+   exact pinned source span. For each typed pair, take the symbolic
+   output vector directly from the abstract sink. Its nonliteral bytes
+   must be the definition keys and the selected target in exact order.
+   Substitute the corresponding AST keys and check every literal byte.
+   A separate [syn decoder](../../build/server/tests/fixtures/compiler_scalar_ast.rs)
+   reads these bytes and the frozen outputs, including the function
+   prototype, parameter bindings, branch, returns, checked subtraction,
+   error constructor and both uses of `?`. It follows the Rust syntax
+   tree independently of the LLMLang decoder. The exact byte check is
+   necessary alongside this restricted decoder.
+
+**Composition argument.** Each source binding denotes the corresponding
+parameter. Source comparison and difference use one extra bit with sign
+or zero extension. That suffices because each selected return path
+performs at most one subtraction. The Rust interpretation uses native
+width comparison, wrapped subtraction and a borrow or signed overflow
+flag. Only the selected branch contributes a value or an error. The
+solver asks whether representability disagrees with success, or whether
+a successful result differs after extension. For calls each interpreter
+independently looks up the target in its own tree and substitutes the
+actual argument slots into the callee. The Rust interpretation propagates
+the error before wrapping success. No unconstrained call result or
+postcondition substitutes for the callee body.
+
+The selection and frame checks establish one matching symbol for each
+reference and preserve isolated member outputs in sorted name order.
+No other member changes the local expressions. This reduces any admitted
+roster to the checked leaf and single-edge cases. A structural check
+also rejects changed argument order when symmetry hides the value change.
+Countermodels cover 42 reversed comparisons, 18 observable argument
+swaps and five dropped signed overflow results. Six altered source trees
+and six unsupported Rust variants must fail decoding or correspondence.
+
+**Deployment and limits.** The fresh two-member U64 unit `ordered_extent`
+has five verified obligations. Cold Stage1 on File and Stage2 on SQLite
+reconstruct the same 542 bytes, with the caller first. The checker
+requires the two concrete queries to equal their previously checked rule
+queries byte for byte. This tests the bridge to the installed images.
+It does not extend the compiler's production proof ledger.
+
+The theorem is conditional on faithful named projection, the reviewed
+lifting and syntax decoders, standard primitive Rust comparison,
+`checked_sub`, `Result` and `?` semantics, and unshadowed ABI names.
+The inverse text check detects translation drift. A machine proof that
+every lifted operation simulates the compiled launcher remains open.
+The same applies to the host implementation, authentication, snapshot
+integrity and toolchain assumptions above. The check assumes successful
+allocation, conversion and complete I/O. It proves neither termination
+nor native machine-code correctness and grants no new authority.
