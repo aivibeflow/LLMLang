@@ -400,6 +400,10 @@ fn mixed_native_staging_requires_the_lowered_slots() -> Result<()> {
     let target = native::LINUX_X86_64;
     let members = publication::target_members(&server, program, target, true)?;
     let dependencies = server.selected_providers(&members)?;
+    let graph = members.capability_graph(&server, program, target, true)?;
+    let proofs = dependency_upgrade::build_refinements(
+        &server, program, &dependencies, target, &members, &graph["digest"],
+    )?;
     let mut package = server.combine_selected(program, &dependencies)?;
     let (mut output, _) = server.native_output_selected(
         program,
@@ -413,6 +417,25 @@ fn mixed_native_staging_requires_the_lowered_slots() -> Result<()> {
         None,
     )?;
     assert_eq!(output.native_slots.len(), 2);
+    proofs.check_native(&output)?;
+    // These are direct native exports. Even a valid lowered declaration
+    // gives no authority to add an unproved copy or callback application.
+    let key = output.native_slots.keys().next().unwrap().clone();
+    let caller = "ab".repeat(32);
+    let original = output.native_resolutions[&key].clone();
+    let mut read = original.clone();
+    read.record_reads.insert(caller.clone(), vec![]);
+    let mut record = original.clone();
+    record.record_callbacks.insert(caller.clone(), BTreeMap::new());
+    let mut pointer = original.clone();
+    pointer.pointer_callbacks.insert(caller, BTreeMap::new());
+    for bad in [read, record, pointer] {
+        output.native_resolutions.insert(key.clone(), bad);
+        let error = proofs.check_native(&output).unwrap_err();
+        assert_eq!(error.code, "MissingDependency");
+        assert!(error.message.contains("unproved native caller plan"));
+    }
+    output.native_resolutions.insert(key, original);
     let scratch = tempfile::tempdir_in(state.path())?;
     let stage = |o: &native::Output| {
         c_abi::stage_archives(o, Some(state.path()), scratch.path(), target).map(drop)

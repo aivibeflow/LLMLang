@@ -112,3 +112,49 @@ Foreign behavior remains assumed. Apple coverage is metadata only.
 ```sh
 python3 -B draft/build/server/tests/unified_native_callback_slots.py draft/build/server/target/debug/llmlang-server
 ```
+
+## Matching merged aggregate callback receipts (U052, U133)
+
+A selected declaration can serve several callers. Checking each proof
+against a projection of the merged receipt detects missing and changed
+entries, but filtering by the expected caller can hide an additional
+caller. The selected build now also checks every record copy, record
+callback and pointer callback plan against the set of replayed
+(declaration implementation, caller implementation) pairs. A plan without
+a matching proof fails with `MissingDependency`. The existing per-edge
+comparison still requires all slots, layouts, owners and contract fields
+of that projection to match.
+
+The [HTTP test](../build/server/tests/unified_aggregate_receipt.py)
+uses the existing `vendor.compute` guarantee `result.x == value.y`.
+Three Linux exports call the same foreign `adapt` declaration with one
+known record callback. The by-value caller has no read plan. The shared
+and exclusive callers copy before the native call and preserve the input
+record. The shared read permits other shared reads. The exclusive read
+requires disjoint storage. Only the three callers, application and typed
+consumer are selected from the client. A private signature carrier is
+checked in the workspace and excluded from the build.
+
+The test checks the retained function signature and public requirement,
+the registry and selected capability digest, and the callback's exact
+structure and layout spelling. This two-I32 record occupies eight bytes
+with alignment four and field offsets zero and four. The System V callback
+uses RDI and RAX. A compatible callback replacement keeps the caller and
+implication proof and changes the implementation proof and provider pin.
+The test also changes the native artifact separately. Missing receipts,
+wrong caller keys, a changed convention, offsets or parameter placement,
+a stale graph or refinement context and the missing selected artifact
+must leave the last successful output intact.
+
+Both static-only and shared-only runs install a competing provider.
+For input (17, 30) all three calls return (30, 17), then (30, 30) after
+repinning, then (30, 34) with the replacement native artifact. Fresh
+File and SQLite imports replay the repinned O0 and replacement O3 inputs
+for each policy. This is a conditional Linux witness. Foreign code
+remains assumed. The existing Linux-only authoring gate rejects this
+foreign tail at other target scopes. No native Darwin behavior, reference
+retention or ownership transfer is established.
+
+```sh
+python3 -B draft/build/server/tests/unified_aggregate_receipt.py draft/build/server/target/debug/llmlang-server
+```
