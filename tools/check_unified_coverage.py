@@ -324,7 +324,13 @@ def catalog_inventory(base):
         if change["previous"] != prior or selected[-1] != text or selected[1] != change["body"]:
             raise ValueError(f"{role}: changed descriptor compiler identity")
     decode = independent_decoder()
+    # Keep compiler literal accounting above scoped to the original fixture.
+    retired.update(r["implHash"] for r in json.loads(
+        (tests / "fixtures/bootstrap_spg_framing/functions.json").read_bytes()))
+    if len(retired) != 92:
+        raise ValueError("retired implementation roster drift")
     totals = Counter()
+    bodies, declarations = set(), set()
     detached = {}
     for tree in ("packages", "examples"):
         for path in sorted((base / tree).rglob("functions.dump")):
@@ -362,7 +368,20 @@ def catalog_inventory(base):
                             continue
                         if any(pin.encode() in raw for pin in retired):
                             raise ValueError(f"{label}: retired implementation pin in {table}")
-                totals["unified"] += len(records("functions"))
+                named = archived_function_rows(root)
+                if named.keys() & retired:
+                    raise ValueError(f"{label}: retired named implementation")
+                totals["unified_selections"] += 1
+                totals["unified"] += len(named)
+                for pin, (*_, text) in named.items():
+                    if text.startswith("extern "):
+                        declarations.add(pin)
+                        totals["declarations"] += 1
+                    elif text.startswith("{") and text.endswith("}"):
+                        bodies.add(pin)
+                        totals["bodies"] += 1
+                    else:
+                        raise ValueError(f"{label}: unclassified named row {pin}")
                 continue
 
             if {owner, compiler}.intersection(json.loads((root / "manifest.json").read_bytes())["dependencies"]):
@@ -381,6 +400,7 @@ def catalog_inventory(base):
             reached = set(bound)
             while extra := {dst for src, dst in edges if src in reached and dst in local} - reached:
                 reached.update(extra)
+            totals["labeled"] += len(local)
             totals["bound"] += len(bound)
             totals["private"] += len(reached - bound)
             if local - reached:
@@ -389,7 +409,10 @@ def catalog_inventory(base):
                 body = row.get("canonicalBody")
                 if isinstance(body, str) and any(pin in body for pin in retired):
                     raise ValueError(f"{label}: unexpected historical implementation in labeled body")
-    return dict(totals, core=core_inventory(base, archived_function_rows),
+    if bodies & declarations:
+        raise ValueError("body and declaration share implementation identity")
+    return dict(totals, distinct_bodies=len(bodies), distinct_declarations=len(declarations),
+                retired=len(retired), core=core_inventory(base, archived_function_rows),
                 libm=libm_inventory(base, archived_function_rows),
                 darwin=darwin_inventory(base, archived_function_rows),
                 detached=detached, compiler_replaced=len(original),

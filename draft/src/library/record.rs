@@ -622,11 +622,23 @@ mod unified_function_wire_tests {
     #[test]
     #[ignore = "wave 7 profile wire replay"]
     fn profile_named_wire_rejects_stale_identity_and_missing_references() {
+        check_named_wire(
+            include_str!("../../build/server/tests/fixtures/active_named_profiles.json"),
+            (309, 42, 76, 15),
+        );
+    }
+
+    #[test]
+    fn wave9_named_wire() {
+        check_named_wire(
+            include_str!("../../build/server/tests/fixtures/wave9_named_profiles.json"),
+            (117, 45, 14, 4),
+        );
+    }
+
+    fn check_named_wire(fixture: &str, expected: (usize, usize, usize, usize)) {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let index: Value = serde_json::from_str(include_str!(
-            "../../build/server/tests/fixtures/active_named_profiles.json"
-        ))
-        .unwrap();
+        let index: Value = serde_json::from_str(fixture).unwrap();
         let (mut total, mut package_refs, mut scalar_refs, mut callbacks) = (0, 0, 0, 0);
         for (path, selected) in index.as_object().unwrap() {
             let package = crate::load(
@@ -654,6 +666,21 @@ mod unified_function_wire_tests {
                     r.canonical_text.as_mut().unwrap().version = Some(99)
                 });
                 reject("identity", &|r| r.impl_hash = Some("ab".repeat(32)));
+                reject("body hash", &|r| r.body_hash = Some("ab".repeat(32)));
+                reject("noncanonical text", &|r| {
+                    let text = r.canonical_text.as_mut().unwrap();
+                    text.text.as_mut().unwrap().push(' ');
+                });
+                if text.adapter_reference.is_some() {
+                    reject("adapter", &|r| {
+                        r.canonical_text.as_mut().unwrap().adapter_reference = None;
+                    });
+                }
+                if text.vector_clone_trap.is_some() {
+                    reject("clone trap", &|r| {
+                        r.canonical_text.as_mut().unwrap().vector_clone_trap = None;
+                    });
+                }
                 if !text.package_references.is_empty() {
                     package_refs += 1;
                     reject("package", &|r| {
@@ -683,10 +710,7 @@ mod unified_function_wire_tests {
                 total += 1;
             }
         }
-        assert_eq!(
-            (total, package_refs, scalar_refs, callbacks),
-            (309, 42, 76, 15)
-        );
+        assert_eq!((total, package_refs, scalar_refs, callbacks), expected);
     }
 
     fn scalar_envelope(value: i64) -> Value {

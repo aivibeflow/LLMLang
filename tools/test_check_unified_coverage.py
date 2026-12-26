@@ -66,12 +66,27 @@ class CoverageTests(unittest.TestCase):
 
 
 class CatalogTests(unittest.TestCase):
+    def test_historical_framing_refusals_are_separate_from_current_bodies(self):
+        from collections import Counter
+        import json
+        from check_unified_coverage import ROOT, SNAPSHOT, framing_replacements
+
+        rows = json.loads(SNAPSHOT.read_bytes())["rows"]
+        self.assertEqual(Counter(r["status"] for r in rows),
+                         {"EQUIVALENT": 679, "NOT_REPRESENTABLE": 5, "DECLARATION": 10})
+        self.assertEqual(framing_replacements(ROOT / "draft", rows),
+                         {"retired": 55, "current": 55, "corrected_refusals": 5})
+
     def test_live_selections_include_unbound_and_alternate_inputs(self):
         from check_unified_coverage import ROOT, catalog_inventory
 
         result = catalog_inventory(ROOT / "draft")
         self.assertEqual((result["roots"], result["bound"], result["private"], result["unified"]),
                          (56, 580, 19, 625))
+        self.assertEqual((result["labeled"], result["unified_selections"], result["retired"]),
+                         (602, 39, 92))
+        self.assertEqual((result["bodies"], result["distinct_bodies"]), (524, 340))
+        self.assertEqual((result["declarations"], result["distinct_declarations"]), (10, 10))
         self.assertEqual(result["darwin"], dict(declarations=10, portable=21, refused=11))
         self.assertEqual(result["libm"], dict(stored=121, hardware=13))
         self.assertEqual(result["core"], dict(stored=66, selected=61))
