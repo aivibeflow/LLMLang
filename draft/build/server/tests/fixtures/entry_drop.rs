@@ -128,6 +128,58 @@ pub fn probe_entry() {
         }
     }
 
+    // Use the hosted-policy compilation without the multi-group test cfg.
+    // A parked task keeps its admission while ordinary work uses its worker.
+    let mut s = state();
+    s.admission_open = true;
+    s.admit_task(true);
+    s.slots[1].worker = Worker::Destination;
+    s.admit();
+    s.policy_workers = Some([Worker::Source as usize].into_iter().collect());
+    assert!(s.dispatch_on(Worker::Destination).is_none());
+    let parked = s.dispatch().unwrap();
+    assert!(s.start_cpu(parked, Some(100)));
+    s.finish_pending(parked, DispatchEnd::Wait, None, Some(103));
+    let peer = s.dispatch().unwrap();
+    assert_eq!(peer.task, 2);
+    assert_eq!(s.request_cancel(parked.task), Some(true));
+    assert!(s.try_admit_task(true).is_none());
+    assert!(s.dispatch().is_none());
+    s.policy_workers
+        .as_mut()
+        .unwrap()
+        .insert(Worker::Destination as usize);
+    let other = s.dispatch_on(Worker::Destination).unwrap();
+    assert!(s.start_cpu(other, Some(1)));
+    s.begin_cleanup(peer);
+    s.begin_cleanup(other);
+    s.settle(other, Some(5));
+    assert!(s.dispatch().is_none());
+    s.settle(peer, None);
+    let cleanup = s.dispatch().unwrap();
+    assert!(cleanup.cancel_requested);
+    assert_eq!(cleanup.task, parked.task);
+    assert!(s.start_cpu(cleanup, Some(200)));
+    s.begin_cleanup(cleanup);
+    for invalid in [
+        parked,
+        Interval {
+            worker: Worker::Destination,
+            ..cleanup
+        },
+    ] {
+        assert!(s
+            .commit_dispatch(invalid, DispatchEnd::Terminal, None, Some(201))
+            .is_none());
+    }
+    assert_eq!(s.heavy_lane.as_ref().unwrap().live, 1);
+    s.settle(cleanup, Some(205));
+    assert!(s
+        .commit_dispatch(cleanup, DispatchEnd::Terminal, None, Some(206))
+        .is_none());
+    let lane = s.heavy_lane.unwrap();
+    assert_eq!((s.outstanding, lane.live, lane.charged_cpu_ns), (0, 0, 12));
+
     // Queue position differs from task number. A stale interval cannot
     // consume the fresh grant after the selected task is dispatched again.
     let mut s = state();
