@@ -26,8 +26,10 @@ pub(super) fn receipt_key(fingerprint: &str, query: &Value) -> Option<String> {
 /// A stale or unreadable local entry is a miss. The logical integrity
 /// digest remains independent of the Protobuf wire encoding.
 pub(super) fn read_receipt(directory: &Path, key: &str, field: &str) -> Option<Value> {
-    let bytes = fs::read(directory.join(key)).ok()?;
-    let mut receipt = llmlang_spg::decode_object(&bytes).ok()?;
+    let bytes = super::run_timing::measure("storage", "read receipt", || fs::read(directory.join(key))).ok()?;
+    let mut receipt = super::run_timing::measure("storage", "decode receipt", || {
+        llmlang_spg::decode_object(&bytes)
+    }).ok()?;
     let proof = receipt.as_object_mut()?.remove(field)?;
     (receipt["digest"] == digest(json!([key, proof]))?).then_some(proof)
 }

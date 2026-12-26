@@ -36,3 +36,22 @@ pub(super) fn measure<T, E>(
     }
     result
 }
+
+/// One aggregate event per library metric keeps per-row I/O out of the
+/// measured path. Individual stage timings may include nested operations.
+pub(super) fn record_checks<T>(operation: impl FnOnce() -> T) -> T {
+    let path = std::env::var_os("LLMLANG_TIMING_JOURNAL");
+    let start = path.as_ref().map(|_| monotonic_ns());
+    llmlang_spg::with_record_checks(path.is_some(), operation, |step, count, elapsed_ns| {
+        let Some(path) = &path else { return };
+        let record = json!({
+            "category": "storage", "step": step, "count": count,
+            "start_ns": start, "elapsed_ns": elapsed_ns, "status": "aggregate",
+        });
+        if let Err(error) = OpenOptions::new().append(true).open(path)
+            .and_then(|mut file| writeln!(file, "{record}"))
+        {
+            eprintln!("Cannot save timing record: {error}");
+        }
+    })
+}

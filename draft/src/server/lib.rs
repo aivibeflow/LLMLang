@@ -749,6 +749,10 @@ impl Server {
     }
 
     pub fn call(&mut self, tool: &str, args: Value) -> Result<Value> {
+        run_timing::record_checks(|| self.call_inner(tool, args))
+    }
+
+    fn call_inner(&mut self, tool: &str, args: Value) -> Result<Value> {
         if self.storage.has_pending()? {
             self.recover()?;
         }
@@ -2784,7 +2788,9 @@ impl Server {
         // Keep pinned snapshot provenance for routes whose dependencies cannot
         // yet be projected narrowly. Run history cannot affect the generator.
         let dependencies = self.dependency_packages(program)?;
-        Self::selected_generator_inputs(domain, program, roots, call_rows, &dependencies)
+        run_timing::measure("storage", "generator input digest", || {
+            Self::selected_generator_inputs(domain, program, roots, call_rows, &dependencies)
+        })
     }
 
     fn selected_generator_inputs(
@@ -4749,7 +4755,8 @@ impl Server {
                 Ok(id)
             })?
         } else {
-            program.feature_index()?.check_stored(path).map_err(validation)?;
+            let index = run_timing::measure("storage", "derive features", || program.feature_index())?;
+            run_timing::measure("storage", "check feature index", || index.check_stored(path).map_err(validation))?;
             catalog_key(&program)?
         };
         Ok((program, id))

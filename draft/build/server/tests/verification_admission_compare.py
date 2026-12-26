@@ -62,6 +62,22 @@ def measurements(base, candidate):
             field = label + "_" + name.replace(" ", "_")
             row[field + "_count"] = count
             row[field + "_ms"] = round(ns / 1e6, 3)
+    if "apply_digest" in base:
+        assert base["apply_digest"] == candidate["apply_digest"]
+    row["apply_digest"] = base.get("apply_digest", "")
+    for label, request in (("base", base), ("candidate", candidate)):
+        for name, key in (("load_tables", "mcp-stage/import_package/load package tables"),
+                          ("apply_validation", "mcp-stage/apply_change_set/validate edited program")):
+            count, ns = event(request, key)
+            row[f"{label}_{name}_count"] = count
+            row[f"{label}_{name}_ms"] = round(ns / 1e6, 3)
+    for name in ("read manifest", "read index", "scan dump", "stored graph", "content digest",
+                 "validate function", "compare function", "reuse function", "derive features",
+                 "check feature index", "generator input digest", "read receipt", "decode receipt"):
+        count, ns = event(candidate, "storage/" + name)
+        field = "candidate_" + name.replace(" ", "_")
+        row[field + "_count"] = count
+        row[field + "_ms"] = round(ns / 1e6, 3)
     return row
 
 

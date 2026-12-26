@@ -56,7 +56,7 @@ def check_reuse(row):
                 assert stats["generation_disk"]["hits"] > 0, row
 
 
-def run(binary, archives, work, names, store="sqlite"):
+def run(binary, archives, work, names, store="sqlite", reapply=False):
     work.mkdir(parents=True)
     journal = work / "timing"
     os.environ["LLMLANG_TIMING_JOURNAL"] = str(journal)
@@ -78,10 +78,13 @@ def run(binary, archives, work, names, store="sqlite"):
             if event["category"] == "mcp":
                 continue
             timing = events.setdefault(event["category"] + "/" + event["step"], [0, 0])
-            timing[0] += 1
+            timing[0] += event.get("count", 1)
             timing[1] += event["elapsed_ns"]
         row = dict(package=name, phase=phase, operation=operation, wall_ns=elapsed, cpu_ns=cpu,
                    events=events, server=image, store=store)
+        if operation == "apply_change_set":
+            row["apply_digest"] = digest({k: reply[k] for k in (
+                "revision", "identities", "affected_functions", "diagnostics")})
         if operation in ("verify_workspace", "commit_workspace"):
             row["cache"] = reply["cache_stats"]
             check_reuse(row)
@@ -150,6 +153,17 @@ def run(binary, archives, work, names, store="sqlite"):
         for name in names:
             load(name)
             args = open_args(name, "open")
+            if reapply:
+                operations = [{"op": "put_import", "type": "native_package",
+                               "library": key.split(":")[0], "version": version}
+                              for key, version in inventory[name]["imports"].items()
+                              if key.endswith(":native_package")]
+                assert operations, name
+                edited = record(name, "apply", "apply_change_set", {
+                    **args, "idempotency_key": "same-pins", "operations": operations,
+                })
+                assert edited["revision"] == args["expected_revision"] + 1
+                args["expected_revision"] = edited["revision"]
             projections[name] = verify(name, "cold", args)
             assert verify(name, "warm", args) == projections[name]
             record(name, "commit", "commit_workspace", args)
@@ -167,7 +181,8 @@ if __name__ == "__main__":
     parser.add_argument("work", type=Path)
     parser.add_argument("names", nargs="+")
     parser.add_argument("--store", choices=("file", "sqlite"), default="sqlite")
+    parser.add_argument("--reapply", action="store_true", help="apply the existing native pins before verify")
     args = parser.parse_args()
     if not __debug__:
         parser.error("assertions required")
-    run(args.server.resolve(), args.archives.resolve(), args.work.resolve(), args.names, args.store)
+    run(args.server.resolve(), args.archives.resolve(), args.work.resolve(), args.names, args.store, args.reapply)
