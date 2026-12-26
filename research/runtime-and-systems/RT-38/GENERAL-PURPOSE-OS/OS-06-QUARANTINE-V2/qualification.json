@@ -1,0 +1,27 @@
+{
+  "add_result": 0,
+  "after": 15,
+  "before": 0,
+  "environment": {
+    "allow": 2,
+    "binary": "889c603f0d17cb54060951bcf4c4f9b8c9ebd9e52b392c70209bbb9755d797d9",
+    "constants": {
+      "F_ADD_SEALS": 1033,
+      "F_GET_SEALS": 1034,
+      "F_SEAL_GROW": 4,
+      "F_SEAL_SEAL": 1,
+      "F_SEAL_SHRINK": 2,
+      "F_SEAL_WRITE": 8
+    },
+    "executable": "/usr/bin/python3",
+    "fcntl": "built-in",
+    "implementation": "CPython",
+    "kernel": "6.18.64",
+    "machine": "x86_64",
+    "python": "3.13.5",
+    "resolved": "/usr/bin/python3.13",
+    "system": "Linux"
+  },
+  "mask": 15,
+  "size": 0
+}

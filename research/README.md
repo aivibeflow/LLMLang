@@ -316,6 +316,7 @@ The [Boolean wire study](formal-verification/RT-33/BOOL-WIRE-REFINEMENT-01/REPOR
 - [OS-05 amended activation results](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-V2/REPORT.md) — the archived and fresh traces each passed 14 mutation checks.
 - [OS-06 append recovery results](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-APPEND-C1/REPORT.md) — identical replies hid different retained records after process exit.
 - [OS-06 quarantine setup failure](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-QUARANTINE-C1/REPORT.md) — missing Python seal constants blocked all six pairs before launch.
+- [OS-06 quarantine revision 2](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-QUARANTINE-V2/protocol.md) — pin system Python and require an empty-file seal check before the six pairs.
 - [OS-06 quarantine protocol](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-QUARANTINE-C1/protocol.md) — compare recovery on sealed partial records and conflicting ID histories.
 - [OS-06 counter recovery protocol](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-APPEND-C1/protocol.md) — compare cold, checkpoint and retained-device reconstruction across three interruption points.
 - [OS-05 activation amendment](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-V2/protocol.md) — separate the archived trace check from a fresh run and validate receipt shape.
