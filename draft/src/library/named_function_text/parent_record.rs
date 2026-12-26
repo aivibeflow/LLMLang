@@ -51,6 +51,7 @@ impl Pod {
 pub enum Initializer {
     Projected { struct_impl_hash: String, guard: bool, value: Box<Initializer> },
     Physical(Vec<String>),
+    Guarded { condition: Box<Initializer>, yes: Box<Initializer>, no: Box<Initializer> },
     Apply {
         kind: String,
         reference: crate::canonical_ast::DirectCall,
@@ -178,7 +179,7 @@ impl Initializer {
         }
     }
     fn validate(&self, prefix: usize) -> Result<()> {
-        if matches!(self, Self::Projected {..} | Self::Apply {..} | Self::Physical(_) | Self::Conditional {..} | Self::Choice {..} | Self::Input(_)) {
+        if matches!(self, Self::Projected {..} | Self::Guarded {..} | Self::Apply {..} | Self::Physical(_) | Self::Conditional {..} | Self::Choice {..} | Self::Input(_)) {
             return Err(invalid("unscoped conditional initializer"));
         }
         if let Self::Payload {values,..} = self {
@@ -550,6 +551,8 @@ pub fn project_with_factory(
     let syntax = compound::parse(source)?;
     let factory = match (factory_site(source)?, refs) {
         (None, []) => None,
+        (None, _) if choices::projection(&syntax).is_some() && sig["parameters"][0]["type"]["struct_impl_hash"].is_string()
+            && refs.iter().all(|r| matches!(r,ScalarReference::Direct{..})) => None,
         (
             Some(mut site),
             [ScalarReference::RecordDirect {
@@ -597,7 +600,7 @@ pub fn project_with_factory(
         guarded(sig, &syntax, factory)?
     } else if let Some(e) = choices::projection(&syntax).filter(|_| sig["parameters"][0]["type"]["struct_impl_hash"].is_string()) {
         if factory.is_some() { return Err(invalid("projected construction cannot call a factory")); }
-        choices::project_fields(sig, e)?
+        choices::project_fields(sig, e, refs)?
     } else if let Some(e) = choices::candidate(&syntax) {
         if factory.is_some() { return Err(invalid("conditional construction cannot call a factory")); }
         choices::project(sig, e)?
@@ -660,10 +663,7 @@ pub(super) fn replay(named: &NamedFunctionText) -> Result<Option<Value>> {
             .as_deref()
             .ok_or_else(|| invalid("missing parent signature"))?,
     )?;
-    let refs = if projection_candidate(&sig, &named.text) {
-        &[][..]
-    } else { named.scalar_references.as_slice() };
-    let (expected, node) = project_with_factory(&sig, &named.text, ty, refs)?;
+    let (expected, node) = project_with_factory(&sig, &named.text, ty, &named.scalar_references)?;
     if &expected != named {
         return Err(invalid("parent initializer replay mismatch"));
     }

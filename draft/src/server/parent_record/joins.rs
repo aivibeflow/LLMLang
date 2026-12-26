@@ -64,7 +64,7 @@ struct Reads<'a> {
     types: Vec<String>,
     parameters: Value,
     calls: Vec<Value>,
-    guards: Vec<bool>,
+    guards: Vec<Value>,
 }
 impl Reads<'_> {
     fn lower(&mut self, node: &mut Initializer) -> Result<()> {
@@ -81,13 +81,42 @@ impl Reads<'_> {
                     self.lower(value)?;
                 }
             }
-            Initializer::Choice { yes, no, .. } => {
-                self.guards.push(true);
-                self.lower(yes)?;
-                self.guards.pop();
-                self.guards.push(false);
-                self.lower(no)?;
-                self.guards.pop();
+            Initializer::Guarded { condition, .. } => {
+                self.lower(condition)?;
+                let Initializer::Input(i) = condition.as_ref() else {
+                    return Err(validation("missing projected guard result"));
+                };
+                let slot = *i;
+                if self.types[slot] != "Bool" {
+                    return Err(validation("expected Boolean call guard"));
+                }
+                let Initializer::Guarded { yes, no, .. } =
+                    std::mem::replace(node, Initializer::Input(slot))
+                else {
+                    unreachable!()
+                };
+                *node = Initializer::Choice {
+                    test: Test::Flag(slot),
+                    yes,
+                    no,
+                };
+                self.lower(node)?;
+            }
+            Initializer::Choice {
+                test: Test::Flag(i),
+                yes,
+                no,
+            } => {
+                let name = self.names[*i].clone();
+                for (take, arm) in [(true, yes), (false, no)] {
+                    self.guards.push(if name.starts_with('$') {
+                        json!({"result":name,"take":take})
+                    } else {
+                        json!(take)
+                    });
+                    self.lower(arm)?;
+                    self.guards.pop();
+                }
             }
             Initializer::Apply {
                 reference,
@@ -96,13 +125,13 @@ impl Reads<'_> {
                 ..
             } => {
                 let mut actuals = Vec::new();
-                for arg in arguments {
+                for (arg, ty) in arguments.iter_mut().zip(&signature.parameters) {
                     self.lower(arg)?;
                     let Initializer::Input(i) = arg else {
                         return Err(validation("expected scalar call operand"));
                     };
-                    if self.types[*i] != "I64" {
-                        return Err(validation("expected I64 call operand"));
+                    if self.types[*i] != scalars::kind(*ty)? {
+                        return Err(validation("projected scalar argument type mismatch"));
                     }
                     actuals.push(self.names[*i].clone());
                 }
@@ -112,10 +141,11 @@ impl Reads<'_> {
                 call["result"] = json!(key);
                 call["guards"] = json!(self.guards);
                 self.calls.push(call);
+                let result = scalars::kind(signature.result)?;
                 *node = Initializer::Input(self.names.len());
-                self.parameters[&key] = json!("I64");
+                self.parameters[&key] = json!(result);
                 self.names.push(key);
-                self.types.push("I64".into());
+                self.types.push(result.into());
             }
             _ => {}
         }
@@ -223,4 +253,38 @@ impl Plan<'_> {
         }
         Ok(())
     }
+}
+
+pub(super) fn scalar(
+    value: &Initializer,
+    inputs: Option<&[String]>,
+    expected: &str,
+    abi: &llmlang_spg::structure_layout::TargetAbiProfile,
+) -> Result<Value> {
+    let (kind, literal) = match value {
+        Initializer::Choice { test, yes, no } if inputs.is_some() => {
+            return Ok(json!([
+                test,
+                scalar(yes, inputs, expected, abi)?,
+                scalar(no, inputs, expected, abi)?
+            ]))
+        }
+        Initializer::Input(i) => (
+            inputs
+                .and_then(|a| a.get(*i))
+                .ok_or_else(|| validation("missing component input"))?
+                .as_str(),
+            json!({"slot":i}),
+        ),
+        Initializer::I64(n) => ("I64", json!(n)),
+        Initializer::Bool(b) => ("Bool", json!(b)),
+        Initializer::Pod(n) => n.typed(abi).map_err(validation)?,
+        _ => return Err(validation("expected scalar initializer")),
+    };
+    if kind != expected {
+        return Err(validation(
+            "initialize host-order fields with exact types in declaration order",
+        ));
+    }
+    Ok(literal)
 }

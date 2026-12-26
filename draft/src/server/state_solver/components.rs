@@ -101,16 +101,31 @@ pub(super) fn values(
 
 fn operand(v: &Value, symbols: &BTreeMap<String, String>, call: &Value) -> Result<String> {
     let actuals = list(&call["arguments"])?;
+    if let Some(op) = v.get("operator") {
+        let op = match text(op)? {
+            "==" => "=",
+            "!=" => "distinct",
+            "negate" => "-",
+            t @ ("<" | "<=" | ">" | ">=" | "and" | "or" | "not") => t,
+            _ => return Err(invalid("unknown projected contract operator")),
+        };
+        let args = list(&v["args"])?
+            .iter()
+            .map(|a| operand(a, symbols, call))
+            .collect::<Result<Vec<_>>>()?;
+        return Ok(format!("({op} {})", args.join(" ")));
+    }
     if let Some(op) = v.get("arithmetic") {
-        let op = text(op)?;
-        if !matches!(op, "+" | "-") {
-            return Err(invalid("invalid projected scalar arithmetic"));
-        }
-        return Ok(format!(
-            "({op} {} {})",
-            operand(&v["left"], symbols, call)?,
-            operand(&v["right"], symbols, call)?
-        ));
+        let a = operand(&v["left"], symbols, call)?;
+        let b = operand(&v["right"], symbols, call)?;
+        return match text(op)? {
+            t @ ("+"|"-"|"*")=>Ok(format!("({t} {a} {b})")),
+            // Contract quotient is total and truncates toward zero. The
+            // independent checked provider must still exclude division by
+            // zero and MIN/-1. Bind operands once, even for nested terms.
+            "quotient"=>Ok(format!("(let ((qa {a}) (qb {b})) (ite (= qb 0) 0 (let ((q (div (ite (< qa 0) (- qa) qa) (ite (< qb 0) (- qb) qb)))) (ite (= (< qa 0) (< qb 0)) q (- q)))))")),
+            _=>Err(invalid("invalid projected arithmetic")),
+        };
     }
     if let Some(n) = v.get("constant") {
         return constant(n);
@@ -143,8 +158,15 @@ pub(super) fn call_conditions(
     for call in list(calls)?.iter().rev() {
         let mut guard = String::from("true");
         for flag in list(&call["guards"])? {
-            let symbol = value_at(symbols, text(&construction["component_inputs"][1])?)?;
-            let cond = if flag == true {
+            let (symbol, take) = if let Some(key) = flag.get("result") {
+                (value_at(symbols, text(key)?)?, &flag["take"])
+            } else {
+                (
+                    value_at(symbols, text(&construction["component_inputs"][1])?)?,
+                    flag,
+                )
+            };
+            let cond = if take == true {
                 symbol
             } else {
                 format!("(not {symbol})")
@@ -154,17 +176,21 @@ pub(super) fn call_conditions(
         let mut pre = String::from("true");
         let mut post = String::from("true");
         for rule in list(&call["rules"])? {
-            let op = match text(&rule["op"])? {
-                "==" => "=",
-                "!=" => "distinct",
-                t @ ("<" | "<=" | ">" | ">=") => t,
-                _ => return Err(invalid("invalid projected scalar comparison")),
+            let term = if let Some(predicate) = rule.get("predicate") {
+                operand(predicate, symbols, call)?
+            } else {
+                let op = match text(&rule["op"])? {
+                    "==" => "=",
+                    "!=" => "distinct",
+                    t @ ("<" | "<=" | ">" | ">=") => t,
+                    _ => return Err(invalid("invalid projected scalar comparison")),
+                };
+                format!(
+                    "({op} {} {})",
+                    operand(&rule["left"], symbols, call)?,
+                    operand(&rule["right"], symbols, call)?
+                )
             };
-            let term = format!(
-                "({op} {} {})",
-                operand(&rule["left"], symbols, call)?,
-                operand(&rule["right"], symbols, call)?
-            );
             let out = if rule["post"] == true {
                 &mut post
             } else {

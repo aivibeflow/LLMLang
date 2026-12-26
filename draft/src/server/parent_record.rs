@@ -206,23 +206,11 @@ impl Plan<'_> {
                 if !expressions::has_payload(variants) { fields.insert(name.clone(),json!(tag)); }
                 continue;
             }
-            let (kind, literal) = match value {
-                Initializer::Input(i) => {
-                    let kind = inputs.and_then(|args| args.get(*i))
-                        .ok_or_else(|| validation("missing conditional component input"))?;
-                    (kind.as_str(), json!({"slot":i}))
-                }
-                Initializer::I64(n) => ("I64",json!(n)),
-                Initializer::Bool(v) => ("Bool",json!(v)),
-                Initializer::Pod(n) => n.typed(exact.target_abi_profile()).map_err(validation)?,
-                _ => return Err(validation("expected a scalar initializer")),
-            };
-            if &field.name != name || field.kind != MemberType::Scalar(kind.into())
-                || exact.field_byte_order(name) != ByteOrder::Host
-            {
-                return Err(validation("initialize host-order fields with exact types in declaration order"));
+            if &field.name != name || exact.field_byte_order(name) != ByteOrder::Host {
+                return Err(validation("initialize host-order fields in declaration order"));
             }
-            fields.insert(name.clone(), literal);
+            let MemberType::Scalar(kind)=&field.kind else {return Err(validation("expected a scalar field"))};
+            fields.insert(name.clone(), joins::scalar(value,inputs,kind,exact.target_abi_profile())?);
         }
         if let Some(contract) = d.contract_hash {
             let state = self.package.tables["contracts"]
@@ -498,6 +486,9 @@ pub(super) fn project(
                 signature: RecordCallSignature { parameters, result },
             });
         }
+    }
+    if parent_record::projection_candidate(&sig.typed, source) {
+        refs = scalars::references(package,source)?;
     }
     let (named, mut node) =
         parent_record::project_with_factory(&sig.typed, source, &ty, &refs).map_err(validation)?;
