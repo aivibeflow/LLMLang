@@ -39,6 +39,18 @@ correspondence, contracts and target evidence. Foreign memory and process
 authority remain separate. No duplication or replacement operation is
 authorized by this amendment.
 
+### Conditional pipe and poll memory
+
+The separate 2026-12-26 20:11:22 MSK decision accepts the
+[ADR-052](052-ownership-and-memory-model.md) pair and pollfd axioms
+only. Apply them to independently established operations and final
+outcomes. They cannot establish the identity of the invoked primitive,
+argument adaptations, actual kernel dispatch, result domain, effects
+or a provider contract. A signed word or output value alone confers
+no acquisition. No other role gains a memory premise here. Keep an
+unmatched boundary unsupported even when its proposed ABI matches
+the register plan.
+
 ### Unified Linux x86-64 return type
 
 The active unified Linux x86-64 boundary returns ordinary LLMLang

@@ -5,6 +5,7 @@ pub(super) mod foreign_loan;
 mod fixed_output_diagnostic;
 mod checked_callback;
 mod darwin_file;
+mod application_abi;
 
 use crate::{native, native_record, scalar_source, ServerError};
 use llmlang_spg::{
@@ -3500,7 +3501,15 @@ pub(super) fn apply_with_provider_check<'a>(
     } else {
         Vec::new()
     };
-    let locals = create_objects(owner, &mut candidate, baseline, &operations, &dependencies)?;
+    let locals = create_objects(owner, &mut candidate, baseline, &operations, &dependencies)
+        .map_err(|error| {
+            if error.verification.is_none() {
+                if let Ok(Some(review)) = application_abi::diagnostic(owner, baseline, &operations, &mut check_builtin) {
+                    return error.with_verification(review);
+                }
+            }
+            error
+        })?;
     let mut exports = exports(baseline)?;
     let mut structures = structure_selections(baseline)?;
     let mut removed = BTreeMap::new();

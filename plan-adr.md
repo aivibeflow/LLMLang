@@ -12667,9 +12667,19 @@ provider correspondence separate.
 
 The [conditional replay](draft/reports/implementation-074-application-ownership.md)
 checks 0006 and 0008 inside their refusal diagnostics. All twelve
-providers remain unsupported. M (foreign storage), P (process
-continuations), dup/dup3 replacement and the individual call contracts
-remain pending. No package selection or verification status changes.
+providers remain unsupported. No package selection or verification status changes.
+
+### U123–127 Linux application ABI and pipe memory
+
+On 2026-12-26 at 20:11:22 MSK the owner accepted narrow M for pipe2
+and poll (option 0, `Sentinel_6156c3486df08191bd11e05612c51955`
+for `Sentinel_9a79f3faaa608191bf4d2db2a5c95a4e`). [ADR-052](draft/adr/052-ownership-and-memory-model.md)
+defines the two assumed frames and final-return rule. The
+[paired replay](draft/reports/implementation-074-application-abi.md)
+checks proposed register plans against the selected primitive, whole-pair
+caller shape and failure paths. The archived one-element loan remains
+insufficient. No process-wide restart exclusion, raw provider contract,
+additional M here, P, dup/dup3 replacement or application admission follows.
 
 ### U123–127 File transfer progress and pre-transfer interruption
 

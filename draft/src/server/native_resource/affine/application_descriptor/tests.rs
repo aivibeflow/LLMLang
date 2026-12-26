@@ -175,3 +175,65 @@ fn joins_cannot_recover_rights_or_drop_cleanup() -> Check<()> {
     ));
     Ok(())
 }
+
+#[test]
+fn protected_fields_follow_moves_and_are_taken_even_on_error() -> Check<()> {
+    let mut state = entry();
+    let mut p = Path::new(&mut state)?;
+    let [r, w] = p.pipe2(Issued([0, 1]))?.unwrap();
+    let moved = p.transfer(&r, "input")?;
+    assert_eq!(p.storage.0["reader"].0, -1);
+    assert_eq!(p.storage.0["input"], (0, r.generation));
+    p.storage.0.insert("input", (1, r.generation));
+    assert!(p.close(&moved, Success).is_err());
+    p.storage.0.insert("input", (0, w.generation));
+    assert!(p.begin(&moved, Op::Read).is_err());
+    p.storage.0.insert("input", (0, r.generation));
+    p.close(&w, CloseError)?;
+    assert_eq!(p.storage.0["writer"].0, -1);
+    p.close(&moved, Unknown)?;
+    assert_eq!(p.storage.0["input"].0, -1);
+    assert!(p.socket("recycled", Issued(0)).is_err());
+    assert!(state.exit_scope().is_err());
+    Ok(())
+}
+
+#[test]
+fn direct_application_issuance_remains_unavailable() {
+    use crate::native_resource::{direct_acquisition_exit, require_consuming_cleanup};
+    for source in [
+        "unsafe { syscalls::socket(2,524289,0) }",
+        "unsafe { syscalls::accept(listener,null,null) }",
+        "unsafe { syscalls::pipe2(&mut fds[0],524288) }",
+        "fds[0]",
+        "3",
+    ] {
+        // The syntax reader intentionally also recognizes arbitrary unsafe
+        // calls. Test the protected acquisition exit checker itself.
+        let pin = "b696c03cf5606543546a390abcc5e9ae1c8aff95d2b5482c293ae75ba6c437ae";
+        let access = "04b5a3a9134a00dd5838b21caa93d8ef8129f2d276a89344b0f35e4b0db2771b";
+        let body = |raw: &str| {
+            syn::parse_str(&format!("{{ match resource::acquire(Record_{pin} {{ access: Constant_{access}::ReadOnly }}, {raw}) {{ Ok(file) => return -37i32, Err(_) => return -9i32, }} }}")).unwrap()
+        };
+        assert!(direct_acquisition_exit(
+            &body("unsafe { syscalls::fcntl(0u32,1030u32,3u64) }"),
+            0,
+            pin
+        )
+        .is_some());
+        assert!(direct_acquisition_exit(&body(source), 0, pin).is_none());
+    }
+    let cleanup = |body: &str| require_consuming_cleanup(&json!({"canonical_body":body}));
+    assert!(
+        cleanup("{ let _ = resource::release(self, |fd| unsafe { syscalls::close(fd) }); }")
+            .is_ok()
+    );
+    for body in [
+        "{ }",
+        "{ resource::release(self, |fd| unsafe { syscalls::close(other) }); }",
+        "{ resource::release(other, |fd| unsafe { syscalls::close(fd) }); }",
+        "{ resource::release(self, |fd| unsafe { syscalls::close(fd) }); retry(); }",
+    ] {
+        assert!(cleanup(body).is_err());
+    }
+}

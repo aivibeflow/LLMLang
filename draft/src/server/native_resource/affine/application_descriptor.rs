@@ -50,7 +50,24 @@ struct Place {
     name: &'static str,
 }
 
+// Abstract protected LinuxFileDescriptor fields, separate from the live
+// table and from raw application locals. Cloning is confined to proof arms.
+#[derive(Clone, PartialEq, Eq, Default)]
+struct Storage(BTreeMap<&'static str, (i32, Resource)>);
+
+impl Storage {
+    fn take(&mut self, at: &Place) -> Check<()> {
+        let cell = self.0.get_mut(at.name).ok_or(Error::Unavailable)?;
+        if *cell != (at.slot, at.generation) || at.slot < 0 {
+            return Err(Error::Unavailable);
+        }
+        cell.0 = -1;
+        Ok(())
+    }
+}
+
 struct Path<'a> {
+    storage: Storage,
     state: &'a mut Checker<'static>,
     slots: BTreeMap<i32, (Resource, Role)>,
     failed: Vec<Resource>,
@@ -71,6 +88,7 @@ impl<'a> Path<'a> {
         }
         Ok(Self {
             state,
+            storage: Storage::default(),
             slots: BTreeMap::new(),
             failed: Vec::new(),
         })
@@ -89,6 +107,7 @@ impl<'a> Path<'a> {
             .acquire(&FD, AcquisitionOutcome::Acquired(name))?;
         let generation = self.state.use_binding(name)?;
         self.slots.insert(slot, (generation, role));
+        self.storage.0.insert(name, (slot, generation));
         Ok(Place {
             table: self.state.next_acquisition.clone(),
             slot,
@@ -129,6 +148,7 @@ impl<'a> Path<'a> {
         }
         let &(id, role) = self.slots.get(&at.slot).ok_or(Error::Unavailable)?;
         if !Rc::ptr_eq(&at.table, &self.state.next_acquisition)
+            || self.storage.0.get(at.name) != Some(&(at.slot, id))
             || id != at.generation
             || self.state.unloaned_owner(at.name)?.1 != id
             || role == Role::Quarantined
@@ -141,6 +161,8 @@ impl<'a> Path<'a> {
     fn transfer(&mut self, at: &Place, name: &'static str) -> Check<Place> {
         self.role(at)?;
         self.state.move_to(at.name, name)?;
+        self.storage.take(at)?;
+        self.storage.0.insert(name, (at.slot, at.generation));
         Ok(Place { name, ..at.clone() })
     }
 
@@ -201,11 +223,16 @@ impl<'a> Path<'a> {
             .join([Return::Success, Return::Error], |state, outcome| {
                 let mut arm = Path {
                     state,
+                    storage: self.storage.clone(),
                     slots: self.slots.clone(),
                     failed: self.failed.clone(),
                 };
                 arm.call(at, op, outcome)?;
-                if arm.role(at)? != before || arm.slots != self.slots || arm.failed != self.failed {
+                if arm.role(at)? != before
+                    || arm.storage != self.storage
+                    || arm.slots != self.slots
+                    || arm.failed != self.failed
+                {
                     return Err(Error::DivergentBinding);
                 }
                 Ok(())
@@ -243,6 +270,9 @@ impl<'a> Path<'a> {
 
     fn close(&mut self, at: &Place, result: Return) -> Check<()> {
         self.role(at)?;
+        // Invalidate protected storage before dispatch. An unknown disposition
+        // retains the separate quarantined table entry and its affine debt.
+        self.storage.take(at)?;
         if result == Return::Unknown {
             self.slots
                 .insert(at.slot, (at.generation, Role::Quarantined));
@@ -267,7 +297,10 @@ impl<'a> Path<'a> {
                 },
             )?;
         }
-        if !self.slots.is_empty() || self.failed.len() != errors.count_ones() as usize {
+        if self.storage.0.values().any(|(slot, _)| *slot != -1)
+            || !self.slots.is_empty()
+            || self.failed.len() != errors.count_ones() as usize
+        {
             return Err(Error::Unavailable);
         }
         Ok(())

@@ -12,6 +12,9 @@ use serde_json::{json, Value};
 use std::alloc::Layout;
 use syn::{parse_quote, Block, Expr, ExprLit, Lit, Stmt};
 
+#[path = "pipe_memory.rs"]
+mod pipe_memory;
+
 const CONSTRUCTOR: &str = "linux_net.sockaddr_in_loopback";
 const SIZE: &str = "linux_net.sockaddr_in_size";
 
@@ -42,7 +45,7 @@ fn pipe_storage() -> Result<Value> {
     let (prefix, events) = fd.extend(event).map_err(validation)?;
     let (poll, revents) = prefix.extend(event).map_err(validation)?;
     let poll = poll.pad_to_align();
-    if (writer, pair.size(), events, revents, poll.size(), poll.align()) != (4,8,4,6,8,4)
+    if pair.align() != 4 || (writer, pair.size(), events, revents, poll.size(), poll.align()) != (4,8,4,6,8,4)
         || revents + event.size() != poll.size()
     {
         return Err(validation("unexpected C pair or poll geometry"));
@@ -73,14 +76,15 @@ fn pipe(body: &Block) -> Result<Value> {
         if passed && output_closed == 0 && input_closed == 0 { return 0; }
         return 1;
     });
-    exact(body, expected, "pipe requires two I32 slots, one pollfd, matching byte operands and writer then reader cleanup")?;
+    let whole = pipe_memory::matches(body);
+    if !whole { exact(body, expected, "pipe requires two I32 slots, one pollfd, matching byte operands and writer then reader cleanup")?; }
     let mut frame = pipe_storage()?;
     frame["kind"] = json!("pipe");
     frame["close_slots"] = json!([1,0]);
     frame["poll_count"] = json!(1);
     frame["timeouts"] = json!([10,1000]);
     frame["missing"] = json!(["pipe2","poll"]);
-    frame["exclusive_pair_loan"] = json!(false);
+    frame["exclusive_pair_loan"] = json!(whole);
     Ok(frame)
 }
 
@@ -283,6 +287,9 @@ pub(super) fn preflight(package: &Package, source: &str) -> Result<()> {
     frame["source_hash"] = json!(hash(&("llmlang-linux-frame-source/v1",source))?);
     frame["application_admitted"] = json!(false);
     let mut diagnostic = json!({"linux_frame":frame});
+    if role == "pipe2" && frame["exclusive_pair_loan"] == true {
+        diagnostic["pipe_memory"] = pipe_memory::review(&frame)?;
+    }
     if matches!(role, "pipe2" | "getsockname") {
         let mut evidence = super::native_resource::affine::application_descriptor::conditional(
             role == "getsockname",
