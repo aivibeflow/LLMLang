@@ -158,7 +158,7 @@ def process_controls(artifact, work):
     execute(artifact, observer, work)
 
 
-def replay(server, stage0, source, work, authored, store):
+def replay(server, stage0, source, work, authored, store, linker=None):
     paths = {name: clean_git_package(work / name, dict(package_name=name, package_path=path))
              for name, path in {**{n: PROVIDERS / n for n in DEPENDENCIES}, COMPILER: source}.items()}
     expected = None if authored else json.loads(FIXTURE.read_bytes())
@@ -235,6 +235,9 @@ def replay(server, stage0, source, work, authored, store):
         recipe.save(work / "publication.json", report)
         if expected:
             assert report == expected
+    if linker:
+        from current_compiler_selfbuild import selfbuild
+        selfbuild(linker, work, entry, expected, inputs["bindings"])
 
 
 if __name__ == "__main__":
@@ -247,7 +250,10 @@ if __name__ == "__main__":
     parser.add_argument("--stage0", type=Path)
     parser.add_argument("--authored", type=Path)
     parser.add_argument("--store", choices=("file", "sqlite"), default="file")
+    parser.add_argument("--self-build-linker", type=Path)
     args = parser.parse_args()
+    if args.self_build_linker and (args.phase != "check" or args.authored or args.store != "file"):
+        parser.error("self-build requires the maintained File check")
     if not __debug__:
         parser.error("assertions required")
     work = args.work.resolve()
@@ -260,4 +266,5 @@ if __name__ == "__main__":
     else:
         authored = json.loads(args.authored.read_bytes()) if args.authored else None
         replay(server, args.stage0.resolve(strict=True), Path(authored["archive"]) if authored else CURRENT,
-               work, authored, args.store)
+               work, authored, args.store,
+               args.self_build_linker.resolve(strict=True) if args.self_build_linker else None)

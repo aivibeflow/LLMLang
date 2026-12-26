@@ -39,7 +39,7 @@ requests on both executables, compares their package emissions and
 executes a projected capacity helper with malformed input controls.
 The process controls also test allocation denial, command projections
 and successful single and paired frames. The standalone Stage 0 output
-is 813,993 bytes. The two resulting processes each emit the same 630,611
+is 813,996 bytes. The two resulting processes each emit the same 630,611
 bytes for the compiler package. These are different stages of translation.
 
 ```sh
@@ -51,6 +51,67 @@ stage0=draft/build/server/target/debug/llmlang-stage0
 work=$(mktemp -d)
 python3 -B "$tests/current_compiler_catalog_e2e.py" check "$server" "$work/check" --stage0 "$stage0"
 ```
+
+## Same-revision self-build
+
+For the maintained File store and Linux x86-64 O0 selection, extend the
+check above with a separately built runtime extractor and verifier. After
+preparing the locked Rust 1.85.1 dependencies and verification tools, run
+from the repository root with a fresh work directory.
+
+```sh
+cargo build --locked --offline --manifest-path draft/build/library/Cargo.toml --example link_bootstrap_owned
+cargo build --locked --offline --release --manifest-path draft/build/server/Cargo.toml --features unified-conformance --bin llmlang-server --bin llmlang-stage0
+bin=draft/build/server/target/release
+work=$(mktemp -d)
+python3 -B draft/build/server/tests/current_compiler_catalog_e2e.py check \
+  "$bin/llmlang-server" "$work/check" --stage0 "$bin/llmlang-stage0" \
+  --store file --self-build-linker draft/build/library/target/debug/examples/link_bootstrap_owned
+cd "$work/check/selfbuild"
+cmp owned.rs reproduced-0.rs
+cmp owned.rs reproduced-1.rs
+cat inputs.d
+```
+
+The [current replay](../../build/server/tests/current_compiler_catalog_e2e.py)
+first checks the existing publication, binding and launcher receipts.
+Stage 0 finishes and the MCP server closes before the
+[self-build](../../build/server/tests/current_compiler_selfbuild.py).
+The preparation tool checks the original unit digest, strips all 35 seed
+implementations and their re-exports, and records token digests for the
+checked launcher and File transaction. The retained runtime supplies the
+selected dependencies, checked error and vector ABI, byte argument adapter,
+and the archive reader with exact physical file pins and call tickets.
+It has a single include for the compiler-owned module. These dependencies
+and the Rust admission code remain trusted inputs.
+
+The fresh self-build directory starts with the Stage 1 executable, the
+sealed source bundle and the prepared runtime receipt. The compiler
+receives the bundle directory itself. Its stdout becomes owned.rs without
+rewriting. The verifier checks the complete function roster and hosted
+token commitments and emits no source. The driver also requires the
+published output digest and independently requests every selected member
+in binding order. Rustc dependency output must list only runtime.rs and
+owned.rs. The resulting Stage 2 receives the same package twice. Each
+response must reproduce owned.rs byte for byte. The digest comparisons
+concern emitted Rust, with no requirement on executable byte identity.
+
+The [rebuild receipt](../../build/server/tests/fixtures/compiler_selfbuild.json)
+pins the handoff and each of the 35 emitted definitions independently.
+The File run restored 49 bindings. The generated `compiler-calls.json`
+accounts for 53 edges within the compiler and 39 to stdlib. The selected
+runtime also depends on four syscall and two builtin bindings. The seed
+Rust was 813,996 bytes, the prepared runtime 194,492 bytes and the owned
+module 630,611 bytes. Both generations rejected nine altered bundles on
+the check and compile routes, a wrong version and the wrong member scope.
+The tool rejected a changed seed, changed runtime receipt, missing or
+duplicated frame and changed hosted return. The stock process tests
+exercise byte frames, projection, allocation denial and I/O failures.
+
+This establishes the current sealed compiler's Rust rebuild for this
+Linux selection only. It does not rebuild the runtime or dependencies
+from LLMLang, admit arbitrary package graphs or change the conditional
+ownership and transfer proofs.
 
 ## Authoring
 

@@ -3,7 +3,7 @@
 //! discarded before any new definition is installed.
 
 use quote::{format_ident, ToTokens};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::error::Error;
@@ -145,18 +145,51 @@ fn same_tokens(left: proc_macro2::TokenStream, right: proc_macro2::TokenStream) 
     }
 }
 
-fn check_hosted(
-    unit: &[Item], emitted: &[ItemFn], members: &BTreeMap<String, Member>, launcher: &str,
-) -> Result<(), Box<dyn Error>> {
+// Commit the same group, identifier, punctuation and literal information
+// compared by same_tokens, without retaining executable seed definitions.
+fn token_digest(stream: proc_macro2::TokenStream) -> String {
+    fn visit(hash: &mut Sha256, stream: proc_macro2::TokenStream) {
+        use proc_macro2::TokenTree;
+        for token in stream {
+            let (kind, text) = match token {
+                TokenTree::Group(group) => {
+                    hash.update(format!("group:{:?}", group.delimiter()));
+                    visit(hash, group.stream());
+                    hash.update(b"end");
+                    continue;
+                }
+                TokenTree::Ident(id) => (b'i', id.to_string()),
+                TokenTree::Punct(p) => (b'p', p.as_char().to_string()),
+                TokenTree::Literal(lit) => (b'l', lit.to_string()),
+            };
+            hash.update([kind]);
+            hash.update((text.len() as u64).to_be_bytes());
+            hash.update(text.as_bytes());
+        }
+    }
+    let mut hash = Sha256::new();
+    visit(&mut hash, stream);
+    format!("{:x}", hash.finalize())
+}
+
+#[derive(Deserialize, Serialize)]
+struct Handoff {
+    runtime: String,
+    selected: BTreeSet<String>,
+    hosted: BTreeMap<String, (String, String)>,
+}
+
+fn references(
+    unit: &[Item], members: &BTreeMap<String, Member>, launcher: &str,
+) -> Result<BTreeMap<String, (String, String)>, Box<dyn Error>> {
+    let mut references = BTreeMap::new();
     for (name, member) in members {
         let entry = name == launcher;
         if !entry && member.signature_text != "() -> U8" { continue; }
         let symbol = format!("llmlang_source_{}", member.implementation);
-        let actual = emitted.iter().find(|function| function.sig.ident == symbol)
-            .ok_or("missing hosted bootstrap function")?;
         let reference = lookup_function(unit, if entry { "llmlang_main" } else { &symbol })?;
+        let mut signature = reference.sig.clone();
         let expected = if entry {
-            let mut signature = reference.sig.clone();
             if signature.inputs.len() != 1 || signature.output.to_token_stream().to_string() != "-> ExitStatus" {
                 return Err("unexpected seed launcher signature".into());
             }
@@ -178,18 +211,24 @@ fn check_hosted(
                 }
             }
             argument.ty = Box::new(parse_quote!(Vec<Vec<u8>>));
-            signature.ident = actual.sig.ident.clone();
+            signature.ident = format_ident!("{}", symbol);
             signature.output = parse_quote!(-> core::result::Result<i32, LlmlangError>);
-            if !same_tokens(signature.to_token_stream(), actual.sig.to_token_stream()) {
-                return Err("generated launcher changed the checked argument or status ABI".into());
-            }
             launcher_body(reference).ok_or("missing checked launcher status closure")?
         } else {
-            if !same_tokens(reference.sig.to_token_stream(), actual.sig.to_token_stream()) {
-                return Err("generated File transaction changed the checked ABI".into());
-            }
             &reference.block
         };
+        references.insert(symbol, (token_digest(signature.to_token_stream()), token_digest(expected.to_token_stream())));
+    }
+    Ok(references)
+}
+
+fn check_hosted(handoff: &Handoff, emitted: &[ItemFn]) -> Result<(), Box<dyn Error>> {
+    for (name, (signature, expected)) in &handoff.hosted {
+        let actual = emitted.iter().find(|function| function.sig.ident == name.as_str())
+            .ok_or("missing hosted bootstrap function")?;
+        if token_digest(actual.sig.to_token_stream()) != *signature {
+            return Err("generated hosted source changed the checked ABI".into());
+        }
         let mut generated = actual.block.as_ref().clone();
         let Some(Stmt::Expr(Expr::Call(tail), None)) = generated.stmts.last_mut() else {
             return Err("hosted bootstrap has no checked terminal result".into());
@@ -209,14 +248,14 @@ fn check_hosted(
             arm.body = Box::new(parse_quote!(Ok(#value)));
         }
         *generated.stmts.last_mut().expect("terminal match") = Stmt::Expr(Expr::Match(dispatch), None);
-        if !same_tokens(generated.to_token_stream(), expected.to_token_stream()) {
+        if token_digest(generated.to_token_stream()) != *expected {
             return Err(format!("generated hosted source differs from checked Rust for {name}").into());
         }
     }
     Ok(())
 }
 
-fn link(seed: &str, generated: &str, entry: Entry, launcher: &str) -> Result<String, Box<dyn Error>> {
+fn prepare(seed: &str, entry: Entry, launcher: &str) -> Result<(syn::File, Handoff), Box<dyn Error>> {
     if format!("{:x}", Sha256::digest(seed.as_bytes())) != entry.rust_sha256 {
         return Err("bootstrap dependency/runtime input does not match the build receipt".into());
     }
@@ -232,11 +271,10 @@ fn link(seed: &str, generated: &str, entry: Entry, launcher: &str) -> Result<Str
     }
     let implementation = &entry.members.get(launcher).ok_or("unknown bootstrap launcher selection")?.implementation;
     let replacement = format_ident!("llmlang_source_{implementation}");
-    let emitted = generated_items(generated, &selected)?;
 
     let mut unit = syn::parse_file(seed)?;
-    check_hosted(&unit.items, &emitted, &entry.members, launcher)?;
-    let mut discard = selected;
+    let hosted = references(&unit.items, &entry.members, launcher)?;
+    let mut discard = selected.clone();
     // Hosted Stage 1 spells the selected entry as llmlang_main instead.
     discard.insert("llmlang_main".into());
     let mut removed = BTreeSet::new();
@@ -260,18 +298,57 @@ fn link(seed: &str, generated: &str, entry: Entry, launcher: &str) -> Result<Str
     error.variants.push(parse_quote!(AllocationDenied));
     let runtime = syn::parse_file(VECTOR_RUNTIME)?;
     unit.items.extend(runtime.items);
-    unit.items.extend(emitted.into_iter().map(Item::Fn));
+
     unit.items.push(parse_quote! {
         fn llmlang_main(args: Vec<Vec<u8>>) -> i32 { #replacement(args).unwrap_or(2) }
     });
+    let runtime = format!("{}\ninclude!(\"owned.rs\");\n", unit.to_token_stream());
+    let handoff = Handoff { runtime, selected, hosted };
+    Ok((unit, handoff))
+}
+
+impl Handoff {
+    fn check(&self, generated: &str) -> Result<Vec<ItemFn>, Box<dyn Error>> {
+        let emitted = generated_items(generated, &self.selected)?;
+        check_hosted(self, &emitted)?;
+        Ok(emitted)
+    }
+}
+
+fn link(seed: &str, generated: &str, entry: Entry, launcher: &str) -> Result<String, Box<dyn Error>> {
+    let (mut unit, handoff) = prepare(seed, entry, launcher)?;
+    let emitted = handoff.check(generated)?;
+    let main = unit.items.pop().ok_or("missing bootstrap adapter")?;
+    unit.items.extend(emitted.into_iter().map(Item::Fn));
+    unit.items.push(main);
     Ok(unit.into_token_stream().to_string())
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
     let arguments: Vec<_> = std::env::args_os().skip(1).collect();
-    let [receipt, launcher, seed, generated] = arguments.as_slice() else {
-        return Err("expected build receipt, selected launcher, sealed Rust unit and generated Rust".into());
+    let [first, second, third, fourth] = arguments.as_slice() else {
+        return Err("expected receipt, launcher, seed and generated Rust, or --prepare/--check inputs".into());
     };
+    if first == "--check" {
+        let (path, digest, generated) = (second, third, fourth);
+        let bytes = std::fs::read(path)?;
+        let actual = format!("{:x}", Sha256::digest(&bytes));
+        if digest.to_str() != Some(actual.as_str()) {
+            return Err("changed bootstrap handoff".into());
+        }
+        let handoff: Handoff = serde_json::from_slice(&bytes)?;
+        handoff.check(&std::fs::read_to_string(generated)?)?;
+        return Ok(());
+    }
+    if first == "--prepare" {
+        let (receipt, launcher, seed) = (second, third, fourth);
+        let entry = serde_json::from_reader(std::fs::File::open(receipt)?)?;
+        let launcher = launcher.to_str().ok_or("invalid launcher selector")?;
+        let (_, handoff) = prepare(&std::fs::read_to_string(seed)?, entry, launcher)?;
+        serde_json::to_writer(io::stdout().lock(), &handoff)?;
+        return Ok(());
+    }
+    let (receipt, launcher, seed, generated) = (first, second, third, fourth);
     let receipt = serde_json::from_reader(std::fs::File::open(receipt)?)?;
     let launcher = launcher.to_str().ok_or("invalid launcher selector")?;
     let seed = std::fs::read_to_string(seed)?;
