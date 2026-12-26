@@ -202,13 +202,18 @@ pub(super) fn job(p: &Package, id: &str, row: &Value) -> Result<Value> {
 
 pub(super) fn reconcile(checks: &mut [Value]) {
     for i in 0..checks.len() {
-        if checks[i]["kind"] != ast::KIND || checks[i]["status"] != "VERIFIED" {
+        let count = match checks[i]["kind"].as_str() {
+            Some(ast::KIND) => 2,
+            Some(llmlang_spg::named_function_text::owned_event::KIND) => 1,
+            _ => continue,
+        };
+        if checks[i]["status"] != "VERIFIED" {
             continue;
         }
         if !checks[i]["iterator_providers"]
             .as_array()
             .is_some_and(|providers| {
-                providers.len() == 2
+                providers.len() == count
                     && providers.iter().all(|p| {
                         ["body_conformance", "call_refinement"].iter().all(|kind| {
                             checks.iter().any(|c| {

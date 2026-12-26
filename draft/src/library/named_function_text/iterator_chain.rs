@@ -52,7 +52,7 @@ pub fn decode(ast: &Value) -> Result<[DirectCall; 3]> {
     Ok(calls)
 }
 
-fn pin(expr: &Expr) -> Result<DirectCall> {
+pub(super) fn pin(expr: &Expr) -> Result<DirectCall> {
     let bad = || invalid("expected a direct iterator application");
     let Expr::Call(call) = expr else {
         return Err(bad());

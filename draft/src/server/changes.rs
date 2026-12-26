@@ -2004,6 +2004,11 @@ pub(super) fn put_unified_function(
         let (text, body) = super::owned_text::project(package, parsed, provided, source, (arch, os))?;
         return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
     }
+    if llmlang_spg::named_function_text::owned_event::cursor(&parsed.typed).is_some() {
+        let (text, body) = llmlang_spg::named_function_text::owned_event::project(&parsed.typed, source).map_err(crate::validation)?;
+        super::owned_event::validate(package, &body, provided, (arch, os))?;
+        return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
+    }
     if llmlang_spg::named_function_text::iterator_chain::element(&parsed.typed).is_some()
         && source.contains("call") && source.contains("Shared") {
         let (text, body) = llmlang_spg::named_function_text::iterator_chain::project(&parsed.typed, source).map_err(crate::validation)?;

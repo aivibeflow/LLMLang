@@ -4062,6 +4062,12 @@ fn lower_body_inner(
             pending.extend(calls.iter().map(|c| c.callee_impl_hash.clone()));
             return Ok((super::parent_record::checked(package, row)?.0.body, calls.into_iter().collect()));
         }
+        if super::owned_event::covers(row) {
+            let (body, calls) = super::owned_event::lower(package, row)?;
+            pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
+            requirements.requires_std = true;
+            return Ok((body, calls));
+        }
         if super::iterator_chain::covers(row) {
             let (body, calls) = super::iterator_chain::lower(package, row)?;
             pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
@@ -5741,6 +5747,11 @@ pub(super) fn lower(
             && llmlang_spg::named_function_text::owned_cursor::signature(
                 &llmlang_spg::FunctionSignature { typed: signature.clone() });
         let native_type = |kind: &Value, parameter: bool| {
+            if super::owned_event::covers(row) {
+                return if parameter {
+                    Ok(parse_quote!(&mut impl core::iter::Iterator<Item = Vec<u8>>))
+                } else { Ok(parse_quote!(Option<Vec<u8>>)) };
+            }
             if super::iterator_chain::covers(row) {
                 let t = super::sum_call::native_type(row["canonical_body"]["body"]["element"].as_str().unwrap_or_default())?;
                 if parameter && kind.as_str().is_some_and(|s| s.starts_with("Sequence<")) {
@@ -5853,6 +5864,7 @@ pub(super) fn lower(
                 && !super::foreign_tail::covers(row)
                 && !super::generic_arithmetic::unified(row)
                 && !super::iterator_chain::covers(row)
+                && !super::owned_event::covers(row)
                 && super::unified_source::SequenceProfile::decode(&row["canonical_body"]).is_none()
                 && !super::unified_source::is_empty_sequence(row)
                 && !utf8_transfer

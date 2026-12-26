@@ -358,6 +358,7 @@ pub(super) fn is_empty_sequence(row: &Value) -> bool {
 /// Preserve primitive references for pin inspection without admitting the
 /// special result types to the ordinary scalar compiler or proof backend.
 pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
+    if super::owned_event::covers(row) { return super::owned_event::references(package, row); }
     if super::iterator_chain::covers(row) { return super::iterator_chain::references(package, row); }
     if super::hosted::covers(row) {
         return Ok(json!(super::hosted::refs(row)?.into_iter().map(|r|json!({"package_call":r})).collect::<Vec<_>>()));
@@ -761,7 +762,7 @@ pub(super) fn decode_row(package: &Package, row: &Value) -> Result<AstEnvelope> 
 /// Whether the unified body is a total callable form (the scalar-IR
 /// counterpart of [`scalar_source::is_total_source`]).
 pub(super) fn is_total_row(package: &Package, row: &Value) -> Result<bool> {
-    if super::iterator_chain::covers(row) { return Ok(false); }
+    if super::iterator_chain::covers(row) || super::owned_event::covers(row) { return Ok(false); }
     if super::hosted::covers(row) || row["canonical_body"]["body"]["kind"] == llmlang_spg::primitive::HOSTED {
         return Ok(false);
     }
