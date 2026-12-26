@@ -8933,6 +8933,22 @@ pub fn project_scalar_ir_with_references(
             _ => Err(invalid("unsupported scalar IR expression for experimental AST")),
         }
     }
+    // Return predicates retain their own AST nodes. They are not
+    // arithmetic operators, nor are their operands eagerly evaluated.
+    fn returned(value: &Value, types: &BTreeMap<String, ScalarType>, calls: &ScalarCallCatalog,
+        packages: &ScalarPackageCallCatalog, layouts: &ScalarLayoutQueryCatalog,
+    ) -> Result<AuthoredExpression> {
+        let operand = |value| returned(value, types, calls, packages, layouts).map(Box::new);
+        Ok(match value.as_array().map(Vec::as_slice) {
+            Some([tag, inner]) if tag == "not" =>
+                AuthoredExpression::LogicalNot { operand: operand(inner)? },
+            Some([tag, op, left, right]) if tag == "bin" && op == "&&" =>
+                AuthoredExpression::LogicalAnd { left: operand(left)?, right: operand(right)? },
+            Some([tag, op, left, right]) if tag == "bin" && op == "||" =>
+                AuthoredExpression::LogicalOr { left: operand(left)?, right: operand(right)? },
+            _ => expr(value, types, calls, packages, layouts)?.0,
+        })
+    }
     fn block(
         ir: &Value,
         mut types: BTreeMap<String, ScalarType>,
@@ -8951,7 +8967,7 @@ pub fn project_scalar_ir_with_references(
                     AuthoredStatement::Let { name: name.into(), ty: BodyType::Scalar(ty), initializer }
                 }
                 Some([tag, value]) if tag == "return" => {
-                    AuthoredStatement::Return(expr(value, &types, calls, packages, layouts)?.0)
+                    AuthoredStatement::Return(returned(value, &types, calls, packages, layouts)?)
                 }
                 Some([tag, error]) if tag == "fail" => AuthoredStatement::Fail(ScalarError::from_ir(error)?),
                 Some([tag, condition, then_branch, else_branch]) if tag == "if" => {

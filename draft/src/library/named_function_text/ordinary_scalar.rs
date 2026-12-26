@@ -34,12 +34,15 @@ fn render_body(value: &Value, packages: bool, words: bool) -> Result<String> {
                 syn::parse_str::<syn::Ident>(name).map_err(|error| invalid(error.to_string()))?;
                 Ok(name.to_owned())
             }
+            Some([tag, operand]) if packages && tag == "not" => {
+                Ok(format!("(!{})", expr(operand, packages)?))
+            }
             Some([tag, op, left, right])
                 if tag == "bin"
-                    && matches!(
+                    && ((packages && matches!(op.as_str(), Some("&&" | "||"))) || matches!(
                         op.as_str(),
                         Some("+" | "-" | "*" | "/" | "==" | "!=" | "<" | "<=" | ">" | ">=")
-                    ) =>
+                    )) =>
             {
                 Ok(format!(
                     "({} {} {})",
@@ -380,6 +383,8 @@ fn expression(value: &Expr, paths: &PackagePaths<'_>) -> Result<Value> {
             Lit::Int(literal) => integer(literal, false),
             _ => Err(invalid("unsupported named scalar literal")),
         },
+        Expr::Unary(value) if matches!(value.op, UnOp::Not(_)) =>
+            Ok(json!(["not", expression(&value.expr, paths)?])),
         Expr::Unary(value) if matches!(value.op, UnOp::Neg(_)) => {
             if let Expr::Lit(syn::ExprLit { lit: Lit::Int(literal), .. }) = value.expr.as_ref() {
                 return integer(literal, true);
@@ -398,6 +403,8 @@ fn expression(value: &Expr, paths: &PackagePaths<'_>) -> Result<Value> {
                 BinOp::Le(_) => "<=",
                 BinOp::Gt(_) => ">",
                 BinOp::Ge(_) => ">=",
+                BinOp::And(_) => "&&",
+                BinOp::Or(_) => "||",
                 _ => return Err(invalid("unsupported named scalar operator")),
             };
             Ok(json!(["bin", operator, expression(&value.left, paths)?, expression(&value.right, paths)?]))

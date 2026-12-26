@@ -22,7 +22,7 @@
 //! scan recognizes two length guards, unit iteration and pure scalar
 //! predicates over the current byte. Ordered range matches over a bound U8
 //! value use the same scalar branches. The scalar IR does not cover general
-//! matches, sums, records, floats, logical operators, truncating word casts, SIMD,
+//! matches, sums, records, floats, logical values outside return predicates, word casts, SIMD,
 //! assembly, callbacks or closures. The closed async subset projects normal
 //! outcomes after graph admission and preserves polls for native emission. A unified
 //! foreign declaration is not lowered at all: it stays an opaque body in
@@ -822,10 +822,70 @@ fn statement_list(items: &[Statement], parameters: &[String]) -> Result<Vec<Valu
             {
                 result.extend(byte_match(*id, arms, parameters)?);
             }
+            Statement::Return { value: value @ (Expression::LogicalAnd { .. }
+                | Expression::LogicalOr { .. } | Expression::LogicalNot { .. }) } => {
+                predicate_return(value, parameters, false, &mut result)?;
+            }
             _ => result.push(statement(item, parameters)?),
         }
     }
     Ok(result)
+}
+
+/// Both native emission and verification use the same ordered scalar
+/// branches. Only a Boolean constant can be copied. A call, arithmetic
+/// operand or conversion must occur just once and in its guarded position.
+fn predicate_return(
+    value: &Expression, parameters: &[String], invert: bool, out: &mut Vec<Value>,
+) -> Result<()> {
+    use Expression::{LogicalAnd, LogicalNot, LogicalOr};
+    match value {
+        LogicalNot { operand } => predicate_return(operand, parameters, !invert, out),
+        LogicalAnd { left, right } | LogicalOr { left, right } => {
+            let stop = matches!(value, LogicalOr { .. });
+            predicate_guard(left, parameters, stop, stop ^ invert, out)?;
+            predicate_return(right, parameters, invert, out)
+        }
+        _ => {
+            let mut result = expression(value, parameters)?;
+            if invert {
+                result = json!(["bin", "==", result, ["bool", false]]);
+            }
+            out.push(json!(["return", result]));
+            Ok(())
+        }
+    }
+}
+
+/// Return a constant on the decisive edge and fall through otherwise.
+/// Consecutive tests with the same decisive edge stay linear. A mixed
+/// guard with a compound left operand requires a general branch join.
+fn predicate_guard(
+    value: &Expression, parameters: &[String], stop: bool, result: bool, out: &mut Vec<Value>,
+) -> Result<()> {
+    use Expression::{LogicalAnd, LogicalNot, LogicalOr};
+    match value {
+        LogicalNot { operand } => predicate_guard(operand, parameters, !stop, result, out),
+        LogicalAnd { left, right } | LogicalOr { left, right } => {
+            let on_true = matches!(value, LogicalOr { .. });
+            if stop == on_true {
+                predicate_guard(left, parameters, stop, result, out)?;
+                predicate_guard(right, parameters, stop, result, out)
+            } else {
+                let condition = expression(left, parameters)?;
+                let mut guarded = Vec::new();
+                predicate_guard(right, parameters, stop, result, &mut guarded)?;
+                out.push(json!(["if", ["bin", "==", condition, ["bool", stop]], guarded, []]));
+                Ok(())
+            }
+        }
+        _ => {
+            let condition = expression(value, parameters)?;
+            let exit = json!([["return", ["bool", result]]]);
+            out.push(json!(["if", ["bin", "==", condition, ["bool", stop]], exit, []]));
+            Ok(())
+        }
+    }
 }
 
 fn statement(item: &Statement, parameters: &[String]) -> Result<Value> {
@@ -1352,6 +1412,32 @@ mod tests {
             &ir,
         )
         .unwrap()
+    }
+
+    #[test]
+    fn scalar_predicate_returns_keep_checked_rhs_after_the_guard() {
+        let edition = llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION;
+        let mut package = unified_package();
+        let typed = json!({"parameters": [{"name": "value", "type": "U8"}], "result": "Bool"});
+        for (op, comparison, stop) in [("&&", "!=", false), ("||", "==", true)] {
+            let source = format!("{{ value {comparison} 0u8 {op} 255u8 / value > 0u8 }}");
+            assert!(scalar_source::lower(&source, edition).is_err());
+            let ir = scalar_source::lower_unified(&source, edition).unwrap();
+            let body = project_scalar_ir(&[("value".into(), ScalarType::U8)], ScalarType::Bool, &ir).unwrap();
+            let row = row_with_body(&mut package, typed.clone(), &body);
+            let expected = json!([
+                ["if", ["bin", "==", ["bin", comparison, ["var", "value"], ["u8", 0]],
+                    ["bool", stop]], [["return", ["bool", stop]]], []],
+                ["return", ["bin", ">", ["bin", "/", ["u8", 255], ["var", "value"]], ["u8", 0]]],
+            ]);
+            assert_eq!(scalar_ir(&package, &row).unwrap(), expected);
+            assert_eq!(lower_scalar_ir(&package, &row, true).unwrap(), expected);
+        }
+        for source in ["{ !value }", "{ false && value }", "{ value || true }",
+                       "{ let flag = value > 0u8 && value < 2u8; return flag; }"] {
+            let ir = scalar_source::lower_unified(source, edition).unwrap();
+            assert!(project_scalar_ir(&[("value".into(), ScalarType::U8)], ScalarType::Bool, &ir).is_err());
+        }
     }
 
     #[test]
