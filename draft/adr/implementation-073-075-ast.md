@@ -78,7 +78,7 @@ without a structure contract under the empty function contract. Check
 every field type and literal independently. For a nested literal use the
 existing `parent_record` tree and the selected layout chain, including a
 record with structure fields and no parents. Require an explicit record
-at each occurrence. No call, partial completion, move, enum conversion,
+at each occurrence. No nested record factory, partial completion, move, enum conversion,
 word cast, cleanup or resource can enter the static value. The profile
 currently requires Linux x86-64 and copyable declarations. The function
 contract may be empty. A flat unsigned direct return also supports identical
@@ -86,7 +86,26 @@ provided and required pins for one unconditional `ensures` rule, exactly
 `record_result(n = 42, other = 5)` for these two fields and values.
 Construct the complete mapping in declaration order from the checked
 values and compare it to the stored predicate during graph admission.
-The ordinary result verifier checks the original body separately.
+The ordinary result verifier checks field arithmetic separately.
+
+The nonempty guarantee permits a direct U8 helper in a flat field
+expression. Use an exact local portable function with signature
+`(x: U8) -> U8`, body `{ return x + Du8; }`, `requires x <= K` and
+`ensures result == x + D`. Here K and D denote decimal U8 literals,
+with K + D at most 255. Require the identical contract at every call.
+Retain each direct call, argument and both pins in the original typed
+tree. The helper body has exactly one parameter read and one checked
+addition. It has no calls. A nested application is valid only if its
+inner result satisfies the outer precondition. Evaluate each occurrence
+even when several use one compatibility obligation.
+
+For verification and lowering, substitute the actual operand once into
+the checked addition. Compare the original typed site order with the
+named syntax before native lowering. Check the helper body independently,
+prove the conjunction of closed preconditions under the constructor's
+call obligation, then check the complete expanded field expressions.
+A change to any helper implementation or required contract changes
+the constructor identity through the original direct reference.
 
 For flat unsigned fields, retain the original expression AST. Evaluate
 literal leaves, same-width checked addition, subtraction, multiplication,

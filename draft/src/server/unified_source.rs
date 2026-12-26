@@ -634,6 +634,20 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
         return Ok(super::structural_result::proof::project(package, row, &declaration.typed)?.1);
     }
     if super::structural_result::checked_row(package, row)?.is_some() {
+        if row["named_text"]["record_constructor_type_hash"].is_string()
+            && row["canonical_body"]["body"].get("kind").is_none()
+        {
+            // Keep the original direct edges when lowering inlines the
+            // checked scalar additions. Obligations deduplicate exact pins,
+            // while the precondition job checks every occurrence.
+            let mut ast = serde_json::from_value(row["canonical_body"].clone())?;
+            let sites = llmlang_spg::structure_layout::static_helper::expand(&mut ast, &package.tables)
+                .map_err(validation)?;
+            return Ok(json!(sites.iter().map(|site| json!({
+                "callee_impl_hash": site.reference.impl_hash,
+                "required_contract_hash": site.reference.required_contract_hash,
+            })).collect::<Vec<_>>()));
+        }
         return Ok(json!([]));
     }
     if let Some(calls) = super::frame_layout::checked_row(package, row)? {

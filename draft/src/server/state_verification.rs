@@ -299,7 +299,9 @@ pub(super) fn extract(
             .ok_or_else(||validation("missing checked constructor"))?;
         let ast: llmlang_spg::canonical_ast::AstEnvelope = serde_json::from_value(row["canonical_body"].clone())?;
         let parameters = signature["parameters"].as_array().ok_or_else(||validation("missing constructor parameters"))?;
-        return Ok(unified_construction(&ast.body, parameters).map(Body::Construction));
+        let mut expanded = ast;
+        llmlang_spg::structure_layout::static_helper::expand(&mut expanded, &package.tables).map_err(validation)?;
+        return Ok(unified_construction(&expanded.body, parameters).map(Body::Construction));
     }
     let Some(body) = row["canonical_body"]
         .as_str()

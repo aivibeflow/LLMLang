@@ -183,13 +183,49 @@ pub(super) fn job(
     if llmlang_spg::checked_record_transform::covers(&package.tables["functions"][implementation]["canonical_body"]) {
         return super::dependency_upgrade::callbacks::records::job(package,implementation,obligation);
     }
+    let function = &package.tables["functions"][implementation];
+    let mut sites = Vec::new();
+    if function["named_text"]["record_constructor_type_hash"].is_string()
+        && function["canonical_body"]["body"].get("kind").is_none()
+    {
+        let mut ast = serde_json::from_value(function["canonical_body"].clone())?;
+        sites = llmlang_spg::structure_layout::static_helper::expand(&mut ast, &package.tables).map_err(validation)?;
+    }
+    if !sites.is_empty() && obligation["kind"] == "callee_precondition" {
+        // All occurrences matter, including repeated identical pins. Evaluate
+        // actual arguments from the closed tree, never from return claims.
+        super::structural_result::checked_row(package, function)?;
+        let mut checks = Vec::new();
+        let mut arguments = Vec::new();
+        for site in sites {
+            if obligation["callee_impl_hash"] == site.reference.impl_hash
+                && obligation["contract_hash"] == site.reference.required_contract_hash
+            {
+                arguments.push(site.argument);
+                checks.push(format!("(<= {} {})", site.argument, site.limit));
+            }
+        }
+        let Some(rule) = rules.iter().find(|rule| rule["kind"] == "requires") else { return Ok(None) };
+        if checks.is_empty() { return Ok(None); }
+        let mut job = obligation.clone();
+        job["implementation_hash"] = json!(implementation);
+        job["rule_hash"] = rule["rule_hash"].clone();
+        let caller = package.function_signature(function).map_err(validation)?;
+        let result = caller.typed["result"]["struct_impl_hash"].as_str()
+            .ok_or_else(|| validation("missing closed helper caller result"))?;
+        job["struct_impl_hash"] = json!(result);
+        job["signature"] = json!({"roles": [{"name":"result","shape":{"struct_impl_hash": result}}]});
+        job["closed_arguments"] = json!(arguments);
+        job["record_result"] = json!({"script":"","guarantee":format!("(and {})",checks.join(" ")),
+            "inputs":{}, "result":{}, "expected":{}});
+        return Ok(Some(job));
+    }
     let [rule] = rules else { return Ok(None) };
     if rule["kind"] != "ensures"
         || package.manifest.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
     {
         return Ok(None);
     }
-    let function = &package.tables["functions"][implementation];
     // Exact equality discharges refinement without reasoning about distinct contracts.
     if function["provided_contract_hash"] != obligation["contract_hash"] {
         return Ok(None);
@@ -229,11 +265,14 @@ pub(super) fn job(
         super::record_mutation::result_fields(&body, &typed, package)?
     } else {
         let source = if named { &function["named_text"]["text"] } else { &function["canonical_body"] };
-        let Some(block) = source.as_str()
+        let Some(mut block) = source.as_str()
             .and_then(|text| syn::parse_str::<Block>(text).ok())
         else {
             return Ok(None);
         };
+        if !sites.is_empty() {
+            super::structural_result::expand_calls(&mut block, &sites)?;
+        }
         let literal = if named {
             llmlang_spg::named_function_text::record_constructor_literal(&block)
         } else if let [Stmt::Expr(Expr::Struct(literal), None)] = block.stmts.as_slice() {

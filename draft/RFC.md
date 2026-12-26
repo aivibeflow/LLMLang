@@ -3537,7 +3537,12 @@ in declaration order with its exact decimal result, as in
 `record_result(n = 42, other = 5)`. A direct record literal can use
 closed checked unsigned field expressions. Check the range at each
 operation, the divisor at each division and the destination width of
-each proof-mode conversion. Reject all other initializer calls.
+each proof-mode conversion. A flat direct constructor with this result
+guarantee may use the closed U8 helper calls described in the
+[typed AST implementation](adr/implementation-073-075-ast.md#initializers-for-package-statics).
+Resolve every exact required pin, check each actual argument against
+the precondition and verify the helper over its entire declared domain.
+Reject all other initializer calls.
 The supported Linux x86-64 profile checks one direct typed record
 return or a closed nested record tail expression. Require exact layout
 pins and copyable records without resources or cleanup. Verify the

@@ -799,6 +799,14 @@ host-order Boolean and fixed-width integer leaves. Applicable static
 structure invariants must pass. Bare literals in the declaration,
 allocation, cleanup and effectful or recursive bodies are unsupported.
 
+A flat constructor with this guarantee can call a portable helper.
+For example, author `(x: U8) -> U8` with body `{ return x + 1u8; }`,
+`requires` predicate `x <= 41` and `ensures` predicate `result == x + 1`.
+Use `call("implementation_hash", "required_contract_hash", 41u8)` in
+the field, replacing both placeholders with the exact returned hashes.
+The constructor itself still takes no arguments. The direct helper must
+have no target restriction, no further calls and no other clauses.
+
 The owner-approved AG-1 rule identifies a variable by package and local
 name. The returned object key is the canonical JSON string
 `[package,name,ContentHash]`. Supply this key as `previous` and its digest

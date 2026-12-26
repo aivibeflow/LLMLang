@@ -197,6 +197,15 @@ mod tests {
 
     #[test]
     fn native_static_closed_arithmetic_matches_checked_projection() -> Result<()> {
+        probe_closed_constructor(false)
+    }
+
+    #[test]
+    fn native_static_checked_helper_matches_checked_projection() -> Result<()> {
+        probe_closed_constructor(true)
+    }
+
+    fn probe_closed_constructor(with_helper: bool) -> Result<()> {
         use crate::changes::initializer_fixture as init;
         for store in [crate::StateStore::File, crate::StateStore::Sqlite] {
             let dir = crate::tests::private_state_directory();
@@ -224,11 +233,28 @@ mod tests {
                     "arch":"x86_64","os":"linux","expected_implementation":null}),
                 json!({"op":"set_entry_point","implementation":{"local":"main"},"expected_implementation":null}),
             ]);
+            if with_helper {
+                ops.extend([
+                    json!({"op":"put_contract","id":"requires","rules":[
+                        {"kind":"requires","predicate":"x <= 41"},
+                        {"kind":"ensures","predicate":"result == x + 1"}]}),
+                    json!({"op":"put_function","id":"helper","signature":"(x: U8) -> U8",
+                        "provided_contract":{"local":"requires"},
+                        "canonical_body":"{ return x + 1u8; }"}),
+                ]);
+            }
             let types = stage("types", json!(0), json!(ops))?;
             let pin = types["identities"]["state"].as_str().unwrap();
             let claim = types["identities"]["claim"].as_str().unwrap();
+            let fields = if with_helper {
+                let helper = &types["identities"]["helper"];
+                let required = &types["identities"]["requires"];
+                format!("n: call({helper}, {required}, call({helper}, {required}, 5u8 * 8u8))")
+            } else {
+                "n: (6u8 * 8u8) - 6u8".into()
+            };
             let body = stage("body", types["revision"].clone(),
-                json!([init::constructor(pin, "n: (6u8 * 8u8) - 6u8", claim)]))?;
+                json!([init::constructor(pin, &fields, claim)]))?;
             let selected = stage("slot", body["revision"].clone(),
                 json!([init::slot(pin, body["identities"]["init"].as_str().unwrap(), claim)]))?;
             server.call("commit_workspace", json!({"workspace_id":workspace["workspace_id"],

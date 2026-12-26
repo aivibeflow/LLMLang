@@ -13,6 +13,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
 mod abi_profile;
+pub mod static_helper;
 pub use abi_profile::{AbiWordLayout, AbiWordWidth};
 
 #[derive(Clone, Debug, Deserialize, Eq, Ord, PartialEq, PartialOrd, Serialize)]
@@ -379,7 +380,11 @@ impl crate::Graph {
                           self.exact_structure_layout(layout)?))
                 })?
             } else {
-                closed_record_return(&declaration, pin, ty, &f.canonical_body)?
+                let mut ast = serde_json::from_value(f.canonical_body.clone())?;
+                if serde_json::to_value(&ast)? != f.canonical_body { return Err(unsupported()); }
+                let calls = static_helper::expand_graph(&mut ast, self)?;
+                if !calls.is_empty() && empty { return Err(unsupported()); }
+                closed_record_return(&declaration, pin, ty, &serde_json::to_value(ast)?)?
             };
             if !empty {
                 let mut rules = self.objects_in_tables(&["contract_rules"]).filter_map(|node| {

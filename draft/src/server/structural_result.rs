@@ -189,6 +189,44 @@ pub(super) fn check_option_projection(
     Ok(envelope)
 }
 
+/// Expand exactly the same postorder sites in the named syntax as in the
+/// typed tree. Reject a missing, extra or reordered use before lowering.
+pub(super) fn expand_calls(
+    body: &mut syn::Block,
+    calls: &[llmlang_spg::structure_layout::static_helper::Site],
+) -> Result<()> {
+    use syn::visit_mut::VisitMut;
+    struct Expand<'a> {
+        sites: std::slice::Iter<'a, llmlang_spg::structure_layout::static_helper::Site>,
+        invalid: bool,
+    }
+    impl VisitMut for Expand<'_> {
+        fn visit_expr_mut(&mut self, expr: &mut syn::Expr) {
+            syn::visit_mut::visit_expr_mut(self, expr);
+            let syn::Expr::Call(call) = expr else { return };
+            let Some(site) = self.sites.next() else { self.invalid = true; return };
+            let matches = |arg: &syn::Expr, pin: &str| {
+                matches!(arg, syn::Expr::Lit(syn::ExprLit { lit:syn::Lit::Str(s), .. }) if s.value() == pin)
+            };
+            if call.args.len() != 3 || !matches(&call.args[0], &site.reference.impl_hash)
+                || !matches(&call.args[1], &site.reference.required_contract_hash)
+            {
+                self.invalid = true;
+                return;
+            }
+            let argument = &call.args[2];
+            let increment = site.increment;
+            *expr = syn::parse_quote!((#argument + #increment));
+        }
+    }
+    let mut expand = Expand { sites: calls.iter(), invalid: false };
+    expand.visit_block_mut(body);
+    if expand.invalid || expand.sites.next().is_some() {
+        return Err(validation("closed constructor helper site mismatch"));
+    }
+    Ok(())
+}
+
 pub(super) fn project_constructor(
     package: &Package,
     signature: &FunctionSignature,
@@ -218,6 +256,12 @@ pub(super) fn project_constructor(
         .map_err(validation)?;
     let has_result =
         matches!(rules.as_slice(), [rule] if super::record_result::is_record_result(rule));
+    let mut expanded = envelope.clone();
+    let sites = llmlang_spg::structure_layout::static_helper::expand(&mut expanded, &package.tables)
+        .map_err(validation)?;
+    if !sites.is_empty() && !has_result {
+        return Err(validation("closed constructor calls require record_result"));
+    }
     let state = declaration.contract_hash.as_deref();
     if let Some(contract) = state {
         let state_rules = package.tables["contract_rules"]
@@ -243,7 +287,7 @@ pub(super) fn project_constructor(
         let parameters = signature.typed["parameters"]
             .as_array()
             .ok_or_else(|| validation("missing constructor parameters"))?;
-        super::state_verification::unified_construction(&envelope.body, parameters)
+        super::state_verification::unified_construction(&expanded.body, parameters)
             .ok_or_else(|| validation("unsupported invariant constructor initializer"))?;
     } else if !has_result {
         // An ADR-062 constructor can be authored before its first slot.
@@ -328,6 +372,7 @@ pub(super) fn project_constructor(
                 Box::new(syn::parse_str(&kind.to_ascii_lowercase()).expect("native unsigned type"));
         }
     }
+    expand_calls(&mut body, &sites)?;
     UnsignedCasts.visit_block_mut(&mut body);
     Ok((
         text,

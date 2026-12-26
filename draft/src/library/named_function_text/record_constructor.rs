@@ -100,6 +100,26 @@ fn initializer(
             }
             integer(value, true)
         }
+        syn::Expr::Call(call) if inputs.is_empty() && call.attrs.is_empty() && call.args.len() == 3 => {
+            use crate::canonical_ast::{DirectCall, ScalarCallSignature};
+            let syn::Expr::Path(path) = call.func.as_ref() else { return Err(unsupported()) };
+            if !path.attrs.is_empty() || path.qself.is_some() || !path.path.is_ident("call") {
+                return Err(unsupported());
+            }
+            let pin = |v: &syn::Expr| match v {
+                syn::Expr::Lit(syn::ExprLit { attrs, lit: syn::Lit::Str(text) })
+                    if attrs.is_empty() && text.suffix().is_empty() => Ok(text.value()),
+                _ => Err(unsupported()),
+            };
+            let reference = DirectCall { impl_hash: pin(&call.args[0])?, required_contract_hash: pin(&call.args[1])? };
+            reference.validate()?;
+            let (arg, ty) = initializer(&call.args[2], inputs)?;
+            if ty != ScalarType::U8 { return Err(unsupported()); }
+            // The closed constructor subset requires exactly (U8) -> U8.
+            // Both graph and authoring resolve and check the actual signature.
+            let signature = ScalarCallSignature { parameters: vec![ty], result: ty };
+            Ok((Expr::DirectCall { reference, signature: signature.into(), arguments: vec![arg] }, ty))
+        }
         syn::Expr::Binary(value) if value.attrs.is_empty() => {
             let operator = match value.op {
                 syn::BinOp::Add(_) => CheckedArithmetic::Add,
