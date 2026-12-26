@@ -12734,6 +12734,13 @@ walks check 13 reachable implementations. The process condition remains
 undischarged for the attempted library edit. A different selected entry
 sharing the same disposal implementation cannot supply it.
 
+The [staged application replay](draft/reports/implementation-074-staged-read-entry.md)
+now checks a proposed main and local scoped helper in a single MCP edit,
+including actual provider reachability and the hosted startup wrapper.
+The edit is refused before ordinary semantic storage. Reconcile emitted
+bodies and internal runtime participants before applying the environment
+premise. The separate control executable conveys no read authority.
+
 Reproduce in a fresh directory with Linux procfs, ptrace access to the
 test child, strace, Z3 and the normal proof tools. The filtered Rust run
 passed 11 tests and left five fixture-dependent tests ignored. It excludes

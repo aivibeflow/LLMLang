@@ -14,6 +14,7 @@ pub(crate) mod file_progress;
 pub(crate) mod file_frame;
 pub(super) mod lexical;
 mod interval;
+pub(super) mod entry;
 pub(super) mod native_stream;
 pub(super) fn kind(row: &Value) -> Option<bool> {
     match row["canonical_body"]["body"]["kind"].as_str()? {
