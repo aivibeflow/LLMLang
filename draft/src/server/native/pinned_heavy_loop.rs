@@ -90,11 +90,18 @@ pub(super) fn apply(
         heavy_provider,
         profile,
         matches: 0,
+        repeating: false,
+        repeated_launch: false,
     };
-    launch.visit_block_mut(&mut main.item.block);
+    let mut body = main.item.block.clone();
+    launch.visit_block_mut(&mut body);
+    if launch.repeated_launch {
+        return Err(validation("pinned heavy loop requires a single launch outside repeating control flow in main"));
+    }
     if launch.matches != 1 {
         return Err(validation("pinned heavy loop requires exactly one direct cancellable pinned launch in main"));
     }
+    main.item.block = body;
     // Only this launch reaches the instrumented copy. Ordinary pinned callers
     // keep the original provider even within the experimental artifact.
     functions.push(heavy);
@@ -322,6 +329,8 @@ struct Launch<'a> {
     heavy_provider: &'a Ident,
     profile: PinnedHeavyLoop<'a>,
     matches: usize,
+    repeating: bool,
+    repeated_launch: bool,
 }
 
 impl VisitMut for Launch<'_> {
@@ -329,7 +338,18 @@ impl VisitMut for Launch<'_> {
     fn visit_expr_async_mut(&mut self, _: &mut syn::ExprAsync) {}
 
     fn visit_expr_mut(&mut self, expression: &mut Expr) {
-        visit_mut::visit_expr_mut(self, expression);
+        // A single call site in a loop can create multiple fixed pairs.
+        // A while condition repeats too. A for iterator is evaluated once.
+        let outer = self.repeating;
+        if let Expr::ForLoop(loop_expr) = expression {
+            self.visit_expr_mut(&mut loop_expr.expr);
+            self.repeating = true;
+            self.visit_block_mut(&mut loop_expr.body);
+        } else {
+            self.repeating |= matches!(expression, Expr::While(_) | Expr::Loop(_));
+            visit_mut::visit_expr_mut(self, expression);
+        }
+        self.repeating = outer;
         let Expr::Call(call) = expression else { return };
         let Expr::Path(callee) = call.func.as_ref() else { return };
         let expected: syn::Path = parse_quote!(__llmlang_local_tasks::task_run_cancellable_fiber_pair_i64);
@@ -343,6 +363,10 @@ impl VisitMut for Launch<'_> {
         if !entry.inputs.is_empty() || !args.is_empty()
             || !matches!(func.as_ref(), Expr::Path(path) if path.qself.is_none() && path.path.is_ident(self.provider))
         {
+            return;
+        }
+        if self.repeating {
+            self.repeated_launch = true;
             return;
         }
         self.matches += 1;
@@ -522,6 +546,38 @@ fn run_generated_pinned_test(source: proc_macro2::TokenStream, test: &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn fixed_launch_tracks_repeating_regions_and_restores_outer_context() {
+        let call = quote!(__llmlang_local_tasks::task_run_cancellable_fiber_pair_i64(
+            &first, || selected(), &second, peer()
+        ));
+        let provider = format_ident!("selected");
+        let heavy_provider = format_ident!("instrumented");
+        for (mut body, matches, repeated) in [
+            (parse_quote!({ while pending(#call) {} }), 0, true),
+            (parse_quote!({ loop { if ready { #call; } } }), 0, true),
+            (parse_quote!({ for i in items { #call; } }), 0, true),
+            (parse_quote!({ for i in items_from(#call) {} }), 1, false),
+            (parse_quote!({ loop { for i in items_from(#call) {} } }), 0, true),
+            (parse_quote!({ while ready { other(); } #call; }), 1, false),
+            (parse_quote!({ let f = || #call; let a = async { #call }; }), 0, false),
+            (parse_quote!({ #call; #call; }), 2, false),
+            (parse_quote!({ #call; while ready { #call; } }), 1, true),
+        ] {
+            let mut launch = Launch {
+                provider: &provider,
+                heavy_provider: &heavy_provider,
+                profile: PinnedHeavyLoop::new("app.selected", None, None).unwrap(),
+                matches: 0,
+                repeating: false,
+                repeated_launch: false,
+            };
+            launch.visit_block_mut(&mut body);
+            assert_eq!((launch.matches, launch.repeated_launch), (matches, repeated));
+            assert_eq!(body.to_token_stream().to_string().matches("instrumented").count(), matches);
+        }
+    }
 
     #[test]
     fn experimental_pair_proves_both_exact_providers_before_returning_either() {

@@ -1777,18 +1777,24 @@ debug file. Set `OBJCOPY` to select another executable providing GNU
 
 #### Experimental pinned countdown
 
-On hosted Linux x86-64, the optional `pinned_heavy_loop` field of
-`build_package` names a fully qualified provider export. The provider
-must be a zero-argument pinned `I64 effects(suspends)` body containing a
-typed positive `U64` countdown, a `while counter > 0u64` loop whose
-only statement assigns `counter - 1u64` to the counter, and an `I64`
-literal result. Launch it once from `main` with
+For hosted Linux x86-64 executables in edition `2.5.8.1.1`, the optional
+`pinned_heavy_loop` field of `build_package` names a fully qualified
+provider export. Launch it once from `main` with
 `builtin::task_run_cancellable_fiber_pair_i64` and a zero-argument
-closure that directly calls that provider.
+closure that calls that provider directly. The launch must be outside
+repeating control flow, including a `while` condition. A launch inside
+a loop cannot establish single placement even if its call site is
+unique. Other ordinary launches can still run inside loops.
 
-The compiler inserts a CPU budget check every 64 iterations. At that
-edge only the scalar counter is live. The experiment uses one pinned
-worker. The optional `pinned_heavy_quantum_ns` build field accepts the
+The provider must be a safe, pinned `() -> I64 effects(suspends)` body
+with an `I64` literal result. Checked `U64` loops start at a literal,
+count down to zero or up to an exclusive literal bound, and use a
+unit step. The compiler recognizes one loop, two sequential loops or
+a pair of nested loops with distinct counters. For rotating policies
+it checks the CPU budget at counter multiples of 64 and at every outer
+backedge when a short inner loop could miss the check.
+
+The optional `pinned_heavy_quantum_ns` build field accepts the
 exact integers `100000` and `200000` with a selected `pinned_heavy_loop`.
 The experimental default remains `200000` nanoseconds. Other values and
 body shapes are rejected. Admission checks that the native per-thread
