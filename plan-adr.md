@@ -2546,6 +2546,190 @@ and one on cancellation with a pending computation before peer completion
 observation. Spent controls could not be reused. Native status remains
 `unchecked`. The guard is test instrumentation only.
 
+### Scheduling at checked source calls (005, 018, ADR-070)
+
+The [source scheduling check](draft/src/server/native/scheduling.rs)
+runs in ordinary workspace verification and again during commit. It
+reuses the [typed scalar computation edges](draft/src/library/graph/scheduling/computations.rs)
+and the hosted resolver's selected implementations. It propagates
+known and unresolved bits to a fixed point across inline calls, polls,
+concrete callback activations and selected cleanup. Constructing cold
+work does not invoke its provider. A submitted task or offloaded helper
+has its own interval. Captures, submission, waiting and result handling
+stay with the caller. The hosted projection groups calls by exact
+target. Its cold list identifies unpolled targets, not a count of
+individual constructions.
+
+The response field `scheduling_projection` reports local and transitive
+masks, exact pins, invocation edges and the result of each individual
+`forbids` check. Unknown bits cannot establish an exclusion. A canonical
+allowed mask uses ordinary set inclusion, without expanding its
+complement as another list of exclusions. Every coroutine interval has
+the intrinsic thread-block exclusion, including movable and pinned
+stackful functions. A synchronous caller may join an OS thread. An
+activated opaque callback cannot discharge the exclusion. An unused
+generic forwarder retains unresolved evidence until a concrete
+activation supplies its exact callback.
+
+The projection context covers target, server digest, dependencies,
+resolved providers, contracts, call obligations and effect summaries.
+Replaying a changed successful projection requires fresh verification.
+The published package and behavioral proof identities are unchanged.
+A source summary describes the modeled calls only. Hosted adapters
+retain unresolved platform effects. There is no registered independent
+OS-yield operation in this set. Worker placement changes count as task
+switches. Native execution remains `unchecked`. Named foreign and
+hosted boundaries retain their existing assumption gates. No stored
+`scheduling_effects` rule is enabled. A language edition and repository
+profile must adopt that arm before a user can publish a scheduling bound
+or use one in an imported contract.
+
+From `draft/build/server` with the locked unified-conformance binary,
+the focused replay commands are
+
+```sh
+for case in affine_submission affine_cleanup unified_affine_steps unified_affine_loop
+do
+    PYTHONPATH=.:tests python "tests/${case}_e2e.py" target/debug/llmlang-server --evidence "/tmp/${case}.json"
+done
+```
+
+File and SQLite agreed on each of the following source contexts with
+the same Linux x86_64 debug server, SHA-256
+`7872f155fc2bf226d105338ba0789aa8e0789b93b8d54d4706f22fc1d6e67cda`.
+These observations are specific to that executable.
+
+| Fixture | Scheduling context | After compatible provider change |
+| --- | --- | --- |
+| Selected callback | `921e0c88ffd01c802e020cdb7a34c0af38846a7b2a7b61400b97f9771657355a` | `cbc1302f6a45f0dcb7371e2f4afe2d0b535a28c379598ea45558d565f3ca5678` |
+| Implicit cleanup | `3cab23390f3783400b9e2af7e531e8879f3aec7c3a8ae9461065b28a55a41e45` | `14085d3b3e63d44b5cc100377b412f192913eff7c1a1bede6ec6319e6987d1f3` |
+| Imported caller | `07931aacd7cd3b1a43b54a48bda7972169f03c2081f3e87e6ee979be3691769f` | Original pinned snapshot |
+| Guarded scalar steps | `5091eff9252f6614504a64d096e41231547e40b5f3fa515e1db1f11cc576a210` | Original pinned graph |
+
+Each store reproduced 38 submission and 22 cleanup refusals. The
+imported caller published snapshot
+`84faf3ab24896ec226c918fec476f56375e033de58f05c6b8246875be7be6337`.
+Its synchronous bridge inherited kernel entry and thread blocking.
+Calling that bridge from an async body by name or from a suspending
+body by direct pin failed with the path through the imported provider
+to the thread join. An offloading coroutine inherited task wait and
+switch only among known effects. The cleanup loop with a cooperative
+yield inherited switch without wait. Replacing its cleanup helper
+with a scalar constant removed both unresolved platform bits.
+The two hosted fixtures and both guarded scalar fixtures ran after
+restart at O0 and O3. The guarded steps retained their fourteen verified
+procedures and four input-domain probes under Boogie 3.5.5.0 and
+Z3 4.13.3. No hosted or native behavioral certificate was issued.
+
+### Live completion workers and hosted providers (005, 018, ADR-052, ADR-053, ADR-070)
+
+[Completion work](draft/build/server/tests/fixtures/completion_work) is a
+current unified SPG publication with no package imports. It reuses the
+actual `local_tasks.leaf` and `scoped_movable_join.child` bodies from
+[the local executor suite](draft/build/server/tests/local_tasks_target.py).
+The other exports check the ordered return decisions of `waits.observe`
+and `waits.cancel_waiter` given the observed Booleans, and the affine
+transfer and poll of one exact child in `consume`. These two decision
+functions take event observations as inputs. No handle is represented
+by a scalar. The executor still owns completion views, cancellation
+and settlement.
+
+[Ordinary MCP replay](draft/build/server/tests/unified_completion_work_e2e.py)
+re-authors VersionHash
+`b6dc3f5a547145c20d260246c09a3dfe641d4551a5d9a1c098a4228a06e4878f`.
+A final value expression in a scalar async body now reconstructs its
+typed return. A negated Boolean guard survives in named text and the
+typed AST, then lowers to a single comparison with false before
+proof and native generation. Signed I64 literals are range checked,
+including negative error results. Both polls of the transferred or
+original local resolve to implementation
+`f8866d791349f7302472405c04a1148ee270212a4c6d9a8eb61d4bbb5627c48b`
+under contract
+`be73740db53a1408d44e3ca50ef811ce490082e414070116f573acac176b9308`.
+There is one compatibility edge and two alternative activation sites.
+
+File and SQLite independently reproduced all selected definitions and
+obligations, restored the Git package into an empty service, reopened
+it after restart and reused ten checked procedures. The five body and
+five public refinement checks used Boogie 3.5.5.0 and Z3 4.13.3 with
+source SHA-256
+`ff08f961d3bd65189fad67c4747bf92bd779fc129fe352e5aedf20c247df2a77`.
+Inverting the readiness guard produced a confirmed source counterexample
+and refused commit. Other controls cover stale child, contract and
+build pins, lost and spent work, illegal host types and changed stored
+text. Linux x86_64 O0 and O3 ran all 32 observation inputs and eight
+cancellation inputs. The native witness used the local executor for
+pending timeout, untimed completion, ready fast and forced-yield waits,
+two results, duplicate cancellation and spent controls. A Rust guard
+counted one destruction before terminal observation on both normal and
+cancelled paths. This observation is outside the scalar proof. Native
+status remains `unchecked`.
+
+#### Maintained concurrency roots
+
+These are the checked-in example and the principal generated applications
+in the native concurrency and MCP scheduling suites at this checkpoint.
+Binding numbers below are scoped to the generated v15 `builtin` package.
+[The publisher](draft/build/server/atomic_builtins.py) derives them from
+the enabled operations. They are independent of the library catalog's
+`builtin` binding `0.4.32`.
+
+| Application roots | Selected dependencies |
+| --- | --- |
+| [Atomic publication 0011](draft/build/server/tests/fixtures/0011-atomic-publication/README.md), [thread_check and thread_summary](draft/build/server/tests/host_threads_target.py), [waits](draft/build/server/tests/completion_wait_e2e.py) | `builtin` 1.2 |
+| [atomic_check](draft/build/server/tests/atomic_target.py) | `builtin` 1 |
+| [local_tasks](draft/build/server/tests/local_tasks_target.py) | `builtin` 1.15427 and scoped errno 2.5.8.1.1-scoped-errno.3ba5db00a9d31f63 |
+| scoped_movable_join and movable_scope_unwind | `builtin` 1.194 and explicit binding 3 respectively |
+| [pinned_fiber](draft/build/server/tests/pinned_fiber_target.py) | `builtin` 1.251 and scoped errno 2.5.8.1.1-scoped-errno.f27a178845c47a54 |
+| [handoff](draft/build/server/tests/stackless_handoff_target.py) | `builtin` 1.451 and scoped errno 2.5.8.1.1-scoped-errno.cb6fc218717bfc28 |
+| [semaphore_case](draft/build/server/tests/local_semaphore_target.py) | `builtin` 1.8258 and [local_semaphore](draft/build/server/local_semaphore_package.py) 1.1.8258 |
+| [serialized_executor](draft/build/server/tests/serialized_executor_target.py) | `builtin` 1.2 and `syscalls` 39 |
+| [host_blocking, cleanup_effects and task_callback](draft/build/server/tests/blocking_offload_target.py) | `builtin` 1.6 in the scheduling suite. [Extended callback replay](draft/build/server/tests/affine_submission_e2e.py) uses 1.238 and `scheduling_client` pins `task_callback` 1 |
+| blocking_offload | `builtin` 1.7 and the existing libc catalog and C archive |
+| [Pinned loop controls](draft/build/server/tests/pinned_heavy_loop_target.py) including checked_loop, cancel_parked_loop, ascending_loop and phases | `builtin` 1.10 |
+| [task_process](draft/build/server/tests/task_process_cases_target.py) | `builtin` 1.2 and `stdlib` 0.9.42 |
+
+[Task 0012](examples/0012-scheduler-cancellation.md) is a proposed
+queue problem. No queue implementation or progress proof is claimed.
+
+The [hosted replay](draft/build/server/tests/completion_wait_e2e.py)
+published `waits` snapshot
+`479e6580e64edaeab488493cf8b6aee8e6826e9352a81b18bc0b93913ece4177`
+and restored it with the original 0011 snapshot
+`a7d5c06f78fa38395ca9779847e7a8b9092661fa15183cbfcbc051b5ca0092b5`.
+Both require the same generated 1.2 wrappers. The selected functions
+dump SHA-256 was
+`35076f87c2e193460586a3aa9903c62b9b435d9bbdb092c267eb6407c83b0deb`
+and the primitive runtime digest was
+`sha256:a5756a08a5b8de3b39d3dbe591e8235cbad05a322119dba3b6982c12c86dbb94`.
+Timestamped runtime snapshots differed between stores. Replaying the
+Git copies on both stores checked exact identities, nine assumed
+completion boundaries, separate submission and activation, and
+five hosted refusals including direct and indirect blocking from both
+coroutine kinds. Both 0011 bounded checks returned the domain
+`[-1, 0, 1, 3]`. Relaxing the flag accesses admitted stale result 2
+and prevented publication. The two native builds per store exercised
+the worker probe and injected thread startup failure.
+
+The test also tries all four original `waits` bodies and the 0011
+probe through unified authoring. The observer and cancellation bodies
+lack typed completion and control references. The producer and driver
+lack a retained unified provider for yield and the cancellable pair.
+The scoped atomic probe lacks its atomic and thread providers.
+Independent authoring of the thirteen actual Linux wrappers confirms
+the gap in task and atomic types, async Unit operations, scoped thread
+results and the hosted computation operand. No historical source
+fallback, new future factory or implicit capture is enabled. The
+runtime's scheduling and foreign assumptions remain in force.
+
+Run the two focused checks from `draft/build/server` with the locked
+unified-conformance server.
+
+```sh
+PYTHONPATH=.:tests python tests/unified_completion_work_e2e.py target/debug/llmlang-server --evidence /tmp/work.json
+PYTHONPATH=.:tests python tests/completion_wait_e2e.py target/debug/llmlang-server --evidence /tmp/waits.json
+```
+
 ## Imported records, projected loans and partial initialization (005, 008, 009, 011, 012, 014, 018)
 
 The [implementation notes](draft/adr/implementation-073-075-ast.md#imported-records-conditional-moves-and-partial-construction-005-008-009-011-012-014-018)

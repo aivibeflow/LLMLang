@@ -46,6 +46,15 @@ is part of the native concurrency suite. The suite publishes the hosted-thread
 `builtin` binding `1.2`, rechecks the bounded proof after fresh import, and
 runs the library probe at O0 and O3.
 
+The [completion worker package](../build/server/tests/fixtures/completion_work)
+publishes two existing worker bodies and the scalar completion decisions
+under the unified profile. Its [MCP replay](../build/server/tests/unified_completion_work_e2e.py)
+checks the Git package and runs it on the local executor. The
+[hosted program](../build/server/tests/completion_wait_e2e.py) retains
+the task handles, waits and cancellation operations. See the
+[provider inventory and proof limits](../../plan-adr.md#live-completion-workers-and-hosted-providers-005-018-adr-052-adr-053-adr-070).
+Task 0012 remains a proposed queue problem.
+
 See the [library package catalog](../packages/README.md) for published binding versions and dependencies.
 
 ## Linux syscall program packages
