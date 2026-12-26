@@ -29,10 +29,10 @@ enum Mode {
 impl Server {
     /// Inspect a selected package or list the server's published packages.
     pub(super) fn inspect_spg(&self, input: Value) -> Result<Value> {
-        if ["package_name", "snapshot_id", "workspace_id"].iter()
+        if ["package_name", "snapshot_id", "workspace_id", "table", "key"].iter()
             .any(|key| input.get(key).is_some_and(Value::is_null))
         {
-            return Err(invalid("package and workspace selectors cannot be null"));
+            return Err(invalid("SPG selectors cannot be null"));
         }
         let selection: Selection = serde_json::from_value(input)?;
         let published = selection.package_name.is_some() || selection.snapshot_id.is_some();

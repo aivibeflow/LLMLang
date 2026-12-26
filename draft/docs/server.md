@@ -1017,8 +1017,21 @@ the new proof rows before committing. The
 [HTTP example](../build/server/tests/unified_cycle_e2e.py) also exercises
 an unpinned draft, an incompatible duplicate and reimport on a fresh
 server. The [schema test](../build/server/tests/unified_mcp_schema_e2e.py)
-uses Python's `jsonschema` 4 package to check successes and errors against
-`tools/list`. Pass the conformance binary path to either script.
+uses Python's `jsonschema` 4 package to check complete HTTP responses against
+`tools/list` before comparing selected fields. Pass the conformance binary
+path to either script. Run the schema test with `--state-store file` and
+`--state-store sqlite` to cover restart, stored package recovery, paged
+search, verification, native build receipts and structured refusals.
+
+Omit unused `inspect_spg` table and key selectors and the optional
+`build_package` loop selector. Explicit null is invalid for those request
+fields. Preserve nulls in returned receipts when replaying `expected_build_inputs`.
+Workspace views include a nullable version and entry point. A unified
+workspace omits historical snapshot fields. Import and build report
+`verification_status: "unchecked"` even when a workspace has proof history.
+Verify and commit successes include request-local `cache_stats`. A refusal
+can carry a full verification response or just an early dependency report.
+Use the tool's `ToolError` definition before interpreting that evidence.
 
 ### Duplicate function proposals
 

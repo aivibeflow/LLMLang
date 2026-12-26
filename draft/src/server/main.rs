@@ -448,9 +448,9 @@ fn revision() -> Value {
 fn duplicate_warning_schema() -> Value {
     let candidate = record(
         &[
-            ("impl_hash", string()),
-            ("function_signature_hash", string()),
-            ("provided_contract_hash", string()),
+            ("impl_hash", mcp_schema::digest()),
+            ("function_signature_hash", mcp_schema::digest()),
+            ("provided_contract_hash", mcp_schema::digest()),
             ("arch", json!({"type": "string", "pattern": "^[A-Za-z0-9_-]*$"})),
             ("os", json!({"type": "string", "pattern": "^[A-Za-z0-9_-]*$"})),
             ("exact_identity", json!({"type": "boolean"})),
@@ -475,7 +475,7 @@ fn duplicate_warning_schema() -> Value {
         &[
             ("code", json!({"const":"DuplicateFunctionBody"})),
             ("severity", json!({"const":"warning"})),
-            ("body_hash", string()),
+            ("body_hash", mcp_schema::digest()),
             ("candidates", json!({"type": "array", "items": candidate})),
             ("recommendation", string()),
         ],
@@ -882,7 +882,7 @@ fn workspace_schema(mut schema: Value) -> Value {
         {"required": ["package_name"], "not": {"anyOf": [
             {"required": ["base_snapshot"]}, {"required": ["snapshot_id"]}
         ]}},
-        {"required": ["base_snapshot"], "not": {"required": ["package_name"]}},
+        {"required": ["base_snapshot", "snapshot_id"], "not": {"required": ["package_name"]}},
     ]);
     schema
 }
@@ -898,7 +898,8 @@ fn publication_schema(mut schema: Value) -> Value {
     ]);
     if schema["properties"].get("build_inputs").is_some() {
         schema["dependentRequired"] = json!({
-            "package_name": ["build_inputs"], "build_inputs": ["package_name"],
+            "package_name": ["build_inputs", "resolved_dependencies"],
+            "build_inputs": ["package_name"],
         });
     }
     schema
@@ -931,6 +932,9 @@ fn spg_inspection_tool() -> Value {
         {"required": ["package_name"]},
         {"required": ["workspace_id"]},
     ]);
+    input["if"] = json!({"required":["include_record_graph"],
+        "properties":{"include_record_graph":{"const":true}}});
+    input["then"] = json!({"properties":{"mode":{"const":"raw"}}, "not":{"required":["table"]}});
     let package = json!({"oneOf": [
         record(&[
             ("name", string()), ("version", nullable(string())),
@@ -942,7 +946,7 @@ fn spg_inspection_tool() -> Value {
     ]});
     let node = record(
         &[
-            ("id", string()),
+            ("id", mcp_schema::digest()),
             ("name", string()),
             ("package", string()),
             ("package_level", json!({"type": "integer", "minimum": 0})),
@@ -952,9 +956,9 @@ fn spg_inspection_tool() -> Value {
     );
     let edge = record(
         &[
-            ("caller", string()),
-            ("callee", string()),
-            ("required_contract_hash", string()),
+            ("caller", mcp_schema::digest()),
+            ("callee", mcp_schema::digest()),
+            ("required_contract_hash", mcp_schema::digest()),
         ],
         &[],
         true,
@@ -967,7 +971,7 @@ fn spg_inspection_tool() -> Value {
         &[],
         true,
     );
-    let inspection = record(
+    let mut inspection = record(
         &[
             ("name", string()),
             ("version", nullable(string())),
@@ -988,6 +992,9 @@ fn spg_inspection_tool() -> Value {
         &["revision", "version_hash", "imports", "record_graph", "record_graph_error"],
         true,
     );
+    inspection["dependentRequired"] = json!({"imports":["version_hash"], "version_hash":["imports"],
+        "record_graph_error":["record_graph","revision"]});
+    inspection["not"] = json!({"required":["revision","version_hash"]});
     tool(
         "inspect_spg",
         "List published packages or inspect the SPG tables and call graph of a unified package by name, a historical snapshot or a workspace. Select function_features in a unified package for direct capability summaries keyed by impl_hash:analysis_context_digest. Inline mode resolves function signatures, contracts, and verification records. For a full raw selection, include_record_graph adds typed references between records and their pinned dependency targets.",
@@ -1013,22 +1020,30 @@ fn parameter_discovery_tool() -> Value {
         ("type", kind),
         ("passing", json!({"enum": ["any", "value", "shared", "exclusive"], "default": "any"})),
     ], &["passing"], false);
-    let matched = record(&[
+    let mut matched = record(&[
         ("package_name", string()),
         ("binding_version", string()),
         ("interface_name", string()),
-        ("version_hash", string()),
-        ("interface_hash", string()),
+        ("version_hash", mcp_schema::digest()),
+        ("interface_hash", mcp_schema::digest()),
         ("binding_target", record(&[("arch", json!({"type":"string"})), ("os", json!({"type":"string"}))], &[], false)),
-        ("impl_hash", string()),
-        ("function_signature_hash", string()),
+        ("impl_hash", mcp_schema::digest()),
+        ("function_signature_hash", mcp_schema::digest()),
         ("function_signature_content", string()),
-        ("contract_hash", string()),
+        ("contract_hash", mcp_schema::digest()),
         ("eligibility", record(&[
             ("required_features",json!({"type":"array","items":{"enum":llmlang_spg::capabilities::NAMES}})),
-            ("capability_graph_digest",string()), ("verification_context_hash",string())
+            ("capability_graph_digest",mcp_schema::digest()), ("verification_context_hash",mcp_schema::digest())
         ], &[], false)),
     ], &["binding_version", "interface_name", "version_hash", "interface_hash", "binding_target", "eligibility"], false);
+    // Private matches omit binding fields. Historical bindings lack unified pins.
+    matched["dependentRequired"] = json!({
+        "interface_name":["binding_version"], "binding_version":["interface_name"],
+        "binding_target":["interface_hash"], "interface_hash":["version_hash","binding_target","interface_name"],
+        "eligibility":["interface_hash"]
+    });
+    matched["if"] = json!({"required":["version_hash","interface_name"]});
+    matched["then"] = json!({"required":["interface_hash"]});
     let mut definition = tool(
         "find_functions_by_parameter_types",
         "Find visible concrete functions in a unified package, historical snapshot or workspace revision by their whole parameter type multiset. Results retain the original signature order and exact function and contract identities. Unified rows include the owner VersionHash. Public unified rows also report the interface hash and selected binding target, with empty components for unrestricted dimensions. Omit target to search portable selections. Supply runtime_profile auto and an exact native target for verified public scalar, concrete sum and checked record providers. Optional only_features restricts the selected closure.",
@@ -1046,24 +1061,37 @@ fn parameter_discovery_tool() -> Value {
             ("next_cursor", string()),
         ], &["next_cursor"], false),
     );
+    definition["inputSchema"]["dependentRequired"] = json!({
+        "runtime_profile":["target"], "only_features":["runtime_profile"]
+    });
     definition["annotations"] = json!({"readOnlyHint": true});
     definition
 }
 
 fn tools() -> Vec<Value> {
-    let base_snapshot = || json!({"type": "string", "description":
-        "Base snapshot of a historical workspace."});
-    let workspace = || {
-        workspace_schema(record(
-            &[
-                ("workspace_id", string()),
-                ("package_name", string()),
-                ("base_snapshot", base_snapshot()),
-                ("revision", revision()),
-            ],
-            &["package_name", "base_snapshot"],
-            true,
-        ))
+    // create, open, inspect and apply all serialize the same workspace view.
+    let workspace = |extra: &[(&str, Value)]| {
+        let mut fields = vec![
+            ("workspace_id", string()),
+            ("package_name", string()),
+            ("base_snapshot", string()),
+            ("snapshot_id", nullable(string())),
+            ("revision", revision()),
+            ("state", json!({"enum":["open","committed"]})),
+            ("package", string()),
+            ("version", nullable(string())),
+            ("manifest", json!({"type":"object"})),
+            ("structure_bindings", json!({"type":"array","items":{"type":"object"}})),
+            ("exports", json!({"type":"array","items":record(&[
+                ("name",string()), ("interface_hash",mcp_schema::digest()), ("impl_hash",mcp_schema::digest()),
+                ("arch",json!({"type":"string"})), ("os",json!({"type":"string"})),
+            ], &[], false)})),
+            ("entry_point", nullable(mcp_schema::digest())),
+            ("resource_uri", string()),
+        ];
+        fields.extend_from_slice(extra);
+        workspace_schema(record(&fields,
+            &["package_name", "base_snapshot", "snapshot_id", "structure_bindings", "function_features"], true))
     };
     let mutation = || {
         record(
@@ -1082,7 +1110,6 @@ fn tools() -> Vec<Value> {
             false,
         )
     };
-    let object = || json!({"type": "object"});
     vec![
         tool(
             "create_package",
@@ -1095,7 +1122,7 @@ fn tools() -> Vec<Value> {
                 }
                 record(&fields, &["unified"], false)
             },
-            workspace(),
+            workspace(&[]),
         ),
         tool(
             "import_package",
@@ -1109,6 +1136,7 @@ fn tools() -> Vec<Value> {
                     ("imports", mcp_schema::imports()),
                     ("snapshot_id", string()),
                     ("version", nullable(string())),
+                    ("verification_status", json!({"const":"unchecked"})),
                     ("versions", json!({"type": "array","items":string()})),
                 ],
                 &["package_name", "version_hash", "imports", "snapshot_id"],
@@ -1120,26 +1148,13 @@ fn tools() -> Vec<Value> {
             "Open an isolated workspace on a unified package by name or a historical snapshot.",
             package_scope(record(&[("package_name", string()), ("snapshot_id", string())],
                 &["package_name", "snapshot_id"], false)),
-            workspace(),
+            workspace(&[]),
         ),
         tool(
             "inspect_workspace",
             "Inspect a workspace revision, package selection, and graph views.",
             record(&[("workspace_id", string())], &[], false),
-            workspace_schema(record(
-                &[
-                    ("workspace_id", string()),
-                    ("package_name", string()),
-                    ("base_snapshot", base_snapshot()),
-                    ("revision", revision()),
-                    ("state", string()),
-                    ("manifest", object()),
-                    ("exports", json!({})),
-                    ("entry_point", json!({})),
-                ],
-                &["package_name", "base_snapshot"],
-                true,
-            )),
+            workspace(&[]),
         ),
         spg_inspection_tool(),
         parameter_discovery_tool(),
@@ -1147,33 +1162,27 @@ fn tools() -> Vec<Value> {
             "apply_change_set",
             "Validate and apply a batch to an exact workspace revision.",
             change_set_schema(),
-            record(
-                &[
-                    ("workspace_id", string()),
-                    ("revision", revision()),
-                    ("identities", object()),
-                    ("function_features", json!({"type":"array","items":record(&[
-                        ("impl_hash",string()), ("analysis_context_digest",string()),
-                        ("status",json!({"enum":["complete","incomplete"]})),
-                        ("direct_features",json!({"type":["null","array"],"items":{"type":"string"}})),
-                        ("diagnostics",json!({"type":"array","items":{"type":"string"}}))
-                    ],&[],false)})),
-                    (
-                        "affected_functions",
-                        json!({"type": "array", "items": string()}),
-                    ),
-                    (
-                        "diagnostics",
-                        json!({
-                            "type": "array",
-                            "items": duplicate_warning_schema(),
-                            "description": "Non-blocking authoring advisories; currently DuplicateFunctionBody duplicate recommendations (ADR-074). They never reject a change set and require no waiver.",
-                        }),
-                    ),
-                ],
-                &["function_features"],
-                true,
-            ),
+            workspace(&[
+                ("identities", json!({"type":"object","additionalProperties":string()})),
+                ("function_features", json!({"type":"array","items":record(&[
+                    ("impl_hash",mcp_schema::digest()), ("analysis_context_digest",mcp_schema::digest()),
+                    ("status",json!({"enum":["complete","incomplete"]})),
+                    ("direct_features",json!({"type":["null","array"],"items":{"type":"string"}})),
+                    ("diagnostics",json!({"type":"array","items":{"type":"string"}}))
+                ],&[],false)})),
+                (
+                    "affected_functions",
+                    json!({"type": "array", "items": string()}),
+                ),
+                (
+                    "diagnostics",
+                    json!({
+                        "type": "array",
+                        "items": duplicate_warning_schema(),
+                        "description": "Non-blocking authoring advisories; currently DuplicateFunctionBody duplicate recommendations (ADR-074). They never reject a change set and require no waiver.",
+                    }),
+                ),
+            ]),
         ),
         tool(
             "verify_workspace",
@@ -1237,6 +1246,8 @@ fn tools() -> Vec<Value> {
             publication_schema(record(
                 &[
                     ("artifact", string()),
+                    ("verification_status", json!({"const":"unchecked"})),
+                    ("exports", json!({"type":"object","additionalProperties":string()})),
                     ("build_inputs", mcp_schema::build_inputs()),
                     ("imports", mcp_schema::imports()),
                     ("package_name", string()),
