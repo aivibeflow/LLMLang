@@ -530,6 +530,40 @@ fn function_package() -> (llmlang_spg::Package, llmlang_spg::semantic_identity::
 }
 
 #[test]
+fn unified_scan_requires_every_live_frame_and_index() {
+    let root = tempfile::tempdir().unwrap();
+    let (package, _) = function_package();
+    let path = root.path().join("unified");
+    save(&path, &package, SaveOptions::default()).unwrap();
+    let versions = &[CALLABLE_EFFECTS_LANGUAGE_VERSION];
+    let (loaded, scan) = llmlang_spg::UnifiedScan::load(&path, versions).unwrap();
+    assert_eq!(loaded, package);
+    let scan = scan.unwrap();
+    let matches = || scan.matches(&path, versions, &loaded.manifest);
+    assert!(matches().unwrap());
+    for table in loaded.tables.keys() {
+        for suffix in ["dump", "index.pb"] {
+            let file = path.join(format!("{table}.{suffix}"));
+            let bytes = fs::read(&file).unwrap();
+            fs::write(&file, [bytes.as_slice(), &[0]].concat()).unwrap();
+            assert!(!matches().unwrap_or(false), "{table}.{suffix}");
+            fs::write(&file, bytes).unwrap();
+        }
+    }
+
+    // Keep every header and index unchanged while altering the compressed body.
+    let functions = path.join("functions.dump");
+    let original = fs::read(&functions).unwrap();
+    let mut changed = original.clone();
+    *changed.last_mut().unwrap() ^= 1;
+    fs::write(&functions, changed).unwrap();
+    assert!(!matches().unwrap());
+    fs::write(&functions, original).unwrap();
+    assert!(matches().unwrap());
+    assert!(matches!(scan.matches(&path, &[], &loaded.manifest), Err(_)));
+}
+
+#[test]
 fn unified_function_rows_round_trip_through_the_unified_read_path() {
     use llmlang_spg::{content_hash, load_record};
 

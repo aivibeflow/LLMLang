@@ -366,6 +366,7 @@ impl Server {
     }
 
     pub(super) fn invalidate_publication_caches(&mut self) {
+        self.discovery_scans = Default::default();
         self.resolution_receipts = Default::default();
         self.verification_plans = Default::default();
         self.call_projections = super::proof_derivations::Derivations::local(&self.root);
