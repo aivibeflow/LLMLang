@@ -52,7 +52,7 @@ def check_reuse(row, framing_certificates=0):
         runs = stats["verification_runs"]
         assert stats["direct_z3_checks_started"] == 52 - framing_certificates, row
         # Count the selected stdlib replays in lookups only.
-        nested = 2 if framing_certificates == PREVIOUS_HITS else 7
+        nested = 2 if framing_certificates == PREVIOUS_HITS else 8
         hits = framing_certificates + nested
         assert runs["local_rows"] == 0, row
         assert runs["lookups"] == {"hits": hits, "misses": 68 - hits}, row

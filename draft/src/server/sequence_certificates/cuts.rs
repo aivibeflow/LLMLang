@@ -405,6 +405,13 @@ pub(super) fn certificate(wire: &str) -> Option<Vec<u8>> {
     // Selectors 0..2 are the original arithmetic claims, 3 is a
     // common word, 4 is the bounded grounded case tree and 5 uses
     // unsigned lane normalization plus exhaustive Boolean valuation.
+    // Selector 6 projects one quantified scan branch at a time and
+    // uses the original integer proof rules for every resulting branch.
+    if let Some(trace) = super::ground::search::issue(wire) {
+        let mut proof = vec![6];
+        proof.extend(trace);
+        return Some(proof);
+    }
     if wire.contains("BitVec") {
         let mut proof = vec![5];
         proof.extend(super::ground::words::issue(wire)?);
@@ -429,6 +436,9 @@ pub(super) fn legacy_certificate(wire: &str) -> Option<Vec<u8>> {
 }
 
 pub(super) fn verify(wire: &str, proof: &[u8]) -> Option<()> {
+    if let Some(trace) = proof.strip_prefix(&[6]) {
+        return super::ground::search::check(wire, trace);
+    }
     if let Some(bits) = proof.strip_prefix(&[5]) {
         return super::ground::words::check(wire, bits);
     }
