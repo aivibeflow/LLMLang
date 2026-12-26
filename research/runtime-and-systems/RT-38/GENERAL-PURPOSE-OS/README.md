@@ -133,7 +133,7 @@ On symmetric multiprocessing (SMP) hardware compare one server with per-core wor
 
 ## OS-05 Namespaces and translators
 
-The [live cost protocol](OS-05-COST-01/protocol.md) pairs central and delegated c1 opens with and without caching across active services, on-demand starts, remaps and guest access withdrawal.
+The [live lookup costs](OS-05-COST-01/REPORT.md) cover 3,040 queries and 128 updates. Caching saved packets in every pair. Elapsed time fell in five of eight central pairs and seven of eight delegated pairs. Independent c1 review is pending.
 
 [Registered model protocol](OS-05-C1/protocol.md) for c1. [Two-root results](OS-05-C1/REPORT.md) cover serial model traces. The [retained descriptor protocol](OS-05-C2/protocol.md) covers c2 on Linux. The [Linux trace](OS-05-C2/REPORT.md) separates retained access from new opens. The [activation protocol](OS-05-ACT-C1/protocol.md) tests paired opens during startup. The [activation trace](OS-05-ACT-C1/REPORT.md) records an interrupted checker run. The [prospective amendment](OS-05-ACT-V2/protocol.md) separates archive and fresh checks. The [amended results](OS-05-ACT-V2/REPORT.md) report both checks separately. The [live lookup protocol](OS-05-LIVE-01/protocol.md) and [live descriptor results](OS-05-LIVE-01/REPORT.md) cover the c2 comparison across two process topologies. The [independent review](OS-05-LIVE-01/REVIEW.md) closes c2 for the registered resolver comparison. All 104 requests matched the reference. The active and passive translator comparison in c1 remains open.
 

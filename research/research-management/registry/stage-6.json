@@ -846,6 +846,7 @@
         "activation-trace": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-C1/REPORT.md",
         "activation-v2": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-V2/protocol.md",
         "activation-v2-results": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-V2/REPORT.md",
+        "cost1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-COST-01/REPORT.md",
         "live-results": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-LIVE-01/REPORT.md",
         "live-review": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-LIVE-01/REVIEW.md"
       },
@@ -857,7 +858,8 @@
           "evidence": [
             "model1",
             "activation-trace",
-            "activation-v2-results"
+            "activation-v2-results",
+            "cost1"
           ]
         },
         {

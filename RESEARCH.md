@@ -4604,6 +4604,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-38 OS-05 · Shared activation trace and interrupted control check](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-C1/REPORT.md)
   - [RT-38 OS-05 · Prospective amendment for activation evidence](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-V2/protocol.md)
   - [RT-38 OS-05 · Activation after a shared startup failure](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-V2/REPORT.md)
+  - [OS-05-COST-01 — Linux route caching reduced traffic with mixed elapsed costs](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-COST-01/REPORT.md)
   - [RT-38 OS-05 · Live namespace routes and retained Linux descriptors](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-LIVE-01/REPORT.md)
   - [RT-38 OS-05 · Review of live lookup and retained grants](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-LIVE-01/REVIEW.md)
 - **os-recovery** (partial) — Which service state and external effects can be recovered safely across a change of process generation?
