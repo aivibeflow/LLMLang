@@ -1192,6 +1192,11 @@ server reuses locally proven scalar procedures and floating-point checks
 when their proof inputs and toolchain fingerprints match. Local proof cache
 entries can be reused after restarting with the same working directory.
 An unrelated edit can leave a proof applicable.
+For static compatibility and composition, the server also checks the
+saved satisfying assignment against current field domains, predicate
+paths and ordered rule provenance. A miss invokes the ordinary solver.
+See the [five signed state queries](../reports/static-state-models.md)
+for local verdict and function certificate accounting.
 Rejected or inconclusive checks remain eligible for a fresh attempt.
 In the verifier report, `reused_obligations` counts reused scalar
 procedures and `reused_checks` counts fully reused scalar checks.

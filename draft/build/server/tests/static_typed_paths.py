@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 
 from static_certificate_scope import check_wire, digest, git_recovery, tables
 from static_initializer import constructor, slot
+from static_state_models import cache_controls, check_models
 from unified_cycle_e2e import apply, entry, publish, scope
 from unified_duplicates_e2e import create, session
 from unified_typed_paths import defs
@@ -129,6 +130,7 @@ def inspect(c, w, selected, phase, package=None):
     assert response["report"]["ok"], report
     stats = response["cache_stats"]
     assert stats["verdicts"]["hits"] == (0 if phase in ("first", "cold", "damaged") else 5)
+    check_models(report, stats["verdicts"]["hits"])
     cert = stats["certificates"]
     counts = {
         "first": (9, 4, 0),
@@ -424,6 +426,7 @@ def exercise(binary, root, store, damage):
             if restart:
                 built = c.call("build_package", {"package_name": OWNER, "target": "linux-x86_64"})
                 assert subprocess.run([built["artifact"]], check=False).returncode == 9
+    cache_controls(binary, root / "target", store, OWNER)
     for mode, missed in [("damaged", 8), ("roles", 2), ("stale", 2), ("large", 0)]:
         bad = root / mode
         subprocess.run([damage, clean / OWNER, bad, mode], check=True)

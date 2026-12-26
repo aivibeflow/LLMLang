@@ -111,6 +111,9 @@ See [signed and nested recovery](../reports/static-typed-paths.md) and
 The checked lower bound uses the exact component query. A closed
 result uses a separate valuation of the whole typed equation. Rebuild
 each query and check the matching witness before crediting a replay.
+The [declaration-level SAT checks](../reports/static-state-models.md)
+remain local. Validate the typed model and ordered occurrence paths on
+a matching receipt before crediting a local verdict hit.
 
 A flat field under the nonempty guarantee may call a local portable
 `(x: U8) -> U8` function with exactly `requires x <= K` and

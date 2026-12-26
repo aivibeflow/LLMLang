@@ -1,6 +1,7 @@
 //! Lower checked state obligations to SMT-LIB and record exact successful receipts.
 
 mod components;
+mod state_models;
 pub(super) use components::values as component_values;
 use super::{
     z3_solver::{Outcome, Solver},
@@ -608,21 +609,19 @@ fn composition_jobs(request: &Value, structures: &Value) -> Result<Value> {
     Ok(Value::Array(jobs))
 }
 
-fn evaluate_composition(
-    job: &Value,
-    structures: &Value,
-    solver: &mut Solver,
+type Scope<'a> = (Vec<String>, &'a str, &'a Value);
+
+fn composition_scopes<'a>(
+    job: &'a Value,
+    structures: &'a Value,
     deadline: Instant,
-) -> Result<Vec<Value>> {
+) -> Result<Option<Vec<Scope<'a>>>> {
     let root = text(&job["struct_impl_hash"])?;
-    let mut result = json!({"struct_impl_hash": root});
     let mut scopes = Vec::new();
     let mut pending = vec![(Vec::<String>::new(), root)];
     while let Some((path, revision)) = pending.pop() {
         if Instant::now() >= deadline {
-            result["status"] = json!("UNKNOWN");
-            result["reason"] = json!("verification time limit");
-            return Ok(vec![result]);
+            return Ok(None);
         }
         if let Some(contract) = job["contracts"].get(revision) {
             scopes.push((path.clone(), revision, contract));
@@ -639,6 +638,22 @@ fn evaluate_composition(
             pending.push((child_path, text(pin)?));
         }
     }
+    Ok(Some(scopes))
+}
+
+fn evaluate_composition(
+    job: &Value,
+    structures: &Value,
+    solver: &mut Solver,
+    deadline: Instant,
+) -> Result<Vec<Value>> {
+    let root = text(&job["struct_impl_hash"])?;
+    let mut result = json!({"struct_impl_hash": root});
+    let Some(scopes) = composition_scopes(job, structures, deadline)? else {
+        result["status"] = json!("UNKNOWN");
+        result["reason"] = json!("verification time limit");
+        return Ok(vec![result]);
+    };
     if scopes.len() < 2 {
         return Ok(Vec::new());
     }
@@ -1772,10 +1787,20 @@ impl Cache {
             .ok_or_else(|| invalid("cannot encode state proof query"))
     }
 
-    fn read(&self, key: &str, job: &Value) -> Option<Vec<Value>> {
+    fn read(
+        &self,
+        key: &str,
+        section: &str,
+        job: &Value,
+        structures: &Value,
+        deadline: Instant,
+    ) -> Option<Vec<Value>> {
         let Value::Array(rows) = super::proof_receipts::read_receipt(&self.directory, key, "rows")? else {
             return None;
         };
+        if matches!(section, "state_compatibility_jobs" | "state_composition") {
+            state_models::validate(section, job, structures, &rows, deadline)?;
+        }
         if job.get("type_hash").is_some() && job.get("construction").is_some()
             && job["construction"]["parameters"] == json!({}) && can_certify_construction(job)
         {
@@ -1887,7 +1912,8 @@ pub(super) fn evaluate(
                 .map(|cache| cache.key(section, job, structures))
                 .transpose()?;
             if let (Some(cache), Some(key)) = (&cache, &key) {
-                if let Some(hit) = super::cache_stats::verdict(cache.read(key, job)) {
+                let receipt = cache.read(key, section, job, structures, deadline);
+                if let Some(hit) = super::cache_stats::verdict(receipt) {
                     reused += hit.len();
                     rows.extend(hit);
                     continue;

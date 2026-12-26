@@ -3557,6 +3557,9 @@ and the result independently. A function-owned construction witness
 covers its exact component occurrence. A [closed result witness](reports/static-typed-replay.md)
 covers the regenerated body equation with all typed paths and range
 checks. Neither replaces slot selection or build-time materialization.
+Separate structure compatibility and composition checks establish
+satisfiability. A local verdict hit for these checks requires the same
+proof inputs and verifier fingerprint and a [matching state model](reports/static-state-models.md).
 A closed signed leaf may use addition,
 subtraction and multiplication at one explicit width. Check every
 intermediate before use. A direct record literal can use
