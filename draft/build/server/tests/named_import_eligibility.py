@@ -112,18 +112,18 @@ def context(raw, providers, check):
     return actual
 
 
-def verify_kind(check, report, provider):
+def verify_kind(check, report, provider, *, abort=ABORT, runtime=RUNTIME):
     name, proof = check["qualified_interface"], check["implementation_proof"]
     caller, impl = check["caller_impl_hash"], check["impl_hash"]
     contract = check["required_contract_hash"]
     if name == "builtin.trap":
         assert check["refinement_proof"] == "identical_empty_contract"
-        assert proof == dict(backend="primitive_registry", primitive_contract_hash=ABORT)
-        assert check["assumptions"] == [ABORT]
+        assert proof == dict(backend="primitive_registry", primitive_contract_hash=abort)
+        assert check["assumptions"] == [abort]
         boundary, = [b for b in report["primitive_boundaries"] if b["implementation_hash"] == impl]
-        assert boundary["status"] == "ASSUMED" and boundary["primitive_contract_hash"] == ABORT
+        assert boundary["status"] == "ASSUMED" and boundary["primitive_contract_hash"] == abort
         assert boundary["target"] == check["target"] == dict(arch="x86_64", os="linux")
-        assert boundary["primitive_runtime_digest"] == RUNTIME
+        assert boundary["primitive_runtime_digest"] == runtime
         assert boundary["primitive_contract"] == dict(primitive="builtin__trap", requires=[],
             effects=["terminate_process"], outcomes=[dict(kind="aborts_process")], provided_contract_hash=contract)
         assert any((e["caller_impl_hash"], e["callee_impl_hash"], e["caller_required_contract_hash"])
@@ -145,7 +145,7 @@ def verify_kind(check, report, provider):
     signature = provider["tables"]["function_signatures"][check["function_signature_hash"]]
     assert signature["functionSignatureContent"] == prototype
     assert check["refinement_proof"] == "identical_sequence_contract" and proof["backend"] == "Z3"
-    assumptions = [ABORT] if name == "stdlib.to_vec" else []
+    assumptions = [abort] if name == "stdlib.to_vec" else []
     assert check["assumptions"] == assumptions
     assert sorted(c["kind"] for c in proof["checks"]) == ["body_conformance", "public_refinement"]
     rule, = [r for r in provider["tables"]["contract_rules"].values() if r["contractHash"] == contract]
@@ -157,7 +157,7 @@ def verify_kind(check, report, provider):
     return "sequence_with_abort" if assumptions else "sequence"
 
 
-def caller_evidence(tables, report, pin, kind):
+def caller_evidence(tables, report, pin, kind, *, abort=ABORT):
     contract = tables["functions"][pin]["providedContractHash"]
     if kind == "scalar":
         return "scalar"
@@ -171,7 +171,7 @@ def caller_evidence(tables, report, pin, kind):
     assert {r["kind"] for r in evidence} == {"body_conformance", "public_refinement"}
     assert all(r["status"] == "VERIFIED" for r in evidence)
     if kind == "assumed_abort":
-        assert all(r["primitive_assumptions"] == [ABORT] for r in evidence)
+        assert all(r["primitive_assumptions"] == [abort] for r in evidence)
     return "sequence"
 
 

@@ -11853,3 +11853,14 @@ also passed trivia normalization and strict stored spelling checks.
 The 213 unscoped product rows have 169 distinct ImplHashes. These
 observations cover the selected codec. Native portability, general
 normalization and independent presentation policy remain separate.
+
+### U035 and U009 wave 9 product dependency replay
+
+[Isolated wave 9 evidence](draft/reports/implementation-074-wave9-dependencies.md)
+matches 534 stored occurrences across 37 selections on File and SQLite
+with the prior graph fix applied. The retained 417 product rows plus
+117 additions exclude 23 earlier fixtures. Of 380 imported triples,
+227 have stored call obligations and 153 use separate checks. Preserve
+the distinction between fresh compatibility, conditional premises,
+178 absent historical call runs and pending process cases. This replay
+does not expand admission or native authority.
