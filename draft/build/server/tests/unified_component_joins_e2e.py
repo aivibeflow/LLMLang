@@ -14,7 +14,7 @@ from unified_cycle_e2e import publish
 PACKAGE = "joins"
 
 
-def layout(client, name, forbidden=None):
+def components(name, forbidden=None):
     part = declaration(name, "part", "amount")
     part[1]["fields"].append(dict(name="ready", type="Bool"))
     part[0]["state_signature"]["roles"][0]["shape"]["fields"].append(dict(path=["ready"], type="Bool"))
@@ -33,8 +33,11 @@ def layout(client, name, forbidden=None):
     holder[2]["fields"].append(dict(name="item", options=[dict(layout_hash=local("pairlayout"))]))
     if forbidden is None:
         holder[1]["copy_policy"] = "copyable"
-    return apply(client, create(client, name), "layout", [
-        dict(op="put_contract", id="plain", rules=[]), *part, *pair, *holder])
+    return [dict(op="put_contract", id="plain", rules=[]), *part, *pair, *holder]
+
+
+def layout(client, name, forbidden=None):
+    return apply(client, create(client, name), "layout", components(name, forbidden))
 
 
 def component(amount, ready="true"):

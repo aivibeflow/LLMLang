@@ -20,6 +20,7 @@ fn footprint(
     reads: &[Value],
     step: Option<usize>,
     expected: &mut Vec<String>,
+    whole: Option<&str>,
 ) -> Result<()> {
     let boundary = if step.is_some() {
         "write"
@@ -30,22 +31,24 @@ fn footprint(
         .as_array()
         .ok_or_else(|| validation("missing record rules"))?
     {
-        if rule["check_boundary"] != boundary {
+        if whole.is_none() && rule["check_boundary"] != boundary {
             continue;
         }
         let index = rule["parameter_index"]
             .as_u64()
             .ok_or_else(|| validation("missing record slot"))?;
         let prefix = format!("p{index}_");
-        if !writes.iter().any(|w| {
-            w[0].as_str()
-                .is_some_and(|field| field.starts_with(&prefix))
-        }) {
+        if whole.is_none()
+            && !writes.iter().any(|w| {
+                w[0].as_str()
+                    .is_some_and(|field| field.starts_with(&prefix))
+            })
+        {
             continue;
         }
         let mut row = json!({
             "kind":"structure_mutation", "implementation_hash":job["implementation_hash"],
-            "rule_kind":rule["kind"], "check_boundary":boundary, "step":step,
+            "rule_kind":rule["kind"], "check_boundary":whole.unwrap_or(boundary), "step":step,
             "writes":writes, "reads":reads,
         });
         if let [write] = writes {
@@ -60,6 +63,16 @@ fn footprint(
             "rule_hash",
         ] {
             row[key] = rule[key].clone();
+        }
+        if rule.get("component_path").is_some() {
+            for key in [
+                "component_path",
+                "root_struct_impl_hash",
+                "root_type_hash",
+                "root_layout_hash",
+            ] {
+                row[key] = rule[key].clone();
+            }
         }
         if let Some(call) = job.get("record_call") {
             for key in [
@@ -95,6 +108,18 @@ pub(crate) fn check(jobs: &[Value], checks: &[Value]) -> Result<()> {
         let steps = job["mutation"]["steps"]
             .as_array()
             .ok_or_else(|| validation("missing record steps"))?;
+        if job["mutation"]["whole_value"] == true {
+            let fields = job["mutation"]["record_fields"]
+                .as_array()
+                .ok_or_else(|| validation("missing whole value fields"))?
+                .iter()
+                .map(|f| json!([f["name"]]))
+                .collect::<Vec<_>>();
+            for phase in ["whole_input", "whole_result"] {
+                footprint(job, &[], &fields, None, &mut expected, Some(phase))?;
+            }
+            continue;
+        }
         for (index, assignment) in steps.iter().enumerate() {
             let inputs = assignment["reads"]
                 .as_array()
@@ -107,11 +132,12 @@ pub(crate) fn check(jobs: &[Value], checks: &[Value]) -> Result<()> {
                     inputs,
                     Some(index + 1),
                     &mut expected,
+                    None,
                 )?;
                 writes.push(write.clone());
             }
         }
-        footprint(job, &writes, &reads, None, &mut expected)?;
+        footprint(job, &writes, &reads, None, &mut expected, None)?;
     }
     if implementations.is_empty() {
         return Ok(());
@@ -187,6 +213,48 @@ fn flat_checks_are_per_caller_slot_and_selection() {
     ] {
         let mut stale = valid.clone();
         stale[0][key] = json!("changed");
+        assert!(check(&jobs, &stale).is_err(), "{key}");
+    }
+}
+
+#[test]
+fn whole_record_checks_bind_both_phases_and_each_occurrence() {
+    let rule = json!({
+        "kind":"invariant","parameter_index":0,"struct_impl_hash":"part","contract_hash":"state",
+        "type_hash":"part_type","layout_hash":"part_layout","rule_hash":"bound",
+        "component_path":["left"],"root_struct_impl_hash":"pair",
+        "root_type_hash":"pair_type","root_layout_hash":"pair_layout"
+    });
+    let job = json!({
+        "implementation_hash":"caller", "record_call":{
+            "callee_impl_hash":"selected", "required_contract_hash":"public", "argument_slots":[0]},
+        "mutation":{"record_fields":[{"name":"p0_left.x","type":"I64"}],"steps":[],"whole_value":true},
+        "rules":[rule]
+    });
+    let valid = ["whole_input", "whole_result"].map(|phase| {
+        let mut row = rule.clone();
+        row.as_object_mut().unwrap().extend(json!({
+            "kind":"structure_mutation","implementation_hash":"caller","status":"VERIFIED",
+            "callee_impl_hash":"selected","required_contract_hash":"public","argument_slots":[0],
+            "rule_kind":"invariant","check_boundary":phase,"writes":[],"reads":[["p0_left.x"]]
+        }).as_object().unwrap().clone());
+        row
+    });
+    let jobs = [job];
+    check(&jobs, &valid).unwrap();
+    assert!(check(&jobs, &valid[..1]).is_err());
+    for key in [
+        "component_path",
+        "root_struct_impl_hash",
+        "root_layout_hash",
+        "root_type_hash",
+        "rule_hash",
+        "callee_impl_hash",
+        "required_contract_hash",
+        "check_boundary",
+    ] {
+        let mut stale = valid.clone();
+        stale[1][key] = json!("other");
         assert!(check(&jobs, &stale).is_err(), "{key}");
     }
 }

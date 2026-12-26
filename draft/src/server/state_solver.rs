@@ -1326,6 +1326,11 @@ fn evaluate_mutation(
         None => &structures[text(&job["struct_impl_hash"])?]["canonical_declaration"]["fields"],
     };
     let lookup = |values: &BTreeMap<String, String>, rule: &Value, operand: &Value| {
+        if let Some(prefix) = rule.get("component_path") {
+            let parts = list(prefix)?.iter().chain(list(&operand["path"])?)
+                .map(text).collect::<Result<Vec<_>>>()?;
+            return value_at(values, &format!("p0_{}", parts.join(".")));
+        }
         let field = first_field(operand)?;
         match rule["parameter_index"].as_u64() {
             Some(i) => value_at(values, &format!("p{i}_{field}")),
@@ -1355,6 +1360,20 @@ fn evaluate_mutation(
         })?;
         writeln!(script, "(assert {invariant})").unwrap();
     }
+    // An identity body returns its input. An opaque call instead returns
+    // an independent value subject only to the selected public invariants.
+    let whole = mutation["whole_value"] == true;
+    let mut returned = before.clone();
+    if whole && job.get("record_call").is_some() {
+        for (i, field) in list(fields)?.iter().enumerate() {
+            returned.insert(text(&field["name"])?.to_owned(),
+                variable(&mut script, format!("result_{i}"), text(&field["type"])?)?);
+        }
+        for rule in rules {
+            let invariant = term(&rule["predicate"], &mut |operand| lookup(&returned, rule, operand))?;
+            writeln!(script, "(assert {invariant})").unwrap();
+        }
+    }
     let entry = if job["signature"]["compatibility"] == "static" {
         solver.check(&script, &[], false, deadline)?
     } else {
@@ -1370,7 +1389,7 @@ fn evaluate_mutation(
                         call: Option<(&Value, Option<usize>)>|
      -> Result<()> {
         for rule in rules.iter().filter(|rule| {
-            if boundary == "observation" {
+            if whole || boundary == "observation" {
                 rule["kind"] == "invariant"
             } else {
                 rule["check_boundary"] == boundary
@@ -1387,7 +1406,7 @@ fn evaluate_mutation(
                     }
                 }
                 let prefix = format!("p{i}_");
-                if !writes.iter().any(|w| w[0].as_str().is_some_and(|f| f.starts_with(&prefix))) {
+                if !whole && !writes.iter().any(|w| w[0].as_str().is_some_and(|f| f.starts_with(&prefix))) {
                     continue;
                 }
                 for key in ["parameter_index", "struct_impl_hash", "type_hash", "layout_hash", "contract_hash"] {
@@ -1405,9 +1424,14 @@ fn evaluate_mutation(
             if let Some(step) = step {
                 result["step"] = json!(step);
             }
-            if boundary == "observation" {
+            if whole && rule.get("component_path").is_some() {
+                for key in ["component_path", "root_struct_impl_hash", "root_type_hash", "root_layout_hash"] {
+                    result[key] = rule[key].clone();
+                }
+            }
+            if whole || boundary == "observation" {
                 result["declared_boundary"] = rule["check_boundary"].clone();
-                result["check_boundary"] = json!("observation");
+                result["check_boundary"] = json!(boundary);
             }
             if let Some((call, ordinal)) = call {
                 for pin in ["callee_impl_hash", "required_contract_hash"] {
@@ -1448,6 +1472,12 @@ fn evaluate_mutation(
         }
         Ok(())
     };
+    if whole {
+        let fields = before.keys().map(|name| json!([name])).collect::<Vec<_>>();
+        boundary("whole_input", &before, &before, &[], &fields, None, None)?;
+        boundary("whole_result", &before, &returned, &[], &fields, None, None)?;
+        return Ok(reports);
+    }
     let mut after = before.clone();
     let mut locals = BTreeMap::new();
     let mut writes = Vec::new();

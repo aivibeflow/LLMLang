@@ -11988,3 +11988,11 @@ components. Each physical occurrence retains its own exact static invariant
 checks. This supersedes the earlier refusal for these parameter-guarded
 complete literals only. Calls, ownership transfer and statement arms remain
 outside this path.
+
+U147 [whole-value record calls](draft/reports/implementation-074-record-boundary.md)
+covers exact direct and selected imported synchronous tails with one
+copyable fixed-layout argument and the same result. Flat and composed
+state invariants are checked at both boundaries, with provider proof
+required separately. The function contract is empty. Signed and nested
+field relations, implicit parent conversion and ownership extensions
+remain outside this subset.

@@ -422,10 +422,14 @@ mod tests {
                 "{integer}"
             );
         }
+        // Projection preserves the copy. The package checks the exact
+        // declaration's copy policy before admitting it.
+        let copy = replay("{ let r = Record_PIN { a: arg }; let s = r; r }")?;
+        assert_eq!(decode_body(&encode_body(&copy)?)?, copy);
         for source in [
             "{ let k = k; Record_PIN { a: k } }",
             "{ let mut k = arg; Record_PIN { a: k } }",
-            "{ let r = Record_PIN { a: arg }; let s = r; r }",
+            "{ let r = Record_PIN { a: arg }; let s = &r; r }",
             "{ let r = Record_PIN { a: arg }; arg }",
             "{ Record_PIN { a: arg, a: arg } }",
         ] {

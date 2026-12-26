@@ -1,5 +1,6 @@
-//! Re-index a checked mutation in the caller's place space. Only a single
-//! tail call is admitted, so the two operation-exit boundaries coincide.
+//! Model whole copyable tail calls from their public state boundaries.
+//! Existing mutation calls re-index the checked writes in the caller's
+//! place space where the two operation-exit boundaries coincide.
 use super::{
     changes, decimal_write, native, obligations::ResolvedCall, record_mutation,
     structural_result::CheckedRow, validation, Package, Result,
@@ -448,8 +449,26 @@ fn project(
             "record call requires a checked mutation provider",
         ));
     }
-    let (callee, _) = record_mutation::checked(package, provider)?;
-    let mut body: Body = serde_json::from_value(provider["canonical_body"]["body"].clone())?;
+    // For invariant-only whole values the declaration gives both public
+    // state boundaries. Never import a provider's assignments as caller facts.
+    let required = package.function_signature(provider).map_err(validation)?;
+    let ty = &required.typed["result"];
+    let whole = if let Some(pin) = ty["struct_impl_hash"].as_str() {
+        let d = super::native_record::declaration(package, pin)?;
+        paths.is_empty() && slots == [0] && types == [ty.clone()]
+            && required.typed["parameters"].as_array().is_some_and(|p| matches!(p.as_slice(), [a] if a["type"] == *ty))
+            && d.copy_policy == llmlang_spg::structure::CopyPolicy::Copyable
+            && d.contract_hash.is_some_and(|h| !package.tables["contract_rules"].values()
+                .any(|r| r["contract_hash"] == h && r["kind"] != "invariant"))
+    } else { false };
+    let (callee, mut body) = if whole {
+        let shape = Body::whole(ty).map_err(validation)?;
+        let (layout, _) = record_mutation::plan(package, &shape, syn::parse_quote!({}), false)?;
+        (layout, shape)
+    } else {
+        let (callee, _) = record_mutation::checked(package, provider)?;
+        (callee, serde_json::from_value(provider["canonical_body"]["body"].clone())?)
+    };
     if body.qualified() && (!paths.is_empty() || body.steps.iter().any(|s| !matches!(s,Step::ParentWrite {..}))) {
         return Err(validation("qualified record bodies require their own direct verification"));
     }

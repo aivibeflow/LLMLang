@@ -3505,6 +3505,11 @@ impl Server {
                         let row = &package.tables["functions"][hash];
                         if record_call::covers(row) {
                             let call = record_call::checked(package, row)?;
+                            if call.jobs.iter().any(|j| j["mutation"]["whole_value"] == true)
+                                && !checked.contains(call.call.callee_impl_hash.as_str())
+                            {
+                                return Err(validation("missing whole record provider proof scope"));
+                            }
                             modeled_calls.entry(hash).or_default().insert((
                                 call.call.callee_impl_hash, call.call.required_contract_hash,
                             ));

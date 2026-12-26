@@ -79,9 +79,9 @@ pub(super) fn plan(
     syntax: syn::Block,
     cleanup: bool,
 ) -> Result<(CheckedRow, Value)> {
-    let composed_cleanup = if cleanup {
+    let composed_layout = if cleanup || body.steps.is_empty() {
         let (pin, _) = receiver_type(&body.parameters[0])
-            .ok_or_else(|| validation("missing cleanup record"))?;
+            .ok_or_else(|| validation("missing exact record input"))?;
         let d = super::native_record::declaration(package, pin)?;
         !d.parents.is_empty() || d.fields.iter().any(|f| matches!(&f.kind, llmlang_spg::structure::MemberType::Scalar(t) if matches!(t.as_str(),"IWord"|"UWord")))
             || d.fields
@@ -90,7 +90,7 @@ pub(super) fn plan(
     } else {
         false
     };
-    if composed_cleanup || body.qualified() {
+    if composed_layout || body.qualified() {
         return super::parent_record::mutation(package, body, syntax, &[], cleanup);
     }
     let contracts = &package.tables["contract_rules"];
@@ -109,6 +109,9 @@ pub(super) fn plan(
         } else {
             record_layout(package, pin, "mutation", true)?
         };
+        if body.steps.is_empty() && decl.copy_policy != llmlang_spg::structure::CopyPolicy::Copyable {
+            return Err(validation("whole value requires a copyable record"));
+        }
         layouts.insert(pin.into(), layout);
         for f in decl.fields {
             let kind = serde_json::to_value(f.kind)?;
@@ -141,6 +144,9 @@ pub(super) fn plan(
             return Err(validation(
                 "expected static write or operation_exit invariants and transitions",
             ));
+        }
+        if body.steps.is_empty() && selected.iter().any(|r| r["kind"] != "invariant") {
+            return Err(validation("whole value requires invariant-only state"));
         }
         roles.push(json!({"name":format!("p{i}"),"shape":{"struct_impl_hash":pin},"signature":row["state_signature"]}));
         for rule in selected {
@@ -217,8 +223,11 @@ pub(super) fn plan(
         .into_iter()
         .map(|(name, ty)| json!({"name":name,"type":ty}))
         .collect::<Vec<_>>();
-    let job = json!({"signature":{"roles":roles,"compatibility":"static"},"rules":rules,
+    let mut job = json!({"signature":{"roles":roles,"compatibility":"static"},"rules":rules,
         "mutation":{"record_fields":record_fields,"parameters":parameters,"steps":steps}});
+    if body.steps.is_empty() {
+        job["mutation"]["whole_value"] = json!(true);
+    }
     Ok((checked, job))
 }
 
