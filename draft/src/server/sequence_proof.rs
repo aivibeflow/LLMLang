@@ -7,6 +7,8 @@
 #[cfg(test)]
 pub(crate) mod validator_length;
 mod framing;
+mod generation;
+use generation::Generator;
 
 use super::z3_solver::{Outcome, Solver};
 use super::{
@@ -2523,6 +2525,7 @@ fn vector_push_conditions(slot: &str, written_length: &str) -> String {
 
 /// Select a supported sequence proof and bind its conditions to the rule.
 pub(super) fn job(
+    conditions: &super::proof_derivations::Derivations<String>,
     package: &Package,
     implementation: &str,
     check: &Value,
@@ -2545,6 +2548,19 @@ pub(super) fn job(
         .function_signature(row)
         .map_err(super::validation)?
         .typed;
+    // These generators consume no provider table. All graph-dependent
+    // admission precedes lookup. Rebuild each check envelope independently.
+    let generated = |rule: &Value, generator: Generator<'_>| -> Result<String> {
+        let contract = row["provided_contract_hash"].as_str().ok_or_else(unsupported)?;
+        let input = generation::Input {
+            version: &package.manifest.language_version,
+            registry: &package.manifest.language_component_registry_digest,
+            implementation, row, signature: &signature, contract,
+            contract_row: package.tables["contracts"].get(contract).ok_or_else(unsupported)?,
+            rule, generator,
+        };
+        input.conditions(conditions)
+    };
     if super::memory_read::kind(row) == Some(false) {
         let [rule] = rules else { return Err(unsupported()) };
         if rule["kind"] != "ensures" || rule["predicate"] != super::syscall_contracts::READ_PREFIX
@@ -2571,9 +2587,7 @@ pub(super) fn job(
         if body["body"]["kind"] == byte_program::KIND {
             if rule["kind"] != "ensures" { return Err(unsupported()); }
             super::changes::check_exact_function_contract(package, contract)?;
-            let query = refusal::conditions(
-                body, contract, rule["predicate"].as_str().ok_or_else(unsupported)?,
-            ).map_err(super::validation)?;
+            let query = generated(rule, Generator::ByteProgram)?;
             return Ok(Some(sequence_job(check, implementation, rule, query)));
         }
         if let Some(predicate) = refusal::scalar_rule(contract) {
@@ -2585,8 +2599,7 @@ pub(super) fn job(
                 llmlang_spg::canonical_ast::dispatch::assurance::conditions(package, body, predicate)
                     .map_err(super::validation)?
             } else {
-                framing::conditions(row, predicate).map_err(|_|
-                    super::validation(format!("unsupported scalar byte proof for {predicate}")))?
+                generated(rule, Generator::Framing)?
             };
             return Ok(Some(sequence_job(check, implementation, rule, query)));
         }
@@ -2611,27 +2624,12 @@ pub(super) fn job(
         if !needed.iter().all(|name| super::native::collection_operation_is_intrinsic(name, &package.manifest.language_version, catalog)) {
             return Ok(None);
         }
-        let conditions = match profile.name {
-            "stdlib.iter" => shared_cursor_conditions(&source, "value")?,
-            "stdlib.iter_mut" => mutable_cursor_conditions(&source, "value")?,
-            "stdlib.next" => first_event_conditions(&source, "value")?,
-            "stdlib.position_iter" => iterator_observation_conditions(&source, "value", "predicate")?,
-            "stdlib.position" => first_observation_conditions(&source, "value", Observation::Callback("predicate"))?,
-            "stdlib.split" => split_conditions(&source, "value", "predicate")?,
+        match profile.name {
             "stdlib.filter" => return super::filter_proof::job(&signature, &source, implementation, check, rules),
             "stdlib.zip" => return zip_job(&signature, &source, implementation, check, rules),
-            "stdlib.and_then" => r#"
-                (declare-const present Bool)
-                (declare-const payload Int)
-                (declare-fun callback (Int) Int)
-                (declare-const none Int)
-                (define-fun calls () Int (ite present 1 0))
-                (define-fun result () Int (ite present (callback payload) none))
-                (assert (or (and present (or (distinct calls 1) (distinct result (callback payload))))
-                            (and (not present) (or (distinct calls 0) (distinct result none)))))
-            "#.into(),
-            _ => return Ok(None),
-        };
+            _ => {}
+        }
+        let conditions = generated(rule, Generator::Traversal { name: profile.name, source: &source })?;
         return Ok(Some(sequence_job(check, implementation, rule, conditions)));
     }
     if let ([rule], Some(catalog), Some(op)) = (rules, catalog, super::byte_output::Operation::decode(&row["canonical_body"])) {

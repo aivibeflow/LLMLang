@@ -573,6 +573,7 @@ pub struct Server {
     state_solver: std::sync::Mutex<Option<z3_solver::Solver>>,
     live_decodes: live_decode::Cache,
     verification_plans: proof_derivations::Derivations<VerificationPlan>,
+    sequence_conditions: proof_derivations::Derivations<String>,
     call_projections: proof_derivations::Derivations<Rows>,
     scalar_projections: proof_derivations::Derivations<scalar_backend::Projection>,
     boogie_queries: proof_derivations::Derivations<boogie_lower::Chunk>,
@@ -746,6 +747,7 @@ impl Server {
             state_solver: std::sync::Mutex::new(None),
             live_decodes: Default::default(),
             verification_plans: Default::default(),
+            sequence_conditions: proof_derivations::Derivations::local(&root),
             call_projections: proof_derivations::Derivations::local(&root),
             scalar_projections: proof_derivations::Derivations::local(&root),
             boogie_queries: proof_derivations::Derivations::local(&root),
@@ -3736,6 +3738,7 @@ impl Server {
                             syscall_checks.push(check);
                         }
                     } else if let Some(job) = sequence_proof::job(
+                        &self.sequence_conditions,
                         source_owner.as_ref().unwrap_or(package), hash, &check, rules, &boundaries,
                         catalogs.interfaces.get(hash).map(std::sync::Arc::as_ref),
                     )? {
