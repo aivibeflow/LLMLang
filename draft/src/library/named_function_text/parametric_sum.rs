@@ -135,7 +135,9 @@ fn arm_body(expr: &Syntax, result: &BodyType, slots: Slots) -> Result<Vec<Stmt>>
     match expr {
         Syntax::Block(block) if block.attrs.is_empty() && block.label.is_none() =>
             sequence(&block.block, result, slots),
-        _ => Ok(vec![Stmt::Return(value(expr, result, &slots)?)]),
+        Syntax::Return(output) if output.attrs.is_empty() =>
+            Ok(vec![Stmt::Return(value(output.expr.as_deref().ok_or_else(|| invalid("missing arm return"))?, result, &slots)?)]),
+        _ => Ok(vec![tail(expr, result, slots)?]),
     }
 }
 
@@ -203,38 +205,40 @@ fn tail(expr: &Syntax, result: &BodyType, mut slots: Slots) -> Result<Stmt> {
         return Ok(Stmt::Return(value(expr, result, &slots)?));
     };
     let bad = || invalid("expected exhaustive by-value Some/None or Ok/Err arms");
-    let [hit, miss] = branch.arms.as_slice() else {
-        return Err(bad());
+    let (guarded, hit, miss) = match branch.arms.as_slice() {
+        [hit, miss] => (None, hit, miss),
+        [first, hit, miss] if first.guard.is_some() => (Some(first), hit, miss),
+        _ => return Err(bad()),
     };
-    if !branch.attrs.is_empty()
-        || branch
-            .arms
-            .iter()
-            .any(|a| !a.attrs.is_empty() || a.guard.is_some())
+    if !branch.attrs.is_empty() || branch.arms.iter().any(|a| !a.attrs.is_empty())
+        || hit.guard.is_some() || miss.guard.is_some()
     {
         return Err(bad());
     }
     let id = slot(&branch.expr)?;
     let index = slots.iter().rposition(|(k, _)| k == &id).ok_or_else(bad)?;
     let (_, ty) = slots.remove(index);
-    let Pat::TupleStruct(pat) = &hit.pat else {
-        return Err(bad());
-    };
-    let Some(Pat::Ident(item)) = pat.elems.first() else {
-        return Err(bad());
-    };
-    if !pat.attrs.is_empty()
-        || pat.qself.is_some()
-        || pat.elems.len() != 1
-        || !item.attrs.is_empty()
-        || item.by_ref.is_some()
-        || item.mutability.is_some()
-        || item.subpat.is_some()
-    {
-        return Err(bad());
+    let (pat, item) = success_pattern(&hit.pat)?;
+    let mut arms = Vec::new();
+    if let Some(first) = guarded {
+        let (constructor, local) = success_pattern(&first.pat)?;
+        let (_, test) = first.guard.as_ref().ok_or_else(bad)?;
+        let bool_ty = BodyType::Scalar(crate::canonical_ast::ScalarType::Bool);
+        if slot(test)? != local {
+            return Err(bad());
+        }
+        let binding = Box::new(Pattern::Binding(local.clone()));
+        let pattern = match &ty {
+            BodyType::Option(t) if **t == bool_ty && constructor.path.is_ident("Some") => Pattern::Some(binding),
+            BodyType::Result(t, _) if **t == bool_ty && constructor.path.is_ident("Ok") => Pattern::Ok(binding),
+            _ => return Err(bad()),
+        };
+        let mut scope = slots.clone();
+        scope.push((local.clone(), bool_ty));
+        arms.push(AuthoredMatchArm {
+            pattern, guard: Some(Expr::Name(local)), statements: arm_body(&first.body, result, scope)?,
+        });
     }
-    let ident = &item.ident;
-    let item = name(&ident.to_string())?;
     let binding = Box::new(Pattern::Binding(item.clone()));
     let base = slots.len();
     let (payload, success, failure) = match ty {
@@ -278,13 +282,30 @@ fn tail(expr: &Syntax, result: &BodyType, mut slots: Slots) -> Result<Stmt> {
     slots.truncate(base);
     slots.push((item, *payload));
     let arm = |pattern, statements| AuthoredMatchArm { pattern, guard: None, statements };
-    Ok(Stmt::Match {
-        scrutinee: Expr::Name(id),
-        arms: vec![
-            arm(success, arm_body(&hit.body, result, slots)?),
-            arm(failure, fallback),
-        ],
-    })
+    arms.push(arm(success, arm_body(&hit.body, result, slots)?));
+    arms.push(arm(failure, fallback));
+    Ok(Stmt::Match { scrutinee: Expr::Name(id), arms })
+}
+
+fn success_pattern(pattern: &Pat) -> Result<(&syn::PatTupleStruct, String)> {
+    let bad = || invalid("expected exhaustive by-value Some/None or Ok/Err arms");
+    let Pat::TupleStruct(pat) = pattern else {
+        return Err(bad());
+    };
+    let Some(Pat::Ident(item)) = pat.elems.first() else {
+        return Err(bad());
+    };
+    if !pat.attrs.is_empty()
+        || pat.qself.is_some()
+        || pat.elems.len() != 1
+        || !item.attrs.is_empty()
+        || item.by_ref.is_some()
+        || item.mutability.is_some()
+        || item.subpat.is_some()
+    {
+        return Err(bad());
+    }
+    Ok((pat, name(&item.ident.to_string())?))
 }
 
 pub fn project(sig: &Value, source: &str) -> Result<(NamedFunctionText, AstEnvelope)> {

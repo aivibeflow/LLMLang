@@ -39,9 +39,9 @@ fn exits(statements: &[S], mut live: Live) -> Result<usize> {
     }
     match tail {
         S::Return { value } => count += consume(value, &mut live)?,
-        S::Match { scrutinee, arms, temporary: None } if arms.len() == 2 => {
+        S::Match { scrutinee, arms, temporary } if arms.len() == 2 + usize::from(temporary.is_some()) => {
             count += consume(scrutinee, &mut live)?;
-            for arm in arms {
+            for (index, arm) in arms.iter().enumerate() {
                 let mut branch = live.clone();
                 match &arm.pattern {
                     P::Some { payload } | P::Ok { payload } | P::Err { payload } => {
@@ -54,7 +54,24 @@ fn exits(statements: &[S], mut live: Live) -> Result<usize> {
                     P::None => (),
                     _ => return Err(bad()),
                 }
-                count += exits(&arm.statements, branch)?;
+                // A false guard dispatches the unchanged suffix on the
+                // original temporary. Check it once with the pre-arm live
+                // set, never with the guarded payload in scope.
+                if let (0, Some(temp)) = (index, temporary) {
+                    let [S::If { condition: E::Binding { id }, then_branch, else_branch }] =
+                        arm.statements.as_slice() else { return Err(bad()) };
+                    let [S::Match { scrutinee: E::Binding { id: read }, arms: rest, temporary: None }] =
+                        else_branch.as_slice() else { return Err(bad()) };
+                    let (P::Some { payload } | P::Ok { payload }) = &arm.pattern else { return Err(bad()) };
+                    if read != temp || rest != &arms[1..]
+                        || !matches!(payload.as_ref(), P::Binding { id: bound } if bound == id)
+                    {
+                        return Err(bad());
+                    }
+                    count += exits(then_branch, branch)?;
+                } else {
+                    count += exits(&arm.statements, branch)?;
+                }
             }
         }
         _ => return Err(bad()),
@@ -143,6 +160,36 @@ mod tests {
         let S::Match { arms, .. } = &mut statements[0] else { unreachable!() };
         arms[1].statements[0] = S::Return { value: E::Binding { id: 2 } };
         assert!(exits(&statements, Live::from([0, 1])).is_err());
+    }
+
+    #[test]
+    fn guarded_exit_checks_the_binder_and_exact_suffix_once() {
+        let mut arms = vec![
+            canonical_arm(P::Some { payload: Box::new(P::Binding { id: 2 }) }),
+            canonical_arm(P::Some { payload: Box::new(P::Binding { id: 3 }) }),
+            canonical_arm(P::None),
+        ];
+        arms[1].statements = vec![S::Return { value: E::Some {
+            operand: Box::new(E::Try { operand: Box::new(E::Binding { id: 1 }) }),
+        }}];
+        let temp = 1 << 31;
+        let guarded = |test, read, suffix| {
+            let mut result = arms.clone();
+            result[0].statements = vec![S::If {
+                condition: E::Binding { id: test },
+                then_branch: arms[0].statements.clone(),
+                else_branch: vec![S::Match {
+                    scrutinee: E::Binding { id: read }, temporary: None, arms: suffix,
+                }],
+            }];
+            exits(&[S::Match {
+                scrutinee: E::Binding { id: 0 }, temporary: Some(temp), arms: result,
+            }], Live::from([0, 1]))
+        };
+        assert_eq!(guarded(2, temp, arms[1..].to_vec()).unwrap(), 1);
+        assert!(guarded(3, temp, arms[1..].to_vec()).is_err());
+        assert!(guarded(2, 0, arms[1..].to_vec()).is_err());
+        assert!(guarded(2, temp, arms[2..].to_vec()).is_err());
     }
 
     fn canonical_arm(pattern: P) -> llmlang_spg::canonical_ast::MatchArm {

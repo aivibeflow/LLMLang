@@ -14,7 +14,7 @@ use std::collections::BTreeMap;
 pub(super) fn covers_sum_try(typed: &Value) -> bool {
     let Some(inputs) = typed["parameters"].as_array() else { return false; };
     matches!(typed["result"].as_str(), Some("Option<Bool>" | "Result<Bool, I32>"))
-        && !inputs.is_empty() && inputs.iter().all(|p| p["type"] == typed["result"])
+        && !inputs.is_empty() && inputs.iter().all(|p| matches!(p["type"].as_str(), Some("Option<Bool>" | "Result<Bool, I32>")))
         && ["type_parameters", "callable_kind", "safety"].iter().all(|key| typed.get(key).is_none())
 }
 
