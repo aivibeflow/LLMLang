@@ -1450,6 +1450,7 @@ fn evaluate_mutation(
                 if !value_phase && !super::record_mutation::affected(rule,writes)? { continue; }
                 result["loan_update"] = flow.clone();
             }
+            if let Some(edge)=job.get("transfer_release") {result["transfer_release"]=edge.clone();}
             if let Some(flow)=job.get("immutable_exits") {result["immutable_exits"]=flow.clone();}
             if let Some(i) = rule["parameter_index"].as_u64() {
                 // Shared inputs contribute entry facts. Only writes to this

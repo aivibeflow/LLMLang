@@ -139,7 +139,12 @@ the exact live slot on return. Bind its `immutable_exits` evidence to
 the provider result job before computing the context hash. Relate
 each returned leaf to the corresponding incoming owner leaf with its
 complete physical path. This permits a forbidden-copy value with
-static components and no automatic cleanup operation. A repeated
+static components. A local mixed transfer can also carry one selected
+static release on the forbidden-copy root. Require cleanup-free children
+and shared inputs, and the same root on return. Bind the selected
+implementation, signature, layout, type and contracts in `transfer_release`
+on state and result jobs with the actual owner slot and an empty source
+cleanup sequence. Check the release implementation independently. A repeated
 logical type or equal field value never substitutes for the live slot.
 A caller still uses the ordered required mapping and a fresh result
 role for state checks. It gains no private provider equations.

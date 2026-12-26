@@ -3519,8 +3519,17 @@ impl Server {
                             {
                                 continue;
                             }
+                            let carries = |job: &Value| {
+                                let op = &job["transfer_release"]["selected"];
+                                op["struct_impl_hash"] == structure
+                                    && op["callee_impl_hash"].as_str().is_some_and(|pin| checked.contains(pin))
+                            };
+                            if record_call::covers(row) && record_call::checked(package, row)?.jobs.iter().any(carries) {
+                                continue;
+                            }
                             if row["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::record_mutation::KIND {
                                 let (_, job) = record_mutation::checked(package, row)?;
+                                if carries(&job) { continue; }
                                 if job["selected_cleanups"].as_array().is_some_and(|sequence|
                                     sequence.iter().any(|op| op["struct_impl_hash"] == structure)
                                     && sequence.iter().all(|op| op["callee_impl_hash"].as_str().is_some_and(|pin| checked.contains(pin))))

@@ -227,6 +227,9 @@ pub(super) fn job(
         model.result
     } else if crate::record_call::covers(row) {
         let checked = crate::record_call::checked(package, row)?;
+        if let Some(edge) = checked.jobs.first().and_then(|j| j.get("transfer_release")) {
+            job["transfer_release"] = edge.clone();
+        }
         let call = &row["canonical_body"]["body"]["call"];
         let callee = &checked.call.callee_impl_hash;
         let provider = &package.tables["functions"][callee];
@@ -281,6 +284,9 @@ pub(super) fn job(
                 return Err(validation("missing exact whole-owner transfer"));
             }
             job["immutable_exits"] = exits.clone();
+            if let Some(edge) = checked.get("transfer_release") {
+                job["transfer_release"] = edge.clone();
+            }
             let name = parameters[slot]["name"].as_str().unwrap();
             output
                 .keys()

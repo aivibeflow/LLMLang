@@ -12125,3 +12125,7 @@ combine one by-value argument with shared sources. Fresh construction
 retains recursive Copy checks. Immutable whole-owner returns can use the
 complete typed relation when the move chain reaches the returned slot.
 The pending cleanup-order and managed receipt decisions remain separate.
+
+[U147 single release transfer](draft/reports/implementation-074-transfer-release.md)
+binds one static root cleanup across immutable owner moves and a local
+mixed call. The separate fallible consumer checks both exit dispositions.

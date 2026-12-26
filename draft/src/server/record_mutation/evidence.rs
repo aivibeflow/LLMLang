@@ -105,6 +105,9 @@ fn footprint(
             }
             row["loan_update"] = flow.clone();
         }
+        if let Some(edge) = job.get("transfer_release") {
+            row["transfer_release"] = edge.clone();
+        }
         if let Some(flow) = job.get("immutable_exits") {
             row["immutable_exits"] = flow.clone();
         }
@@ -113,7 +116,38 @@ fn footprint(
     Ok(())
 }
 
+// A checked prefix returns Err with the one complete owner still live.
+// Each invariant row on that exit describes the same single release.
+fn check_error_release(job: &Value, checks: &[Value]) -> Result<()> {
+    let (Some(code), Some(selected)) = (job.get("early_error"), job.get("selected_cleanups")) else {
+        return Ok(());
+    };
+    let Some([op]) = selected.as_array().map(Vec::as_slice) else { return Ok(()) };
+    if op["component_path"] != json!([]) { return Ok(()) }
+    let mut seen = [false; 2];
+    for row in checks.iter().filter(|r| r["implementation_hash"] == job["implementation_hash"]) {
+        let early = match row["exit"].as_str() {
+            Some("early") => true,
+            Some("normal") => false,
+            _ => return Err(validation("missing owner exit")),
+        };
+        seen[early as usize] = true;
+        if row.get("selected_cleanups") != Some(selected)
+            || row.get("error_code") != early.then_some(code)
+            || row.get("cleanup_sequence") != early.then_some(selected)
+            || row["owner_exit"] != if early { "destroy" } else { "transfer" }
+        {
+            return Err(validation("incorrect owner release on Result exit"));
+        }
+    }
+    if seen != [true, true] {
+        return Err(validation("missing Result release evidence"));
+    }
+    Ok(())
+}
+
 pub(crate) fn check(jobs: &[Value], checks: &[Value]) -> Result<()> {
+    for job in jobs { check_error_release(job, checks)?; }
     let mut implementations = BTreeSet::new();
     let mut expected = Vec::new();
     for job in jobs
@@ -440,5 +474,25 @@ fn branch_receipts_bind_loan_exit_and_selected_provider() {
         let mut changed = rows.clone();
         changed[0][key] = value;
         assert!(check(&jobs, &changed).is_err(), "{key}");
+    }
+}
+
+#[test]
+fn single_release_tracks_both_result_exits() {
+    let ops = json!([{"component_path":[],"callee_impl_hash":"selected"}]);
+    let job = json!({"implementation_hash":"try","early_error":23,"selected_cleanups":ops});
+    let rows = [
+        json!({"implementation_hash":"try","exit":"normal","owner_exit":"transfer","selected_cleanups":ops}),
+        json!({"implementation_hash":"try","exit":"early","owner_exit":"destroy","selected_cleanups":ops,
+               "cleanup_sequence":ops,"error_code":23}),
+    ];
+    check_error_release(&job, &rows).unwrap();
+    assert!(check_error_release(&job, &rows[..1]).is_err());
+    for (i,key,value) in [(0,"cleanup_sequence",ops.clone()),(1,"cleanup_sequence",json!([])),
+        (1,"cleanup_sequence",json!([ops[0],ops[0]])),(1,"owner_exit",json!("transfer")),
+        (1,"error_code",json!(24)),(0,"selected_cleanups",json!([]))] {
+        let mut wrong = rows.clone();
+        wrong[i][key] = value;
+        assert!(check_error_release(&job, &wrong).is_err());
     }
 }

@@ -719,16 +719,16 @@ pub(super) fn mutation(
     projections: &[Vec<String>],
     cleanup: bool,
 ) -> Result<(CheckedRow, Value)> {
-    mutation_inner(package, body, syntax, projections, cleanup, false)
+    mutation_inner(package, body, syntax, projections, cleanup, false, false)
 }
 
 // Only the immutable transfer/loan checker uses this view. The ordinary
 // projected constructor and whole-copy routes still require recursive Copy.
-pub(super) fn immutable_input(package: &Package, pin: &str) -> Result<(CheckedRow, Value)> {
+pub(super) fn immutable_input(package: &Package, pin: &str, transfer: bool) -> Result<(CheckedRow, Value)> {
     let body = llmlang_spg::named_function_text::record_mutation::Body::whole(
         &json!({"struct_impl_hash":pin}),
     ).map_err(validation)?;
-    mutation_inner(package, &body, syn::parse_quote!({}), &[], false, true)
+    mutation_inner(package, &body, syn::parse_quote!({}), &[], false, true, transfer)
 }
 
 fn mutation_inner(
@@ -738,6 +738,7 @@ fn mutation_inner(
     projections: &[Vec<String>],
     cleanup: bool,
     immutable: bool,
+    transfer: bool,
 ) -> Result<(CheckedRow, Value)> {
     use llmlang_spg::{
         named_function_text::record_mutation::Step,
@@ -767,11 +768,15 @@ fn mutation_inner(
             .available
             .get(&layout)
             .ok_or_else(|| validation("missing parent mutation layout"))?.clone();
+        // A single complete root can carry its selected release to the
+        // result. Shared sources and nested cleanup remain excluded.
+        let carry = transfer && immutable && whole && path.is_empty()
+            && decl.copy_policy == llmlang_spg::structure::CopyPolicy::Forbidden;
         if exact.declaration_hash() != pin
             || plan.selected(&decl.name)? != layout
             // Projected arguments are checked reborrows. Only the scalar
             // leaves are copied, even when their containing owner is linear.
-            || (!cleanup && !direct && decl.cleanup.is_some())
+            || (!carry && !cleanup && !direct && decl.cleanup.is_some())
             || (cleanup && path.is_empty() && decl.cleanup.is_none())
             || decl.resource.is_some()
             || decl.variants.is_some()
@@ -787,7 +792,7 @@ fn mutation_inner(
         {
             return Err(validation("whole record requires copyable static components"));
         }
-        if direct && !cleanup {
+        if carry || (direct && !cleanup) {
             plan.operation(&decl, &pin, &layout, &exact, &path)?;
         }
         for field in decl.fields.into_iter().rev() {
@@ -883,9 +888,15 @@ fn mutation_inner(
             }
         }
         let record_fields = leaves.into_iter().map(|(name, ty)| json!({"name":name,"type":ty})).collect::<Vec<_>>();
-        let job = json!({"signature":{"roles":[{"name":"p0","shape":{"struct_impl_hash":root}}],
+        let mut job = json!({"signature":{"roles":[{"name":"p0","shape":{"struct_impl_hash":root}}],
             "compatibility":"static"},"rules":rules,
             "mutation":{"whole_value":true,"record_fields":record_fields,"parameters":{},"steps":[]}});
+        if let Some(mut op) = plan.cleanups.pop() {
+            let provider = &package.tables["functions"][op["callee_impl_hash"].as_str().unwrap()];
+            op["function_signature_hash"] = provider["function_signature_hash"].clone();
+            op["provided_contract_hash"] = provider["provided_contract_hash"].clone();
+            job["root_release"] = op;
+        }
         return Ok((CheckedRow {body:syntax, layouts:plan.used}, job));
     }
     let mut writes = Vec::new();

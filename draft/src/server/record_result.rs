@@ -26,12 +26,13 @@ pub(super) fn view(
     ty: &Value,
     transfer: bool,
 ) -> Result<(super::structural_result::CheckedRow, Value)> {
+    let owned = ty["struct_impl_hash"].is_string();
     let ty = source_type(ty);
     if transfer {
         let pin = ty["struct_impl_hash"]
             .as_str()
             .ok_or_else(|| validation("missing transfer type"))?;
-        super::parent_record::immutable_input(package, pin)
+        super::parent_record::immutable_input(package, pin, owned)
     } else {
         let body = llmlang_spg::named_function_text::record_mutation::Body::whole(ty)
             .map_err(validation)?;
@@ -496,11 +497,15 @@ fn result_receipts_bind_selection_and_permutation() {
 fn result_receipts_bind_immutable_value_slot_and_live_return() {
     let flow = json!({"owner":1,"moves":[[1,3],[3,4]],
         "origins":[{"exit":"normal","transfer":4}]});
-    let job = json!({"implementation_hash":"provider","immutable_exits":flow,"record_result":{}});
-    let receipt = json!({"implementation_hash":"provider","immutable_exits":flow,"status":"VERIFIED"});
+    let release = json!({"owner":1,"selected":{"callee_impl_hash":"drop","layout_hash":"layout"},
+        "owner_exit":"transfer","cleanup_sequence":[]});
+    let job = json!({"implementation_hash":"provider","transfer_release":release,"immutable_exits":flow,"record_result":{}});
+    let receipt = json!({"implementation_hash":"provider","transfer_release":release,"immutable_exits":flow,"status":"VERIFIED"});
     assert!(verified(&job, &receipt));
     for path in ["/immutable_exits/owner", "/immutable_exits/moves/0/0",
-                 "/immutable_exits/origins/0/transfer"] {
+                 "/immutable_exits/origins/0/transfer","/transfer_release/owner",
+                 "/transfer_release/selected/callee_impl_hash","/transfer_release/selected/layout_hash",
+                 "/transfer_release/cleanup_sequence"] {
         let mut stale = receipt.clone();
         *stale.pointer_mut(path).unwrap() = json!(0);
         assert!(!verified(&job, &stale));

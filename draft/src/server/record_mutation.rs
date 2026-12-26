@@ -125,10 +125,17 @@ pub(super) fn project(
         syn::parse_str(&text.text).map_err(validation)?,
         cleanup,
     )?;
+    if claims.is_empty() && job.get("transfer_release").is_some() {
+        return Err(validation("mixed release transfer requires record_result"));
+    }
     if cleanup {
         job["cleanup_provider"] = json!(true);
     }
     Ok((text, body.ast().map_err(validation)?, checked, job))
+}
+
+fn transfer_release(owner: usize, selected: &Value) -> Value {
+    json!({"owner":owner,"selected":selected,"owner_exit":"transfer","cleanup_sequence":[]})
 }
 
 // Reuse the single-root physical walk for every occurrence. The solver
@@ -158,9 +165,15 @@ fn composed_values(
     let mut roles = Vec::new();
     let mut rules = Vec::new();
     let mut fields = Vec::new();
+    let mut release = None;
     let output = returned.is_none().then_some(result);
     for (i, ty) in inputs.iter().chain(output).enumerate() {
         let (row, job) = super::record_result::view(package, ty, transfer)?;
+        if mixed == Some(i) {
+            release = job.get("root_release").map(|op| transfer_release(i, op));
+        } else if i == inputs.len() && release.as_ref().map(|r| &r["selected"]) != job.get("root_release") {
+            return Err(validation("changed root release at record call result"));
+        }
         let ty = super::record_result::source_type(ty);
         for (pin, layout) in row.layouts {
             if layouts.insert(pin, layout.clone()).is_some_and(|old| old != layout) {
@@ -179,9 +192,12 @@ fn composed_values(
         }
     }
     fields.sort_by(|a,b| a["name"].as_str().cmp(&b["name"].as_str()));
-    let job = json!({"signature":{"roles":roles,"compatibility":"static"},"rules":rules,
+    let mut job = json!({"signature":{"roles":roles,"compatibility":"static"},"rules":rules,
         "mutation":{"whole_value":true,"record_fields":fields,"parameters":{},"steps":[],
         "input_count":inputs.len(),"result_slot":returned.unwrap_or(inputs.len())}});
+    if let Some(edge) = release {
+        job["transfer_release"] = edge;
+    }
     Ok(Some((CheckedRow { body:syntax, layouts }, job)))
 }
 
