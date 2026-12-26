@@ -135,6 +135,12 @@ def prefix_mutations(c, candidate, number, ops):
             ("8192", "18446744073709551615", "exceeds addressable object size"),
         ],
         "0005": [
+            ("args[1]", "args[0]", "ordered pathname arguments"),
+            ("Err(_) => return 2", "Err(_) => return 0", "conversion failure exit 2"),
+            ("AT_FDCWD, destination", "AT_FDCWD, source", "ordered openat operands"),
+            ("O_EXCL", "O_TRUNC", "ordered openat operands"),
+            ("close(input as U32)", "close(output as U32)", "input cleanup on output failure"),
+            ("close(output as U32)", "close(input as U32)", "output then input cleanup"),
             ("args[1]", "args[2]", "pathname argument index exceeds guarded count"),
             ("&args[0]", "&mut args[0]", "expected a checked argument conversion"),
             ("let destination =", "let source =", "shadow a live owned result"),
@@ -279,6 +285,13 @@ def blocked(c, tables, *, only=None, mutations=False):
                 bare[i].update(io.TARGET)
             error = refusal(c, candidate, "missing-path-pin", [io.PLAIN, *bare])
             assert "requires the exact stdlib.cstring_from_bytes prototype" in error["message"], error
+            for role in ("syscalls.openat", "syscalls.close"):
+                missing = [op for op in declarations if op.get("name") != role]
+                assert len(missing) + 1 == len(declarations)
+                partial = io.apply(c, io.create(c, "missing_" + role.split(".")[1]), "pins", imports)
+                partial = io.apply(c, partial, "requirements", missing)
+                error = refusal(c, partial, "missing-" + role, [io.PLAIN, *bare])
+                assert f"requires the exact {role} prototype" in error["message"], error
         candidate = io.apply(c, candidate, "requirements", declarations)
         assert all(candidate["identities"][key] == v for key, v in seen.items())
         assert candidate["identities"]["plain"] == fn["providedContractHash"]

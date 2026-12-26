@@ -391,6 +391,75 @@ fn path_read(statement: &Stmt, parameter: &Ident, count: u64) -> Result<PathRead
     })
 }
 
+/// The existing copy entry consumes two ordered path conversions. Do not
+/// mistake a repeated argument for a second path, or an early success exit
+/// for a conversion failure. Payload names are local to their match arms.
+fn copy_paths(first: &Stmt, second: &Stmt, args: &Ident) -> Result<[PathRead; 2]> {
+    let left = path_read(first, args, 2)?;
+    let right = path_read(second, args, 2)?;
+    if left.destination == right.destination {
+        return Err(validation("pathname conversion would shadow a live owned result"));
+    }
+    if (left.index, right.index) != (0, 1) || (left.failure, right.failure) != (2, 2) {
+        return Err(validation("copy requires ordered pathname arguments 0 and 1 and conversion failure exit 2"));
+    }
+    Ok([left, right])
+}
+
+/// Check the acquisition and release statements surrounding the unadmitted
+/// transfer. This establishes source order and operands only. In particular,
+/// the intervening loop may have early exits and obtains no cleanup credit.
+fn copy_acquisition(statement: &Stmt, paths: &[PathRead; 2]) -> Result<()> {
+    use syn::{Expr, Pat};
+    let bad = || validation("copy requires ordered openat operands and input cleanup on output failure");
+    let Stmt::Local(result) = statement else { return Err(bad()) };
+    let Expr::Block(transfer) = result.init.as_ref().ok_or_else(bad)?.expr.as_ref() else {
+        return Err(bad());
+    };
+    let label = &transfer.label.as_ref().ok_or_else(bad)?.name;
+    let [first, guard, second, rollback, .., close_second, close_first, _, _, _] =
+        transfer.block.stmts.as_slice() else { return Err(bad()) };
+    fn binder(statement: &Stmt) -> Option<&Ident> {
+        let Stmt::Local(local) = statement else { return None };
+        let Pat::Ident(name) = &local.pat else { return None };
+        Some(&name.ident)
+    }
+    let input = binder(first).ok_or_else(bad)?;
+    let output = binder(second).ok_or_else(bad)?;
+    let left = syn::parse_str::<Ident>(&paths[0].destination).map_err(validation)?;
+    let right = syn::parse_str::<Ident>(&paths[1].destination).map_err(validation)?;
+    if input == output || [input, output].iter().any(|id| **id == left || **id == right) {
+        return Err(validation("copy descriptor would shadow a live path or descriptor"));
+    }
+    let expected: Block = parse_quote!({
+        let #input = unsafe { syscalls::openat(AT_FDCWD, #left, O_RDONLY | O_CLOEXEC, 0) };
+        if #input < 0 { break #label #input; }
+        let #output = unsafe { syscalls::openat(AT_FDCWD, #right, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0o600) };
+        if #output < 0 {
+            unsafe { syscalls::close(#input as U32) };
+            break #label #output;
+        }
+    });
+    for (actual, wanted) in [first, guard, second, rollback].into_iter().zip(expected.stmts) {
+        if actual.to_token_stream().to_string() != wanted.to_token_stream().to_string() {
+            return Err(bad());
+        }
+    }
+    let close = || validation("copy requires output then input cleanup after transfer");
+    let last = binder(close_second).ok_or_else(close)?;
+    let prior = binder(close_first).ok_or_else(close)?;
+    let expected: Block = parse_quote!({
+        let #last = unsafe { syscalls::close(#output as U32) };
+        let #prior = unsafe { syscalls::close(#input as U32) };
+    });
+    if last == prior || last == input || [close_second, close_first].into_iter().zip(expected.stmts)
+        .any(|(actual, wanted)| actual.to_token_stream().to_string() != wanted.to_token_stream().to_string())
+    {
+        return Err(close());
+    }
+    Ok(())
+}
+
 /// Recognize only the existing two-path preflight. An exact conversion
 /// prototype is necessary but insufficient to admit the continuation.
 pub(super) fn check_path_prefix(package: &Package, parameter: &str, source: &str) -> Result<()> {
@@ -415,11 +484,22 @@ pub(super) fn check_path_prefix(package: &Package, parameter: &str, source: &str
     if conversion.required_contract_hash != super::owned_c_string::CONTRACT {
         return Err(validation("pathname conversion requires the exact owns_c_string contract"));
     }
-    let left = path_read(first, &args, 2)?;
-    let right = path_read(second, &args, 2)?;
-    if left.destination == right.destination {
-        return Err(validation("pathname conversion would shadow a live owned result"));
+    let paths = copy_paths(first, second, &args)?;
+    let transfer = body.stmts.get(3).ok_or_else(|| validation("missing copy acquisition"))?;
+    copy_acquisition(transfer, &paths)?;
+    for (role, signature) in [
+        ("syscalls.openat", "(dfd: I32, path: CString, flags: I32, mode: U16) -> I64"),
+        ("syscalls.close", "(fd: U32) -> I64"),
+    ] {
+        let reference = changes::pinned_package_requirement(package, "syscalls", role)?;
+        llmlang_spg::resolve_function_signature(
+            &package.manifest, &reference.function_signature_hash, signature,
+        ).map_err(validation)?;
+        if reference.required_contract_hash != llmlang_spg::canonical_ast::file_open_active::EMPTY {
+            return Err(validation(format!("copy requires the exact {role} contract")));
+        }
     }
+    let [left, right] = paths;
     Err(validation(format!(
         "checked pathname inputs {args}[{}] -> {}, {args}[{}] -> {} require owned result cleanup and a checked continuation",
         left.index, left.destination, right.index, right.destination
@@ -450,5 +530,30 @@ fn checked_path_read_keeps_scope_order_and_error_exit() {
         ("Ok(bytes)", "Ok(bytes) if true"),
     ] {
         assert!(read(&source.replace(from, to)).is_err(), "{to}");
+    }
+}
+
+#[test]
+fn copy_path_preflight_rejects_operand_and_release_drift() {
+    let rows: Value = serde_json::from_str(include_str!("../../examples/0005-syscall-copy/functions.json")).unwrap();
+    let source = rows[0]["canonicalBody"].as_str().unwrap();
+    let check = |source: &str| -> Result<()> {
+        let body: Block = syn::parse_str(source).unwrap();
+        let paths = copy_paths(&body.stmts[1], &body.stmts[2], &parse_quote!(args))?;
+        copy_acquisition(&body.stmts[3], &paths)
+    };
+    check(source).unwrap();
+    check(&source.replace("source", "from_path").replace("destination", "to_path")).unwrap();
+    for (before, after) in [
+        ("args[1]", "args[0]"), ("Err(_) => return 2", "Err(_) => return 0"),
+        ("AT_FDCWD, source", "AT_FDCWD, destination"), ("O_EXCL", "O_TRUNC"),
+        ("0o600", "0o666"), ("break 'transfer output;", "break 'transfer input;"),
+        ("close(input as U32)", "close(output as U32)"),
+        ("close(output as U32)", "close(input as U32)"),
+        ("output_closed =", "input ="), ("let input =", "let destination ="),
+    ] {
+        let changed = source.replacen(before, after, 1);
+        assert_ne!(changed, source);
+        assert!(check(&changed).is_err(), "{after}");
     }
 }
