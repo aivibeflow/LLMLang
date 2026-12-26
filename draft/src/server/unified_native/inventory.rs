@@ -183,9 +183,9 @@ fn locate(dir: &Path, name: &str) -> Result<(PathBuf, &'static str)> {
 fn check_bytes(path: &Path) -> Result<String> {
     let bytes = fs::read(path)
         .map_err(|e| fail(format!("missing native dependency {}: {e}", path.display())))?;
-    if !bytes.starts_with(b"\x7fELF\x02\x01\x01") || bytes.get(16..20) != Some(&[3, 0, 62, 0]) {
+    if !linux_shared_header(&bytes) {
         return Err(fail(
-            "native dependency requires x86-64 ELF64 shared object",
+            "native dependency requires x86-64 ELF64 shared object with Linux-compatible OS ABI",
         ));
     }
     Ok(format!("{:x}", Sha256::digest(bytes)))
