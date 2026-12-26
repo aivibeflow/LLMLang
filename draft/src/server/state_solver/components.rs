@@ -1,0 +1,97 @@
+//! Resolve joined component leaves against bounded inputs only. No assertion
+//! assumes either branch or any other component's invariant.
+use super::*;
+use llmlang_spg::{
+    canonical_ast::Comparison,
+    named_function_text::parent_record::{Operand, Test},
+};
+
+struct Inputs<'a> {
+    ordered: &'a [Value],
+    parameters: &'a Value,
+    symbols: &'a BTreeMap<String, String>,
+}
+impl Inputs<'_> {
+    fn input(&self, i: usize) -> Result<(String, bool)> {
+        let name = text(
+            self.ordered
+                .get(i)
+                .ok_or_else(|| invalid("unknown component input"))?,
+        )?;
+        Ok((
+            value_at(self.symbols, name)?,
+            self.parameters[name] == "Bool",
+        ))
+    }
+    fn guard(&self, test: Test) -> Result<String> {
+        match test {
+            Test::Flag(slot) => self.input(slot).map(|v| v.0),
+            Test::Compare { left, op, right } => {
+                let left = self.input(left)?.0;
+                let right = match right {
+                    Operand::Slot(i) => self.input(i)?.0,
+                    Operand::Signed(n) => constant(&json!(n))?,
+                };
+                let op = match op {
+                    Comparison::Equal => "=",
+                    Comparison::NotEqual => "distinct",
+                    Comparison::Less => "<",
+                    Comparison::LessOrEqual => "<=",
+                    Comparison::Greater => ">",
+                    Comparison::GreaterOrEqual => ">=",
+                };
+                Ok(format!("({op} {left} {right})"))
+            }
+        }
+    }
+    fn leaf(&self, v: &Value) -> Result<(String, bool)> {
+        if let Some([test, a, b]) = v.as_array().map(Vec::as_slice) {
+            let test = self.guard(serde_json::from_value(test.clone())?)?;
+            let (yes, sort) = self.leaf(a)?;
+            let (no, other) = self.leaf(b)?;
+            if sort != other {
+                return Err(invalid("inconsistent conditional field types"));
+            }
+            Ok((format!("(ite {test} {yes} {no})"), sort))
+        } else if let Some(slot) = v.get("slot") {
+            self.input(serde_json::from_value(slot.clone())?)
+        } else {
+            Ok((constant(v)?, v.is_boolean()))
+        }
+    }
+}
+
+pub(super) fn values(
+    script: &mut String,
+    job: &Value,
+    arguments: &BTreeMap<String, String>,
+) -> Result<BTreeMap<String, String>> {
+    let c = &job["construction"];
+    let inputs = Inputs {
+        ordered: list(&c["component_inputs"])?,
+        parameters: &c["parameters"],
+        symbols: arguments,
+    };
+    let premise = digest(json!([
+        "guarded-component/v1",
+        job["implementation_hash"],
+        job["root_type_hash"],
+        job["root_layout_hash"],
+        job["struct_impl_hash"],
+        job["type_hash"],
+        job["layout_hash"],
+        job["contract_hash"],
+        c["component_path"]
+    ]))?;
+    obj(&c["fields"])?
+        .iter()
+        .enumerate()
+        .map(|(i, (name, leaf))| {
+            let (term, boolean) = inputs.leaf(leaf)?;
+            let symbol = format!("component_{premise}_{i}");
+            let sort = if boolean { "Bool" } else { "Int" };
+            writeln!(script, "(define-fun {symbol} () {sort} {term})").unwrap();
+            Ok((name.clone(), symbol))
+        })
+        .collect()
+}

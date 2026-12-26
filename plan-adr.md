@@ -11981,3 +11981,10 @@ extends immutable exact-layout choices to fixed signed integers and Bool
 under static structure invariants. The unsigned result contract remains
 restricted. Existing parent constructors check exact component paths.
 Conditional nested record joins remain refused.
+
+U147 [conditional component joins](draft/reports/implementation-074-component-joins.md)
+extends complete immutable record returns to guarded parent and embedded
+components. Each physical occurrence retains its own exact static invariant
+checks. This supersedes the earlier refusal for these parameter-guarded
+complete literals only. Calls, ownership transfer and statement arms remain
+outside this path.

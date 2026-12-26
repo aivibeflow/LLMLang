@@ -1,6 +1,7 @@
 //! Check one logical parent occurrence against both its declared revision and
 //! its physical slot. Repeated declarations in a diamond have distinct paths.
 mod expressions;
+mod joins;
 use super::{
     changes, native, native_record, structural_result::CheckedRow, validation, Package, Result,
 };
@@ -102,7 +103,11 @@ impl Plan<'_> {
         pin: &str,
         layout: &str,
         path: &mut Vec<String>,
+        inputs: Option<&[String]>,
     ) -> Result<BTreeMap<String, Value>> {
+        if let (Some(parameters), Initializer::Choice { test, yes, no }) = (inputs, node) {
+            return self.choice(test, yes, no, pin, layout, path, parameters);
+        }
         let Initializer::Record {
             struct_impl_hash,
             members,
@@ -123,6 +128,10 @@ impl Plan<'_> {
             return Err(validation(format!(
                 "stale parent declaration or layout at {path:?}"
             )));
+        }
+        if inputs.is_some() && (d.copy_policy != llmlang_spg::structure::CopyPolicy::Copyable
+            || d.cleanup.is_some() || (path.is_empty() && d.contract_hash.is_none())) {
+            return Err(validation("conditional components require copyable records and a contracted root"));
         }
         self.operation(&d, pin, layout, &exact, path)?;
         if d.resource.is_some()
@@ -145,7 +154,7 @@ impl Plan<'_> {
                 .nested_layout_hash(name)
                 .ok_or_else(|| validation("missing parent layout pin"))?;
             path.push(name.clone());
-            let values = self.construct(child, &parent.struct_impl_hash, nested, path)?;
+            let values = self.construct(child, &parent.struct_impl_hash, nested, path, inputs)?;
             path.pop();
             for (field, value) in values {
                 fields.insert(format!("{name}.{field}"), value);
@@ -161,7 +170,7 @@ impl Plan<'_> {
                     .nested_layout_hash(name)
                     .ok_or_else(|| validation("missing nested field layout pin"))?;
                 path.push(name.clone());
-                let values = self.construct(value, struct_impl_hash, nested, path)?;
+                let values = self.construct(value, struct_impl_hash, nested, path, inputs)?;
                 path.pop();
                 for (key, v) in values {
                     fields.insert(format!("{name}.{key}"), v);
@@ -196,6 +205,11 @@ impl Plan<'_> {
                 continue;
             }
             let (kind, literal) = match value {
+                Initializer::Input(i) => {
+                    let kind = inputs.and_then(|args| args.get(*i))
+                        .ok_or_else(|| validation("missing conditional component input"))?;
+                    (kind.as_str(), json!({"slot":i}))
+                }
                 Initializer::I64(n) => ("I64",json!(n)),
                 Initializer::Bool(v) => ("Bool",json!(v)),
                 Initializer::Pod(n) => n.typed(exact.target_abi_profile()).map_err(validation)?,
@@ -373,7 +387,10 @@ pub(super) fn project(
         .or_else(|| sig.typed["result"]["result"][0]["struct_impl_hash"].as_str())
         .ok_or_else(|| validation("missing parent record result"))?;
     let declaration = native_record::declaration(package, root)?;
-    if declaration.parents.is_empty() {
+    if declaration.parents.is_empty()
+        && !(declaration.fields.iter().any(|f| matches!(f.kind, MemberType::Structure { .. }))
+            && parent_record::conditional_candidate(source))
+    {
         return Err(validation("missing parent declaration"));
     }
     let layout = plan.selected(&declaration.name)?;
@@ -571,7 +588,22 @@ pub(super) fn project(
     } else {
         &node
     };
-    plan.construct(complete, root, &layout, &mut Vec::new())?;
+    if let Initializer::Conditional { parameters, value } = complete {
+        let args = sig.typed["parameters"].as_array().ok_or_else(|| validation("missing constructor parameters"))?;
+        let names = args.iter().map(|a| a["name"].as_str().ok_or_else(|| validation("missing constructor name")))
+            .collect::<Result<Vec<_>>>()?;
+        let types = names.iter().copied().zip(parameters).collect::<BTreeMap<_, _>>();
+        if types.len() != parameters.len() || names.len() != parameters.len() {
+            return Err(validation("ambiguous constructor parameters"));
+        }
+        plan.construct(value, root, &layout, &mut Vec::new(), Some(parameters))?;
+        for job in &mut plan.jobs {
+            job["construction"]["parameters"] = json!(types);
+            job["construction"]["component_inputs"] = json!(names);
+        }
+    } else {
+        plan.construct(complete, root, &layout, &mut Vec::new(), None)?;
+    }
     lower_word_literals(&mut syntax, plan.used[root].target_abi_profile())?;
     for job in &mut plan.jobs {
         if let Some(call) = &evidence {

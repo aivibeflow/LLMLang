@@ -1,0 +1,282 @@
+//! A complete, expression-only construction. Parameter slots are semantic,
+//! source names are retained by the ordinary named reader.
+use super::{Initializer as Init, *};
+use crate::canonical_ast::Comparison;
+
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
+pub enum Test {
+    Flag(usize),
+    Compare {
+        left: usize,
+        op: Comparison,
+        right: Operand,
+    },
+}
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
+pub enum Operand {
+    Slot(usize),
+    Signed(i64),
+}
+
+fn bad() -> crate::Error {
+    invalid("expected a guarded complete parent record initializer")
+}
+
+fn strip(mut e: &Expr) -> &Expr {
+    while let Expr::Paren(p) = e {
+        if !p.attrs.is_empty() {
+            break;
+        }
+        e = &p.expr;
+    }
+    e
+}
+
+pub(super) fn candidate(block: &syn::Block) -> Option<&Expr> {
+    // Leave flat constructors, fallible initializers and historical literals
+    // to their existing readers.
+    fn scan(e: &Expr, in_record: bool, flags: &mut (bool, bool)) {
+        match strip(e) {
+            Expr::Struct(s) => {
+                flags.0 |= in_record;
+                for f in &s.fields {
+                    scan(&f.expr, true, flags);
+                }
+            }
+            Expr::If(i) => {
+                flags.1 = true;
+                if let Some((a, b)) = super::super::scalar_choice(i) {
+                    scan(a, in_record, flags);
+                    scan(b, in_record, flags);
+                }
+            }
+            _ => {}
+        }
+    }
+    let e = match block.stmts.as_slice() {
+        [Stmt::Expr(Expr::Return(r), Some(_))] if r.attrs.is_empty() => r.expr.as_deref()?,
+        [Stmt::Expr(e, None)] => e,
+        _ => return None,
+    };
+    let mut flags = (false, false);
+    scan(e, false, &mut flags);
+    (flags.0 && flags.1).then_some(e)
+}
+
+fn slot(e: &Expr, args: &[Value]) -> Option<usize> {
+    let Expr::Path(p) = strip(e) else { return None };
+    if !p.attrs.is_empty() || p.qself.is_some() {
+        return None;
+    }
+    let name = p.path.get_ident()?.to_string();
+    args.iter().position(|arg| arg["name"] == name)
+}
+
+fn test(e: &Expr, args: &[Value]) -> Result<Test> {
+    use syn::BinOp;
+    if let Some(i) = slot(e, args) {
+        return Ok(Test::Flag(i));
+    }
+    let Expr::Binary(b) = strip(e) else {
+        return Err(bad());
+    };
+    if !b.attrs.is_empty() {
+        return Err(bad());
+    }
+    let op = match b.op {
+        BinOp::Eq(_) => Comparison::Equal,
+        BinOp::Ne(_) => Comparison::NotEqual,
+        BinOp::Lt(_) => Comparison::Less,
+        BinOp::Le(_) => Comparison::LessOrEqual,
+        BinOp::Gt(_) => Comparison::Greater,
+        BinOp::Ge(_) => Comparison::GreaterOrEqual,
+        _ => return Err(bad()),
+    };
+    let left = slot(&b.left, args).ok_or_else(bad)?;
+    let right = if let Some(i) = slot(&b.right, args) {
+        Operand::Slot(i)
+    } else if let Init::I64(n) = Init::parse(strip(&b.right))? {
+        Operand::Signed(n)
+    } else {
+        return Err(bad());
+    };
+    Ok(Test::Compare { left, op, right })
+}
+
+fn parse(e: &Expr, args: &[Value]) -> Result<Init> {
+    Ok(match strip(e) {
+        Expr::If(branch) => {
+            let (a, b) = super::super::scalar_choice(branch).ok_or_else(bad)?;
+            Init::Choice {
+                test: test(&branch.cond, args)?,
+                yes: Box::new(parse(a, args)?),
+                no: Box::new(parse(b, args)?),
+            }
+        }
+        Expr::Struct(s)
+            if s.attrs.is_empty()
+                && s.qself.is_none()
+                && s.rest.is_none()
+                && s.dot2_token.is_none() =>
+        {
+            let id = s.path.get_ident().ok_or_else(bad)?.to_string();
+            let mut members = Vec::new();
+            for f in &s.fields {
+                let syn::Member::Named(name) = &f.member else {
+                    return Err(bad());
+                };
+                if !f.attrs.is_empty() || f.colon_token.is_none() {
+                    return Err(bad());
+                }
+                members.push((name.to_string(), parse(&f.expr, args)?));
+            }
+            Init::Record {
+                struct_impl_hash: source_record_pin(&id).ok_or_else(bad)?.into(),
+                members,
+            }
+        }
+        Expr::Path(_) => Init::Input(slot(e, args).ok_or_else(bad)?),
+        Expr::Lit(_) | Expr::Unary(_) => Init::parse(strip(e))?,
+        _ => return Err(bad()),
+    })
+}
+
+#[derive(PartialEq)]
+enum Shape<'a> {
+    Scalar(&'a str),
+    Record(&'a str, Vec<(&'a str, Shape<'a>)>),
+}
+
+fn shape<'a>(value: &'a Init, args: &'a [String], joined: &mut bool) -> Result<Shape<'a>> {
+    let arg = |i: usize| args.get(i).map(String::as_str).ok_or_else(bad);
+    Ok(match value {
+        Init::Choice { test, yes, no } => {
+            match test {
+                Test::Flag(i) if arg(*i)? == "Bool" => {}
+                Test::Compare { left, op, right } => {
+                    let ty = arg(*left)?;
+                    if ty == "Bool" && !matches!(op, Comparison::Equal | Comparison::NotEqual) {
+                        return Err(bad());
+                    }
+                    let other = match right {
+                        Operand::Slot(i) => arg(*i)?,
+                        Operand::Signed(_) => "I64",
+                    };
+                    if other != ty {
+                        return Err(bad());
+                    }
+                }
+                _ => return Err(bad()),
+            }
+            *joined = true;
+            let a = shape(yes, args, joined)?;
+            if !matches!(a, Shape::Record(..)) || a != shape(no, args, joined)? {
+                return Err(invalid(
+                    "conditional components require identical record shapes",
+                ));
+            }
+            a
+        }
+        Init::Record {
+            struct_impl_hash,
+            members,
+        } => {
+            crate::check_hash(struct_impl_hash)?;
+            let mut seen = BTreeSet::new();
+            let mut fields = Vec::new();
+            for (name, node) in members {
+                if !seen.insert(name) || !crate::structure::identifier(name) {
+                    return Err(bad());
+                }
+                fields.push((name.as_str(), shape(node, args, joined)?));
+            }
+            Shape::Record(struct_impl_hash, fields)
+        }
+        Init::Input(i) => Shape::Scalar(arg(*i)?),
+        Init::Bool(_) => Shape::Scalar("Bool"),
+        Init::I64(_) => Shape::Scalar("I64"),
+        Init::Pod(n) if !n.is_word() => Shape::Scalar(
+            n.typed(&crate::structure_layout::TargetAbiProfile {
+                abi: crate::LINUX_X86_64_C_ABI.into(),
+                version: 1,
+            })?
+            .0,
+        ),
+        _ => return Err(bad()),
+    })
+}
+pub(super) fn validate<'a>(parameters: &'a [String], value: &'a Init) -> Result<&'a str> {
+    if parameters
+        .iter()
+        .any(|ty| ty != "Bool" && crate::scalar_integer_kind(ty).is_none())
+    {
+        return Err(bad());
+    }
+    let mut joined = false;
+    let Shape::Record(root, fields) = shape(value, parameters, &mut joined)? else {
+        return Err(bad());
+    };
+    if !joined || !fields.iter().any(|(_, v)| matches!(v, Shape::Record(..))) {
+        return Err(bad());
+    }
+    Ok(root)
+}
+pub(super) fn project(sig: &Value, e: &Expr) -> Result<Init> {
+    let args = sig["parameters"].as_array().ok_or_else(bad)?;
+    if args.is_empty() {
+        return Err(invalid("expected one complete parent record initializer"));
+    }
+    let parameters = args
+        .iter()
+        .map(|arg| arg["type"].as_str().map(str::to_owned).ok_or_else(bad))
+        .collect::<Result<Vec<_>>>()?;
+    let value = Box::new(parse(e, args)?);
+    let root = validate(&parameters, &value)?;
+    if sig["result"] != json!({"struct_impl_hash":root}) {
+        return Err(bad());
+    }
+    Ok(Init::Conditional { parameters, value })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::canonical_ast::{decode_body, encode_body};
+
+    #[test]
+    fn scoped_joins_replay_slots_and_refuse_forged_components() -> Result<()> {
+        let root = "a".repeat(64);
+        let part = "b".repeat(64);
+        let ty = "c".repeat(64);
+        let source=format!("{{ Record_{root} {{ left: if flag {{ Record_{part} {{ n: x }} }} else {{ Record_{part} {{ n: 0i64 }} }} }} }}");
+        let sig = json!({"parameters":[{"name":"flag","type":"Bool"},{"name":"x","type":"I64"}],"result":{"struct_impl_hash":root}});
+        let (named, node) = super::super::project(&sig, &source, &ty)?;
+        let ast = node.ast(&ty)?;
+        assert_eq!(named.project(&"d".repeat(64))?, ast);
+        assert_eq!(decode_body(&encode_body(&ast)?)?, ast);
+        let mut rename = sig.clone();
+        rename["parameters"][0]["name"] = json!("select");
+        let (_, new) = super::super::project(&rename, &source.replace("flag", "select"), &ty)?;
+        assert_eq!(new.ast(&ty)?, ast);
+        for (path, forged) in [
+            ("/test/flag", json!(2)),
+            ("/test/flag", json!(1)),
+            ("/yes/record/members/0/1/input", json!(9)),
+            ("/no/record/struct_impl_hash", json!("e".repeat(64))),
+            ("/no/record/members/0/0", json!("missing")),
+        ] {
+            let mut altered = ast.clone();
+            let choice = &mut altered["body"]["initializer"]["conditional"]["value"]["record"]
+                ["members"][0][1]["choice"];
+            *choice.pointer_mut(path).unwrap() = forged;
+            assert!(encode_body(&altered).is_err(), "{path}");
+        }
+        let mut unscoped = ast.clone();
+        unscoped["body"]["initializer"] =
+            ast["body"]["initializer"]["conditional"]["value"].clone();
+        assert!(encode_body(&unscoped).is_err());
+        Ok(())
+    }
+}

@@ -1,5 +1,6 @@
 //! Lower checked state obligations to SMT-LIB and record exact successful receipts.
 
+mod components;
 use super::{
     z3_solver::{Outcome, Solver},
     Result, ServerError,
@@ -717,10 +718,13 @@ fn evaluate_construction(
     let arguments = arguments(&mut script, &construction["parameters"])?;
     let fields = &construction["fields"];
     let field_arguments = obj(&construction["field_arguments"])?;
-    let mut values = obj(fields)?
-        .iter()
-        .map(|(field, value)| Ok((field.clone(), constant(value)?)))
-        .collect::<Result<BTreeMap<_, _>>>()?;
+    let joined = construction.get("component_inputs").is_some();
+    let mut values = if joined {
+        components::values(&mut script, job, &arguments)?
+    } else {
+        obj(fields)?.iter().map(|(field, value)| Ok((field.clone(), constant(value)?)))
+            .collect::<Result<BTreeMap<_, _>>>()?
+    };
     for (field, argument) in field_arguments {
         values.insert(field.clone(), value_at(&arguments, text(argument)?)?);
     }
@@ -844,7 +848,7 @@ fn evaluate_construction(
         let models = if let Some(before) = transition_before {
             result["after"] = fields.clone();
             vec![("before", before), ("after", &witness)]
-        } else if field_arguments.is_empty() && sites.is_empty() {
+        } else if !joined && field_arguments.is_empty() && sites.is_empty() {
             result["state"] = fields.clone();
             vec![("state", &witness)]
         } else {
