@@ -88,7 +88,7 @@ def evidence_blocks(text):
         yield item
 
 
-def check_verdict(root, study, criterion, revisions, previous):
+def check_verdict(root, study, criterion, revisions, previous, inherited_base=None):
     key, cid = study["id"], criterion["id"]
     where = f"{key}/{cid}"
     matches = []
@@ -125,7 +125,13 @@ def check_verdict(root, study, criterion, revisions, previous):
         rev = freeze
         separate.append(item["selection"]["path"])
     if previous in revisions:
-        require(git(root, "merge-base", rev, previous).strip() == rev,
+        # A result published on the base after the PR diverged must be
+        # preregistered on that line of history. Keep all other checks,
+        # including retention against both parents and observation ancestry.
+        boundary = previous
+        if inherited_base and not git(root, "diff", "--name-only", inherited_base, "--", report):
+            boundary = inherited_base
+        require(git(root, "merge-base", rev, boundary).strip() == rev,
                 f"{where}: publish the protocol and selection before submitting results")
     observations = item.get("observations")
     require(isinstance(observations, list) and observations, f"{where}: missing observations")
@@ -182,10 +188,17 @@ def check(root, base=None, previous=None):
                 f"{path.name}: remove plan archives and record evidence in the live study")
     records, _ = load_registry(root)
     newly_met = {}
+    inherited = set()
+    parents = git(root, "show", "-s", "--format=%P", "HEAD").split()
     for revision, before in comparisons(root, base, previous):
+        base_merge = (revision == base and previous and len(parents) == 2 and parents[0] == base
+                      and git(root, "ls-tree", base, CHECKER)
+                      and git(root, "merge-base", previous, parents[1]).strip() == previous)
         require(before.keys() <= records.keys(), f"lost studies {sorted(before.keys() - records.keys())}")
         for key, study in records.items():
             old = before.get(key, {})
+            if base_merge and study == old:
+                inherited.add(key)
             require(not old or old["goal"] == study["goal"], f"{key}: retain the original goal")
             prior = {c["id"]: c for c in old.get("criteria", [])}
             current = {c["id"]: c for c in study["criteria"]}
@@ -202,7 +215,8 @@ def check(root, base=None, previous=None):
         retain_evidence(root, revision, before, records)
     for (key, cid), revisions in newly_met.items():
         criterion = next(c for c in records[key]["criteria"] if c["id"] == cid)
-        check_verdict(root, records[key], criterion, revisions, previous)
+        check_verdict(root, records[key], criterion, revisions, previous,
+                      base if key in inherited else None)
     print(f"Research obligations retained, {len(newly_met)} new criterion verdicts verified")
 
 

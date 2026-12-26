@@ -118,6 +118,37 @@ class TransitionTests(unittest.TestCase):
         self.close(False)
         self.check("need one research-verdict")
 
+    def merge_advanced_base(self):
+        self.close()
+        advanced = self.git("rev-parse", "HEAD")
+        self.git("checkout", "-qb", "draft", self.prior)
+        self.write("draft.txt", "Unrelated implementation")
+        draft = self.commit()
+        self.git("checkout", "-q", "--detach", advanced)
+        self.git("merge", "--no-ff", "-qm", "Preview", draft)
+        return advanced
+
+    def test_unchanged_base_verdict_can_postdate_previous_draft(self):
+        advanced = self.merge_advanced_base()
+        self.check(base=advanced, previous=self.prior)
+
+    def test_changed_inherited_observations_still_require_reopening(self):
+        advanced = self.merge_advanced_base()
+        self.write(RT + "raw.json", '{"accepted":[true,true]}')
+        self.check("reopen before changing", base=advanced, previous=self.prior)
+
+    def test_draft_verdict_still_requires_previously_published_selection(self):
+        self.git("checkout", "-qb", "base", self.prior)
+        self.write("base.txt", "Unrelated change")
+        advanced = self.commit()
+        self.git("checkout", "-qb", "draft", self.freeze)
+        self.write(RT + "raw.json", '{"accepted":[false,false]}')
+        self.write(RT + "audit.py", "assert not any([False, False])\n")
+        self.close()
+        self.git("checkout", "-q", "--detach", advanced)
+        self.git("merge", "--no-ff", "-qm", "Preview", "draft")
+        self.check("publish the protocol and selection", base=advanced, previous=self.prior)
+
     def test_unavailable_protocol(self):
         self.item["protocol"]["commit"] = "a" * 40
         self.close()
