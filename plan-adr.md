@@ -12060,3 +12060,50 @@ is the byte-for-byte `acquisition.json` from this command, SHA-256
 It retains build inputs, exact provider calls, assumptions and the
 unchecked witness source digests. The next application check needs
 the live descriptor and path premises before any entry can be admitted.
+
+### U123–127 Linux pipe, child and socket operands
+
+Starting from `5c8d8e4e2ca953580e2c459f3c84ebeb8436fa85`, the
+[source preflight](draft/src/server/application_frames.rs) checks the
+three concrete proposals on the ordinary Linux x86-64 change path.
+The application edit still fails and leaves the revision unchanged.
+The diagnostic records the proposed source hash. It issues no body,
+implementation, verification run or external call for a full application.
+This updates the refusal locations from the [initial shape check](draft/reports/implementation-074-syscall-shapes.md).
+The [labeled inventory](draft/reports/implementation-080-entry-matrix.json)
+remains historical.
+
+| Proposal | Checked locally | Open at the foreign boundary |
+| --- | --- | --- |
+| 0006 | Two initialized I32 slots at offsets 0 and 4. C scalar layout gives an 8-byte poll record with offsets 0, 4 and 6. Both polls use one record and the reader. A one-byte write and read use opposite ends. Every normal post-acquisition path closes writer then reader. | A borrow of slot zero does not grant an exclusive write to the second slot. No current pipe2 or poll contract supplies two fresh descriptors, pollfd registration, initialized result fields, release or ownership. |
+| 0007 | Decode path and three arguments with the existing C literal reader. Check final nulls independently, 32 and 8 bytes of pointer slots on this target, exec operands, the four-byte status local, retry and wait operands. | No live pointer table or lifetime follows from slot counts. PID range, fresh status, fork, execve, exit and wait4 effects and continuation rules remain open. |
+| 0008 | Resolve both exact linux_net requirements at `e7342b19…`. Constructor and size use the same retained type and Linux layout `ac1baf70…`. The initial extent is 16 and the length local occupies four bytes. Both 19-byte arrays match the binary message. Check the null accept pair and conditional server, client, listener close sequence. | The returned address length flows straight to connect. No established extent, address conversion, output frame or selected socket, bind, listen, getsockname, connect or accept provider justifies that use. |
+
+The [paired check](tools/bootstrap/check_application_frames.py) restores
+the current profiles from clean Git. It checks both body and public
+refinement for the 17 selected pipe, child and stream predicates and
+the eight scalar helpers. The 17 predicates still take observations
+by value. Their results cannot establish execution of a foreign call.
+The network record and size checks remain separate from the native
+[header comparison](tools/bootstrap/linux_frame_layout.c). The C probe
+forms local argument arrays from MCP-decoded bytes without spawning a
+child. Linux O0 and O3 observations are unchecked. No descriptor rights,
+process effects, termination, edition, public interface or package
+selection changes.
+
+Reproduce with fresh work directories on Linux x86-64.
+
+```sh
+cargo build --locked --manifest-path draft/build/server/Cargo.toml --features unified-conformance --bin llmlang-server
+cargo test --locked --manifest-path draft/build/server/Cargo.toml --features unified-conformance --lib -- application_frames:: bounded_transfer:: launch_arguments::
+python3 -Bu tools/bootstrap/check_application_frames.py draft/build/server/target/debug/llmlang-server /tmp/wave10-frames
+cmp /tmp/wave10-frames/frames.json draft/reports/implementation-074-application-frames.json
+```
+
+The [paired receipt](draft/reports/implementation-074-application-frames.json)
+has SHA-256 `9ed92316577e3d9c90c5f8c51c9d9b0bd72149eeedbbf237809e2215bcc7c5cb`.
+Per store the replay rejected 24 malformed source variants and checked
+one equivalent C escape. All 21 predicate mutations failed verification
+and commit. Stale inputs failed for the three frame builds and linux_net.
+The separate layout and helper comparisons passed at O0 and O3 on
+File and SQLite.
