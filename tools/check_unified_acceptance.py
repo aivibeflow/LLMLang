@@ -280,7 +280,7 @@ def report(args):
             "draft/packages/bootstrap_spg_framing/", "draft/packages/profiles/linux-framing/")))
     if TESTS + "fixtures/darwin_publication.json" in files:
         live_named += ["tools/bootstrap/current_darwin_providers.py", TESTS + "fixtures/darwin_publication.json",
-                       "tools/bootstrap/darwin_io_0_3_0_evidence.json"]
+                       "tools/bootstrap/darwin_io_0_3_0_evidence.json", "tools/bootstrap/darwin_file_local.py"]
         live_named += sorted(path for path in files if path.startswith("draft/packages/profiles/darwin/"))
     if TESTS + "fixtures/libm_publication.json" in files:
         live_named += ["tools/bootstrap/current_libm_provider.py", TESTS + "fixtures/libm_publication.json"]

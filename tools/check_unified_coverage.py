@@ -219,6 +219,7 @@ def darwin_inventory(base, archived_function_rows):
     mac = {f["implHash"] for f in rows if (f["arch"], f["os"]) == ("aarch64", "macos")}
     if len(mac) != 11 or mac != {v["labeled"] for v in report["refusals"]["candidates"].values()}:
         raise ValueError("Darwin File alternatives differ")
+
     def roles(package):
         directory = base / "packages" / package
         interfaces = {r["interfaceHash"]: r["name"]
@@ -240,6 +241,19 @@ def darwin_inventory(base, archived_function_rows):
                 or not re.fullmatch(r"[a-f0-9]{64}", candidate["source_digest"])
                 or candidate["providers"] != {role: providers[role] for role in required}):
             raise ValueError(f"Darwin File {name} proof request differs")
+    local = report["local_lemmas"]
+    pins = local["pins"]
+    sources = {k: r["source_digest"] for k, r in candidates.items() if k != "dispose"}
+    loops = {"write_all", "read_exact"}
+    if (local["sources"] != sources or {n for v in pins.values() for n in v["owners"]} != sources.keys()
+            or len(pins) != 15 or any(set(pins[n]["owners"]) != loops
+                                      for n in ("advance", "suffix", "partial", "finished", "length"))
+            or local["obligations"] != 30 or local["runs"] != 60 or local["linux"] != "MissingImplementation"
+            or local["mutations"] != {n: ["body-postcondition"] for n in (
+                "zero", "excess", "wrong_partial", "wrong_errno", "wrong_open", "skip")}):
+        raise ValueError("Darwin local proof scope differs")
+    if any(pin["implementation"] in wire or pin["implementation"] in portable for pin in pins.values()):
+        raise ValueError("Darwin local proof helper leaked into a product selection")
     return dict(declarations=len(wire), portable=len(portable), refused=len(mac))
 
 

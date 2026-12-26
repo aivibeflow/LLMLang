@@ -92,6 +92,9 @@ class CatalogTests(unittest.TestCase):
         bad = json.loads(original(path))["stdlib"]["layouts"]
         bad["stdlib.TransferError"]["geometry"]["field_offsets"][1] = 4
         for name, key, value, error in (
+                ("local_lemmas", "sources", {}, "local proof scope differs"),
+                ("local_lemmas", "linux", "VERIFIED", "local proof scope differs"),
+                ("local_lemmas", "mutations", {}, "local proof scope differs"),
                 ("stdlib", "layouts", bad, "layout identity differs"),
                 ("darwin_io", "verification", "VERIFIED", "changed authority"),
                 ("stdlib", "profile", {"abi": "linux-x86_64-sysv", "version": 1}, "layout scope differs"),
