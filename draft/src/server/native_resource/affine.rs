@@ -17,6 +17,8 @@ pub(crate) mod frame_io;
 mod worker_tid;
 #[cfg(test)]
 pub(crate) mod pipe_pair;
+#[cfg(test)]
+pub(crate) mod stream_cleanup;
 
 use llmlang_spg::structure::ReceiverMode;
 use std::{

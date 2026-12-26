@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 import argparse
+import json
 from pathlib import Path
 import subprocess
 
@@ -25,7 +26,7 @@ class Frame:
     name: str
     pin: str
     role: str
-    example: str
+    example: str | None
     checks: dict
     mutants: tuple
 
@@ -42,18 +43,19 @@ class Frame:
         assert all(r["body"] == r["refinement"] == "verified" for r in report["checks"])
         print(report["boogie_summary"], flush=True)
 
+    def provider(self, c):
+        assert c.call("import_package", dict(path=str(ROOT / PACKAGE)))["version_hash"] == VERSIONS[PACKAGE]
+        rule, _, api, _ = operations(self.role)
+        deps = [
+            dict(op="put_import", type="native_package", library=PACKAGE, version=VERSIONS[PACKAGE]),
+            rule,
+            api,
+        ]
+        return io.apply(c, io.create(c, self.name), "provider", deps)
+
     def author(self, server, work):
         with session(server, work / "author") as c:
-            assert (
-                c.call("import_package", dict(path=str(ROOT / PACKAGE)))["version_hash"] == VERSIONS[PACKAGE]
-            )
-            rule, _, api, _ = operations(self.role)
-            deps = [
-                dict(op="put_import", type="native_package", library=PACKAGE, version=VERSIONS[PACKAGE]),
-                rule,
-                api,
-            ]
-            ws = io.apply(c, io.create(c, self.name), "provider", deps)
+            ws = self.provider(c)
             ws = io.apply(c, ws, "frame", [op for name in self.checks for op in self.function(name)])
             self.check(c, ws)
             return io.publish(c, ws)
@@ -64,13 +66,19 @@ class Frame:
                 ops = self.function(name)
                 assert old in ops[1]["canonical_body"]
                 ops[1]["canonical_body"] = ops[1]["canonical_body"].replace(old, new)
-                ws = io.apply(c, io.create(c, self.name), "mutant", ops)
+                ws = (
+                    self.provider(c)
+                    if PACKAGE + "::" in ops[1]["canonical_body"]
+                    else io.create(c, self.name)
+                )
+                before = c.call("inspect_spg", {})["packages"]
+                ws = io.apply(c, ws, "mutant", ops)
                 r = c.call("verify_workspace", io.scope(ws))["report"]
                 assert not r["ok"] and r["report"]["boogie_summary"]["errors"] > 0
                 assert (
                     c.call("commit_workspace", io.scope(ws), succeeds=False)["code"] == "VerificationFailed"
                 )
-                assert c.call("inspect_spg", {})["packages"] == []
+                assert c.call("inspect_spg", {})["packages"] == before
                 print("rejected", name, old, flush=True)
 
     def native(self, work, built, level):
@@ -164,7 +172,11 @@ class Frame:
                     )
                     assert err["code"] == "MissingDependency" and "recorded build inputs" in err["message"]
                 self.native(work / "native" / store / str(level), b, level)
-            blocked(c, {n: package_tables(c, n) for n in group.raw.BASE}, only=self.example)
+            if self.example is None:
+                matrix = blocked(c, {n: package_tables(c, n) for n in graph if n != self.name})
+                (work / (store + ".json")).write_text(json.dumps(matrix, indent=2, sort_keys=True) + "\n")
+            else:
+                blocked(c, {n: package_tables(c, n) for n in group.raw.BASE}, only=self.example)
             assert prior is None or prior == inputs
             print(store, "passed", flush=True)
             return inputs
@@ -195,5 +207,19 @@ class Frame:
             checkout = io.clean_git_package(work / "git" / k, pub)
             assert io.archive_files(checkout) == io.archive_files(path)
             graph[k] = dict(pub, package_path=checkout)
+        if self.example is None:
+            from check_syscall_examples import PROVIDERS
+
+            for k in ("stdlib", "libc", "linux_net"):
+                pub = (
+                    dict(group.selected(k), package_path=PROVIDERS / k)
+                    if k == "stdlib"
+                    else dict(package_name=k, version_hash=VERSIONS[k], imports={}, package_path=ROOT / k)
+                )
+                checkout = io.clean_git_package(work / "git" / k, pub)
+                assert io.archive_files(checkout) == io.archive_files(pub["package_path"])
+                graph[k] = dict(pub, package_path=checkout)
         inputs = self.replay(server, work, "file", graph, None)
         self.replay(server, work, "sqlite", graph, inputs)
+        if self.example is None:
+            assert (work / "file.json").read_bytes() == (work / "sqlite.json").read_bytes()
