@@ -11864,3 +11864,13 @@ with the prior graph fix applied. The retained 417 product rows plus
 the distinction between fresh compatibility, conditional premises,
 178 absent historical call runs and pending process cases. This replay
 does not expand admission or native authority.
+
+### U035 wave 9 call-run reconciliation
+
+[Current coverage](draft/reports/implementation-074-wave9-call-coverage.md)
+checks 178 live edges without historical call runs, representing 130
+obligation hashes and 160 current premise combinations. There are 168
+empty requirements and ten arithmetic calls covered by six selected
+provider body/refinement pairs. Keep all 178 separate call verdicts
+absent. Nine process workspaces retain 115 NOT_RUN attempts regardless
+of archived passes. Optional process execution remains separate.
