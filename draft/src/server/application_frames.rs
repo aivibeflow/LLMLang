@@ -137,6 +137,13 @@ fn child(body: &Block) -> Result<Value> {
 }
 
 fn socket(body: &Block) -> Result<Value> {
+    // Preserve the original proposal as an unguarded diagnostic. The guarded
+    // variant consumes the reported length immediately, before allocating
+    // the client. Never forward the mutable out-parameter across another call.
+    socket_variant(body, false).or_else(|_| socket_variant(body, true))
+}
+
+fn socket_variant(body: &Block, guarded: bool) -> Result<Value> {
     let bad = "socket requires paired address and length operands, exact buffers and guarded reverse cleanup";
     let Some(Stmt::Expr(Expr::Block(exchange), _)) = body.stmts.get(8) else { return Err(validation(bad)) };
     let Some(Expr::Lit(ExprLit { lit: Lit::ByteStr(message), .. })) =
@@ -146,6 +153,11 @@ fn socket(body: &Block) -> Result<Value> {
         return Err(validation("unexpected binary echo payload"));
     }
     let length = syn::Index::from(payload.len());
+    let (name_failure, connect_length) = if guarded {
+        (quote::quote!(!= 0 || address_size != 16), quote::quote!(16))
+    } else {
+        (quote::quote!(< 0), quote::quote!(address_size))
+    };
     let expected: Block = parse_quote!({
         let listener = unsafe { socket(AF_INET, SOCK_STREAM | SOCK_CLOEXEC, 0) };
         if listener < 0 { return 1; }
@@ -158,11 +170,11 @@ fn socket(body: &Block) -> Result<Value> {
         'exchange: {
             if unsafe { bind(listener, &mut address as MutPtr<sockaddr>, address_size) } < 0
                 || unsafe { listen(listener, 1) } < 0
-                || unsafe { getsockname(listener, &mut address as MutPtr<sockaddr>, &mut address_size) } < 0 {
+                || unsafe { getsockname(listener, &mut address as MutPtr<sockaddr>, &mut address_size) } #name_failure {
                 break 'exchange;
             }
             client = unsafe { socket(AF_INET, SOCK_STREAM | SOCK_CLOEXEC, 0) } as I32;
-            if client < 0 || unsafe { connect(client, &mut address as MutPtr<sockaddr>, address_size) } < 0 {
+            if client < 0 || unsafe { connect(client, &mut address as MutPtr<sockaddr>, #connect_length) } < 0 {
                 break 'exchange;
             }
             server = unsafe { accept(listener, null, null) } as I32;
@@ -206,11 +218,18 @@ fn socket(body: &Block) -> Result<Value> {
         return status;
     });
     exact(body, expected, bad)?;
-    Ok(json!({
+    let mut frame = json!({
         "kind":"socket", "payload_bytes":payload.len(), "length_slot_bytes":scalar("I32")?.size(),
         "close_order":["server","client","listener"], "returned_length_checked":false,
         "missing":["socket","bind","listen","getsockname","connect","accept"],
-    }))
+    });
+    if guarded {
+        frame["connect_guard"] = json!({
+            "required_status":0, "required_length":16, "connect_length":16,
+            "failure_before_client":true, "failure_cleanup":["listener"], "failure_status":1,
+        });
+    }
+    Ok(frame)
 }
 
 // Dispatch on a real bare call. Comments, strings and namespaced calls
@@ -252,7 +271,12 @@ pub(super) fn preflight(package: &Package, source: &str) -> Result<()> {
             for role in [CONSTRUCTOR, SIZE] {
                 frame["requirements"][role] = json!(pinned_package_requirement(package, "linux_net", role)?);
             }
-            (frame, "socket frame still requires address output bounds, socket contracts and descriptor ownership")
+            let message = if frame.get("connect_guard").is_some() {
+                "guarded socket frame still requires address initialization, socket contracts and descriptor ownership"
+            } else {
+                "socket frame still requires address output bounds, socket contracts and descriptor ownership"
+            };
+            (frame, message)
         }
         _ => return Ok(()),
     };
@@ -296,14 +320,26 @@ fn layout(server: &Server, owner: &Program, frame: &Value) -> Result<Value> {
             { return Err(validation("constructor and size require the same retained SockaddrIn")); }
         }
     }
+    if let Some(guard) = frame.get("connect_guard") {
+        let size = &evidence["layout"]["geometry"]["size"];
+        if guard["required_length"] != *size || guard["connect_length"] != *size {
+            return Err(validation("connect guard must equal the selected SockaddrIn extent"));
+        }
+        evidence["connect_extent"] = json!({
+            "status":"CHECKED_SOURCE_BOUND", "bytes":size, "source_hash":frame["source_hash"],
+            "address_initialized_by_provider":false, "foreign_access_authorized":false,
+        });
+    }
     Ok(evidence)
 }
 
 pub(super) fn with_layout(server: &Server, owner: &Program, mut error: ServerError) -> ServerError {
     if let Some(frame) = error.verification.as_deref_mut().and_then(|v|v.get_mut("linux_frame")) {
         if frame["kind"] == "socket" {
-            frame["selected_layout"] = layout(server, owner, frame)
+            let selected = layout(server, owner, frame)
                 .unwrap_or_else(|e|json!({"status":"REJECTED","message":e.message}));
+            frame["returned_length_checked"] = json!(selected.get("connect_extent").is_some());
+            frame["selected_layout"] = selected;
         }
     }
     error
@@ -356,6 +392,29 @@ mod tests {
             ("&args, &environment", "&environment, &args"), ("&mut status", "&status"),
         ] {
             assert!(check(&text.replace(old,new)).is_err(), "{new}");
+        }
+    }
+
+    #[test]
+    fn connect_length_guard_precedes_client_and_keeps_cleanup() {
+        let source = source(include_str!("../../examples/0008-syscall-tcp-echo/functions.json"));
+        let guarded = source.replace("&mut address_size) } < 0", "&mut address_size) } != 0 || address_size != 16")
+            .replace("connect(client, &mut address as MutPtr<sockaddr>, address_size)",
+                     "connect(client, &mut address as MutPtr<sockaddr>, 16)");
+        let check = |s: &str| socket(&syn::parse_str(s).unwrap());
+        let frame = check(&guarded).unwrap();
+        assert_eq!(frame["connect_guard"]["failure_cleanup"], json!(["listener"]));
+        assert_eq!(frame["returned_length_checked"], false); // no selected layout yet
+        for (old, new) in [
+            ("!= 0 || address_size", "< 0 || address_size"),
+            ("address_size != 16", "address_size > 16"),
+            ("address_size != 16", "address_size != 17"),
+            ("sockaddr>, 16)", "sockaddr>, address_size)"),
+            ("sockaddr>, 16)", "sockaddr>, 17)"),
+            ("break 'exchange;", "return 1;"),
+            ("close(listener", "close(client"),
+        ] {
+            assert!(check(&guarded.replacen(old, new, 1)).is_err(), "{new}");
         }
     }
 

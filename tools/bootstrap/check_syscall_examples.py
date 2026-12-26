@@ -274,7 +274,7 @@ def check_transfer(name, body, entry_row, report):
         )
 
 
-def blocked(c, tables, *, only=None, mutations=False):
+def blocked(c, tables, *, only=None, mutations=False, socket_probe=None):
     ws = c.call("open_workspace", dict(package_name="syscalls"))
     package = DRAFT / "packages/syscalls"
     funcs = {r["implHash"]: r for r in read(package, "functions")}
@@ -459,6 +459,8 @@ def blocked(c, tables, *, only=None, mutations=False):
         else:
             report = err["verification"]["linux_frame"]
             check_frame(path.name[:4], body, edges, report)
+            if path.name.startswith("0008") and socket_probe is not None:
+                matrix[path.name]["guarded"] = socket_probe(c, candidate, ops, report)
             matrix[path.name]["frame"] = report
     return matrix
 
