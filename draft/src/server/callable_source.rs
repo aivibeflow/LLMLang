@@ -2981,6 +2981,20 @@ impl Lower<'_> {
     }
 
     fn unary(&mut self, unary: &syn::ExprUnary) -> Result<(AuthoredExpression, BodyType)> {
+        // A signed literal is one I64 value, including MIN, whose
+        // positive magnitude is not representable as an I64.
+        if self.package.is_unified_profile() && self.callable_kind == ScalarCallableKind::Async
+            && unary.attrs.is_empty() && matches!(unary.op, UnOp::Neg(_))
+        {
+            if let Expr::Lit(syn::ExprLit { attrs, lit: Lit::Int(number) }) = unary.expr.as_ref() {
+                if attrs.is_empty() && matches!(number.suffix(), "" | "i64") {
+                    let magnitude = number.base10_parse::<u64>().map_err(validation)?;
+                    let value = i64::try_from(-i128::from(magnitude))
+                        .map_err(|_| diagnostic(unary.span(), "signed scalar literal out of range"))?;
+                    return Ok((AuthoredExpression::I64(value), BodyType::Scalar(ScalarType::I64)));
+                }
+            }
+        }
         let (operand, ty) = self.expr(&unary.expr)?;
         match unary.op {
             UnOp::Not(_) => {

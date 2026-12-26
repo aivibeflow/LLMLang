@@ -140,7 +140,11 @@ impl Graph {
                     then_branch,
                     else_branch,
                 } => {
-                    self.computation_edge(condition, false, edges)?;
+                    let guard = match condition {
+                        Expression::LogicalNot { operand } => operand.as_ref(),
+                        other => other,
+                    };
+                    self.computation_edge(guard, false, edges)?;
                     self.computation_block(then_branch, edges, evidence, cold)?;
                     self.computation_block(else_branch, edges, evidence, cold)?;
                     continue;

@@ -38,6 +38,16 @@ pub(super) fn replay(signature: &str, text: &str, retained: &[ScalarReference]) 
     let (parameters, result) = ordinary_scalar::parse_signature(&format!("({prototype}"))?;
     let mut syntax = compound::parse(text)?;
     compound::check_canonical(&syntax, text)?;
+    // Only the outer result position may contain an implicit return.
+    // Retain the original spelling in named text. The typed body stores
+    // the same return statement as the callable source checker.
+    if let Some(last @ Stmt::Expr(_, None)) = syntax.stmts.last_mut() {
+        if let Stmt::Expr(value, None) = last {
+            if !matches!(value, Expr::If(_) | Expr::While(_) | Expr::Return(_)) {
+                *last = syn::parse_quote!(return #value;);
+            }
+        }
+    }
     let mut positions = Vec::new();
     strip(&mut syntax, &mut positions)?;
     let mut catalog = BTreeMap::new();
@@ -98,6 +108,15 @@ fn strip(block: &mut syn::Block, sites: &mut Vec<bool>) -> Result<()> {
             }
             Stmt::Expr(Expr::Break(_) | Expr::Continue(_) | Expr::Assign(_), Some(_)) => continue,
             Stmt::Expr(Expr::If(branch), None) => {
+                // Preserve a single Boolean guard negation independently of
+                // the branch poll positions. Restore it before typing.
+                let negated = matches!(branch.cond.as_ref(), Expr::Unary(op)
+                    if op.attrs.is_empty() && matches!(op.op, syn::UnOp::Not(_)));
+                sites.push(negated);
+                if negated {
+                    let Expr::Unary(op) = branch.cond.as_ref() else { unreachable!() };
+                    branch.cond = op.expr.clone();
+                }
                 strip(&mut branch.then_branch, sites)?;
                 if let Some((_, other)) = &mut branch.else_branch {
                     let Expr::Block(other) = other.as_mut() else {
@@ -145,8 +164,11 @@ fn restore(
             Statement::If {
                 then_branch,
                 else_branch,
-                ..
+                condition,
             } => {
+                if sites.next().ok_or_else(|| invalid("missing computation guard"))? {
+                    *condition = Expression::LogicalNot { operand: Box::new(condition.clone()) };
+                }
                 restore(then_branch, sites, stored)?;
                 restore(else_branch, sites, stored)?;
                 continue;

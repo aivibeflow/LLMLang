@@ -74,11 +74,22 @@ fn project_block(package: &Package, steps: &mut [Statement]) -> Result<Polls> {
             Statement::If {
                 then_branch,
                 else_branch,
-                ..
-            } => Activation::Branch(
-                project_block(package, then_branch)?,
-                project_block(package, else_branch)?,
-            ),
+                condition,
+            } => {
+                // Evaluate the checked Boolean once and keep both arms
+                // (including fallthrough) and their poll positions intact.
+                if let Expression::LogicalNot { operand } = condition {
+                    *condition = Expression::Compare {
+                        operator: llmlang_spg::canonical_ast::Comparison::Equal,
+                        left: operand.clone(),
+                        right: Box::new(Expression::Bool { value: false }),
+                    };
+                }
+                Activation::Branch(
+                    project_block(package, then_branch)?,
+                    project_block(package, else_branch)?,
+                )
+            }
             Statement::Let {
                 ty: BodyType::Computation(_),
                 initializer: Expression::Binding { id },
