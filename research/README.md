@@ -8,6 +8,8 @@ The [current-main inventory reconciliation](research-management/RT-00/RT-00-A-CU
 
 The [offline Boolean client study](formal-verification/RT-33/CLIENT-BOOL-01/REPORT.md) checks certificate identity, evidence selection and interruption through the typed client and command line.
 
+The [public assignment discrimination protocol](language-design/RT-01/DEV-DISCRIMINATION-01/PROTOCOL.md) separates 69 starter reviews and composed payment checks from private variant commissioning.
+
 The [RT-11 qualified withdrawal replay](toolchain-and-collaboration/RT-11/PRIMED-ARCHIVE-WITHDRAWAL-01/QUALIFIED-REPLAY.md) finds that a failed build leaves the prior warm ELF callable. Installing a changed library updates the same pathname.
 
 The [RT-11 static search-order study](toolchain-and-collaboration/RT-11/STATIC-SEARCH-ORDER-01/REPORT.md) checks how identical archive inventories can produce different code when lookup order changes.
