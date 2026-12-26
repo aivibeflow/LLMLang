@@ -2112,3 +2112,71 @@ A publisher can supply executable bytes. This profile supplies no isolation
 against hostile local processes, no distributed trust service and no
 multi-host transport. See the [controlled trial](../../../research/toolchain-and-collaboration/RT-11/PRIVATE-ACTION-EXCHANGE-01/protocol.md)
 for the scope and executable test setup.
+
+## Optional issuer review at package commit and build
+
+The experimental `issuer-admission` Cargo feature adds an owner-configured
+review step to the ordinary MCP server. It is disabled by default. It uses
+[the Rust consumer](../../src/server/issuer_admission.rs) and [the owner
+API](issuer_admission.py). It does not change the language or adopt a new
+proof policy. It requires a private, new state directory, one binding, a
+connected acyclic graph of local scalar calls, a verified solver report
+and no package dependencies. Other profiles cannot be committed in that
+state. Keep unrelated work in ordinary state directories.
+
+Build and test from the repository root with the usual verifier tools
+and Python 3.11+ with cryptography 41+ for the administration client.
+
+~~~sh
+cargo build --locked --manifest-path draft/build/server/Cargo.toml --features issuer-admission --bin llmlang-server
+ISSUER_SERVER="$PWD/draft/build/server/target/debug/llmlang-server" python3 -B draft/build/server/tests/test_issuer_admission.py
+~~~
+
+With `draft/build/server` on the Python module path, the owner provisions
+the **new** directory before starting any server.
+
+~~~python
+import issuer_admission as gate
+
+policy = gate.initialize(state, public_keys, quorum=2)
+~~~
+
+Use distinct lowercase hexadecimal Ed25519 public keys. Preserve both
+`issuer-policy` and `issuers.sqlite3` with the state. Use a persistent
+JSON or SQLite state store to retain local approvals through restarts.
+A build without the feature refuses provisioned state. A build with the
+feature checks for provisioning when opening the state. Missing both files
+means ordinary mode. The owner must prevent removal, substitution and
+rollback of these files and protect daemon access.
+
+After `verify_workspace`, send the full returned subject and local verifier
+report to each authorized reviewer. Independently check the source,
+obligations, workspace, revision, query, toolchain and pinned policy before
+signing. A reviewer's detached signature is the lowercase hex encoding of
+an Ed25519 signature over `gate.ballot(subject, role, approve)`. Approvals
+and objections are separate permanent votes. The owner records them locally.
+
+~~~python
+subject = preview["issuer_admission"]["subject"]
+for role, issuer, approve, signature in reviewed_votes:
+    gate.submit(state, subject, role, issuer, approve, signature)
+~~~
+
+Call `commit_workspace` on the same workspace and revision. The server
+runs verification again. It requires a quorum on every distinct call pin
+and every non-root body, with no active signed objection. Each vote covers
+the entire subject. Run timestamps are excluded so a fresh proof with the
+same scope can match. Consult `issuer_admission.closed` and `allowed`
+separately. A refusal can carry a successful local `verification` report.
+Treat errors and missing evidence as refusal. The server holds an immediate
+SQLite transaction through package publication. A competing owner write
+can time out. Confirm the write succeeded before relying on withdrawal.
+
+The owner calls `gate.revoke(state, issuer)` to permanently withdraw the
+issuer's approvals and objections. Future `build_package` requests must
+still have an active quorum from the original publication votes. Historical
+packages and existing artifacts remain visible. Import alone supplies no
+local approval. This feature provides no revocation of files already in
+circulation, remote trust federation, proof of native artifact correctness
+or new verification verdict. The separate post-publication claim ledger
+above cannot grant authority in this mode.

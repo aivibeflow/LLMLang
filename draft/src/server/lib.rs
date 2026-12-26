@@ -28,6 +28,8 @@ mod floating_predicate;
 mod floating_terms;
 mod generic_arithmetic;
 mod inspection;
+#[cfg(feature = "issuer-admission")]
+mod issuer_admission;
 pub mod bootstrap;
 mod parameter_discovery;
 mod native;
@@ -277,6 +279,8 @@ struct VerificationPlan {
 }
 
 pub struct Server {
+    #[cfg(feature = "issuer-admission")]
+    issuer_policy: Option<String>,
     boolean_jobs: boolean_session::Jobs,
     root: PathBuf,
     state_solver: std::sync::Mutex<Option<z3_solver::Solver>>,
@@ -369,7 +373,15 @@ impl Server {
         };
         fs::create_dir_all(root.join("packages"))?;
         fs::create_dir_all(root.join("artifacts"))?;
+        let marker = root.join("issuer-policy");
+        let configured = marker.try_exists()? || root.join("issuers.sqlite3").try_exists()?;
+        #[cfg(not(feature = "issuer-admission"))]
+        if configured {
+            return Err(ServerError::new("UnsupportedProfile", "state requires issuer-admission"));
+        }
         let server = Self {
+            #[cfg(feature = "issuer-admission")]
+            issuer_policy: if configured { Some(fs::read_to_string(marker)?) } else { None },
             boolean_jobs: Default::default(),
             state: storage.state()?,
             workspace_prefix,
@@ -451,6 +463,14 @@ impl Server {
                 let mut next = self.state.clone();
                 let workspace = next.workspaces.get_mut(&args.workspace_id).unwrap();
                 let result = verification.record(self, &mut workspace.program)?;
+                #[cfg(feature = "issuer-admission")]
+                let result = {
+                    let mut result = result;
+                    if result["report"]["ok"] == true {
+                        self.issuer_check(&args.workspace_id, &workspace.program, &mut result, false)?;
+                    }
+                    result
+                };
                 workspace.reports.insert(args.expected_revision, result.clone());
                 self.store(next)?;
                 Ok(result)
@@ -2468,6 +2488,11 @@ impl Server {
             .with_verification(verification));
         }
         let program = &workspace.program;
+        #[cfg(feature = "issuer-admission")]
+        let _issuer_lock = self.issuer_check(&args.workspace_id, program,
+            workspace.reports.get_mut(&args.expected_revision).expect("recorded revision"), true)?;
+        #[cfg(feature = "issuer-admission")]
+        let admission = workspace.reports[&args.expected_revision].get("issuer_admission").cloned();
         let (id, path) = run_timing::measure(
             "mcp-stage", "commit_workspace/resolve publication", || -> Result<_> {
                 let id = snapshot_id(program)?;
@@ -2539,8 +2564,15 @@ impl Server {
         self.state = next;
         // A stale journal is safe to replay after state and package publication.
         let _ = self.storage.clear_pending();
-        Ok(json!({"snapshot_id": id, "version": version, "package_path": path,
-            "revision": args.expected_revision, "cache_stats": verification["cache_stats"]}))
+        let response = json!({"snapshot_id": id, "version": version, "package_path": path,
+            "revision": args.expected_revision, "cache_stats": verification["cache_stats"]});
+        #[cfg(feature = "issuer-admission")]
+        if let Some(decision) = admission {
+            let mut result = response;
+            result["issuer_admission"] = decision;
+            return Ok(result);
+        }
+        Ok(response)
     }
 
     fn package_path(&self, program: &Program) -> Result<PathBuf> {
@@ -2628,6 +2660,8 @@ impl Server {
             .get(&args.snapshot_id)
             .filter(|program| program.selection.binding_version.is_some())
             .ok_or_else(|| missing("unknown committed snapshot"))?;
+        #[cfg(feature = "issuer-admission")]
+        let _issuer_lock = self.issuer_build(&args.snapshot_id, program)?;
         if program.manifest.language_version == llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION
             && program.tables["bindings"].is_empty()
         {
