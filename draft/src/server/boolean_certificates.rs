@@ -134,6 +134,10 @@ impl Query {
     }
 }
 
+pub(super) fn replay_rows(wire: &str) -> Option<usize> {
+    Query::parse(wire).map(|query| query.valuations)
+}
+
 pub(super) fn key(manifest: &Value, wire: &str) -> Option<String> {
     digest(json!([FORMAT, manifest["language_version"],
         manifest["language_component_registry_digest"], wire]))

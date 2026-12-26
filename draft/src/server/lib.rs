@@ -461,6 +461,13 @@ impl Server {
                 let review = args.as_object_mut().and_then(|a| a.remove("review_obligations"));
                 let requirement = boolean_requirement::Requirement::take(&mut args)?;
                 let args: RevisionInput = serde_json::from_value(args)?;
+                if let Some(required) = &requirement {
+                    let manifest = &self.checked_workspace(&args)?.program.manifest;
+                    required.preflight(&json!({
+                        "language_version": manifest.language_version,
+                        "language_component_registry_digest": manifest.language_component_registry_digest,
+                    }))?;
+                }
                 let verification = self.verify_revision(&args)?;
                 if let Some(required) = requirement {
                     required.check(&verification.response)?;
