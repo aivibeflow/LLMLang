@@ -1,5 +1,7 @@
 """Ordinary source proofs and production library calls for a synchronous, exclusive, in-memory read loop."""
 import argparse
+import hashlib
+import json
 from copy import deepcopy
 import active_size_closure as active
 from pathlib import Path
@@ -71,7 +73,13 @@ def operations(memory, looping, member="byte"):
     return [contract, fn, api, binding]
 
 
-def author(client, member):
+def local_suffix(source):
+    direct = "match stdlib :: io :: read (file , & mut dst [transferred as USize ..])"
+    assert direct in source
+    return source.replace(direct, "let suffix = &mut dst[transferred as USize..]; match stdlib::io::read(file, suffix)")
+
+
+def author(client, member, *, reborrow=False):
     ws, memory = declarations(client)
     for looping, mutations in [
             (False, [("Bytes(1u64)", "Bytes(2u64)"), ("dst[0]", "dst[1]"),
@@ -88,6 +96,22 @@ def author(client, member):
             error = io.apply(client, ws, name + str(i), wrong, succeeds=False)
             print(error)
             assert error["code"] == "ValidationFailed", error
+        if looping and reborrow:
+            source = local_suffix(source)
+            ops[1]["canonical_body"] = source
+            for i, (before, after) in enumerate([
+                ("&mut dst", "&dst"), ("transferred as USize..", "0usize.."),
+                ("USize..", "USize..length as USize - 1usize"),
+                ("let suffix", "let alias = &mut dst[..]; let suffix"),
+                ("match stdlib", "retain(suffix); match stdlib"),
+                ("match stdlib", "drop(suffix); match stdlib"),
+                ("continue", "{ use_again(suffix); continue; }"),
+            ]):
+                assert before in source
+                wrong = deepcopy(ops)
+                wrong[1]["canonical_body"] = source.replace(before, after)
+                error = io.apply(client, ws, "bad-reborrow-" + str(i), wrong, succeeds=False)
+                assert error["code"] == "ValidationFailed", error
         ws = io.apply(client, ws, name, ops)
         print(name, ws["identities"])
     return ws, memory
@@ -114,6 +138,17 @@ def check(client, ws):
     loop, = [r for r in checks if r["kind"] == "read_exact_induction"]
     reader, = [r for r in checks if r["kind"] == "body_conformance" and r["contract_hash"] == PREFIX]
     assert loop["read_providers"] == [dict(implementation_hash=reader["implementation_hash"], rule_hash=reader["rule_hash"])]
+    loan = loop["loan"].copy()
+    digest = loan.pop("site_hash")
+    assert loan["reader_query"] == reader["query_digest"]
+    assert loan["entry"] == [
+        dict(name="file", type={"borrow":"exclusive","type":{"struct_impl_hash":
+            "cd3ba496b9e9a6ae901b372f95b54b18a53c194b10381680efe57fb89d15bc1f"}}),
+        dict(name="dst", type="&mut [U8]")]
+    assert (loan["receiver"], loan["destination"], loan["range"]) == (0, 1, "[transferred,length)")
+    wire = ["llmlang-memory-read-loan/v1", loop["implementation_hash"], loop["obligation_hash"],
+            loop["plan"], loop["read_providers"], loop["arithmetic_certificate"], loop["query_digest"], loan]
+    assert digest == hashlib.sha256(json.dumps(wire, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     certificate = loop["arithmetic_certificate"]
     assert len(certificate["certificates"]) == 6
     for _, terms, goal in certificate["certificates"]:
@@ -293,7 +328,7 @@ def main():
         directory = root / member
         shutil.copytree(root / "author/proof-cache", directory / "proof-cache")
         with frames.graph_session(server, directory, "file") as client:
-            ws, _ = author(client, member)
+            ws, _ = author(client, member, reborrow=True)
             changed = check(client, ws)
             different = member == "other"
             for key in ("reader", "loop", "edge"):

@@ -4,6 +4,7 @@ from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
 
+from mcp_e2e import scope
 from unified_cycle_e2e import create, publish, session, verify
 from unified_size_spelling_e2e import apply, binding, digest, public_function
 from unified_stdlib_byte_sequence_e2e import clean_git_package
@@ -134,11 +135,22 @@ def exercise(server, root):
             assert pin == digest("llmlang-implementation/v2", dict(
                 function_signature_hash=row["functionSignatureHash"], body_hash=row["bodyHash"],
                 provided_contract_hash=row["providedContractHash"]))
-        reopened = c.call("open_workspace", {"package_name":"decision"})
-        refused = apply(c, reopened, "conflict", [PLAIN,
-            public_function("decision", "route", ROUTE, alpha)[0]], succeeds=False)
+        # The competing workspace staged its spelling before publication.
+        conflict = c.call("commit_workspace", scope(other), succeeds=False)
+        assert conflict["code"] == "ValidationFailed", conflict
+        assert conflict["message"] == "conflicting immutable implementation", conflict
+        refused = apply(c, create(c, "peer"), "conflict", [PLAIN,
+            public_function("peer", "route", ROUTE, alpha)[0]], succeeds=False)
         assert "conflicting immutable implementation" in refused["message"]
-        again = apply(c, reopened, "roundtrip", [PLAIN, *[
+        # Reusing a local identity must preserve the full retained row.
+        reopened = c.call("open_workspace", {"package_name":"decision"})
+        reused = apply(c, reopened, "reuse", [PLAIN,
+            public_function("decision", "route", ROUTE, alpha)[0]])
+        assert reused["identities"]["route"] == pins["route"]
+        address = {"workspace_id": reopened["workspace_id"], "mode": "raw"}
+        assert c.call("inspect_spg", address)["tables"]["functions"] == rows
+        verify(c, reused)
+        again = apply(c, reused, "roundtrip", [PLAIN, *[
             public_function("decision", key, sig, rows[pins[key]]["canonicalBody"])[0]
             for key, (sig, _) in FORMS.items()]])
         assert all(again["identities"][key] == pins[key] for key in FORMS)

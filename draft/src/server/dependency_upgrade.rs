@@ -512,11 +512,21 @@ fn native_pins(program: &Program) -> Result<BTreeMap<String, Option<String>>> {
 /// checked application. Verification rows are derived evidence and cannot
 /// add or suppress a caller's target. Unbound roots use their full scope.
 fn caller_targets(owner: &Program) -> Result<BTreeMap<String, BTreeSet<native::Target<'static>>>> {
+    caller_targets_in(owner, None)
+}
+
+fn caller_targets_in(
+    owner: &Program, views: Option<(&Server, &publication::Views)>,
+) -> Result<BTreeMap<String, BTreeSet<native::Target<'static>>>> {
     let catalog = Server::native_catalog(owner)?;
     let functions = &owner.tables["functions"];
-    let mut view = owner.package();
-    publication::prune_external_verification(&mut view);
-    let graph = llmlang_spg::Graph::from_named_package(&view, Some(&owner.name)).map_err(validation)?;
+    let graph = if let Some((server, views)) = views {
+        publication::owner_graph(server, owner, Some(views))?
+    } else {
+        let mut view = owner.package();
+        publication::prune_external_verification(&mut view);
+        std::sync::Arc::new(llmlang_spg::Graph::from_named_package(&view, Some(&owner.name)).map_err(validation)?)
+    };
     let mut edges = BTreeMap::<&str, Vec<&str>>::new();
     for caller in graph.objects().filter(|node| node.object().table == "functions") {
         for (callee, _) in caller.call_references() {
@@ -794,6 +804,7 @@ pub(super) fn changed_selection(owner: &Program, previous: &Value, current: &Val
 }
 
 struct Gate<'a> {
+    views: Option<&'a publication::Views<'a>>,
     server: &'a Server,
     previous_inputs: Option<Value>,
     previous_providers: &'a Value,
@@ -824,7 +835,8 @@ impl Gate<'_> {
         if pins.is_empty() {
             return Ok(());
         }
-        self.check_sites(owner, previous, selected, incoming_only, &pins, &caller_targets(owner)?)
+        let targets = caller_targets_in(owner, self.views.map(|views| (self.server, views)))?;
+        self.check_sites(owner, previous, selected, incoming_only, &pins, &targets)
     }
 
     fn check_sites(
@@ -844,6 +856,9 @@ impl Gate<'_> {
             .collect();
         let owner_package = owner.package();
         let mut catalogs = BTreeMap::new();
+        // This immutable selection fixes the provider object for each slot.
+        // Each call still selects its own target, contract and proof.
+        let mut packages = BTreeMap::new();
         for (caller, row) in &owner.tables["functions"] {
             let mut calls = Vec::new();
             sites(&row["canonical_body"], "/canonical_body", &mut calls)?;
@@ -940,7 +955,18 @@ impl Gate<'_> {
                             ));
                         }
                         let required = owner_package.function_signature(&json!({"function_signature_hash":call.function_signature_hash})).map_err(validation)?;
-                        let package = provider.package();
+                        let package = match packages.entry(call.package_slot.clone()) {
+                            std::collections::btree_map::Entry::Occupied(entry) => {
+                                run_timing::measure("admission", "reuse provider package", || {
+                                    Ok::<_, ServerError>(entry.into_mut())
+                                })?
+                            }
+                            std::collections::btree_map::Entry::Vacant(entry) => {
+                                run_timing::measure("admission", "provider package", || {
+                                    Ok::<_, ServerError>(entry.insert(provider.package()))
+                                })?
+                            }
+                        };
                         check["callable_boundary_hash"] = json!(loans::boundary(&required,
                             &package.function_signature(interface).map_err(validation)?,
                             &package.function_signature(function).map_err(validation)?)?);
@@ -951,6 +977,38 @@ impl Gate<'_> {
                                 check["feature_context"] = json!(context);
                                 self.feature_contexts.insert(context);
                             }
+                        }
+                        if super::hosted::covers(row) {
+                            let refs = super::hosted::refs(row)?;
+                            let index = refs.iter().position(|r| r == &call)
+                                .ok_or_else(|| validation("unknown hosted call"))?;
+                            let name = llmlang_spg::canonical_ast::hosted::registration(&call.qualified_interface)
+                                .ok_or_else(|| validation("unregistered hosted operation"))?;
+                            if path != format!("/canonical_body/body/providers/{index}")
+                                || scope != native::LINUX_X86_64 || binding_scope != scope || target != scope
+                                || provider.name != BUILTIN || binding.pin.interface_hash != call.required_interface_hash
+                                || binding.pin.required_contract_hash != call.required_contract_hash
+                                || function["provided_contract_hash"] != call.required_contract_hash
+                                || missing_caller_proof || pins[slot].as_deref() != Some(version)
+                                || unified_source::registered_builtin_selection(provider, &call, &name, target)? != implementation
+                            {
+                                return Err(validation("hosted operation requires exact Linux registration"));
+                            }
+                            let boundaries = super::primitive_contracts::resolve(
+                                &package, &BTreeSet::from([implementation]), &BTreeMap::new(), target,
+                            )?;
+                            let [boundary] = boundaries.rows.as_slice() else {
+                                return Err(validation("missing hosted assumption"));
+                            };
+                            if boundary["status"] != "ASSUMED" || boundary["primitive"] != name {
+                                return Err(validation("incorrect hosted assumption"));
+                            }
+                            check["obligation"] = json!("dependency_compatibility");
+                            check["refinement_proof"] = json!("identical_empty_contract");
+                            check["implementation_proof"] = json!({"status":"ASSUMED",
+                                "runtime_digest":boundary["primitive_runtime_digest"]});
+                            check["assumptions"] = json!([boundary["primitive_contract_hash"]]);
+                            return Ok(());
                         }
                         if let Some(reference) = super::unified_simd::forward::reference(row) {
                             if call != reference || path != "/canonical_body/body/statements/0/value"
@@ -972,6 +1030,8 @@ impl Gate<'_> {
                         );
                         if callback {
                             callbacks::provider_closure(self.server, provider, implementation, target)?;
+                            check["retained_callback"] = callbacks::retained::premises(owner, caller, &call, target)?;
+                            check["importer_version"] = json!(Server::unified_version_hash(owner)?);
                         }
                         if callback && llmlang_spg::checked_callback::record_operand(
                             &owner_package.function_signature(row).map_err(validation)?.typed).is_some()
@@ -979,7 +1039,7 @@ impl Gate<'_> {
                             if pins.get(slot).and_then(|v| v.as_deref()) != Some(version) {
                                 return Err(validation("record callback requires exact provider version"));
                             }
-                            let proof = callbacks::records::selection(&owner_package,&provider.package(),&call,function,
+                            let proof = callbacks::records::selection(&owner_package,package,&call,function,
                                 &binding.pin.required_contract_hash)?;
                             check["obligation"] = json!("dependency_compatibility");
                             check["refinement_proof"] = proof["refinement_proof"].clone();
@@ -989,25 +1049,15 @@ impl Gate<'_> {
                         if callback && llmlang_spg::checked_callback::pointer_shape(
                             &owner_package.function_signature(row).map_err(validation)?.typed)
                         {
-                            let context = hash(&(
-                                "llmlang-dependency-verification/v2",
-                                &owner.manifest.language_version,
-                                &owner.manifest.language_component_registry_digest,
-                                &self.providers,
-                                &check,
-                            ))?;
-                            let empty = llmlang_spg::canonical_ast::bootstrap_stdio_forward::EMPTY;
-                            if binding.pin.interface_hash != call.required_interface_hash
-                                || binding.pin.required_contract_hash != empty || call.required_contract_hash != empty
-                                || pins.get(slot).and_then(|v| v.as_deref()) != Some(version)
-                            {
+                            if pins.get(slot).and_then(|v| v.as_deref()) != Some(version) {
                                 return Err(validation("pointer callback requires an exact pinned interface and contract"));
                             }
-                            callbacks::identity_leaf(&provider.package(), function)?;
+                            check["implementation_proof"] = callbacks::retained::pointer_proof(
+                                provider, implementation, &call, &binding.pin.interface_hash,
+                                &binding.pin.required_contract_hash,
+                            )?;
                             check["obligation"] = json!("dependency_compatibility");
                             check["refinement_proof"] = json!("identical_empty_contract");
-                            check["implementation_proof"] = json!({"backend":"pointer_identity",
-                                "query_hash":hash(&("pointer-identity/v1",&context,implementation,&inputs))?});
                             return Ok(());
                         }
                         if structural_result::nominal::external(row)?.is_some() {
@@ -1018,7 +1068,7 @@ impl Gate<'_> {
                             }
                             return prove_nominal(self.server,owner,caller,&call,provider,implementation,target,&mut check);
                         }
-                        if super::record_call::covers(row) {
+                        if super::record_call::tail(row) {
                             let context = hash(&(
                                 "llmlang-dependency-verification/v2",
                                 &owner.manifest.language_version,
@@ -1047,9 +1097,11 @@ impl Gate<'_> {
                                 binding: Some(selected.resolved_dependent_binding(target, &inputs)?),
                             };
                             let contract = &call.required_contract_hash;
-                            let (id, expected) = obligations::compatibility_row(
-                                &owner.manifest, caller, contract, contract, &edge,
-                            )?;
+                            let (id, expected) = if super::sum_call::covers(row) {
+                                obligations::sum_instance(&owner.manifest, row, caller, contract, contract, &edge)?
+                            } else {
+                                obligations::compatibility_row(&owner.manifest, caller, contract, contract, &edge)?
+                            };
                             if selected.implementation_hash != implementation
                                 || owner.tables["verification_obligations"].get(&id) != Some(&expected)
                             {
@@ -1061,9 +1113,15 @@ impl Gate<'_> {
                             let plan = super::record_call::checked(&linked, row)?;
                             check["obligation"] = json!("dependency_compatibility");
                             check["refinement_proof"] = json!("identical_empty_contract");
-                            check["verification_context_hash"] = json!(hash(&(
-                                "llmlang-record-call-context/v1", &context, &expected, &plan.jobs,
-                            ))?);
+                            check["verification_context_hash"] = if plan.generic_sum {
+                                let args = &row["canonical_body"]["body"]["call"]["type_arguments"];
+                                check["implementation_proof"] = json!({"backend":"parametric_sum",
+                                    "provider":implementation, "type_arguments":args,
+                                    "obligation_hash":id});
+                                json!(hash(&("llmlang-parametric-sum-context/v1", &context, &expected, args))?)
+                            } else {
+                                json!(hash(&("llmlang-record-call-context/v1", &context, &expected, &plan.jobs))?)
+                            };
                             return Ok(());
                         }
                         if foreign_tail::covers(row) {
@@ -1292,7 +1350,7 @@ impl Gate<'_> {
                                     return Ok(());
                                 }
                                 if name == "stdlib.is_empty" && unified_source::is_empty_sequence(function) {
-                                    unified_source::reference_ir(&provider.package(), function)?;
+                                    unified_source::reference_ir(package, function)?;
                                     if !native::slice_len_is_intrinsic(&provider.manifest.language_version, &catalogs[slot]) {
                                         return Err(validation("shadowed length observation"));
                                     }
@@ -1432,7 +1490,7 @@ impl Gate<'_> {
                             {
                                 return Err(validation("File transfer replay selected a different syscall publication"));
                             }
-                            let signature = provider.package().function_signature(function).map_err(validation)?;
+                            let signature = package.function_signature(function).map_err(validation)?;
                             check["loan_frame"] = loans::check(
                                 &signature, &transfer.evidence["provider_correspondence"],
                             )?;
@@ -1571,6 +1629,7 @@ pub(super) fn compare_syscall_rejections(server: &Server, owner: &Program) -> Re
     }
     let selected = BTreeMap::from([("builtin", *provider)]);
     let mut gate = Gate {
+        views: None,
         server, previous_inputs: None, previous_providers: &Value::Null,
         providers: json!({"builtin": provider.publication_inputs()?}),
         proofs: BTreeMap::new(), feature_contexts: BTreeSet::new(), checks: Vec::new(), failures: Vec::new(),
@@ -1583,6 +1642,13 @@ pub(super) fn compare_syscall_rejections(server: &Server, owner: &Program) -> Re
 }
 
 pub(super) fn check(server: &Server, program: &Program, previous: &str) -> Result<Option<Value>> {
+    let views = publication::Views::new(server, program);
+    views.during(|| check_in(server, program, previous, Some(&views)))
+}
+
+pub(super) fn check_in(
+    server: &Server, program: &Program, previous: &str, views: Option<&publication::Views>,
+) -> Result<Option<Value>> {
     if !program.unified {
         return Ok(None);
     }
@@ -1596,6 +1662,7 @@ pub(super) fn check(server: &Server, program: &Program, previous: &str) -> Resul
         selected.insert(provider.name.as_str(), provider);
     }
     let mut gate = Gate {
+        views,
         server,
         previous_inputs: base.map(Program::publication_inputs).transpose()?,
         previous_providers,
@@ -1605,11 +1672,15 @@ pub(super) fn check(server: &Server, program: &Program, previous: &str) -> Resul
         checks: Vec::new(),
         failures: Vec::new(),
     };
-    gate.check_owner(program, base, &selected, false)?;
+    run_timing::measure("admission", "candidate owner", || {
+        gate.check_owner(program, base, &selected, false)
+    })?;
     for &provider in dependencies.values() {
         // A transitive provider's current imports describe this candidate,
         // not an earlier selection. Only a retained report can supply it.
-        gate.check_owner(provider, None, &selected, false)?;
+        run_timing::measure("admission", "dependency owner", || {
+            gate.check_owner(provider, None, &selected, false)
+        })?;
     }
     // A stable pin can change its effective graph without changing
     // importer bytes. Also cover reactivation of a previously missing
@@ -1639,7 +1710,9 @@ pub(super) fn check(server: &Server, program: &Program, previous: &str) -> Resul
         "checks": gate.checks, "failures": gate.failures,
     });
     if gate.failures.is_empty() {
-        let contexts = lifecycle::check(server, program, &dependencies, None)?;
+        let contexts = run_timing::measure("admission", "lifecycle", || {
+            lifecycle::check_in(server, program, &dependencies, None, views)
+        })?;
         if !contexts.is_empty() {
             report["lifecycle_contexts"] = json!(contexts);
         }

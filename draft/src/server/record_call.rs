@@ -21,7 +21,12 @@ use serde_json::{json, Value};
 pub(super) fn covers(row: &Value) -> bool {
     row["canonical_body"]["body"]["kind"] == record_call::KIND
 }
+/// Shared single-tail selection for records and by-value generic sums.
+pub(super) fn tail(row: &Value) -> bool {
+    covers(row) || super::sum_call::covers(row)
+}
 pub(super) struct Checked {
+    pub generic_sum: bool,
     pub name: String,
     pub call: ResolvedCall,
     pub outcome: CheckedRow,
@@ -33,6 +38,9 @@ impl Checked {
         package: &Package,
         catalog: &native::Catalog,
     ) -> Result<Vec<ResolvedCall>> {
+        if self.generic_sum {
+            return super::sum_call::select(package, catalog, &self.name, self.call.clone());
+        }
         decimal_write::select_named_bindings(
             package,
             catalog,
@@ -178,6 +186,50 @@ pub(super) fn retain(
             "expected exact selected provider structure type",
         ));
     }
+    // A constructor result is not a mutation receiver. Retain only this
+    // by-value result prototype, without extending retained_layout's
+    // receiver traversal or conferring a socket pointer capability.
+    const LOOPBACK: &str = "linux_net.sockaddr_in_loopback";
+    if name == "linux_net.SockaddrIn"
+        && local.tables["interfaces"]
+            .values()
+            .any(|r| r["name"] == LOOPBACK)
+    {
+        let reference = changes::pinned_package_requirement(&local, slot, LOOPBACK)?;
+        let binding = super::publication::select_package_binding(
+            provider,
+            &reference,
+            LOOPBACK,
+            native::LINUX_X86_64,
+        )?;
+        let package = provider.package();
+        let callee = &package.tables["functions"][binding.implementation_hash];
+        let signature = package.function_signature(callee).map_err(validation)?;
+        let expected = format!(r#"(port: U16) -> {{"struct_impl_hash":"{pin}"}}"#);
+        if binding.interface_hash != reference.required_interface_hash
+            || callee["provided_contract_hash"] != reference.required_contract_hash
+            || callee["function_signature_hash"] != reference.function_signature_hash
+            || callee["named_text"]["record_constructor_type_hash"] != ty
+            || llmlang_spg::function_signature_text(&signature.typed).map_err(validation)?
+                != expected
+            || llmlang_spg::target_scope(callee).map_err(validation)? != native::LINUX_X86_64
+        {
+            return Err(validation("expected exact Linux SockaddrIn constructor"));
+        }
+        let row = package.tables["structure_types"][&ty]["layout_hash"]
+            .as_str()
+            .and_then(|layout| package.tables["structure_layouts"].get(layout))
+            .ok_or_else(|| validation("missing selected SockaddrIn layout"))?;
+        let abi = serde_json::from_value(row["target_abi_profile"].clone())?;
+        changes::checked_sockaddr_layout(
+            pin,
+            &declaration["canonical_declaration"],
+            row,
+            &ty,
+            &abi,
+        )?;
+        return Ok(super::structural_result::checked_row(&package, callee)?.is_some());
+    }
     for reference in requirements(&local, slot, pin)? {
         let qualified = &reference.qualified_interface;
         let binding = super::publication::select_package_binding(
@@ -202,7 +254,7 @@ pub(super) fn retain(
 
 pub(super) fn external(row: &Value) -> Result<Option<PackageCall>> {
     let call = &row["canonical_body"]["body"]["call"];
-    if covers(row) && call["kind"] == "package_call" {
+    if tail(row) && call["kind"] == "package_call" {
         return Ok(Some(serde_json::from_value(call["reference"].clone())?));
     }
     Ok(None)
@@ -512,6 +564,7 @@ fn project(
         text,
         ast,
         Checked {
+            generic_sum: false,
             name,
             call,
             outcome,
@@ -566,7 +619,11 @@ pub(super) fn lower(
         .ok_or_else(|| validation("missing selected record binding"))?;
     if target != native::LINUX_X86_64
         || (b.target_arch.as_str(), b.target_os.as_str()) != target
-        || (b.binding_arch.as_str(), b.binding_os.as_str()) != target
+        || if super::sum_call::covers(row) {
+            !llmlang_spg::target_matches((&b.binding_arch, &b.binding_os), target)
+        } else {
+            (b.binding_arch.as_str(), b.binding_os.as_str()) != target
+        }
         || b.interface.name != r.qualified_interface
         || b.interface.interface_hash != r.required_interface_hash
         || b.interface.required_contract_hash != r.required_contract_hash
@@ -580,6 +637,9 @@ pub(super) fn lower(
 }
 
 fn replay(package: &Package, row: &Value, linked: Option<(PackageCall, &str)>) -> Result<Checked> {
+    if super::sum_call::covers(row) {
+        return super::sum_call::replay(package, row, linked);
+    }
     let sig = package.function_signature(row).map_err(validation)?;
     let (named, ast, mut checked) = project(
         package,

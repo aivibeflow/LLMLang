@@ -84,7 +84,7 @@ fn shipped_utf8_scanner_matches_checked_native_lowering() -> Result<()> {
     use super::{native_projection::PACKAGES, Server};
     use std::{path::Path, process::Command};
 
-    let package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?.0.package();
+    let package = Server::load_snapshot(&Path::new(PACKAGES).join(crate::framing_projection::ARCHIVE))?.0.package();
     let bootstrap = framing_projection::lower_entry(OWNER, &package)?;
     let file = syn::parse_file(&bootstrap.output.source).map_err(validation)?;
     let symbol = native::source_symbol(SCANNER);

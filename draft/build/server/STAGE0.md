@@ -100,7 +100,7 @@ requires linked Rust evidence for the selected stock launcher and emitted
 source. The selection preserves the existing portable and Linux-specific
 binding scopes.
 
-For the [historical-profile compiler](../../packages/bootstrap_rust_compiller), copy
+For the [historical-profile compiler](tests/fixtures/bootstrap_rust_compiller), copy
 that package and its dependency closure into a bundle directory. Write
 `stage0-bundle.json` using the copied packages' metadata. The Stage 0
 reader recomputes each snapshot ID and checks the exact versions declared

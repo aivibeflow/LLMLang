@@ -5528,13 +5528,15 @@ mod published_rows_tests {
         let repository = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         let mut directories: Vec<(String, std::path::PathBuf)> = SHIPPED_PACKAGES
             .iter()
-            .map(|name| (format!("packages/{name}"), repository.join("packages").join(name)))
+            .map(|name| (format!("packages/{name}"), crate::native_projection::archive_path(name)))
             .collect();
         let mut examples = std::fs::read_dir(repository.join("examples"))
             .expect("the example directories")
             .filter_map(|entry| entry.ok())
             .map(|entry| entry.path())
-            .filter(|path| path.is_dir())
+            // The profiles directory contains alternate unified selections,
+            // outside the historical ten-example equivalence snapshot.
+            .filter(|path| path.is_dir() && !path.ends_with("profiles"))
             .collect::<Vec<_>>();
         examples.sort();
         for path in &examples {

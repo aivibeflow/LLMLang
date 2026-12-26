@@ -1,0 +1,419 @@
+//! Source evidence for the nine selected Linux local-task operations.
+//! This checks a projection of the embedded Rust syntax, not Rust semantics.
+//! The mutex, poll/drop behavior and the rest of dispatch remain assumed.
+use crate::{hash, validation, Result};
+use quote::ToTokens;
+use serde_json::{json, Value};
+use std::{collections::BTreeMap, sync::OnceLock};
+use syn::{Block, Expr, ImplItem, Item, Stmt, Type};
+
+const RUNTIME: &str = include_str!("native_local_tasks.rs");
+const PROFILE: &str = "llmlang.local-pair-protocol/v1";
+const REVIEWED: &str = "af5481977ee0d272fdcc1ec36fcb1cdd04e611bb6ede4584b94204bc485d0da4";
+const OPERATIONS: &[&str] = &[
+    "task_yield",
+    "task_cancel_new",
+    "task_cancel",
+    "task_completion",
+    "task_completion_is_ready",
+    "task_completion_wait",
+    "task_completion_wait_for",
+    "task_completion_wait_yield_for",
+    "task_run_cancellable_pair_i64",
+];
+const HELPERS: &[&str] = &[
+    "task_current_cancel_requested",
+    "task_cancel_checkpoint",
+    "wait_for_completion",
+    "request_admitted_task_cancel",
+    "cancellable_pair",
+    "cancellable_pair_on",
+    "drive_pair",
+    "drive_pinned_on",
+    "Computation.poll",
+    "State.request_cancel",
+    "State.dispatch_slot",
+    "State.begin_cleanup",
+    "State.cleanup_when_settled",
+    "State.commit_dispatch",
+    "State.settle",
+    "Queue.next_on",
+    "Queue.settle",
+    "CompletionWait.poll",
+    "CompletionWait.drop",
+    "TaskDeadline.after",
+    "TaskDeadline.arm",
+    "TaskDeadline.drop",
+    "TaskLocals.clear",
+    "ExecutionGuard.enter",
+];
+
+fn invalid() -> crate::ServerError {
+    validation("hosted completion protocol differs from the reviewed local-task source")
+}
+
+fn tokens(node: &impl ToTokens) -> String {
+    node.to_token_stream().to_string()
+}
+
+// Select only immediate module functions and methods. A similarly named
+// helper in the test module cannot supply missing production evidence.
+fn extract(source: &str) -> Result<Value> {
+    let file = syn::parse_file(source).map_err(|_| invalid())?;
+    let mut blocks = BTreeMap::new();
+    let mut digests = BTreeMap::new();
+    let mut add = |name: String, block: Block, syntax: String| -> Result<()> {
+        if OPERATIONS.contains(&name.as_str()) || HELPERS.contains(&name.as_str()) {
+            if blocks.insert(name.clone(), block).is_some() {
+                return Err(invalid());
+            }
+            digests.insert(name, hash(&syntax)?);
+        }
+        Ok(())
+    };
+    for item in file.items {
+        let Item::Mod(module) = item else { continue };
+        if module.ident != "__llmlang_local_tasks" {
+            continue;
+        }
+        for item in module.content.ok_or_else(invalid)?.1 {
+            match item {
+                Item::Fn(f) => {
+                    let syntax = tokens(&f);
+                    add(f.sig.ident.to_string(), *f.block, syntax)?;
+                }
+                Item::Impl(i) => {
+                    let Type::Path(path) = &*i.self_ty else {
+                        continue;
+                    };
+                    let owner = &path.path.segments.last().ok_or_else(invalid)?.ident;
+                    for method in i.items {
+                        if let ImplItem::Fn(f) = method {
+                            let syntax = tokens(&f);
+                            add(format!("{owner}.{}", f.sig.ident), f.block, syntax)?;
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+    for name in OPERATIONS.iter().chain(HELPERS) {
+        if !blocks.contains_key(*name) {
+            return Err(invalid());
+        }
+    }
+    let driver = &blocks["drive_pinned_on"].stmts;
+    let [.., Stmt::Expr(Expr::While(dispatch), _), Stmt::Expr(Expr::Path(result), None)] =
+        driver.as_slice()
+    else {
+        return Err(invalid());
+    };
+    if !result.path.is_ident("results") {
+        return Err(invalid());
+    }
+    let Some(Stmt::Expr(Expr::Match(outcome), _)) = dispatch.body.stmts.last() else {
+        return Err(invalid());
+    };
+    let ready = outcome
+        .arms
+        .iter()
+        .find(|arm| tokens(&arm.pat) == "Poll :: Ready (value)")
+        .ok_or_else(invalid)?;
+    let Expr::Block(body) = &*ready.body else {
+        return Err(invalid());
+    };
+    let mut cleanup = Vec::new();
+    for stmt in &body.block.stmts {
+        match tokens(stmt).as_str() {
+            "drop (task . take ()) ;" => cleanup.push("drop_frame"),
+            "active . context . locals . clear () ;" => cleanup.push("clear_locals"),
+            "drop (active) ;" => cleanup.push("leave_task"),
+            "drop (context . take ()) ;" => cleanup.push("drop_context"),
+            "results [interval . task] = value ;" => cleanup.push("store_result"),
+            "queue . settle (interval , cpu_ns) ;" => cleanup.push("publish"),
+            _ => {} // Remaining statements are covered by the reviewed AST digest.
+        }
+    }
+    let mut priority = Vec::new();
+    for stmt in &blocks["CompletionWait.poll"].stmts {
+        if let Stmt::Expr(Expr::If(branch), _) = stmt {
+            match (tokens(&branch.cond).as_str(), tokens(&branch.then_branch).as_str()) {
+                ("state . slots [task] . execution == Execution :: Terminal", "{ return Poll :: Ready (true) ; }") => priority.push("ready"),
+                ("self . deadline . as_ref () . is_some_and (| deadline | deadline . expires <= now ())", "{ return Poll :: Ready (false) ; }") => priority.push("timeout"),
+                _ => {}
+            }
+        }
+    }
+    let mut checks = vec![];
+    for stmt in &blocks["wait_for_completion"].stmts {
+        let s = tokens(stmt);
+        if s == "task_cancel_checkpoint () . await ;" {
+            checks.push("checkpoint")
+        } else if s.starts_with("let ready = poll_fn ") {
+            checks.push("poll")
+        } else if s == "drop (wait) ;" {
+            checks.push("detach")
+        }
+    }
+    Ok(json!({"source_hash":hash(&digests)?, "functions":digests,
+        "cleanup":cleanup,"priority":priority,"wait":checks}))
+}
+
+// One slot starts live (0) or requested (1). A normal return wins a
+// race with a request if it did not observe cancellation. From cleanup
+// onwards parity distinguishes the normal and cancelled outcomes.
+fn model(source: &Value) -> Result<Value> {
+    let mut edges = vec![
+        (0u8, "request", 1u8),
+        (0, "return", 2),
+        (1, "return", 2),
+        (1, "cancel", 3),
+    ];
+    let cleanup = [
+        "drop_frame",
+        "clear_locals",
+        "leave_task",
+        "drop_context",
+        "store_result",
+        "publish",
+    ];
+    for (i, event) in source["cleanup"]
+        .as_array()
+        .ok_or_else(invalid)?
+        .iter()
+        .enumerate()
+    {
+        if cleanup.get(i).copied() != event.as_str() {
+            return Err(invalid());
+        }
+        for parity in [0, 1] {
+            let from = 2 + 2 * i as u8 + parity;
+            edges.push((from, event.as_str().ok_or_else(invalid)?, from + 2));
+        }
+    }
+    if source["cleanup"] != json!(cleanup)
+        || source["wait"] != json!(["checkpoint", "poll", "detach", "checkpoint"])
+    {
+        return Err(invalid());
+    }
+    // Bit 0 is terminal readiness, bit 1 deadline expiration, bit 2
+    // cancellation observed at a waiter checkpoint. Park is a recheck,
+    // not an outcome. None of the observations takes the pair's results.
+    let mut observations = vec![];
+    for mask in 0..8 {
+        let mut observation = "park";
+        for event in source["priority"].as_array().ok_or_else(invalid)? {
+            match event.as_str() {
+                Some("ready") if mask & 1 != 0 => {
+                    observation = "ready";
+                    break;
+                }
+                Some("timeout") if mask & 2 != 0 => {
+                    observation = "timeout";
+                    break;
+                }
+                Some("timeout" | "ready") => {}
+                _ => return Err(invalid()),
+            }
+        }
+        observations.push(if mask & 4 != 0 { "cancel" } else { observation });
+    }
+    if observations
+        != [
+            "park", "ready", "timeout", "ready", "cancel", "cancel", "cancel", "cancel",
+        ]
+    {
+        return Err(invalid());
+    }
+    // Reachability closure of two admitted slots. Polling and waking
+    // stutter on this projection. There is no dispatch or progress bound.
+    let mut seen = std::collections::BTreeSet::new();
+    let mut todo = vec![([0u8; 2], false)];
+    let mut transitions = 0;
+    let mut pair_take = std::collections::BTreeSet::new();
+    while let Some((slots, taken)) = todo.pop() {
+        if !seen.insert((slots, taken)) {
+            continue;
+        }
+        let settled = slots.iter().all(|&phase| phase >= 14);
+        if taken && !settled {
+            return Err(invalid());
+        }
+        if settled && !taken {
+            pair_take.insert((slots, taken));
+            todo.push((slots, true));
+            transitions += 1;
+        }
+        for i in 0..2 {
+            for &(before, _, after) in &edges {
+                if before != slots[i] {
+                    continue;
+                }
+                if taken || before >= 14 || (before >= 2 && after != before + 2) {
+                    return Err(invalid());
+                }
+                let mut next = slots;
+                next[i] = after;
+                todo.push((next, false));
+                transitions += 1;
+            }
+        }
+    }
+    if seen.len() != 16 * 16 + 4 {
+        return Err(invalid());
+    }
+    Ok(
+        json!({"slot_edges":edges,"observations":observations,"terminal":[14,15],
+        "reachable_pairs":seen.len(),"pair_edges":transitions,"pair_take_from":pair_take}),
+    )
+}
+
+fn review(source: &str) -> Result<Value> {
+    let syntax = extract(source)?;
+    let machine = model(&syntax)?;
+    if syntax["source_hash"] != REVIEWED {
+        return Err(invalid());
+    }
+    Ok(json!({"profile":PROFILE,"syntax":syntax,"model":machine,
+        "model_hash":hash(&(PROFILE,&machine))?,"implementation_status":"ASSUMED"}))
+}
+
+pub(super) fn evidence() -> Result<&'static Value> {
+    static CHECK: OnceLock<Option<Value>> = OnceLock::new();
+    CHECK
+        .get_or_init(|| review(RUNTIME).ok())
+        .as_ref()
+        .ok_or_else(invalid)
+}
+
+pub(super) fn covers(primitive: &str) -> bool {
+    primitive
+        .strip_prefix("builtin__")
+        .is_some_and(|name| OPERATIONS.contains(&name))
+}
+
+pub(super) fn binding(
+    operation: crate::builtin::host_thread::Primitive,
+    provider: &Value,
+) -> Result<Value> {
+    let protocol = evidence()?;
+    let name = operation.name;
+    let arity: usize = match name {
+        "task_cancel_new" | "task_yield" => 0,
+        "task_completion_wait_for" | "task_completion_wait_yield_for" => 2,
+        "task_run_cancellable_pair_i64" => 4,
+        _ => 1,
+    };
+    let arguments = (0..arity)
+        .map(|i| -> Expr {
+            let id = quote::format_ident!("arg{}", i);
+            syn::parse_quote!(#id)
+        })
+        .collect::<syn::punctuated::Punctuated<Expr, syn::Token![,]>>();
+    let entry = quote::format_ident!("{}", name);
+    let expected: Expr = syn::parse_quote!(__llmlang_local_tasks::#entry(#arguments));
+    if !OPERATIONS.contains(&name) || tokens(&operation.lower(&arguments)) != tokens(&expected) {
+        return Err(invalid());
+    }
+    Ok(json!({"profile":PROFILE,"entry":name,"arity":arity,
+        "function_hash":protocol["syntax"]["functions"][name],"source_hash":REVIEWED,
+        "model_hash":protocol["model_hash"],"implementation_status":"ASSUMED",
+        "binding_hash":hash(&(PROFILE,REVIEWED,&protocol["model_hash"],name,arity,
+            &provider["target"],&provider["implementation_hash"],&provider["primitive_runtime_digest"],
+            &provider["primitive_contract_hash"]))?}))
+}
+
+// Reconstruct the registered model and its context at the consumer, rather
+// than accepting any strings in the provider's digest fields.
+pub(super) fn selected(package: &crate::Package, id: &str, boundary: &Value) -> Result<Value> {
+    let row = &package.tables["functions"][id];
+    let name = crate::unified_source::primitive_name(row)?.ok_or_else(invalid)?;
+    let operation =
+        crate::builtin::host_thread::primitive(package, row, crate::native::LINUX_X86_64)?
+            .ok_or_else(invalid)?;
+    let runtime = crate::primitive_contracts::runtime_digest()?;
+    let target = json!({"arch":"x86_64","os":"linux"});
+    let contract = hash(&(
+        "llmlang-host-thread-primitive/v1",
+        &target,
+        id,
+        runtime,
+        &package.manifest.language_version,
+        &package.manifest.language_component_registry_digest,
+        operation.evidence(),
+    ))?;
+    if !covers(name)
+        || boundary["primitive"] != name
+        || boundary["implementation_hash"] != id
+        || boundary["status"] != "ASSUMED"
+        || boundary["target"] != target
+        || boundary["contract_hash"] != row["provided_contract_hash"]
+        || boundary["primitive_contract"] != operation.evidence()
+        || boundary["primitive_runtime_digest"] != runtime
+        || boundary["primitive_contract_hash"] != format!("sha256:{contract}")
+    {
+        return Err(invalid());
+    }
+    binding(operation, boundary)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn edit(from: &str, to: &str) -> String {
+        let changed = RUNTIME.replacen(from, to, 1);
+        assert_ne!(changed, RUNTIME);
+        changed
+    }
+
+    #[test]
+    fn selected_source_and_finite_pair_closure() {
+        let syntax = extract(RUNTIME).unwrap();
+        let graph = model(&syntax).unwrap();
+        assert_eq!(syntax["source_hash"], REVIEWED);
+        assert_eq!(graph["reachable_pairs"], 260);
+        assert_eq!(graph["pair_edges"], 516);
+        assert_eq!(graph, evidence().unwrap()["model"]);
+        assert_eq!(syntax["functions"].as_object().unwrap().len(), 33);
+    }
+
+    #[test]
+    fn earlier_publication_or_missing_checkpoint_invalidates_projection() {
+        let early = edit("queue.settle(interval, cpu_ns);", "").replacen(
+            "drop(task.take());",
+            "queue.settle(interval, cpu_ns); drop(task.take());",
+            1,
+        );
+        let source = extract(&early).unwrap();
+        assert_eq!(source["cleanup"][0], "publish");
+        assert!(model(&source).is_err());
+        let removed = edit("task_cancel_checkpoint().await;\n        ready", "ready");
+        assert!(model(&extract(&removed).unwrap()).is_err());
+        let mut source = extract(RUNTIME).unwrap();
+        source["priority"] = json!(["timeout", "ready"]);
+        assert!(model(&source).is_err());
+    }
+
+    #[test]
+    fn changing_one_locked_read_or_outcome_invalidates_review() {
+        for changed in [
+            edit("deadline.expires <= now()", "deadline.expires < now()"),
+            edit(
+                "slot.execution = next;",
+                "slot.execution = Execution::Terminal;",
+            ),
+            edit(
+                "TaskPairOutcomeI64 { first, second }",
+                "TaskPairOutcomeI64 { first: second, second }",
+            ),
+            edit(
+                "Some(true) => std::future::pending().await",
+                "Some(true) => true",
+            ),
+        ] {
+            assert!(review(&changed).is_err());
+        }
+    }
+}

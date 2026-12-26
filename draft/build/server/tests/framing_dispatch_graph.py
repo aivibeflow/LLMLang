@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 import re
 
-from unified_framing_vector_e2e import DRAFT, FRAMING, rows
+from unified_framing_vector_e2e import FRAMING, historical_package, rows
 
 LAUNCH = "22859e6a9267a081c41faca9d6fa8d8fe66e7e8a5a9770a4d2cbf691f768f47d"
 COMMAND = "4ed2e20c22700e7f68553dc7c4360d8fc218a4fb8ff84046a30732d891db97bc"
@@ -34,7 +34,7 @@ def selected(tables, name, version, *, historical=False):
 
 
 def providers():
-    manifest = json.loads((DRAFT / "packages" / FRAMING / "manifest.json").read_bytes())
+    manifest = json.loads((historical_package(FRAMING) / "manifest.json").read_bytes())
     version, = (r["versionHash"] for r in rows("stdlib", "versions")
                 if r["version"] == manifest["dependencies"]["stdlib"])
     tables = {key: rows("stdlib", key) for key in ("interfaces", "bindings", "functions")}

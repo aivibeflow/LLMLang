@@ -8,6 +8,7 @@ from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 
+from bootstrap_spg_framing_e2e import historical_package
 from bootstrap_decimal_reference import decimal_hash
 from bootstrap_operand_guard_reference import operand_guard_hash
 from bootstrap_read_reference import quoted_hash
@@ -42,7 +43,7 @@ EXPECTED_BODY = "f3df7643d615f21861c58286608439026da9f776249663bfcfe09af98ca86a6
 
 
 def historical_row(impl):
-    archive = DRAFT / "packages/bootstrap_rust_compiller/functions.json"
+    archive = historical_package("bootstrap_rust_compiller") / "functions.json"
     row, = (row for row in json.loads(archive.read_bytes()) if row["implHash"] == impl)
     return row
 

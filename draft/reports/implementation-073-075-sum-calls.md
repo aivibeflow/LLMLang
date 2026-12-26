@@ -1,93 +1,131 @@
-# Scalar provider obligations on concrete sum paths
+# Explicit calls to generic Option and Result functions
 
-Parent `eea5701cf88d0c0813afc505a45008c61d960bbf`.
-This extends [ordinary scalar verification of sum exits](implementation-073-075-sum-contracts.md)
-for edition 2.5.8.1.1. The [HTTP MCP test](../build/server/tests/unified_sum_calls_e2e.py)
-uses an imported Bool identity function. Its provider accepts every Boolean
-and ensures `result == x`. The caller retains a requirement with precondition
-`x` and postcondition `result`. A local provider requires `x` and ensures
-`result`. The composite caller requires `fallback` and ensures `result`.
+Parent `92b052d5cdba7fbbe350cd54a429d079dce674a3`. This extends the
+[eleven declarations](implementation-073-075-parametric-sums.md) with
+LLMLang callers. AG-2, AG-3, production adoption and U147 remain open.
 
-```
-match gate {
-    Some(enabled) => match outcome {
-        Ok(value) if value => {
-            let answer = supply::keep(value);
-            return client::check(answer);
-        },
-        Ok(other) => fallback,
-        Err(reason) => fallback,
-    },
-    None => fallback,
+## What the server accepts
+
+The [named reader](../src/library/named_function_text/sum_call.rs) accepts
+one by-value tail call in a concrete synchronous Linux x86-64 function.
+For example, the body of a caller with signature
+`(error: I64, value: Option<U8>) -> Result<U8,I64>` is
+
+```text
+{
+    options::ok_or::<U8, I64>(value, error)
 }
 ```
 
-The guard establishes the imported precondition. The retained postcondition
-then establishes the local precondition. An unguarded use on the false
-successor fails even though the installed provider accepts false.
+The [resolver](../src/server/sum_call.rs) checks an exact direct pin or
+a standalone qualified interface under [ADR-046](../adr/046-generic-user-functions.md).
+Local interfaces freeze the selected implementation and required contract.
+Direct calls require a platform-independent implementation. Imports
+preserve the exact required interface, signature, contract and package
+slot in the caller. The selected version, provider inputs, binding scope
+and implementation enter the dependent check. Substitution never selects
+a different provider.
 
-## Identities and verification
+The semantic tree records the abstract prototype by binder position,
+ordered explicit arguments and caller slot indices. The example projects
+to slots 1 and 0. The named record keeps the original identifiers and
+uses the existing typed reference wire representation. Every argument
+must be a distinct live parameter and every parameter must be transferred
+once. The checker substitutes through the parameter and return types
+before accepting the move. It rechecks the exact abstract body with the
+existing sum checker. Only empty contracts qualify. Build repeats
+selection and emits a call to the exact implementation symbol with the
+explicit Rust type list. The verifier binds the ordered list in the
+caller-scoped compatibility obligation. No parametric behavioral theorem,
+solver verdict or proof certificate follows from these structural checks.
 
-A local qualified name freezes at authoring to its one portable binding with
-identical signature and contract. Explicit direct calls retain both hashes.
-Package references retain the exact required interface, signature and
-contract in the caller. Selection and compatibility proof stay with the
-ordinary dependency machinery. Both text readers must reconstruct the same
-typed tree. The positional ownership check runs before the scalar projection.
-Only scalar slots are arguments. A call can initialize an immutable binding
-or supply a scalar return. Each projected path uses ordinary scalar call IR
-and its checked declaration. Calls force verification even without caller
-clauses. A selected package provider must separately prove its implementation
-and the refinement of the retained requirement.
+The supported concrete type arguments are Bool, signed and unsigned
+8, 16, 32 and 64 bit integers and ByteVec. The declarations use bare
+variables, Option of a variable or Result of the two variables in order.
+Nested substitutions, abstract-to-abstract forwarding, arbitrary
+expressions, borrowed arguments, nonempty contracts and general structure
+templates remain outside this route.
 
-For a bad branch, scalar witness replay can stop at the first exact bodyless
-call, check its forwarded Bool or I32 slots and report the required interface
-and contract. It cannot assume an imported result to confirm a later failure.
-Unconfirmed solver errors remain blocking.
+## Focused conformance results
 
-## Ownership and native execution
+The [HTTP MCP driver](../../tools/bootstrap/check_sum_calls.py) applies,
+verifies and commits two publications, clones the durable packages via
+Git, reimports both in independent File and SQLite daemons and compares
+the tables, inline named bodies, graphs and decoded Protobuf identities.
 
-By-value ByteVec parameters can move into immutable locals. The positional
-check consumes the old binding. Vectors cannot appear in predicates or be
-observed by scalar providers. Native scopes retain ownership across explicit
-returns and residual propagation. Calls propagate the checked scalar error
-channel outside the user's Option or Result. No additional error conversion,
-allocation operation or destructor authority is introduced.
+| Publication | VersionHash | Bodies |
+| --- | --- | --- |
+| options | `bda8979cc60ed625a2326ed8ac3954694d8899b0ee01a636e9a14b379021be82` | 11 declarations, 14 local interface callers and one direct caller |
+| client | `c029f4dee39793f1d0c8e5d142bf41f4b2d5d56396ccd039ec6da1c4dc4d0baf` | 14 imported callers |
 
-The Rust witness observes deallocation of two nonempty buffers supplied to
-the generated function. Before the first move, failure of `a?` releases the
-second parameter then the first. After `let held = first;`, failure of `b?`
-and normal completion release the local then the second parameter. These
-observations cover the built-in owned vector. They establish no behavior for
-user-defined destructors.
+All 29 call obligations were present. The driver reconstructs both
+fallback trees and twelve context and obligation preimages independently.
+Renaming the caller parameters preserves BodyHash and changes both named
+text and signature identity. The local and imported fallback BodyHashes
+are `ff6aef8bcaab2a5d0e814b0cb28815f4c8219c90cf69f6f8f29dfd36e1b4c198`
+and `306de78a5942845f185ff2aa4202a44f487f22b3e0fbe8757173f4ad8bd5ddd9`.
+The imported verification report contains fourteen exact implementation
+checks, zero direct solver starts and zero certificates.
 
-## Scope and reproduction
+All 29 concrete caller exports ran at File/O0 and SQLite/O3 through the
+ordinary native build route. Rust invokes only the concrete callers.
+Observations cover both branches, signed extrema, constructors, fallback,
+error transfer, swapped slots and a direct pin. A test allocator tracks
+the addresses of three ByteVec allocations per library. On Some, the
+unused fallback is freed before return and the original payload moves
+to the client. On None, the fallback moves to the client. Each is freed
+exactly once. Native verification status remains unchecked.
 
-Use a unified-conformance build from `draft/build/server` and run
-`python3 -B tests/unified_sum_calls_e2e.py target/debug/llmlang-server`.
-The fixture exercises authoring, warm reuse, publication, canonical-text
-replay, clean Git checkout imports in File and SQLite and Linux x86-64 O0/O3
-builds. Dependency replacement and full matrix replay are separate work.
-Existing generic declarations retain their prior policy. No sum selectors,
-generic inference, arbitrary predicates on owners, implicit conversions or
-new match syntax are admitted.
+In a separate replacement test the fallback provider changes from
+`d7f7b85def79b07a042fcba7dff78b49ddccb779d91b7a207130cae7846fe766`
+to `1f3000cfef5e61818b32a530d576d8dd342988460352041f98fc6f87b128882f`.
+Both satisfy the same empty contract. Repinning preserves caller ImplHash
+and consumer VersionHash, changes the dependent verification context
+and obligation, and changes the observed result for Some(7) and 42 from
+7 to 42. Warm builds reject old imports and old build inputs. SQLite
+import rejects the old obligation dump and index in the new selection.
 
-### Focused observations
+The driver also rejects 24 malformed calls, two scope or contract changes,
+three missing or mismatched import requirements and an i686 build.
+Separate read-only discovery probes use empty and single-I64 parameter
+lists before and after adding callers. They find the corresponding
+concrete functions after authoring, skip generic declarations and leave
+the inspected graph unchanged. No discovery operation instantiates code.
+The raw corpus union stays at 80/92. Under
+[ADR-054](../adr/054-structure-operations-and-object-behavior.md),
+`method_call` is historical and refusal evidence. Dot calls, bound methods
+and a scalar self receiver all fail in this route.
 
-The fixture's client revision is
-`f9653bfd9cd0192222cd5d703852de1516b1c49522a8f9d1d16588147d70d315`.
-The installed supply revision is
-`bc1ba8ee081f0d80d8676ce78f06065b44cbd4eba0fd5cb7da14f98fc369e7ed`.
-The six client checks include the local leaf. Four importing implementations
-produce 56 target-specific compatibility receipts and four selected Linux
-refinement contexts. Only the Linux x86-64 artifacts were executed.
-A warm rerun recorded seven verdict hits and zero misses.
+## Reproduction and scope
 
-Seven authoring controls fail validation. Four concrete proof failures
-produce confirmed witnesses and block commit, including the empty-contract
-caller whose reachable application fails after two successful propagations.
-Model completion of discarded payloads is recorded. Branch replay refuses to
-use a completed symbol mentioned by the body or its entry conditions.
-Weakening the retained guarantee to True changes the caller identity. The
-provider still passes compatibility but the body obligation fails and
-publication is refused with an inconclusive counterexample (UNKNOWN).
+```sh
+export PYTHONPATH=tools/bootstrap:draft/build/server/tests
+python3 -B tools/bootstrap/check_sum_calls.py "$server"
+python3 -B tools/bootstrap/check_parametric_sums.py "$server"
+python3 -B draft/build/server/tests/unified_parent_specialization.py "$server"
+python3 -B draft/build/server/tests/unified_record_package.py "$server"
+```
+
+Use the unified-conformance daemon. The default release switch is
+unchanged. Four focused library tests and seven server tests passed.
+The [runtime evidence](implementation-073-075-sum-calls.json) separates
+the existing composed profile from these caller packages. The alternate
+instruction replay keeps all 21 changed runtime-bound premises pending
+with no linked receipt. The first development replay caught an overbroad
+selector for typed builtins. The final selector requires a sum signature
+and a parsed ordinary application. The original MemoryReader cache checks
+and native probes passed. Linux File read_exact still lacks all-return
+confinement, release and isolation evidence. The historical five refusals,
+five scalar proposals and hardware decisions remain pending. No final
+cold matrix or native Darwin run is included.
+
+The optimized conformance daemon reissued the launcher and rebuilt the
+13-publication SQLite/O0 selection. The 274 implementations, 262 selected
+bindings, versions, imports, exports and build inputs match the earlier
+selection. This includes both F80 aliases and 41 framing cases. The launcher
+and frame receipts changed. The helper receipt and generated Rust digest
+match. For libc, 0001-hello-world and bootstrap_scalar_stdio, only the
+verification obligations and verification runs dumps and indices changed.
+The two caller publications are outside these counts. The historical
+classifier still reports 679 matches, five refusals and ten declarations.
+All 94 tooling tests passed.

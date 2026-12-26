@@ -92,7 +92,8 @@ impl Graph {
         let envelope: AstEnvelope = serde_json::from_value(f.canonical_body.clone())
             .map_err(|_| invalid("unclassified thread_block in computation provider"))?;
         envelope.validate()?;
-        let body = envelope.body;
+        let mut body = envelope.body;
+        body.expand_counted_computation()?;
         if body.callable_form != ScalarCallableForm::Ordinary
             || body.callable_kind
                 != if asynchronous {
@@ -139,7 +140,11 @@ impl Graph {
                     then_branch,
                     else_branch,
                 } => {
-                    self.computation_edge(condition, false, edges)?;
+                    let guard = match condition {
+                        Expression::LogicalNot { operand } => operand.as_ref(),
+                        other => other,
+                    };
+                    self.computation_edge(guard, false, edges)?;
                     self.computation_block(then_branch, edges, evidence, cold)?;
                     self.computation_block(else_branch, edges, evidence, cold)?;
                     continue;
@@ -185,12 +190,28 @@ impl Graph {
     }
 
     pub(in crate::graph) fn check_computations(&self) -> Result<()> {
+        self.computation_scheduling().map(drop)
+    }
+
+    /// Replay the exact checked scalar graph for source diagnostics. Do not
+    /// infer activated edges from deduplicated proof obligations.
+    pub fn computation_scheduling(&self) -> Result<
+        BTreeMap<&str, (SchedulingEffectEvidence, Vec<SchedulingBoundary<'_>>)>,
+    > {
         let mut roots = BTreeSet::new();
         for object in &self.objects {
             let Row::UnifiedFunction(f) = &object.row else {
                 continue;
             };
             let mut signature = self.pinned_signature(&f.function_signature_hash)?;
+            if f.canonical_body["body"]["kind"] == crate::canonical_ast::hosted::KIND {
+                crate::canonical_ast::hosted::check(&f.canonical_body)?;
+                continue;
+            }
+            if f.canonical_body["body"]["kind"] == crate::primitive::HOSTED {
+                crate::primitive::check_hosted_body(&f.canonical_body)?;
+                continue;
+            }
             signature.check_unified_computation_signature()?;
             let kind = signature.callable_kind();
             if kind == CallableKind::Async {
@@ -223,7 +244,7 @@ impl Graph {
             }
         }
         if roots.is_empty() {
-            return Ok(());
+            return Ok(BTreeMap::new());
         }
         // This projection has no representation for a cold value escaping
         // into a synchronous body. Check actual AST pins, never obligation
@@ -277,6 +298,6 @@ impl Graph {
                 )));
             }
         }
-        Ok(())
+        Ok(graph)
     }
 }

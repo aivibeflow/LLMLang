@@ -281,7 +281,7 @@ fn replay(server: &Server, owner: &Program, report: &Value) -> Result<Value> {
 #[test]
 fn archive_command_receive_bounds_follow_all_mode_limits() -> Result<()> {
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../packages/bootstrap_rust_compiller/functions.json");
+        .join("../../build/server/tests/fixtures/bootstrap_rust_compiller/functions.json");
     let rows: Vec<Value> = serde_json::from_slice(&std::fs::read(path).map_err(validation)?)?;
     let row = rows.iter().find(|row| {
         row["implHash"] == "217293a4911d3d5bcfe8c4a41fb16c094b2bee96d389962f8b321f7a29d733ac"

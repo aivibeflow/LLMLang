@@ -13,6 +13,7 @@ function {:inline} quotient(a: int, b: int): int {
 }
 "#;
 
+pub(super) const ARRAY_BOUND: &str = "local array bound: ";
 pub(super) const NARROW_REQUIREMENT: &str = "integer conversion range: ";
 pub(super) const CALL_REQUIREMENT: &str = "callee public precondition: ";
 pub(super) const PROVIDER_REQUIREMENT: &str = "provider strengthens public preconditions";
@@ -211,6 +212,7 @@ struct Procedure<'a> {
     contracts: &'a Value,
     errors: &'a ErrorTags,
     locals: Vec<String>,
+    arrays: BTreeMap<String, (String, String, usize)>,
 }
 
 impl Procedure<'_> {
@@ -219,6 +221,24 @@ impl Procedure<'_> {
         self.locals
             .push(format!("  var {name}: {};", bpl_type(kind)));
         name
+    }
+
+    // Materialize the place before emitting the RHS. The same local map
+    // is used on both sides of every branch and across successive stores.
+    fn place(&mut self, name: &Value, index: &Value, names: &Bindings, out: &mut Vec<String>)
+        -> Result<(String, String)>
+    {
+        let name = text(name)?;
+        let (array, kind, length) = self.arrays.get(name).cloned()
+            .ok_or_else(|| unsupported("missing verified array binding"))?;
+        let (index, width) = self.emit(index, names, out)?;
+        if width != "usize" { return Err(unsupported("expected USize index")); }
+        let position = self.local("usize");
+        out.push(format!("{position} := {index};"));
+        out.push(format!(
+            "assert {{:msg \"{ARRAY_BOUND}{name}:{length}\"}} 0 <= {position} && {position} < {length};"
+        ));
+        Ok((format!("{array}[{position}]"), kind))
     }
 
     fn emit(
@@ -242,6 +262,7 @@ impl Procedure<'_> {
             [_, value] if integer_type(kind).is_some() || kind == "bool" => {
                 Ok((value.to_string(), kind.into()))
             }
+            [_, name, index] if kind == "index" => self.place(name, index, names, out),
             [_, name] if kind == "var" => names
                 .get(text(name)?)
                 .cloned()
@@ -318,6 +339,21 @@ impl Procedure<'_> {
             [_, operator, left, right] if kind == "bin" => {
                 let operator = text(operator)?;
                 let (left, kind) = self.emit(left, names, out)?;
+                // Keep every RHS operation (including calls, proof narrowing,
+                // and semantic errors) on its evaluating edge. The left
+                // value already supplies the result on the skipping edge.
+                if matches!(operator, "&&" | "||") {
+                    if kind != "bool" { return Err(unsupported("expected Bool guard")); }
+                    let result = self.local("bool");
+                    out.push(format!("{result} := {left};"));
+                    let negate = if operator == "||" { "!" } else { "" };
+                    out.push(format!("if ({negate}{result}) {{"));
+                    let (right, right_type) = self.emit(right, names, out)?;
+                    if right_type != "bool" { return Err(unsupported("expected Bool operand")); }
+                    out.push(format!("{result} := {right};"));
+                    out.push("}".into());
+                    return Ok((result, kind));
+                }
                 let (right, right_type) = self.emit(right, names, out)?;
                 if kind != right_type {
                     return Err(unsupported("inconsistent operand types"));
@@ -358,11 +394,38 @@ impl Procedure<'_> {
     fn block(&mut self, body: &[Value], mut names: Bindings, out: &mut Vec<String>) -> Result<()> {
         for statement in body {
             match list(statement)? {
+                [tag, name, kind, entries] if tag == "array" => {
+                    let kind = text(kind)?;
+                    let entries = list(entries)?;
+                    let target = format!("tmp_{}", self.locals.len());
+                    self.locals.push(format!("  var {target}: [int]{};", bpl_type(kind)));
+                    for (i, entry) in entries.iter().enumerate() {
+                        let (value, ty) = self.emit(entry, &names, out)?;
+                        if ty != kind { return Err(unsupported("unexpected element type")); }
+                        out.push(format!("{target}[{i}] := {value};"));
+                    }
+                    self.arrays.insert(text(name)?.into(), (target, kind.into(), entries.len()));
+                }
+                [tag, name, index, expr] if tag == "store" => {
+                    let (place, ty) = self.place(name, index, &names, out)?;
+                    let (value, kind) = self.emit(expr, &names, out)?;
+                    if ty != kind { return Err(unsupported("array store type mismatch")); }
+                    out.push(format!("{place} := {value};"));
+                }
                 [tag, name, expr] if tag == "let" => {
                     let (value, kind) = self.emit(expr, &names, out)?;
                     let target = self.local(&kind);
                     out.push(format!("{target} := {value};"));
                     names.insert(text(name)?.into(), (target, kind));
+                }
+                [tag, name, expr] if tag == "assign" => {
+                    // Branch maps share the outer local's Boogie storage.
+                    // Complete all RHS checks before updating that storage.
+                    let (target, ty) = names.get(text(name)?)
+                        .ok_or_else(|| unsupported("missing assignment local"))?;
+                    let (value, kind) = self.emit(expr, &names, out)?;
+                    if *ty != kind { return Err(unsupported("assignment type mismatch")); }
+                    out.push(format!("{target} := {value};"));
                 }
                 [tag, expr] if tag == "return" => {
                     let (result, _) = self.emit(expr, &names, out)?;
@@ -500,6 +563,7 @@ pub(super) fn holds(clauses: &Value, names: &Map<String, Value>) -> Result<bool>
     Ok(true)
 }
 
+#[derive(serde::Serialize, serde::Deserialize)]
 pub(super) struct Chunk {
     declarations: Vec<String>,
     check: Value,
@@ -666,6 +730,7 @@ fn lower_function(
         contracts,
         errors,
         locals: Vec::new(),
+        arrays: BTreeMap::new(),
     };
     let mut statements = vec![
         format!("result_value := {default};"),
@@ -777,7 +842,7 @@ fn lower_with_public_declarations(
             &manifest["language_version"], &manifest["language_component_registry_digest"],
             name, function, &contracts[name], premises, &errors,
         ))?;
-        let chunk = cache.get_or_generate(key, || {
+        let chunk = cache.get_or_restore(key, || {
             super::run_timing::measure("generator", "Boogie function obligations", || {
                 lower_function(name, function, &calls, &call_contracts, &errors)
             })

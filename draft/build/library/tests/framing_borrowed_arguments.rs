@@ -1,4 +1,4 @@
-//! U018 check for the borrowed argument frontier in the existing archive.
+//! U018 check for the borrowed argument frontier in the retained historical fixture.
 
 use llmlang_spg::canonical_ast::{
     parse_body_type_annotation as surface, AuthoredExpression as E, AuthoredStatement as S,
@@ -11,9 +11,9 @@ use syn::{visit_mut::VisitMut, Block, Expr, ExprCall, Lit, RangeLimits};
 const IDENTIFIER: &str = "d16444f4ae7ba772dd8ad237363cf1e5efdeda15c902ee6164f9dbe9c275a852";
 const DECLARATION: &str = "fec6b6e4fc4d076f9e72daa5041ebb57e326df4a528ab3c55953ac160fcf7aef";
 const CONTRACT: &str = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509";
-const ARCHIVE: &str = include_str!("../../../packages/bootstrap_spg_framing/functions.json");
+const ARCHIVE: &str = include_str!("../../server/tests/fixtures/bootstrap_spg_framing/functions.json");
 const SIGNATURES: &str =
-    include_str!("../../../packages/bootstrap_spg_framing/function_signatures.json");
+    include_str!("../../server/tests/fixtures/bootstrap_spg_framing/function_signatures.json");
 
 struct Calls<'a> {
     pin: &'a str,

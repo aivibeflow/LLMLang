@@ -49,7 +49,9 @@ reconciles U018, U026, U030, U031, U035, U038 and U150 with the
 AG-2 and AG-3 requirements. The default daemon can inspect the selected
 graph. The [generic sum checks](draft/reports/implementation-073-075-parametric-sums.md)
 extend U005, U008–009, U011–012 and U014 with by-value Option and Result
-declarations and record the remaining edition coverage. The production
+declarations. The [explicit caller checks](draft/reports/implementation-073-075-sum-calls.md)
+exercise closed instances, exact import replacement and standalone-call
+refusals. Concrete-signature discovery still skips generics. The production
 adoption gate and U147 remain open.
 
 The [current readiness evidence ledger](draft/reports/implementation-073-075-readiness.md)
@@ -504,11 +506,32 @@ python3 -B draft/build/server/tests/unified_framing_dispatch_e2e.py \
   "$server" "$linux_open_catalog" "$stage0" --bundle "$bundle" --output "$report"
 ```
 
+#### Pre-release framing replacement (018, 147)
+
+The [current framing publication](draft/packages/bootstrap_spg_framing/README.md)
+replaces all 55 implementations in one Linux selection. The V15 comparison
+fixture still accounts for 55 of 694 historical rows. Its five refused
+bodies have distinct corrected implementations. Keep the 679 historical
+matches, five refusals and ten declarations separate from the active checks.
+
+| Gate | Focused check and remaining work |
+| --- | --- |
+| AG-2 | Check all 55 replacements against current contracts and exact local edges. Preserve the five refusal controls. Check unchanged supported programs across the remaining profiles. |
+| AG-3 | Keep the default authoring and build gate. This selection covers only admitted Linux framing constructs. Edition-wide family admission remains open. |
+| AG-4 | Reconstruct the selected version, bindings and exact provider graph on import. Repeat across other profile selections including same-version dependency changes. |
+| AG-5 | No released endpoints exist. Retain codec vectors and unknown-profile refusals. Verify release conversion and rollback when a real pair exists. |
+| AG-6 | Exercise File and SQLite import, restart, named text, call obligations, indexes and stale receipts. Extend these controls to the other publications. |
+| AG-7 | Recompute all framing source identities from binary records. Independent cross-toolchain vectors for the complete profile remain required. |
+
+The [MCP replay](draft/build/server/tests/current_framing_catalog_e2e.py)
+checks this selection only. Conditional File and syscall assumptions,
+foreign and hardware evidence and U147 remain open.
+
 #### Historical framing body correspondence (018, 150)
 
 The integrated fifth-stage snapshot had 676 equivalent rows. These three
 additional matches bring it to 679 of 694, with 10 declarations and
-five historical framing gaps. Active replacements leave those gaps open.
+five historical framing refusals. See the [current framing disposition](#pre-release-framing-replacement-018-147) for their separate correction checks.
 
 On the isolated framing base the previous 671 pairs become 674.
 The classifier reports 146 native comparison replays including these
@@ -1425,9 +1448,9 @@ comparison because there is no shipped standalone input of this form.
 
 ### Shipped nested-record inventory and project-call helpers
 
-At the `39e8f165` baseline the shipped [compiler](draft/packages/bootstrap_rust_compiller/structures.json),
+At the `39e8f165` baseline the shipped [compiler](draft/build/server/tests/fixtures/bootstrap_rust_compiller/structures.json),
 [scalar stdio](draft/packages/bootstrap_scalar_stdio/structures.json) and
-[SPG framing](draft/packages/bootstrap_spg_framing/structures.json) packages
+[SPG framing](draft/build/server/tests/fixtures/bootstrap_spg_framing/structures.json) packages
 contain zero structure declarations. The five [stdlib declarations](draft/packages/stdlib/structures.json)
 contain 25 scalar fields and five exact enum fields. The shipped examples
 declare no records. The stock compiler represents its field tables with
@@ -1694,7 +1717,7 @@ do not block regeneration of current development packages.
 | 015 | Integrate BodyHash with the new typed canonical AST. Prevent valid BodyHash computation for arbitrary, unvalidated objects. | BodyHash is computed only from a valid canonical semantic AST. | DONE | BodyHash requires the validated canonical envelope and rejects arbitrary JSON, source payloads and malformed semantic nodes. [semantic_identity.rs](draft/src/library/semantic_identity.rs) `body_hash` [canonical_ast.rs](draft/src/library/canonical_ast.rs) `encode_body` | 014 | library/canonical_ast.rs, semantic_identity.rs, unified_imports.rs; frontend and identity tests |
 | 016 | Integrate the new ImplHash formula using FunctionSignatureHash, BodyHash, ProvidedContractHash and target scope. Preserve the ADR-050 rules for portable, partially restricted and target-specific functions. | Identical bodies with different target scopes have the same BodyHash but different ImplHash values. | DONE | Portable, architecture-only, OS-only and fully restricted scopes share one BodyHash and produce distinct ImplHash values with fixed signature and contract. [semantic_identity.rs](draft/src/library/semantic_identity.rs) `canonical_scalar_and_target_scope_vectors` [graph.rs](draft/build/library/tests/graph.rs) `a_binding_cannot_widen_or_contradict_a_unified_function_scope` | 015 | library/canonical_ast.rs, semantic_identity.rs, unified_imports.rs; frontend and identity tests |
 | 017 | Create fixed canonical hash test vectors for ASTs, BodyHash and ImplHash. Cover name normalization, scope, shadowing, capture, semantic references, foreign declarations, ownership and target scopes. | The hash vectors are reproducible across platforms, field orders and Toolchain runs. | DONE | The same 11 persisted records and three capture vectors agree across Rust and two Python versions, reversed field orders and both registered target profiles. Both toolchains ran on Linux. [unified_vectors.rs](draft/build/library/tests/support/unified_vectors.rs) [check_unified_vectors.py](tools/check_unified_vectors.py) | 016 | library/canonical_ast.rs, semantic_identity.rs, unified_imports.rs; frontend and identity tests |
-| 018 | Check semantic equivalence between the old frontend representation and the new canonical AST on existing programs. | All supported programs pass without any detected change in semantics. | PARTIAL | [Invariant constructors](#unified-invariant-constructors-005-008-009-011-012-014-018) compare record observations at O0 and O3 and replay signed and unsigned account obligations. The [offset and span projection closure](#offset-and-span-projection-closure-018) compares two additional shipped compiler dependencies by their original call keys. The [read-only signature search and the row projector](#binary-search-interval-and-borrowed-comparator-018) match under their original pins, as do the three [exclusive SIMD stores](#darwin-declarations-and-simd-store-boundary-018-125). The [framing comparison](#exact-length-field-call-and-framing-header-018) also covers the verification-record writer. The [private UTF-8 scanner](#private-framing-utf-8-scanner-018) adds an exact BodyHash comparison and native boundary tests. The [framing decimal emitter](#private-framing-decimal-emitter-018) also matches under the original vector pins. The [framing JSON emitter](#private-framing-json-emitter-018) also matches under its exact scanner and vector pins. The [generic checked arithmetic](#generic-checked-arithmetic-comparison-018) adds three portable stdlib bodies. The [generic vector comparison](#generic-vector-provider-comparison-018) adds the archived clone, append and push providers. The [decimal record and text comparison](#decimal-record-and-owned-text-comparison-018) adds the constructor, nested writer call and owned-text wrapper. The [owned UTF-8 comparison](#owned-utf-8-provider-comparison-018) adds the copy, string append and scalar append. The [dependency manifest comparison](#framing-dependency-manifest-comparison-018) adds the private V15 profile matcher. The [field-type renderer comparison](#archived-field-type-renderer-018) adds the packed-field caller. The [literal renderer comparison](#framing-literal-renderer-comparison-018) adds the signed I32 and unsigned U16 renderer. The [map-entry comparison](#framing-map-entry-comparison-018) adds the string and unsigned value renderer. The [opaque payload comparison](#framing-opaque-payload-comparison-018) adds the format and Base64 renderer. The [enum declaration comparison](#archived-enum-declaration-comparison-018) adds the bounded variant renderer. The [SIMD byte shuffle comparison](#archived-simd-byte-shuffle-comparison-018) adds the SSSE3 dispatcher and scalar fallback. The [SIMD multiply comparison](#archived-simd-multiply-comparison-018) adds both paths of the packed signed multiply. The [SIMD horizontal sum comparison](#archived-simd-horizontal-sum-comparison-018) adds both paths of the binary64 sum. The [archived frame layout comparison](#archived-bootstrap-frame-layout-comparison-018) adds the checked stride outcome and signed byte reads under their original provider pins. The [archived LZ4 block comparison](#archived-lz4-block-comparison-018) adds the raw block decoder. The [archived guard-projector comparison](#archived-guard-projector-comparison-018) adds the guard dispatcher and source rewriter. The [archived command-projector comparison](#archived-command-projector-comparison-018) adds two dispatchers and two rewrite providers. The [archived read emitter](#archived-read-emitter-comparison-018) adds a match with its original byte grammar. The [archived link validator](#archived-link-validator-comparison-018) adds a match with its original token frames and exact scanner calls. The [detached archive rewrite](#detached-bootstrap-source-rewrite-comparison-018) adds a match for a row outside the released entry graph. The [archived schema renderer evidence](#archived-schema-renderer-evidence-018) checks the emitted sources and exact obligations for ten open rows. The [archived manifest-label reader](#archived-manifest-label-reader-comparison-018) adds a match with its original quoted token scanner and exclusive writes. The [archived index status updater](#archived-index-status-updater-comparison-018) matches under its exact comparator and catalog pins and also records a whole-body match for the archive index parser. The [archived pinned scalar renderer](#archived-pinned-scalar-renderer-018) matches under its original validator, emitter and vector pins. The [archived Linux hello-world comparison](#archived-linux-hello-world-entry-comparison-018) matches the entry under its original stdout and writer pins. The [archived Linux write loop comparison](#archived-linux-write_all-comparison-018) matches the stdlib loop and its original writer call. The [archived macOS write loop comparison](#archived-macos-write_all-comparison-018) independently matches the AArch64 loop at its own writer pin. The [archived Linux File transfer comparison](#archived-linux-file-transfer-comparison-018) matches the two data transfers after restamping their reviewed syscall signatures. The [archived Linux standard stream comparison](#archived-linux-standard-stream-comparison-018) matches all three acquisitions and their shared cleanup. The [archived explicit Linux File close comparison](#archived-explicit-linux-file-close-comparison-018) also matches the owned close and its ordered results. The [owned C-string comparison](#archived-owned-c-string-comparison-018-126-150) preserves the first NUL position and both owned outcomes. The [signed diagnostic](#archived-signed-diagnostic-comparison-018) preserves signed decimal formatting and ordered owned-byte construction. The [borrowed iterator comparison](#archived-borrowed-iterator-comparison-018) adds eight exact stdlib bodies. The [archived Linux read loop](#archived-linux-read_exact-comparison-018) adds its exact exclusive suffix and read-prefix requirement. The [bootstrap stdio forwards](#archived-linux-bootstrap-stdio-forwards-018) match four complete wrappers and the [Linux seek comparison](#archived-linux-seek-comparison-018) matches the signed syscall caller. The [Darwin read loop](#archived-darwin-read_exact-comparison-018) matches under its original File and reader pins, and the [Linux File-open comparison](#archived-linux-file-opening-boundary-018-124-126) matches the complete archived acquisition and metadata paths. The [Darwin seek](#archived-darwin-seek-comparison-018) and [Darwin disposal](#archived-darwin-file-disposal-comparison-018) checks match the static target output, and the [project-call comparison](#shipped-nested-record-inventory-and-project-call-helpers) matches the complete archived compiler body. The [Darwin transfer comparison](#archived-darwin-file-transfer-comparison-018) and [explicit close comparison](#archived-explicit-darwin-file-close-comparison-018) add three exact target-resolved archive matches. The [Darwin standard stream comparison](#archived-darwin-standard-stream-comparison-018) matches three additional AArch64 macOS bodies and their owned descriptor paths. The [archived compiler launcher comparison](#archived-linux-compiler-launcher-comparison-018-128-149) matches the complete hosted entry body. The [Darwin File opening comparison](#archived-darwin-file-opening-comparison-018) closes the last missing stdlib comparison. The [archive comparison of the frame validator](#cold-compiler-frame-requirements-128) adds the complete portable validator. The [archive checks of run_frame](#archived-linux-compiler-launcher-comparison-018-128-149) and the [framing collections](#archived-framing-collection-comparison-018) add six complete bodies. The [archived framing stdout adapter](#archived-framing-stdout-adapter-018) matches under its original File resource closure. The [archived framing file reader](#archived-framing-file-reader-018) matches the original borrow and cleanup paths. The [archived errno access](#archived-errno-access-comparison-018) matches the getter, setter and task or thread slot selector. The [archived F80 square-root helpers](#archived-f80-square-root-helpers-018) match both normalized bands. The [archived libc C veneers](#archived-libc-c-veneer-comparison-018) match byte transfers with and without explicit offsets, and descriptor operations including seeking, mode changes, resizing and synchronization. The comparison also covers the exact writable pair in pipe creation and the two pathname operations. The [hosted pthread comparison](#archived-hosted-pthread-comparison-018) covers the last two libc bodies. The [archived process examples](#archived-argument-echo-and-raw-hello-world-018) and the [two CPU-dispatched word operations](#archived-crc-32c-and-extrq-018) contribute four further matches. The [archived syscall echo](#archived-linux-syscall-echo-018) matches the labelled read/write loops and the diagnostic path at their exact original bindings. The [archived syscall copy](#archived-linux-syscall-copy-018) matches ordered acquisition, transfer, and cleanup under its original closure. The [archived calculator](#archived-linux-calculator-018) adds the complete record, parsing, checked arithmetic and display entry under its original pins. The [archived pipe and poll example](#archived-linux-pipe-and-poll-018) matches its descriptor layout, short-circuit readiness checks and ordered cleanup. The [archived child process](#archived-linux-child-process-018) matches its selected fork and exec paths and the parent wait status ordering. The [archived TCP loopback echo](#archived-linux-tcp-loopback-echo-018) matches the selected address layout, transfer suffixes and descriptor release. The [archived balance entry](#archived-hosted-balance-entry-018) matches checked argument parsing, rollback and commit tuples, reconciliation and report output. The [archived record span parser](#archived-record-field-spans-018) matches its ordered schemas, payload checks and partial output under the original UTF-8 scanner pin. The [archived Boolean digest verification caller](#archived-boolean-digest-verification-caller-018) matches its exact output borrow, success guard and complete expected sequence. The [archived hexadecimal key decoder](#archived-hexadecimal-key-decoding-018) matches the nibble order and complete borrowed decoded key under the original comparison pin. The [archived structure shape material builder](#archived-structure-shape-material-018) matches both ordered byte sequences and the exact return gate under its original vector and provider pins. With the [five guarded libm comparisons](draft/reports/implementation-073-075-libm-guarded-float.md), 676 of 684 executable bodies have matched BodyHashes. Eight historical framing bodies remain open. Ten declarations require separate ABI evidence. [simd_projection.rs](draft/src/server/simd_projection.rs) [stdlib_projection.rs](draft/src/server/stdlib_projection.rs) [package_equivalence_snapshot.json](draft/build/server/tests/fixtures/package_equivalence_snapshot.json) | 017 | library/canonical_ast.rs, semantic_identity.rs, unified_imports.rs; frontend and identity tests |
+| 018 | Compare supported unchanged programs across frontends and track pre-release corrections separately. | Unchanged programs match without detected semantic change. Every superseded row has a disposition and every replacement passes current identity, graph and contract checks. | PARTIAL | [Pre-release framing replacement](#pre-release-framing-replacement-018-147) separates the active 55 from the historical comparison corpus. [Invariant constructors](#unified-invariant-constructors-005-008-009-011-012-014-018) compare record observations at O0 and O3 and replay signed and unsigned account obligations. The [offset and span projection closure](#offset-and-span-projection-closure-018) compares two additional shipped compiler dependencies by their original call keys. The [read-only signature search and the row projector](#binary-search-interval-and-borrowed-comparator-018) match under their original pins, as do the three [exclusive SIMD stores](#darwin-declarations-and-simd-store-boundary-018-125). The [framing comparison](#exact-length-field-call-and-framing-header-018) also covers the verification-record writer. The [private UTF-8 scanner](#private-framing-utf-8-scanner-018) adds an exact BodyHash comparison and native boundary tests. The [framing decimal emitter](#private-framing-decimal-emitter-018) also matches under the original vector pins. The [framing JSON emitter](#private-framing-json-emitter-018) also matches under its exact scanner and vector pins. The [generic checked arithmetic](#generic-checked-arithmetic-comparison-018) adds three portable stdlib bodies. The [generic vector comparison](#generic-vector-provider-comparison-018) adds the archived clone, append and push providers. The [decimal record and text comparison](#decimal-record-and-owned-text-comparison-018) adds the constructor, nested writer call and owned-text wrapper. The [owned UTF-8 comparison](#owned-utf-8-provider-comparison-018) adds the copy, string append and scalar append. The [dependency manifest comparison](#framing-dependency-manifest-comparison-018) adds the private V15 profile matcher. The [field-type renderer comparison](#archived-field-type-renderer-018) adds the packed-field caller. The [literal renderer comparison](#framing-literal-renderer-comparison-018) adds the signed I32 and unsigned U16 renderer. The [map-entry comparison](#framing-map-entry-comparison-018) adds the string and unsigned value renderer. The [opaque payload comparison](#framing-opaque-payload-comparison-018) adds the format and Base64 renderer. The [enum declaration comparison](#archived-enum-declaration-comparison-018) adds the bounded variant renderer. The [SIMD byte shuffle comparison](#archived-simd-byte-shuffle-comparison-018) adds the SSSE3 dispatcher and scalar fallback. The [SIMD multiply comparison](#archived-simd-multiply-comparison-018) adds both paths of the packed signed multiply. The [SIMD horizontal sum comparison](#archived-simd-horizontal-sum-comparison-018) adds both paths of the binary64 sum. The [archived frame layout comparison](#archived-bootstrap-frame-layout-comparison-018) adds the checked stride outcome and signed byte reads under their original provider pins. The [archived LZ4 block comparison](#archived-lz4-block-comparison-018) adds the raw block decoder. The [archived guard-projector comparison](#archived-guard-projector-comparison-018) adds the guard dispatcher and source rewriter. The [archived command-projector comparison](#archived-command-projector-comparison-018) adds two dispatchers and two rewrite providers. The [archived read emitter](#archived-read-emitter-comparison-018) adds a match with its original byte grammar. The [archived link validator](#archived-link-validator-comparison-018) adds a match with its original token frames and exact scanner calls. The [detached archive rewrite](#detached-bootstrap-source-rewrite-comparison-018) adds a match for a row outside the released entry graph. The [archived schema renderer evidence](#archived-schema-renderer-evidence-018) checks the emitted sources and exact obligations for ten open rows. The [archived manifest-label reader](#archived-manifest-label-reader-comparison-018) adds a match with its original quoted token scanner and exclusive writes. The [archived index status updater](#archived-index-status-updater-comparison-018) matches under its exact comparator and catalog pins and also records a whole-body match for the archive index parser. The [archived pinned scalar renderer](#archived-pinned-scalar-renderer-018) matches under its original validator, emitter and vector pins. The [archived Linux hello-world comparison](#archived-linux-hello-world-entry-comparison-018) matches the entry under its original stdout and writer pins. The [archived Linux write loop comparison](#archived-linux-write_all-comparison-018) matches the stdlib loop and its original writer call. The [archived macOS write loop comparison](#archived-macos-write_all-comparison-018) independently matches the AArch64 loop at its own writer pin. The [archived Linux File transfer comparison](#archived-linux-file-transfer-comparison-018) matches the two data transfers after restamping their reviewed syscall signatures. The [archived Linux standard stream comparison](#archived-linux-standard-stream-comparison-018) matches all three acquisitions and their shared cleanup. The [archived explicit Linux File close comparison](#archived-explicit-linux-file-close-comparison-018) also matches the owned close and its ordered results. The [owned C-string comparison](#archived-owned-c-string-comparison-018-126-150) preserves the first NUL position and both owned outcomes. The [signed diagnostic](#archived-signed-diagnostic-comparison-018) preserves signed decimal formatting and ordered owned-byte construction. The [borrowed iterator comparison](#archived-borrowed-iterator-comparison-018) adds eight exact stdlib bodies. The [archived Linux read loop](#archived-linux-read_exact-comparison-018) adds its exact exclusive suffix and read-prefix requirement. The [bootstrap stdio forwards](#archived-linux-bootstrap-stdio-forwards-018) match four complete wrappers and the [Linux seek comparison](#archived-linux-seek-comparison-018) matches the signed syscall caller. The [Darwin read loop](#archived-darwin-read_exact-comparison-018) matches under its original File and reader pins, and the [Linux File-open comparison](#archived-linux-file-opening-boundary-018-124-126) matches the complete archived acquisition and metadata paths. The [Darwin seek](#archived-darwin-seek-comparison-018) and [Darwin disposal](#archived-darwin-file-disposal-comparison-018) checks match the static target output, and the [project-call comparison](#shipped-nested-record-inventory-and-project-call-helpers) matches the complete archived compiler body. The [Darwin transfer comparison](#archived-darwin-file-transfer-comparison-018) and [explicit close comparison](#archived-explicit-darwin-file-close-comparison-018) add three exact target-resolved archive matches. The [Darwin standard stream comparison](#archived-darwin-standard-stream-comparison-018) matches three additional AArch64 macOS bodies and their owned descriptor paths. The [archived compiler launcher comparison](#archived-linux-compiler-launcher-comparison-018-128-149) matches the complete hosted entry body. The [Darwin File opening comparison](#archived-darwin-file-opening-comparison-018) closes the last missing stdlib comparison. The [archive comparison of the frame validator](#cold-compiler-frame-requirements-128) adds the complete portable validator. The [archive checks of run_frame](#archived-linux-compiler-launcher-comparison-018-128-149) and the [framing collections](#archived-framing-collection-comparison-018) add six complete bodies. The [archived framing stdout adapter](#archived-framing-stdout-adapter-018) matches under its original File resource closure. The [archived framing file reader](#archived-framing-file-reader-018) matches the original borrow and cleanup paths. The [archived errno access](#archived-errno-access-comparison-018) matches the getter, setter and task or thread slot selector. The [archived F80 square-root helpers](#archived-f80-square-root-helpers-018) match both normalized bands. The [archived libc C veneers](#archived-libc-c-veneer-comparison-018) match byte transfers with and without explicit offsets, and descriptor operations including seeking, mode changes, resizing and synchronization. The comparison also covers the exact writable pair in pipe creation and the two pathname operations. The [hosted pthread comparison](#archived-hosted-pthread-comparison-018) covers the last two libc bodies. The [archived process examples](#archived-argument-echo-and-raw-hello-world-018) and the [two CPU-dispatched word operations](#archived-crc-32c-and-extrq-018) contribute four further matches. The [archived syscall echo](#archived-linux-syscall-echo-018) matches the labelled read/write loops and the diagnostic path at their exact original bindings. The [archived syscall copy](#archived-linux-syscall-copy-018) matches ordered acquisition, transfer, and cleanup under its original closure. The [archived calculator](#archived-linux-calculator-018) adds the complete record, parsing, checked arithmetic and display entry under its original pins. The [archived pipe and poll example](#archived-linux-pipe-and-poll-018) matches its descriptor layout, short-circuit readiness checks and ordered cleanup. The [archived child process](#archived-linux-child-process-018) matches its selected fork and exec paths and the parent wait status ordering. The [archived TCP loopback echo](#archived-linux-tcp-loopback-echo-018) matches the selected address layout, transfer suffixes and descriptor release. The [archived balance entry](#archived-hosted-balance-entry-018) matches checked argument parsing, rollback and commit tuples, reconciliation and report output. The [archived record span parser](#archived-record-field-spans-018) matches its ordered schemas, payload checks and partial output under the original UTF-8 scanner pin. The [archived Boolean digest verification caller](#archived-boolean-digest-verification-caller-018) matches its exact output borrow, success guard and complete expected sequence. The [archived hexadecimal key decoder](#archived-hexadecimal-key-decoding-018) matches the nibble order and complete borrowed decoded key under the original comparison pin. The [archived structure shape material builder](#archived-structure-shape-material-018) matches both ordered byte sequences and the exact return gate under its original vector and provider pins. With the [five guarded libm comparisons](draft/reports/implementation-073-075-libm-guarded-float.md), 679 of 684 historical executable bodies have matched BodyHashes. Five historical refusals have separate pre-release replacements. Ten declarations require separate ABI evidence. [simd_projection.rs](draft/src/server/simd_projection.rs) [stdlib_projection.rs](draft/src/server/stdlib_projection.rs) [package_equivalence_snapshot.json](draft/build/server/tests/fixtures/package_equivalence_snapshot.json) | 017 | library/canonical_ast.rs, semantic_identity.rs, unified_imports.rs; frontend and identity tests |
 | 019 | **ADR-075.** Inventory every existing SPG object type involved in package publication. Define the complete set of semantic roots and the rules for selected object membership. Account separately for internal functions, structures, constants, static variables, contracts, exports and lifecycle roots. | The membership specification omits no semantically significant objects. | DONE | The [membership inventory](plan-adr.md#publication-membership-inventory-019) covers all 17 tables, five explicit root kinds, callback and lifecycle roles and exclusions. U035, U045 and U057 track implementation gaps. [selected_manifest.rs](draft/src/library/selected_manifest.rs) [graph_membership.rs](draft/src/library/graph_membership.rs) [publication.rs](draft/src/server/publication.rs) | 005,006 | library/selected_manifest.rs, graph.rs, graph_membership.rs; server/publication.rs; catalog/publication design |
 | 020 | Specify the canonical representation of SelectedManifest. Define the exact fields and keys for each record type, sorting, identical-duplicate removal, conflict handling and exclusion of derived fields. | SelectedManifest has a strict versioned schema and does not rely on arbitrary JSON objects. | DONE | The typed v1 schema sorts entries, collapses identical duplicates, rejects conflicting keys and excludes provider pins and the enclosing version from the digest. [selected_manifest.rs](draft/src/library/selected_manifest.rs) `SelectedManifest` [graph_membership.rs](draft/src/library/graph_membership.rs) `validate_membership_closure` | 019 | library/selected_manifest.rs, graph_membership.rs, graph.rs; server/publication.rs; catalog/publication design |
 | 021 | Specify the inputs of VersionHash, Content Hash, BodyHash, ImplHash, build receipts and verification contexts. Preserve historical formulas. | A table of identity dependencies is saved. Cycles and self-reference are excluded. | DONE | The [identity table](#identity-dependencies-021) separates semantic identities, exact build inputs and the premises of each proof. [Profile](draft/adr/implementation-073-075-unified-profile.md) | 020 | library/selected_manifest.rs, graph.rs; catalog/publication design |
@@ -1808,8 +1831,8 @@ do not block regeneration of current development packages.
 | 129 | **Integration testing.** Add an end-to-end Linux/macOS test for one stdlib consumer. Check open, read, write, close, cleanup and error handling. Remove the other platform's backend from each test environment. | Each target build runs without dependencies from the other platform. | PARTIAL | Linux omits the unavailable macOS slot. A [Rust consumer of the cold Linux stdio library](#regeneration-of-the-reviewed-linux-package-closure) checks acquisition and cleanup of a real descriptor. The full LLMLang file lifecycle remains open. The reciprocal native run follows the [Darwin review scope](#darwin-native-evidence-deferred-for-pr-1069-055-125-126-129-147-149). [lib.rs](draft/src/server/lib.rs) `unified_linux_build_ignores_an_unavailable_macos_only_dependency` | 055,106,128 | integration, adversarial, performance and historical regression tests |
 | 130 | Test compatible and incompatible dependency updates end to end. Check the caller ImplHash, importing VersionHash, exact build inputs, caller proof and provider evidence independently. | Compatible updates are accepted and incompatible ones are blocked. Identities change exactly as specified by the ADRs. | PARTIAL | [The scalar caller keeps its modular query while the selected proof receipt changes](#target-specific-refinement-replay). The [lifecycle replay](#lifecycle-checks-on-dependency-replacement) tests a transitive scalar upgrade and effect refusal. The [callback repin test](draft/src/server/dependency_upgrade.rs) checks changed public contracts with a stable caller. The [HTTP replacement test](draft/build/server/tests/unified_rebind.py) and [scalar gate](draft/src/server/dependency_upgrade.rs) check reuse and rollback. The [balance-transfer replay](#balance-transfer-provider-replacement-127-130) checks a shipped caller and its dependent provider. The [ByteSlice/Option probe](#exact-f80-call-with-distinct-contracts-018-130) stops at authoring the provider and at the unavailable unified import. General non-scalar replacement remains open. | 129 | integration, adversarial, performance and historical regression tests |
 | 131 | Cover identical publication, replacement at the same or a new VersionHash, stale replay and concurrent publication end to end. | Successful replacement leaves only the current contents. Failure and recovery preserve a consistent catalog and live path. | DONE | Tests confirm exact reuse, competing writes, replacement at equal and changed versions, stale replay refusal, state-write rollback and recovery across directory exchange. [lib.rs](draft/src/server/lib.rs) `concurrent_unified_publications_are_atomic` [lib.rs](draft/src/server/lib.rs) `unified_recovery_handles_both_sides_of_the_directory_exchange` | 130 | integration, adversarial, performance and historical regression tests |
-| 132 | Add end-to-end MCP tests for AST identity and duplicate discovery across different syntax, local names, contracts, target scopes and visibility. | Every ADR-074 scenario works through the production API. | PARTIAL | HTTP tests cover renaming, visibility, rollback, false contracts, partial and exact scopes, direct-call restrictions and separate verified Linux and macOS caller obligations. Full target-dependent proof reuse across the supported matrix remains open. [unified_duplicates_e2e.py](draft/build/server/tests/unified_duplicates_e2e.py) [lib.rs](draft/src/server/lib.rs) `body_index_staged_change_set_duplicates` | 131 | integration, adversarial, performance and historical regression tests |
-| 133 | Validate the full native dependency lifecycle: static/shared policies, provider selection, cross-target ABI, callbacks, receipts, missing artifacts and no fallback after verification fails. | Integration tests confirm every ADR-073 scenario involving native libraries. | PARTIAL | Real static and shared Linux calls, selection, receipts, missing symbols, unresolved linkage and no fallback are covered. Unified callback lowering and native cross-target lifecycle coverage remain open. [unified_native.rs](draft/src/server/unified_native.rs) [lib.rs](draft/src/server/lib.rs) [c_abi.rs](draft/src/server/c_abi.rs) | 132 | integration, adversarial, performance and historical regression tests |
+| 132 | Add end-to-end MCP tests for AST identity and duplicate discovery across different syntax, local names, contracts, target scopes and visibility. | Every ADR-074 scenario works through the production API. | PARTIAL | HTTP tests cover renaming, visibility, rollback, false contracts, partial and exact scopes, direct-call restrictions and separate verified Linux and macOS caller obligations. [Local reuse and independent display conflicts](draft/reports/implementation-074-workspace-reuse.md) cover retained names and exact diagnostics after cold import. Full target-dependent proof reuse across the supported matrix remains open. [unified_duplicates_e2e.py](draft/build/server/tests/unified_duplicates_e2e.py) [lib.rs](draft/src/server/lib.rs) `body_index_staged_change_set_duplicates` | 131 | integration, adversarial, performance and historical regression tests |
+| 133 | Validate the full native dependency lifecycle: static/shared policies, provider selection, cross-target ABI, callbacks, receipts, missing artifacts and no fallback after verification fails. | Integration tests confirm every ADR-073 scenario involving native libraries. | PARTIAL | Real static and shared Linux calls, selection, receipts, missing symbols, unresolved linkage and no fallback are covered. [File and SQLite replay](draft/reports/implementation-133-native-lifecycle.md) covers both Linux policies, scalar and checked record callbacks, relay proofs and failed retries. [Staged version and dependency inventory](draft/reports/implementation-133-native-inventory.md) checks exact metadata and the Linux private shared closure. General loader selection, callback and native cross-target coverage remain open. [unified_native.rs](draft/src/server/unified_native.rs) [lib.rs](draft/src/server/lib.rs) [c_abi.rs](draft/src/server/c_abi.rs) | 132 | integration, adversarial, performance and historical regression tests |
 | 134 | Test the new profile with adversarial inputs. Cover tampered hashes, corrupted records, invalid keys, unknown AST nodes, missing references, invalid receipts, cache poisoning and attempts to bypass the verification gate. | Invalid data and attempts to bypass mandatory checks are rejected. | PARTIAL | Negative controls cover stored identity substitution, malformed records, catalog collisions and stale receipts. End-to-end evidence is incomplete for native artifact selection and reuse. [unified_profile.rs](draft/build/library/tests/unified_profile.rs) [lib.rs](draft/src/server/lib.rs) `unified_publication_fails_closed_on_a_version_hash_collision` | 133 | integration, adversarial, performance and historical regression tests |
 | 135 | Test large SPGs: building and rebuilding BodyIndex, computing VersionHash, dependency closure, migration and publication resolution. Measure time and memory use. | No unjustified full rescans or substantial unexplained scalability regressions. Results are saved. | PARTIAL | The library and migration harnesses cover large chains. Indexed matching of bindings, exports and structure bindings avoids a full graph scan. Five trials per revision check 100, 1,000 and 5,000 interfaces. Small cases cost more. Binary snapshot operations now defer text projection until export. Three trials per size preserved storage checks while sampled timing ranges overlapped. A separate opt-in migration subject adds one shared `result >= -1` rule. A four-body functional smoke case produced real Boogie/Z3 checks and four exact migrated body obligations. The new subject distinguishes stored body obligations from backend refinement outcomes and retains the proof report in both arms. A separately registered matched observation is still required. [Migration subject](draft/build/server/tests/large_spg_migration.rs) [Independent package audit](draft/build/library/tests/large_spg_package_audit.rs) [Binary snapshot measurements](research/semantic-representation/spg-and-identity/ADR-073-075-LARGE-SPG-SCALE-2026-12-15.md#binary-snapshot-text-projection-follow-up) [Wide publications](review/2026-12-15-plan-adr-audit.md#wide-publications) [graph_membership.rs](draft/src/library/graph_membership.rs) [large_spg_scale.rs](draft/build/library/tests/large_spg_scale.rs) `version_record_boundary` [results](review/2026-12-15-plan-adr-audit.md#version-record-boundary) | 134 | integration, adversarial, performance and historical regression tests |
 | 136 | Audit compatibility for supported releases and the current Toolchain, MCP, bootstrap, package resolution and verification fixtures. | Applicable release transitions and current regression cases pass independently. | PARTIAL | Current component checks pass but the clean unified bootstrap remains unconfirmed. No identified release pair applies to this development run. [unified_profile_gate.py](tools/bootstrap/unified_profile_gate.py) [079-release-only-package-migration.md](draft/adr/079-release-only-package-migration.md) | 135 | integration, adversarial, performance and historical regression tests |
@@ -1826,7 +1849,7 @@ do not block regeneration of current development packages.
 | 147 | Perform the final readiness check for PR #1069. Mark the PR ready for review only after full implementation of ADR-073/074/075, successful Required CI, updated active packages, applicable release migrations and resolution of blocking findings. Do not merge the PR yourself outside the project's prescribed process. | The PR is ready for review and subsequent merge under repository rules. | NOT VERIFIED | Keep PR 1069 in draft until canonical equivalence, proof coverage, active package regeneration, canonical text restore, clean bootstrap and final audits are complete. Native Darwin validation is separately deferred under the [Darwin review scope](#darwin-native-evidence-deferred-for-pr-1069-055-125-126-129-147-149). [plan-adr.md](plan-adr.md) [2026-12-15-pr-1069-follow-up.md](review/2026-12-15-pr-1069-follow-up.md) | 146,150 | independent audit, traceability, remediation, rebase, final report and review |
 | 148 | Implement the target ABI word integers `IWord` and `UWord` from ADR-080. | Every supporting ABI profile explicitly defines word width. Target layout and numeric limits agree on 32-bit and 64-bit profiles including cross-builds. Canonical names keep distinct host-independent identities. Target-dependent receipts and proof inputs retain the ABI and resolved width. Unknown targets or widths and implicit conversions fail closed. Tests cover explicit conversions and fixed 64-bit `USize`. | DONE | The [ordinary unified scalar implementation and evidence](draft/reports/implementation-080-word-integers.md) cover named MCP publication, cold Git restore, both ABI layouts, checked casts, target-bound proof and build replay. Linux x86-64 ran natively and Linux i686 under QEMU. The i686 target is scoped to closed scalar word functions. See the [MCP test](draft/build/server/tests/unified_target_word_e2e.py) and [earlier detached comparison](research/compiler-and-translation/RT-09/WORD-LOCAL-I686-01/REPORT.md). | 048,051 | type identity, ABI profiles, layout, code generation, build receipts, verification and conversion tests |
 | 149 | Migrate active LLMLang source, publishers, packages, examples and tests to `USize` and any established signed size spelling to `ISize`. | Authoring and rendering use the canonical source spelling. Regenerate changed preimages and the full exact import and publication closure twice from clean inputs. Replay builds, proofs and receipts under new identities, and reject stale pins without fallback. Historical archives retain exact readability, scalar wire `usize` and fixed 64-bit size semantics. `ISize` remains reserved pending its own type design. | PARTIAL | The active Linux raw builtin and its exact comparison closure use the [accepted spelling](draft/adr/080-target-abi-word-integers.md). The source spelling remains in other signatures and some composite canonical descriptors. The [guarded range](#bounded-shared-byte-comparison-in-unified-builds-038-149) and [bounded append](#active-bounded-append-from-stdlib-126-149) have exact cold receipts. Package publishers and examples require dependency-ordered replay with exact edition handling. The full-graph guard still applies under the [Darwin review scope](#darwin-native-evidence-deferred-for-pr-1069-055-125-126-129-147-149). | 023 | source parser, signature rendering, identity preimages, exact imports, package publishers and replay |
-| 150 | Generate and restore versioned canonical LLMLang text in unified Protobuf FUNCTIONS records, preserving variable and parameter names and including reversible foreign declarations. | Round-trip from clean Git without an AST cache. The reconstructed canonical AST bytes, BodyHash and ImplHash match the authoring path. The same named AST prints byte-identically regardless of input trivia. Local renames appear in text and may preserve BodyHash and ImplHash. Existing rows stay immutable. Display and cross-catalog conflict handling for independently generated same-identity texts remain open. Type, operator, evaluation order and exact reference changes stay distinct. Reject unsupported formats, missing pins and forged identities. Preserve historical bytes. | PARTIAL | The [accepted amendment](draft/adr/074-bodyhash-and-duplicate-discovery.md) defines storage separately from unchanged identity. The [text codec](draft/src/library/named_function_text.rs) covers the original stdlib byte search and update, the compiler signed-offset reader, the registered Linux raw syscall tail and authored foreign declarations. The [byte-sequence replay](draft/build/server/tests/unified_stdlib_byte_sequence_e2e.py) restores stored text through a clean Git checkout without a canonical AST field on wire. The [guarded-reader replay](draft/build/server/tests/unified_guarded_byte_read_e2e.py) loads the compiler reader through Stage 0. The [builtin wrapper replay](draft/build/server/tests/unified_named_syscall_e2e.py) restores all four exact registrations, checks real Linux read, write, EOF and errno, and observes the trap abort in a child process. The [bootstrap operand guard](draft/build/server/tests/unified_bootstrap_token_e2e.py) restores named text with eleven exact direct-call sites and checks their resolved obligation. The [calculator replay](draft/build/server/tests/unified_ordinary_scalar_e2e.py) stores four shipped checked arithmetic bodies and one named local, checks byte-stable formatting and immutable rename refusal, and compares File/SQLite O0/O3 against the previous profile. The [balance-transfer replay](draft/build/server/tests/unified_balance_rebind_e2e.py) reconstructs the same four ordered arguments for exact direct and qualified package calls, restores both from clean Git under File/SQLite at O0/O3, and preserves the named package requirement while switching compatible providers. The [compound replay](draft/build/server/tests/unified_compound_text_e2e.py) uses one formatter and reader for first_byte, append_byte and the admitted owned Result branch. It checks both Result outcomes and the exact layouts and fields of DecimalDigits and TransferError through cold File and SQLite O0/O3. The same replay covers the shipped generic result_ok and a scalar field read of the exact DecimalDigits layout. It checks both Result outcomes with a non-Copy payload and exact destruction, independently derives the BodyHashes, and runs the two forms from cold File and SQLite at O0/O3. The [decimal writer replay](draft/build/server/tests/unified_decimal_suffix_e2e.py) preserves the shipped exclusive slice, exact DecimalDigits layout, and suffix contract. Publication and native build require the same body proof. Cold File and SQLite at O0/O3 compare the full buffer against independent decimal formatting. The [local byte-copy replay](draft/build/server/tests/unified_owned_byte_vec_e2e.py) stores the checked allocation, traversal and consuming return as named text and verifies exact hashes and independent ownership across cold Git restores. Consuming ByteVec moves, shipped bounded append, guarded window returns and ordinary typed scalar conversions also retain names and reconstruct the previous BodyHashes. Pin-free ordinary scalar offline fixtures use the same named text and retain prior logical identities. The [framing byte-vector callers](#exact-u8-vector-calls-in-framing-012-126-150) restore named locals with the original generic call requirements and reconstruct the ordered U8 AST. The [owned Text replay](#independent-first-block-integration-012-026-128-150) restores the named copy, exclusive append, scalar append and consuming UTF-8 conversion under File and SQLite at O0/O3. The [standalone UTF-8 replay](draft/build/server/tests/unified_utf8_transfer_e2e.py) preserves named owner moves and variant forwarding with the complete Result and no AST cache. The [remaining writers](#canonical-function-text-150) record the authoring and conversion fallbacks. Active package regeneration and the complete text transition remain open. | 008,014 | body text printer/parser, Protobuf schema, SPG save/load and cold restore, Stage 0, migration and regression tests |
+| 150 | Generate and restore versioned canonical LLMLang text in unified Protobuf FUNCTIONS records, preserving variable and parameter names and including reversible foreign declarations. | Round-trip from clean Git without an AST cache. The reconstructed canonical AST bytes, BodyHash and ImplHash match the authoring path. The same named AST prints byte-identically regardless of input trivia. Local renames appear in text and may preserve BodyHash and ImplHash. Existing rows stay immutable. Display and cross-catalog conflict handling for independently generated same-identity texts remain open. Type, operator, evaluation order and exact reference changes stay distinct. Reject unsupported formats, missing pins and forged identities. Preserve historical bytes. | PARTIAL | The [accepted amendment](draft/adr/074-bodyhash-and-duplicate-discovery.md) defines storage separately from unchanged identity. The [text codec](draft/src/library/named_function_text.rs) covers the original stdlib byte search and update, the compiler signed-offset reader, the registered Linux raw syscall tail and authored foreign declarations. The [byte-sequence replay](draft/build/server/tests/unified_stdlib_byte_sequence_e2e.py) restores stored text through a clean Git checkout without a canonical AST field on wire. The [guarded-reader replay](draft/build/server/tests/unified_guarded_byte_read_e2e.py) loads the compiler reader through Stage 0. The [builtin wrapper replay](draft/build/server/tests/unified_named_syscall_e2e.py) restores all four exact registrations, checks real Linux read, write, EOF and errno, and observes the trap abort in a child process. The [bootstrap operand guard](draft/build/server/tests/unified_bootstrap_token_e2e.py) restores named text with eleven exact direct-call sites and checks their resolved obligation. The [calculator replay](draft/build/server/tests/unified_ordinary_scalar_e2e.py) stores four shipped checked arithmetic bodies and one named local, checks byte-stable formatting and immutable row reuse after local renames, and compares File/SQLite O0/O3 against the previous profile. The [balance-transfer replay](draft/build/server/tests/unified_balance_rebind_e2e.py) reconstructs the same four ordered arguments for exact direct and qualified package calls, restores both from clean Git under File/SQLite at O0/O3, and preserves the named package requirement while switching compatible providers. The [compound replay](draft/build/server/tests/unified_compound_text_e2e.py) uses one formatter and reader for first_byte, append_byte and the admitted owned Result branch. It checks both Result outcomes and the exact layouts and fields of DecimalDigits and TransferError through cold File and SQLite O0/O3. The same replay covers the shipped generic result_ok and a scalar field read of the exact DecimalDigits layout. It checks both Result outcomes with a non-Copy payload and exact destruction, independently derives the BodyHashes, and runs the two forms from cold File and SQLite at O0/O3. The [decimal writer replay](draft/build/server/tests/unified_decimal_suffix_e2e.py) preserves the shipped exclusive slice, exact DecimalDigits layout, and suffix contract. Publication and native build require the same body proof. Cold File and SQLite at O0/O3 compare the full buffer against independent decimal formatting. The [local byte-copy replay](draft/build/server/tests/unified_owned_byte_vec_e2e.py) stores the checked allocation, traversal and consuming return as named text and verifies exact hashes and independent ownership across cold Git restores. Consuming ByteVec moves, shipped bounded append, guarded window returns and ordinary typed scalar conversions also retain names and reconstruct the previous BodyHashes. Pin-free ordinary scalar offline fixtures use the same named text and retain prior logical identities. The [framing byte-vector callers](#exact-u8-vector-calls-in-framing-012-126-150) restore named locals with the original generic call requirements and reconstruct the ordered U8 AST. The [owned Text replay](#independent-first-block-integration-012-026-128-150) restores the named copy, exclusive append, scalar append and consuming UTF-8 conversion under File and SQLite at O0/O3. The [standalone UTF-8 replay](draft/build/server/tests/unified_utf8_transfer_e2e.py) preserves named owner moves and variant forwarding with the complete Result and no AST cache. The [remaining writers](#canonical-function-text-150) record the authoring and conversion fallbacks. Active package regeneration and the complete text transition remain open. | 008,014 | body text printer/parser, Protobuf schema, SPG save/load and cold restore, Stage 0, migration and regression tests |
 
 ## Frontend inventory (004)
 
@@ -2238,6 +2261,676 @@ loan to remain valid across every supported path, and
 unknown invocation no usable bound. The scalar result contract cannot
 justify an arbitrary future supplied by another caller. No public
 effect mask or runtime trust follows from these checks.
+
+### Hosted callback activation after an affine move (005, 018)
+
+The [hosted resolver](draft/src/server/native/submitted.rs) follows the
+selected named async I64 provider through immutable local transfers.
+It records a separate instance for each construction, including repeated
+calls with identical pins. An executor slot consumes the instance. A
+move invalidates the source, and a later use after an `if` needs ownership
+on both paths. The resolver checks the literal forwarding callback on
+activation against the selected implementation. A prior cancellation
+request gives no exemption. [Native lowering](draft/src/server/native.rs)
+also checks the selected cleanup chain once exact owners are available.
+
+Run [the submission test](draft/build/server/tests/affine_submission_e2e.py)
+from `draft/build/server` with
+`PYTHONPATH=.:tests python tests/affine_submission_e2e.py target/debug/llmlang-server --evidence /tmp/submission.json`.
+The [scheduling suite](draft/build/server/tests/blocking_offload_target.py)
+also exercises a moved callback whose owned local invokes a blocking
+cleanup. That refusal occurs at build time. Authoring lacks the final
+cleanup owner map.
+
+The ordinary MCP run rejected 25 edits without advancing the workspace,
+including a rebinding to a transitive thread join, duplicate moves, a
+borrow, a wrapped callback and opaque invocations in both coroutine
+kinds. It exercised all nine hosted operations with computation slots.
+The Linux x86-64 program ran before and after a file-store restart,
+including pre-cancellation of a moved task and normal execution of a
+different moved task. The hosted Linux i686 request failed with
+`UnsupportedProfile`. Application snapshot
+`b9237f9f89e16646a90a832f4bbd799130f452b57e0430ba8b117617717df8b4`
+used runtime snapshot
+`f9b181725b7357f3c1f4ce07ece43eaddb1b3b4c9755b0314a45002dff2ac3fb`
+in this run. The cancellable pair runtime digest was
+`sha256:919755daed894f21a4605fb55d06e2de9d6e2ea858b4abad372a342e7a460621`.
+All seven assumed primitive boundaries matched after
+restart, including the cancellable pair's call compatibility obligation
+`0fe1c29f680fbf5191f4272e8b021d75637352ffd018fd0117c0b1c758f7b1b2`
+and verification context
+`546213c3a68099f0b6c6642b813a04fe4eeb99bf74fea6195d708207524b6d4a`.
+The report has no behavioral checks. Native status is `unchecked`.
+The hosted foreign cleanup observer still uses the existing assumed
+boundary. A named C import cannot prove an activated callback safe.
+Indirect callable and C pointer invocations without exclusion evidence
+fail on inline coroutine paths. The exact generic forwarding body
+defers the callback check to the concrete activation.
+
+This scope uses only existing hosted `ComputationI64` slots. General
+capture lifetimes, arbitrary callback expressions, loop ownership,
+selection between different surviving providers and complete primitive
+effect summaries remain open. The owner decision for an escaping future
+is how a signature binds the exact activation provider and its input and
+outcome contracts, owns or borrows each capture through settlement and
+bounds activation and cancellation cleanup. No general factory signature,
+public scheduling mask, new executor policy or platform authority is added.
+
+### Counted async work and selected activation paths (005, 018)
+
+Following the hosted move checkpoint at
+`93468afee1e284854d55eb5dd760fc4e56c248b5`, ordinary scalar async bodies
+can construct, move and explicitly await a fresh pinned computation on
+each trip. The existing `.await` syntax polls a cold computation. It
+does not claim a submitted task result or replace ADR-053's explicit
+`WaitFor` operation on result sources. The stored typed AST retains
+its measured loop. Validation
+compares live owners on continuing branches, backedges, break and
+continue against the corresponding join or loop entry. An early return
+must settle its own outstanding work. A poll in a guard is refused.
+The scheduling graph, proof and native projection use the same exact
+expansion with fresh bindings per trip. They validate the original
+measure and the expanded body. A final break guard still evaluates
+even when there is no next trip.
+
+The projection handles one top-level zero-based U32 counter with a
+literal exclusive bound in 1..=8, an initial unit increment in the body
+and optionally a leading continue guard or a trailing break guard.
+This is a projection budget. It never truncates execution. Dynamic or
+nested loops, mixed guards, reading a path-dependent counter after
+break and transferring different owners around a backedge remain
+outside this projection. The hosted submission check conservatively
+refuses consuming an outer cold local inside repeated code or capturing
+it through a closure. Fresh inner jobs can transfer on separate exiting
+and continuing arms. A cold construction does not activate its body.
+Polling a pinned or named body and submitting a known named job follow
+the selected implementation and its inline callees for thread blocking.
+The exact callback forwarder retains its concrete activation check.
+Implicit disposal uses the owner map at native build. The scheduling
+test follows a private awaited implementation through named discard,
+selected disposal and a helper to `builtin::thread_join_i64` and refuses
+the build. Earlier authoring lacks that disposal map. Foreign boundaries
+retain their existing assumptions. This adds no general future signature,
+capture lifetime or cancellation policy. The escaping-provider decision
+above remains open.
+
+From `draft/build/server`, build the locked server with
+`--features unified-conformance` and run each command against that binary.
+
+```sh
+PYTHONPATH=.:tests python tests/unified_affine_loop_e2e.py target/debug/llmlang-server --evidence /tmp/loops.json
+PYTHONPATH=.:tests python tests/affine_submission_e2e.py target/debug/llmlang-server --evidence /tmp/submission.json
+```
+
+File and SQLite matched after restart on version
+`1785e1d534f0b20d7a7338113c3d242ee5576267961fad36a65a02d231bd0096`,
+the six implementation rows, full proof report and both build input
+sets. Boogie source
+`87c6229e6cf4165590e8213059a30da24d221366d33933e222d51de70fad2ab9`
+verified six bodies and six refinements with four pinned call edges.
+Reducing the bound to one confirmed a source postcondition failure
+(input 1, result 0) and blocked commit. Each store refused 14 body
+mutations without changing the revision, plus stale version, caller,
+provider and target build requests. Linux x86_64 O0 and O3 generated
+source SHA-256
+`62d864f1ae4a6dc72a7d91725ae7ab26f04da21fc9443eb64d25e3789dc09ae9`
+ran with signed extremes, checked overflow, cancellation before polling,
+peer completion wait and spent-control rejection. Native observations
+are `unchecked`.
+
+The separate hosted submission application
+`4bad4b2d71beb9337861ba8c7573709f6e5197dfccc3bef29a5964588c418ca2`
+matched on both stores with 28 refusals each and seven assumed primitive
+boundaries. Its cancellable pair runtime digest was
+`sha256:fc76b9feecc9eff348979e304f8bad14c7cf9f04d3fb4cdf85ea5b797a3b4f03`,
+call obligation
+`9a404f985125039b8bc8d415b892315e5d3637c31867b9241f48dc0d8c2803a2`
+and verification context
+`546213c3a68099f0b6c6642b813a04fe4eeb99bf74fea6195d708207524b6d4a`.
+This report records assumptions only. Native execution is `unchecked`.
+
+### Dynamic trips and cleanup before publication (005, 018)
+
+The descendant of `b2b1f89ab6f898cfc0bfeae74c8d6c7235f01a09`
+checks hosted cold task ownership on dynamic `for`, `while` and nested
+loops. Each instance has a fixed selected provider. Every continuing
+backedge, including explicit continue, must restore the availability
+of every outer instance. Fresh locals belong to one iteration.
+Break contributes its remaining owners to the loop exit, alongside
+the possible zero-trip path. Return contributes no successor. A later
+transfer requires availability on every reaching path, including
+match alternatives and failed guards. Dropping unsubmitted cold work
+does not invoke its body. Submission tracks both named jobs and concrete
+callbacks even in exiting arms. The hosted checker refuses labelled
+cold exits, implicit closure captures and replacement of a carried task
+with a different instance. It does not infer a general future signature.
+
+The ordinary MCP candidate graph now supplies cleanup owner attribution
+before deriving call obligations. Verification and commit replay the same
+membership check, independently of the call projection cache. Native
+build checks the selected target again. A selected cleanup must satisfy
+the existing exact owner, signature and contract rules. The thread-block
+walk follows its implementation, nested records and inline helpers.
+It includes direct record initializers, exact returned records discarded
+or stored after a poll, including block, if and match results, and
+by-value record parameters. A use of the
+owner alone cannot discharge cleanup. Straight-line return and move
+chains can transfer it out. Earlier exits and suspension before transfer
+retain the cleanup check because cancellation can destroy the frame.
+More complex transfers conservatively require safe disposal. This does
+not classify arbitrary aggregate expressions or add public effect masks,
+a new result claim, capture policy or scheduler. The hosted runtime and
+foreign boundaries retain their existing authority.
+
+The scalar proof projection also accepts nested counted loops and a
+dynamic U32 limit immediately guarded by `if limit > K { return value; }`
+before zero initialization. The measured AST independently checks the
+unit stride and stability of the limit. Trip n executes only under
+`limit >= n`, including the zero-trip case. The counter after normal
+completion equals the limit. Reading a path-dependent counter after a
+break is refused. Limits above eight and more than sixteen total
+expanded trips are refused without truncation. General unguarded scalar
+loops still need inductive value and error invariants. Hosted range
+iteration does not supply a typed scalar iterator proof. The hosted
+ownership check does not depend on finite expansion.
+
+Focused reproduction from `draft/build/server` uses the locked
+`unified-conformance` server and the following public MCP scripts.
+
+```sh
+for case in unified_affine_loop affine_submission affine_cleanup
+do
+  PYTHONPATH=.:tests python "tests/${case}_e2e.py" target/debug/llmlang-server --evidence "/tmp/${case}.json"
+done
+```
+
+File and SQLite agreed on the typed version
+`117a112a509913c30408614806b7aefd44b1196e0ea57dfe96f34b01e5178991`,
+stored rows, proof and O0/O3 build inputs. Boogie source
+`2c34c5cbf38e68ef278dbfd280e2b9673c5085f47f87e57d83f988c82e2c1f6d`
+verified eight bodies and eight refinements with six pinned edges.
+The nested caller was
+`24eb330d2e4f1dd237af76c3a4a2a1b5a160de243bfda66a6f09d340e3c65235`.
+Changing its exit comparison from greater to greater-or-equal produced
+a confirmed source failure at limit 1 and value 1, returning 0. Shortening
+the literal loop also returned 0 for value 1. Both failed commit.
+Each store rejected twenty invalid bodies and seven stale requests
+covering version, caller, provider, target, rustc, capability graph
+and generated source. The run used rustc 1.85.1 (4eb161250),
+Boogie 3.5.5.0 executable SHA-256
+`f12bb65978acce5285020d3bfa1d187a3818a84cdfc76b104d658cbb866ceea9`,
+Z3 4.13.3
+`1cc0766515f49af2b79d2243685f496814b0feb9ceab28744cfecdbf7c5f5d9c`
+and generated source
+`0e3603407a1bc6ec086a3f458a405e7e163b0b1b31366f44e750bc82665b0fc9`.
+
+The hosted submission application
+`20abcd5bce65789b5ecf2a201c1769fbdd634d8895d99933f9acf7bade5fd4ac`
+had 38 refusals and seven assumptions per store. Cleanup application
+`5f33c464925db02238696b6de5b7d2a8737bead9ef515763e91bac51a55396f6`
+had 22 refusals and eleven assumptions, including cancellable pair
+call obligation
+`f0d6c3f79aa7807175a9c27a832fb330ec4898d29664bd2513f16357d0be61bd`
+in context
+`8e50366a1dd8735b19cd91bad6ed07d813c88b00452a91529a709992f5461d51`.
+Both used cancellable pair runtime digest
+`sha256:9544b61ec16ee67c9ba420c8531090ae48799ae0f440a64ad2a143b3f514e9a0`.
+The reports record assumptions only. Linux x86_64 O0/O3 executions,
+including cancellation during nested work, peer completion observation
+and stale requests, are `unchecked`. They do not prove cleanup counts.
+
+### Settling work on loop exits and the induction boundary (005, 018)
+
+The descendant of `26ebddf1ffee63df0540fcd55f2aa30a7037497c`
+admits a conditional arm that moves and explicitly polls an already
+constructed computation before a break or continue. The other arm can
+take the same instance independently. In the exact expansion, the
+remainder of the trip follows the non-exiting arm. Only that arm reaches
+later trips after a break. Both paths rejoin at the next trip after a
+continue. The original live-owner check runs before expansion, including
+inner and outer backedges, break, continue and return. The stored AST
+keeps the loop and its measure. Previous empty guards keep their
+existing projection. Multiple independent conditional exits in one trip
+and path-dependent counters after break remain outside this projection.
+
+There is no adopted way to attach an explicit scalar or affine loop
+invariant to an ordinary MCP body in this profile. [ADR-018](draft/adr/018-formal-verification-backends.md)
+requires declared invariants where relevant and selects native VCG with
+direct SMT for that extension. The [function rule schema](draft/src/server/changes.rs)
+has no loop rule. [State contracts](draft/src/library/state_contract.rs)
+bind invariants to write, operation exit or transaction commit. The
+[typed while node](draft/src/library/canonical_ast.rs) binds condition,
+body and a termination measure identifying counter, bound and direction.
+A measure alone supplies no assertion at a loop head. The private cursor
+invariant in [sequence traversal](draft/src/server/sequence_proof.rs)
+is specific to its traversal model. It cannot authorize a scalar async
+loop. An owner decision is needed on the source and typed binding of
+invariants to a loop and its entry state, the allowed frame and affine
+facts, and their identity in the body and proof context. An admitted
+generator must then cover initialization, every continuing edge,
+normal exit, break, return, error and cancellation under exact providers.
+Unguarded inner and outer loops still fail closed. There is no general
+inductive loop proof or hosted cleanup certificate here.
+
+From `draft/build/server` after building the locked server with
+`--features unified-conformance`, run the focused MCP test with
+
+```sh
+PYTHONPATH=.:tests python tests/unified_affine_steps_e2e.py target/debug/llmlang-server --evidence /tmp/steps.json
+```
+
+The test uses ordinary function preconditions and postconditions over
+U32 inputs. Entry returns zero within the limit. Given index below the
+limit, step and its exact forwarder return index plus one, strictly
+larger and within the limit. At an exit satisfying both bounds, the
+result equals the limit. Each property is verified on its full declared
+domain. Two **guarded** callers compose the exact providers. One carries
+a saved computation across nested loops and consumes it on each return.
+The other settles the same local on either a break or the continuing
+path. These callers use the preceding finite projection budget.
+
+File and SQLite produced version
+`527506c43cd81f4a90fb0aa6f1baddaeffa71a360497c731701d1ed4ba20d302`
+with Boogie source
+`2e4691c5069ea00556cc4cffb01b9dfd1edf0211912d5bef9f20d29f42fba70b`
+and nine pinned call edges. Seven body and seven public refinement
+checks verified. All four expected input-domain probes found witnesses.
+After restart each store restored all eighteen procedures twice with
+the same tool, query, domain and provider evidence. Eleven rejected
+changes left the revision unchanged. Five further changes produced
+confirmed source violations and failed commit, covering initial value,
+lost progress, incorrect exit, continue and break. Linux x86_64 O0/O3
+witnesses exercised the composed callers and direct steps at the U32
+boundary. An external Rust guard observed one drop on successful return
+and one on cancellation with a pending computation before peer completion
+observation. Spent controls could not be reused. Native status remains
+`unchecked`. The guard is test instrumentation only.
+
+### Scheduling at checked source calls (005, 018, ADR-070)
+
+The [source scheduling check](draft/src/server/native/scheduling.rs)
+runs in ordinary workspace verification and again during commit. It
+reuses the [typed scalar computation edges](draft/src/library/graph/scheduling/computations.rs)
+and the hosted resolver's selected implementations. It propagates
+known and unresolved bits to a fixed point across inline calls, polls,
+concrete callback activations and selected cleanup. Constructing cold
+work does not invoke its provider. A submitted task or offloaded helper
+has its own interval. Captures, submission, waiting and result handling
+stay with the caller. The hosted projection groups calls by exact
+target. Its cold list identifies unpolled targets, not a count of
+individual constructions.
+
+The response field `scheduling_projection` reports local and transitive
+masks, exact pins, invocation edges and the result of each individual
+`forbids` check. Unknown bits cannot establish an exclusion. A canonical
+allowed mask uses ordinary set inclusion, without expanding its
+complement as another list of exclusions. Every coroutine interval has
+the intrinsic thread-block exclusion, including movable and pinned
+stackful functions. A synchronous caller may join an OS thread. An
+activated opaque callback cannot discharge the exclusion. An unused
+generic forwarder retains unresolved evidence until a concrete
+activation supplies its exact callback.
+
+The projection context covers target, server digest, dependencies,
+resolved providers, contracts, call obligations and effect summaries.
+Replaying a changed successful projection requires fresh verification.
+The published package and behavioral proof identities are unchanged.
+A source summary describes the modeled calls only. Hosted adapters
+retain unresolved platform effects. There is no registered independent
+OS-yield operation in this set. Worker placement changes count as task
+switches. Native execution remains `unchecked`. Named foreign and
+hosted boundaries retain their existing assumption gates. No stored
+`scheduling_effects` rule is enabled. A language edition and repository
+profile must adopt that arm before a user can publish a scheduling bound
+or use one in an imported contract.
+
+From `draft/build/server` with the locked unified-conformance binary,
+the focused replay commands are
+
+```sh
+for case in affine_submission affine_cleanup unified_affine_steps unified_affine_loop
+do
+    PYTHONPATH=.:tests python "tests/${case}_e2e.py" target/debug/llmlang-server --evidence "/tmp/${case}.json"
+done
+```
+
+File and SQLite agreed on each of the following source contexts with
+the same Linux x86_64 debug server, SHA-256
+`7872f155fc2bf226d105338ba0789aa8e0789b93b8d54d4706f22fc1d6e67cda`.
+These observations are specific to that executable.
+
+| Fixture | Scheduling context | After compatible provider change |
+| --- | --- | --- |
+| Selected callback | `921e0c88ffd01c802e020cdb7a34c0af38846a7b2a7b61400b97f9771657355a` | `cbc1302f6a45f0dcb7371e2f4afe2d0b535a28c379598ea45558d565f3ca5678` |
+| Implicit cleanup | `3cab23390f3783400b9e2af7e531e8879f3aec7c3a8ae9461065b28a55a41e45` | `14085d3b3e63d44b5cc100377b412f192913eff7c1a1bede6ec6319e6987d1f3` |
+| Imported caller | `07931aacd7cd3b1a43b54a48bda7972169f03c2081f3e87e6ee979be3691769f` | Original pinned snapshot |
+| Guarded scalar steps | `5091eff9252f6614504a64d096e41231547e40b5f3fa515e1db1f11cc576a210` | Original pinned graph |
+
+Each store reproduced 38 submission and 22 cleanup refusals. The
+imported caller published snapshot
+`84faf3ab24896ec226c918fec476f56375e033de58f05c6b8246875be7be6337`.
+Its synchronous bridge inherited kernel entry and thread blocking.
+Calling that bridge from an async body by name or from a suspending
+body by direct pin failed with the path through the imported provider
+to the thread join. An offloading coroutine inherited task wait and
+switch only among known effects. The cleanup loop with a cooperative
+yield inherited switch without wait. Replacing its cleanup helper
+with a scalar constant removed both unresolved platform bits.
+The two hosted fixtures and both guarded scalar fixtures ran after
+restart at O0 and O3. The guarded steps retained their fourteen verified
+procedures and four input-domain probes under Boogie 3.5.5.0 and
+Z3 4.13.3. No hosted or native behavioral certificate was issued.
+
+### Live completion workers and hosted providers (005, 018, ADR-052, ADR-053, ADR-070)
+
+[Completion work](draft/build/server/tests/fixtures/completion_work) is a
+current unified SPG publication with no package imports. It reuses the
+actual `local_tasks.leaf` and `scoped_movable_join.child` bodies from
+[the local executor suite](draft/build/server/tests/local_tasks_target.py).
+The other exports check the ordered return decisions of `waits.observe`
+and `waits.cancel_waiter` given the observed Booleans, and the affine
+transfer and poll of one exact child in `consume`. These two decision
+functions take event observations as inputs. No handle is represented
+by a scalar. The executor still owns completion views, cancellation
+and settlement.
+
+[Ordinary MCP replay](draft/build/server/tests/unified_completion_work_e2e.py)
+re-authors VersionHash
+`b6dc3f5a547145c20d260246c09a3dfe641d4551a5d9a1c098a4228a06e4878f`.
+A final value expression in a scalar async body now reconstructs its
+typed return. A negated Boolean guard survives in named text and the
+typed AST, then lowers to a single comparison with false before
+proof and native generation. Signed I64 literals are range checked,
+including negative error results. Both polls of the transferred or
+original local resolve to implementation
+`f8866d791349f7302472405c04a1148ee270212a4c6d9a8eb61d4bbb5627c48b`
+under contract
+`be73740db53a1408d44e3ca50ef811ce490082e414070116f573acac176b9308`.
+There is one compatibility edge and two alternative activation sites.
+
+File and SQLite independently reproduced all selected definitions and
+obligations, restored the Git package into an empty service, reopened
+it after restart and reused ten checked procedures. The five body and
+five public refinement checks used Boogie 3.5.5.0 and Z3 4.13.3 with
+source SHA-256
+`ff08f961d3bd65189fad67c4747bf92bd779fc129fe352e5aedf20c247df2a77`.
+Inverting the readiness guard produced a confirmed source counterexample
+and refused commit. Other controls cover stale child, contract and
+build pins, lost and spent work, illegal host types and changed stored
+text. Linux x86_64 O0 and O3 ran all 32 observation inputs and eight
+cancellation inputs. The native witness used the local executor for
+pending timeout, untimed completion, ready fast and forced-yield waits,
+two results, duplicate cancellation and spent controls. A Rust guard
+counted one destruction before terminal observation on both normal and
+cancelled paths. This observation is outside the scalar proof. Native
+status remains `unchecked`.
+
+#### Maintained concurrency roots
+
+These are the checked-in example and the principal generated applications
+in the native concurrency and MCP scheduling suites at this checkpoint.
+Binding numbers below are scoped to the generated v15 `builtin` package.
+[The publisher](draft/build/server/atomic_builtins.py) derives them from
+the enabled operations. They are independent of the library catalog's
+`builtin` binding `0.4.32`.
+
+| Application roots | Selected dependencies |
+| --- | --- |
+| [Atomic publication 0011](draft/build/server/tests/fixtures/0011-atomic-publication/README.md), [thread_check and thread_summary](draft/build/server/tests/host_threads_target.py), [waits](draft/build/server/tests/completion_wait_e2e.py) | `builtin` 1.2 |
+| [atomic_check](draft/build/server/tests/atomic_target.py) | `builtin` 1 |
+| [local_tasks](draft/build/server/tests/local_tasks_target.py) | `builtin` 1.15427 and scoped errno 2.5.8.1.1-scoped-errno.3ba5db00a9d31f63 |
+| scoped_movable_join and movable_scope_unwind | `builtin` 1.194 and explicit binding 3 respectively |
+| [pinned_fiber](draft/build/server/tests/pinned_fiber_target.py) | `builtin` 1.251 and scoped errno 2.5.8.1.1-scoped-errno.f27a178845c47a54 |
+| [handoff](draft/build/server/tests/stackless_handoff_target.py) | `builtin` 1.451 and scoped errno 2.5.8.1.1-scoped-errno.cb6fc218717bfc28 |
+| [semaphore_case](draft/build/server/tests/local_semaphore_target.py) | `builtin` 1.8258 and [local_semaphore](draft/build/server/local_semaphore_package.py) 1.1.8258 |
+| [serialized_executor](draft/build/server/tests/serialized_executor_target.py) | `builtin` 1.2 and `syscalls` 39 |
+| [host_blocking, cleanup_effects and task_callback](draft/build/server/tests/blocking_offload_target.py) | `builtin` 1.6 in the scheduling suite. [Extended callback replay](draft/build/server/tests/affine_submission_e2e.py) uses 1.238 and `scheduling_client` pins `task_callback` 1 |
+| blocking_offload | `builtin` 1.7 and the existing libc catalog and C archive |
+| [Pinned loop controls](draft/build/server/tests/pinned_heavy_loop_target.py) including checked_loop, cancel_parked_loop, ascending_loop and phases | `builtin` 1.10 |
+| [task_process](draft/build/server/tests/task_process_cases_target.py) | `builtin` 1.2 and `stdlib` 0.9.42 |
+
+[Task 0012](examples/0012-scheduler-cancellation.md) is a proposed
+queue problem. No queue implementation or progress proof is claimed.
+
+The [hosted replay](draft/build/server/tests/completion_wait_e2e.py)
+published `waits` snapshot
+`479e6580e64edaeab488493cf8b6aee8e6826e9352a81b18bc0b93913ece4177`
+and restored it with the original 0011 snapshot
+`a7d5c06f78fa38395ca9779847e7a8b9092661fa15183cbfcbc051b5ca0092b5`.
+Both require the same generated 1.2 wrappers. The selected functions
+dump SHA-256 was
+`35076f87c2e193460586a3aa9903c62b9b435d9bbdb092c267eb6407c83b0deb`
+and the primitive runtime digest was
+`sha256:a5756a08a5b8de3b39d3dbe591e8235cbad05a322119dba3b6982c12c86dbb94`.
+Timestamped runtime snapshots differed between stores. Replaying the
+Git copies on both stores checked exact identities, nine assumed
+completion boundaries, separate submission and activation, and
+five hosted refusals including direct and indirect blocking from both
+coroutine kinds. Both 0011 bounded checks returned the domain
+`[-1, 0, 1, 3]`. Relaxing the flag accesses admitted stale result 2
+and prevented publication. The two native builds per store exercised
+the worker probe and injected thread startup failure.
+
+That earlier checkpoint also attempted all four original `waits`
+bodies and the 0011 probe without unified requirements. Those attempts
+remain negative controls. The thirteen Linux operations now have the
+separate typed selection below. The v15 runtime and original atomic
+publication are unchanged.
+
+### Typed hosted selection for completion and atomic publication
+
+[Stored packages](draft/build/server/tests/fixtures/hosted_typed) use
+the unified profile and exact Linux x86-64 bindings. Each consumer
+retains only the builtin interfaces it needs. Both select the same
+builtin VersionHash.
+
+| Package | VersionHash | Source evidence |
+| --- | --- | --- |
+| builtin | `5867f173c6ee16a305f895a46d3814f26fc0a9299e9e3f3a75d7510f1cba206c` | 13 registered tails with empty contracts, ASSUMPTIONS_RECORDED |
+| waits | `7463df30bdebe269abfa19d0c869d1683db747f70876f0d2b011610c79522d16` | observe, producer, cancel_waiter and main, nine ASSUMED task operations |
+| 0011-atomic-publication | `7c378792bc92ecdf3d701d062fe29e7fd11abb2edf852e1da05fd279a5f51c0b` | probe, PARTIALLY_VERIFIED with four ASSUMED operations |
+
+The [typed body reader](draft/src/library/canonical_ast/hosted.rs)
+checks binding IDs, shared control and completion borrows, async Unit
+and timed Bool polling, control cancellation, cold I64 moves into
+the cancellable pair and the nested result matches. Early return and
+pair settlement require every previously bound computation to have
+transferred. Scope entry and parent callbacks may borrow the local
+atomic cells for their respective load and store operations. The
+thread-start error arm remains observable. Only the existing provider
+operations and operand profiles are covered. Arbitrary captures,
+escaping computations, extra schedules and foreign thread authority
+remain outside this selection.
+
+Named replay reconstructs the typed body. The compiler and atomic
+model use syntax generated from checked nodes. Registration commits
+the signature and the operation model. The server compares that model
+against the existing provider, checks the exact binding, target and
+contract, and records the runtime digest separately. The task driver
+has known mask 16 and three submitted workers. Worker masks are 6,
+2 and 6 in the order above, with kernel entry and thread switch
+unclassified. The task checks do not prove eventual progress or a
+specific interleaving. Linux hosted authority is still pending.
+
+[Ordinary MCP checks](draft/build/server/tests/unified_hosted_e2e.py)
+compare all eighteen body hashes and stored definitions, restore
+independent Git checkouts in File and SQLite, and recheck selected
+boundaries on reopen. This checkpoint recorded primitive runtime
+`sha256:eed6cea956f188813e521867d5dd5ef90db380af5c9152f258544b909e9eecab`.
+Rebinding the local producer changes the submitted implementation
+and scheduling context even with an unchanged driver. The tests
+reject substituting the other registered timed wait under an
+identical signature, a changed stored producer literal, and stale
+build versions. Independent runs have distinct run IDs.
+The bounded ADR-052 body and public refinement
+checks admit exactly `[-1, 0, 1, 3]`. Relaxed flag accesses expose 2
+and fail commit. Native execution is **unchecked**. Each store runs
+the completion executable, 64 ordinary probe calls and one injected
+thread-start failure per optimization level at O0 and O3.
+
+Run the three focused checks from `draft/build/server` with the locked
+unified-conformance server.
+
+```sh
+PYTHONPATH=.:tests python tests/unified_completion_work_e2e.py target/debug/llmlang-server --evidence /tmp/work.json
+PYTHONPATH=.:tests python tests/completion_wait_e2e.py target/debug/llmlang-server --evidence /tmp/waits.json
+PYTHONPATH=.:tests python tests/unified_hosted_e2e.py target/debug/llmlang-server --evidence /tmp/hosted.json
+```
+
+### Completion contracts on the selected hosted task operations
+
+The [MCP source examples](draft/build/server/tests/unified_completion_contracts_e2e.py)
+author two fresh packages against the unchanged builtin selection above.
+They store and restore the published SPG through independent Git checkouts.
+The original 18 bodies and their roots remain available. The following
+VersionHashes identify the examples with result-only postconditions.
+
+| Package | VersionHash | Body, public and call checks per store |
+| --- | --- | --- |
+| waits | `33d62baf972a44918639eb2c661ec1b2b98d3fb43da03ae713aab33bd516c32a` | 17 |
+| wait_results | `a1504fe4c60233daf6cafc30e7096f63d15ec58df905247ce5e3e835674da9df` | 26 |
+
+Both report PARTIALLY_VERIFIED. The [completion checker](draft/src/server/completion.rs)
+uses the existing scalar contract language over all normal returns of
+the typed task and pair bodies. It admits arbitrary monotone peer progress
+between observations. A failed observation can time out without settling
+the peer. Terminal publication persists and wins over an expired deadline.
+The runtime checks the waiter for cancellation before and after a wait.
+Cancellation of that waiter has no normal return value. A request to
+cancel another task does not establish terminal publication.
+
+| Ordinary example | Admitted result bound | Interpretation |
+| --- | --- | --- |
+| require_ready | −1, 0, 1 | No view, observed pending, or observed terminal. A second zero-time wait after terminal cannot time out. |
+| require_completed | −1, 1 | No view or a normal continuation after acquisition, including a cancelled peer. |
+| require_ok | −1, 0, 1 | Runner unavailable, settled mismatch, or matched both successful values. |
+| cancelled | −1, 0 | To match both values each worker would have to observe the other terminal before its own return. |
+| unavailable | −1 | Identical controls cannot admit a pair. |
+| impossible | −1, 0 | The selected producer can return 19, never the required 18. |
+
+These are source functions. The checker recognizes operations and binding
+IDs independently of example names. To rule out cyclic terminal
+dependencies it computes a second return bound with terminal observations
+excluded and follows each borrowed control through moves into the runner.
+The pair runner owns settlement and the two outcomes. Outer None denotes
+non-admission. Inner None denotes cancellation. A completion view gives
+no right to take a result. No separate task error union, result-taking
+WaitFor, group wait or escaping Future is introduced. The selected providers
+have no such result or ownership surface. Thread start errors remain on
+the separate scoped thread path tested above.
+
+The job binds the worker implementation and interface, provider assumptions,
+runtime digest, Linux target and exact call obligations. Reopening both
+stores reuses 43 checked receipts per store. Rebinding the producer to
+return 18 violates its retained contract. The unchanged impossible driver
+then loses its proof. A possible match without a confirmed schedule is
+UNSUPPORTED. Concrete discrepancies on fixed source paths are REJECTED.
+The negative tests include a valid body whose public contract promises
+success on non-admission. Verification and commit both refuse it.
+
+The nine primitive boundaries remain ASSUMED, including cancellation
+checkpoints and publication after cleanup. The submitted workers retain
+known scheduling masks 2 or 6 and forbid thread blocking. The synchronous
+pair driver has mask 16. Kernel entry and thread switch remain unclassified.
+There is no progress guarantee or new Linux hosted authority. Native Linux
+x86-64 observations are **unchecked**. O0 and O3 run the executable and
+four library witnesses in each store. The native cancellation, deadline,
+waker, result retention and drop checks exercise the runtime separately.
+
+The focused run used rustc 1.85.1 (4eb161250) and the locked
+unified-conformance debug server with local executable SHA-256
+`9177a467670fa68cc7d66b927f958a213e08c87ae137564e73edf9dbb46cc0f7`.
+This is run evidence only. The cache uses the digest of the executing
+server. The proof tests also change the worker and server identities
+and replace a well-encoded receipt with an incorrect result bound.
+
+From `draft/build/server` with the same locked build, run
+
+```sh
+PYTHONPATH=.:tests python tests/unified_completion_contracts_e2e.py target/debug/llmlang-server --evidence /tmp/completion-contracts.json
+```
+
+### Implementation evidence for the nine hosted completion boundaries
+
+The two contracted roots above and their selected builtin remain unchanged.
+All nine selected registrations are **ASSUMED**. The package reports remain
+PARTIALLY_VERIFIED. No new progress, result-taking or hosted authority is
+implied. The [checker](draft/src/server/completion_protocol.rs) examines the
+same [embedded module](draft/src/server/native_local_tasks.rs) that
+[native lowering](draft/src/server/native.rs) places in the translation unit.
+It checks the [provider lowering](draft/src/server/builtin.rs) with distinct
+operands in declaration order. It compares the selected Linux target,
+implementation, signature, provided contract and registered model, recomputes
+the primitive contract identity against the current runtime and language
+components, and binds the result to the protocol.
+
+| Selected operation | Source path and remaining assumption |
+| --- | --- |
+| task_cancel_new | A fresh false request cell and empty OnceCell. Control identity and single attachment depend on Rust storage and local execution. |
+| task_cancel | request_admitted_task_cancel → State.request_cancel under the queue mutex. A first request may make a waiter runnable. A request during cleanup can leave the original return intact. |
+| task_completion | Clones the attached view. Sharing the view keeps the queue alive without moving an outcome. |
+| task_completion_is_ready | Locks queue state and reads Execution::Terminal. The release and acquire argument relies on synchronization by that same mutex. |
+| task_completion_wait | wait_for_completion checks waiter cancellation before polling and after dropping the registration. A cancelled continuation depends on the dispatcher honoring pending cancellation. |
+| task_completion_wait_for | CompletionWait.poll checks terminal under lock before comparing the monotonic deadline, then registers a waker. Timer delivery and cancellation of registrations remain runtime obligations. |
+| task_completion_wait_yield_for | After a ready observation, yields, rechecks readiness and checks cancellation before delivery. No outcome moves to the waiter. |
+| task_yield | Marks voluntary yield and self-wakes on the first poll. Dispatch and wake delivery are outside the finite model. |
+| task_run_cancellable_pair_i64 | ExecutionGuard and cancellable_pair_on precede drive_pair and drive_pinned_on. Equal or attached controls fail before attachment. The successful runner returns the two stored slots together. |
+
+**Checked source correspondence.** The projection pins 33 function and method
+token streams from the immediate runtime module. It reads the Poll::Ready arm,
+the two guards in CompletionWait.poll, and the checkpoints around the poll and
+detach from the parsed Rust AST. A changed selected body requires review.
+The observed order is frame drop, task-local clear, leave active task, context
+drop, result store, then Queue.settle. State.cleanup_when_settled can defer
+the exit. Queue.settle locks the state and State.commit_dispatch requires
+Cleaning for terminal publication, drains the registered waiters and decrements
+the outstanding count. Waiters are notified after the locked update. These
+helpers are source-pinned. The extraction does not establish semantic
+equivalence for Rust evaluation, cleanup, memory ordering or scheduling.
+
+**Finite theorem.** The model begins after admission. Each live slot may
+receive a request. A normal return can win before cancellation is observed.
+Once cleanup begins, separate value and cancellation tracks advance through
+the six ordered operations. Wakeups, observations and requests that cannot
+change the outcome leave this projection unchanged. Exhaustive closure
+covers 260 pair states and 516 non-stuttering transitions including one
+transfer from each of four settled pairs. The [independent Z3 checks](draft/build/server/tests/completion_protocol_checks.py)
+read the emitted transitions and guards. Nine negated obligations are UNSAT,
+including initialization, step preservation, publication order, outcome
+preservation, one-time transfer and checkpoint/readiness/deadline precedence.
+Six deliberately changed relations are SAT. The model excludes elapsed-time
+guarantees, exceptional exits and foreign operations. Its proof cannot
+discharge the runtime assumptions.
+
+**Replay and native observations.** The [MCP test](draft/build/server/tests/unified_completion_contracts_e2e.py)
+replaces six receipts in each disposable store after clean Git restoration.
+It updates envelope integrity for changed runtime, source, model, binding,
+worker body and target values. Verification regenerates the six proofs,
+then reuses all 43 on restart. The [native probe](draft/build/server/tests/fixtures/completion_protocol.rs)
+cancels a waiter during the forced yield after readiness. The original
+results survive and the cancelled frame drops once before publication.
+Twelve protocol cases pass per optimization level. Two [injected faults](draft/build/server/tests/completion_protocol_faults.py)
+in temporary copies publish before cleanup and check expiry before readiness.
+Both are detected at O0 and O3. Linux x86-64 native execution is **unchecked**.
+
+| Local evidence | Identity |
+| --- | --- |
+| Completion receipt | `llmlang.hosted-completion.v2` |
+| Protocol | `llmlang.local-pair-protocol/v1` |
+| Selected syntax | `af5481977ee0d272fdcc1ec36fcb1cdd04e611bb6ede4584b94204bc485d0da4` |
+| Finite model | `efb55acf30a4e9f717ad9f196429c5ea4c9ae226bf4fc21e0a42bc9053036c47` |
+| Runtime bundle | `sha256:eed6cea956f188813e521867d5dd5ef90db380af5c9152f258544b909e9eecab` |
+| Locked debug server, rustc 1.85.1 | `sha256:d1f5f684f7725f4d7067701e40ce9b1cd30aef41973162ce0cc475f018951ec1` |
+| Independent model checker | Z3 4.13.3 |
+
+Run from `draft/build/server` with the unified-conformance binary and Z3 Python bindings.
+
+```sh
+cargo test --locked --features unified-conformance --lib -- completion_protocol completion:: concurrency_checks proof_receipts
+PYTHONPATH=.:tests python tests/unified_completion_contracts_e2e.py target/debug/llmlang-server --evidence /tmp/completion-protocol.json
+python tests/completion_protocol_faults.py
+```
+
 ## Imported records, projected loans and partial initialization (005, 008, 009, 011, 012, 014, 018)
 
 The [implementation notes](draft/adr/implementation-073-075-ast.md#imported-records-conditional-moves-and-partial-construction-005-008-009-011-012-014-018)
@@ -4219,7 +4912,7 @@ that entry. The clean unified Stage 2 route first requires published
 validator and renderer providers, then the complete `run_frame` and
 selected launcher. Stage 1 must execute on the same complete current
 compiler sources and reproduce the Stage 2 output under the normal build
-and verification gates. [Selected binding](draft/packages/bootstrap_rust_compiller/bindings.json)
+and verification gates. [Selected binding](draft/build/server/tests/fixtures/bootstrap_rust_compiller/bindings.json)
 · [Argument authoring](draft/src/server/launch_arguments.rs)
 
 The [current frame preflight](draft/build/server/tests/bootstrap_current_frame_preflight_e2e.py)
@@ -4386,7 +5079,7 @@ Cold authoring in File and SQLite reproduced the same frame diagnostic
 after importing the four-export `bootstrap_scalar_stdio` publication
 `f70491ea…`. The selection still uses the four direct `stdlib.io`
 requirements. The hosted launcher still needs the exact local Linux
-`run_frame` binding. The [archived projector](draft/packages/bootstrap_rust_compiller/functions.json)
+`run_frame` binding. The [archived projector](draft/build/server/tests/fixtures/bootstrap_rust_compiller/functions.json)
 at `d5f79482…` consumes the companion through four old Rust symbols.
 It expects a single I/O result. A current projected caller needs
 the active symbols and explicit handling of both result layers.
@@ -6106,7 +6799,7 @@ RUSTUP_TOOLCHAIN=1.85.1 python3 -B draft/build/server/tests/unified_framing_vect
 ```sh
 RUSTUP_TOOLCHAIN=1.85.1 python3 -B draft/build/server/tests/unified_launch_arguments_e2e.py \
   draft/build/server/target/debug/llmlang-server \
-  --launcher-package draft/packages/bootstrap_rust_compiller --stock-receive
+  --launcher-package draft/build/server/tests/fixtures/bootstrap_rust_compiller --stock-receive
 ```
 
 | Historical Linux interface | Implementation under stdlib 0.9.42 |
@@ -6230,10 +6923,10 @@ remain open.
 The [named-text reuse control](draft/build/server/tests/unified_stdlib_byte_sequence_e2e.py)
 independently publishes `capacity` and `limit` in empty catalogs. The
 two rows keep the same BodyHash and ImplHash and retain their respective
-names. Whitespace reuses the same bytes. Existing staging refuses the
-other spelling with `conflicting immutable implementation`; import
-refuses it with `stale unified publication`. Each order preserves the
-first inspected row. Separate left/right shift bodies with the same
+names. Whitespace reuses the same bytes. A [workspace reproposal](draft/reports/implementation-074-workspace-reuse.md)
+reuses the original row after independent replay. An independent import
+without current pins still fails with `stale unified publication`. Both
+orders preserve the first inspected row. Separate left/right shift bodies with the same
 signature have different BodyHashes.
 
 ```sh
@@ -10479,8 +11172,12 @@ separate receipt for this implication. The [build check](draft/src/server/depend
 replays the changed scalar requirement and provider conformance, using
 only dependencies of the selected provider body. The optional
 `build_inputs.refinement_contexts` binds the resulting proofs to the
-target, selected graph, caller, requirement and actual binding. Unchanged
-public contracts need no extra implication receipt. Publication still
+target, selected graph, caller, requirement and actual binding. Ordinary scalar calls with unchanged
+public contracts need no extra implication receipt. For checked package
+callbacks the [callback replacement replay](draft/reports/implementation-080-callback-replacement.md)
+also binds the selected implementation and retained premises on equal
+public contracts. It covers rows 080–082, 090 and 130 for the tested
+scalar, unsafe pointer identity and Linux by-value record forms. Publication still
 checks all declared pins. The Linux leaf change from 7 to 11 preserves
 the router's modular queries and changes the client's proof receipt.
 Omitted, corrupted and old receipts fail exact replay.

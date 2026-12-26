@@ -87,7 +87,7 @@ fn archived_field_type_renders_literals_and_rejects_unknown_fields() -> Result<(
     use std::{path::Path, process::Command};
     use super::{native_projection::PACKAGES, Server};
 
-    let package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?.0.package();
+    let package = Server::load_snapshot(&Path::new(PACKAGES).join(crate::framing_projection::ARCHIVE))?.0.package();
     let bootstrap = framing_projection::lower_entry(OWNER, &package)?;
     let file = syn::parse_file(&bootstrap.output.source).map_err(validation)?;
     check_archive(&package, &bootstrap, &file)?;

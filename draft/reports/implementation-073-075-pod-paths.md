@@ -35,8 +35,10 @@ Build the server with `cargo build --locked --features unified-conformance
 --bin llmlang-server` in `draft/build/server`. Run
 `python3 -B tests/unified_pod_paths.py target/debug/llmlang-server`.
 The test reauthors canonical text, recomputes semantic and implementation
-hashes and checks a clean Git import in each of File and SQLite. Renaming
-a local in an existing row encounters the immutable implementation check.
+hashes and checks a clean Git import in each of File and SQLite. Two workspaces
+select identical layouts and release providers. In the reopened workspace
+a renamed local reuses the retained row, including its original text.
+The independent workspace rejects that spelling after publication.
 Reapplying the retained text preserves both implementation and version.
 The fixture verifies 43 mutation checks and four construction checks. Its
 warm Z3 run reuses 53 state checks including compatibility and composition.

@@ -11,6 +11,8 @@ use super::{
     validation, Package, Path, Result, ServerError, BUILTIN,
 };
 mod direct_await;
+pub(super) mod scheduling;
+mod submitted;
 mod checked_callback;
 pub(super) mod dependent_tail;
 pub(super) mod fixed_output_address;
@@ -187,7 +189,7 @@ pub(super) fn matches_syscall(
 pub(super) fn requires_platform(owner: &str, row: &Value) -> Result<bool> {
     if owner == BUILTIN {
         if let Some(name) = super::unified_source::primitive_name(row)? {
-            return Ok(name == builtin::SYSCALL || name.starts_with(errno::PREFIX));
+            return Ok(name == builtin::SYSCALL || name.starts_with(errno::PREFIX) || llmlang_spg::primitive::hosted_signature(name).is_some());
         }
     }
     Ok(llmlang_spg::is_c_import(row) || is_syscall_wrapper(owner, row)
@@ -459,6 +461,8 @@ fn collection_operation(name: &str) -> Option<(&'static str, usize)> {
 
 #[derive(Default)]
 pub(super) struct CallBindings {
+    // Authoring and replay use the same owner attribution as native emission.
+    pub cleanup_owners: BTreeMap<String, Option<String>>,
     pub callbacks: super::publication::CallbackSelections,
     pub statics: super::native_static::Plan,
     pub foreign: Option<BTreeMap<String, super::unified_native::ForeignSlot>>,
@@ -524,8 +528,10 @@ struct SourceCalls<'a> {
     ordinary_names: BTreeSet<String>,
     ordinary_direct: BTreeSet<ResolvedCall>,
     thread_block: ThreadBlockSummary,
+    block_depth: usize,
+    owned_parameters: BTreeMap<String, String>,
     local_cleanup_records: BTreeSet<String>,
-    submitted_callbacks: BTreeMap<String, BTreeSet<(String, String)>>,
+    submissions: submitted::Submissions,
     unsafe_depth: usize,
     safe_names: BTreeSet<String>,
     safe_direct: BTreeSet<ResolvedCall>,
@@ -727,6 +733,69 @@ pub(super) fn direct_pin(call: &syn::ExprCall) -> Result<ResolvedCall> {
 }
 
 impl SourceCalls<'_> {
+    // An initializer can transfer one of several branch results into
+    // this scope. Check every potential result, not just the first arm.
+    fn owned_results(&self, expr: &Expr) -> BTreeSet<String> {
+        fn tail(block: &syn::Block) -> Option<&Expr> {
+            match block.stmts.last()? {
+                syn::Stmt::Expr(value, None) => Some(value),
+                _ => None,
+            }
+        }
+        let mut records = BTreeSet::new();
+        let mut pending = vec![expr];
+        while let Some(value) = pending.pop() {
+            match value {
+                Expr::Paren(p) => pending.push(&p.expr),
+                Expr::Block(b) => pending.extend(tail(&b.block)),
+                Expr::If(branch) => {
+                    pending.extend(tail(&branch.then_branch));
+                    if let Some((_, other)) = &branch.else_branch {
+                        pending.push(other);
+                    }
+                }
+                Expr::Match(branch) => pending.extend(branch.arms.iter().map(|arm| arm.body.as_ref())),
+                _ => records.extend(self.owned_initializer(value)),
+            }
+        }
+        records
+    }
+
+    // This only identifies already selected record results. Normal source
+    // resolution still validates each call, signature, target and contract.
+    fn owned_initializer(&self, expr: &Expr) -> Option<String> {
+        if let Some(hash) = native_record::exact_record_literal(expr) {
+            return Some(hash);
+        }
+        let package = self.package?;
+        if package.tables["structures"].is_empty() {
+            return None;
+        }
+        let mut operand = expr;
+        while let Expr::Paren(p) = operand { operand = &p.expr; }
+        let polled = matches!(operand, Expr::Await(_));
+        if let Expr::Await(poll) = operand {
+            operand = &poll.base;
+            while let Expr::Paren(p) = operand { operand = &p.expr; }
+        }
+        let Expr::Call(call) = operand else { return None };
+        let Expr::Path(path) = call.func.as_ref() else { return None };
+        let functions = &package.tables["functions"];
+        let name = call_spelling(&path.path);
+        let row = if name == "call" {
+            functions.get(&direct_pin(call).ok()?.callee_impl_hash)?
+        } else {
+            let binding = interface_call(&name, self.catalog?).ok()?;
+            let (_, implementation) = binding.select(self.target?, functions).ok()?;
+            functions.get(implementation)?
+        };
+        let signature = package.function_signature(row).ok()?;
+        if polled != (signature.callable_kind() == llmlang_spg::CallableKind::Async) {
+            return None;
+        }
+        signature.typed["result"]["struct_impl_hash"].as_str().map(str::to_owned)
+    }
+
     fn visit_fiber_entry(&mut self, argument: &mut Expr, movable: bool) {
         if let Expr::Closure(closure) = argument {
             if closure.inputs.is_empty() && closure.asyncness.is_none()
@@ -908,16 +977,17 @@ impl VisitMut for SourceCalls<'_> {
     fn visit_block_mut(&mut self, block: &mut syn::Block) {
         if self.closure_depth == 0 {
             if let Some(package) = self.package {
-                match native_record::scope_owned_records(package, block) {
+                match native_record::scope_owned_records(
+                    package, block, self.block_depth == 0, &self.owned_parameters, |value| self.owned_results(value),
+                ) {
                     Ok(records) => self.local_cleanup_records.extend(records),
                     Err(error) => { self.error.get_or_insert(error); }
                 }
-                for (executor, callback) in block.stmts.windows(2).filter_map(submitted_local_callback) {
-                    self.submitted_callbacks.entry(executor).or_default().insert(callback);
-                }
             }
         }
+        self.block_depth += 1;
         visit_mut::visit_block_mut(self, block);
+        self.block_depth -= 1;
     }
 
     fn visit_stmt_mut(&mut self, statement: &mut syn::Stmt) {
@@ -929,7 +999,9 @@ impl VisitMut for SourceCalls<'_> {
                 }
                 _ => None,
             };
-            self.local_cleanup_records.extend(discarded.and_then(native_record::exact_record_literal));
+            if let Some(value) = discarded {
+                self.local_cleanup_records.extend(self.owned_results(value));
+            }
             self.discarded_callback = discarded.and_then(literal_task_callback).is_some();
         }
         visit_mut::visit_stmt_mut(self, statement);
@@ -1153,12 +1225,6 @@ impl VisitMut for SourceCalls<'_> {
                 self.error
                     .get_or_insert_with(|| invalid("LLMLang calls require a direct source name"));
             }
-            if let Some(slots) = submitted_computation_slots(&name) {
-                let callbacks = slots.into_iter()
-                    .filter_map(|index| call.args.iter().nth(index))
-                    .filter_map(literal_task_callback);
-                self.submitted_callbacks.entry(name.clone()).or_default().extend(callbacks);
-            }
             let scoped_callbacks: &[(usize, &str)] = match name.as_str() {
                 "builtin::task_local_with_i64" | "builtin::task_local_with_secondary_i64" => &[(0, "task-local")],
                 "builtin::task_mutex_with_i64" => &[(1, "task mutex")],
@@ -1328,7 +1394,7 @@ impl VisitMut for SourceCalls<'_> {
                     self.error.get_or_insert(error);
                 }
             } else if name == "c_invoke" && self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
-                self.thread_block.include(ThreadBlockSummary::Unknown(vec![name.clone()]));
+                self.thread_block.include(ThreadBlockSummary::IndirectInvocation(vec![name.clone()]));
                 if call.args.is_empty() {
                     self.error.get_or_insert_with(|| invalid("c_invoke requires a function pointer"));
                 } else if self.unsafe_depth == 0 {
@@ -1352,7 +1418,7 @@ impl VisitMut for SourceCalls<'_> {
                 || self.callable_parameters.contains(&name)
             {
                 if self.callable_parameters.contains(&name) {
-                    self.thread_block.include(ThreadBlockSummary::Unknown(vec![name.clone()]));
+                    self.thread_block.include(ThreadBlockSummary::IndirectInvocation(vec![name.clone()]));
                 }
                 if call.args.len() != 1 {
                     self.error
@@ -1428,10 +1494,14 @@ impl VisitMut for SourceCalls<'_> {
                     }
                 }
             }
-            // A proven discarded computation never invokes its literal callback.
-            // Preserve ordinary treatment in contexts that may poll it.
-            let deferred_callback = discarded_callback
-                && self.callable_kind == llmlang_spg::CallableKind::Async
+            // The exact one-call forwarder cannot invoke its literal callback
+            // at construction. Direct awaits and selected submissions add their
+            // own activation edges. Preserve conservative treatment elsewhere.
+            let deferred_callback = literal_callback_argument(call.args.first()).is_some_and(|callback| {
+                self.callable_kind == llmlang_spg::CallableKind::Synchronous
+                    || discarded_callback && self.callable_kind == llmlang_spg::CallableKind::Async
+                    || self.awaited_callbacks.contains(&(name.clone(), callback))
+            })
                 && self.package.zip(self.catalog).zip(self.target)
                     .is_some_and(|((package, catalog), target)| {
                         exact_callback_factory(package, catalog, target, &name).unwrap_or(false)
@@ -1765,6 +1835,9 @@ fn source_calls<'a>(
     let signature = package.function_signature(row).map_err(validation)?;
     let mut calls = SourceCalls {
         archived_copy_storage: archived_copy_storage(&package.manifest.language_version, source, catalog),
+        owned_parameters: signature.typed["parameters"].as_array().into_iter().flatten()
+            .filter_map(|p| Some((p["name"].as_str()?.into(), p["type"]["struct_impl_hash"].as_str()?.into())))
+            .collect(),
         callable_parameters: callable_parameters(&signature.typed),
         catalog: Some(catalog),
         target: Some(target),
@@ -1799,6 +1872,9 @@ fn source_calls<'a>(
             check_movable_body(&signature.typed, &mut body, &|path| {
                 named_nonparking_scalar(package, catalog, target, path).unwrap_or(false)
             })?;
+        }
+        if calls.package.is_some() {
+            calls.submissions = submitted::collect(package, catalog, target, &mut body)?;
         }
         calls.visit_block_mut(&mut body);
     }
@@ -2013,6 +2089,9 @@ enum ThreadBlockSummary {
     #[default]
     Excludes,
     Unknown(Vec<String>),
+    // An indirect invocation has no bound. This outranks partial local evidence,
+    // including an earlier unclassified primitive on the same path.
+    IndirectInvocation(Vec<String>),
     MayBlock(Vec<String>),
 }
 
@@ -2020,7 +2099,9 @@ impl ThreadBlockSummary {
     fn include(&mut self, other: Self) {
         match (&*self, &other) {
             (Self::MayBlock(_), _) => {}
-            (_, Self::MayBlock(_)) | (Self::Excludes, Self::Unknown(_)) => *self = other,
+            (_, Self::MayBlock(_))
+            | (Self::Excludes | Self::Unknown(_), Self::IndirectInvocation(_))
+            | (Self::Excludes, Self::Unknown(_)) => *self = other,
             _ => {}
         }
     }
@@ -2033,6 +2114,7 @@ impl ThreadBlockSummary {
         };
         match self {
             Self::Excludes => Self::Excludes,
+            Self::IndirectInvocation(boundary) => Self::IndirectInvocation(prepend(boundary)),
             Self::Unknown(boundary) => Self::Unknown(prepend(boundary)),
             Self::MayBlock(boundary) => Self::MayBlock(prepend(boundary)),
         }
@@ -2043,7 +2125,7 @@ impl ThreadBlockSummary {
     fn require_exclusion(&self, operation: &str) -> Result<()> {
         let (reason, path) = match self {
             Self::Excludes => return Ok(()),
-            Self::Unknown(path) => ("cannot establish the effect bound", path),
+            Self::Unknown(path) | Self::IndirectInvocation(path) => ("cannot establish the effect bound", path),
             Self::MayBlock(path) => ("can block the OS thread", path),
         };
         Err(validation(format!(
@@ -2062,45 +2144,6 @@ fn qualified_callee(expr: &Expr) -> Option<&syn::Path> {
         return None;
     }
     Some(&callee.path)
-}
-
-fn submitted_computation_slots(executor: &str) -> Option<[usize; 2]> {
-    match executor {
-        "builtin::task_run_pair_i64" => Some([0, 1]),
-        "builtin::task_run_cancellable_pair_i64" => Some([1, 3]),
-        _ => None,
-    }
-}
-
-// An immutable local initialized immediately before submission has no
-// intervening use or rebinding. Only a bare use in a computation slot
-// of that statement's outer executor call consumes this evidence.
-fn submitted_local_callback(statements: &[syn::Stmt]) -> Option<(String, (String, String))> {
-    let [syn::Stmt::Local(local), next] = statements else { return None };
-    let syn::Pat::Ident(binding) = &local.pat else { return None };
-    if binding.mutability.is_some() || binding.by_ref.is_some() || binding.subpat.is_some() {
-        return None;
-    }
-    let init = local.init.as_ref()?;
-    if !local.attrs.is_empty() || init.diverge.is_some() {
-        return None;
-    }
-    let callback = literal_task_callback(&init.expr)?;
-    let consume = match next {
-        syn::Stmt::Local(local) => local.init.as_ref()?.expr.as_ref(),
-        syn::Stmt::Expr(expr, _) => expr,
-        _ => return None,
-    };
-    let consume = match consume {
-        Expr::Match(expr) => expr.expr.as_ref(),
-        expr => expr,
-    };
-    let Expr::Call(call) = consume else { return None };
-    let executor = call_spelling(qualified_callee(&call.func)?);
-    let slots = submitted_computation_slots(&executor)?;
-    slots.into_iter().any(|index| matches!(call.args.iter().nth(index), Some(Expr::Path(path))
-        if path.qself.is_none() && path.path.is_ident(&binding.ident)))
-        .then_some((executor, callback))
 }
 
 fn literal_task_callback(expr: &Expr) -> Option<(String, String)> {
@@ -2145,8 +2188,12 @@ fn invokes_first_task_parameter(package: &Package, row: &Value) -> Result<bool> 
         return Ok(false);
     };
     let [syn::Stmt::Expr(Expr::Call(call), None)] = body.stmts.as_slice() else { return Ok(false) };
-    Ok(call.args.len() == 1 && matches!(call.func.as_ref(), Expr::Path(path)
-        if path.qself.is_none() && path.path.is_ident(name)))
+    let Some(operand) = signature.typed["parameters"][1]["name"].as_str() else { return Ok(false) };
+    Ok(call.args.len() == 1
+        && matches!(call.args.first(), Some(Expr::Path(path))
+            if path.qself.is_none() && path.path.is_ident(operand))
+        && matches!(call.func.as_ref(), Expr::Path(path)
+            if path.qself.is_none() && path.path.is_ident(name)))
 }
 
 fn exact_callback_factory(
@@ -2165,25 +2212,35 @@ fn exact_callback_edges(
     let mut edges = Vec::new();
     for (task_name, callback_name) in candidates {
         let Some(Call::Source { implementation: task, .. }) = calls.get(&task_name) else { continue };
-        let Some(Call::Source { implementation: callback, .. }) = calls.get(&callback_name) else { continue };
-        if invokes_first_task_parameter(package, &package.tables["functions"][task])?
-            && package.function_signature(&package.tables["functions"][callback]).map_err(validation)?.callable_kind()
-                == llmlang_spg::CallableKind::Synchronous
-        {
-            edges.push((format!("{path_prefix}{task_name} callback -> {callback_name}"), callback.clone()));
+        if !invokes_first_task_parameter(package, &package.tables["functions"][task])? {
+            continue;
         }
+        let Some(Call::Source { implementation: callback, .. }) = calls.get(&callback_name) else {
+            return Err(validation("unclassified task callback thread_block boundary"));
+        };
+        if package.function_signature(&package.tables["functions"][callback]).map_err(validation)?.callable_kind()
+            != llmlang_spg::CallableKind::Synchronous
+        {
+            return Err(validation("task callback requires a synchronous implementation"));
+        }
+        edges.push((format!("{path_prefix}{task_name} callback -> {callback_name}"), callback.clone()));
     }
     Ok(edges)
 }
 
 struct SourceResolution {
+    cold: Vec<(String, String)>,
+    submitted_callback_count: usize,
+    offloaded: Vec<(String, String)>,
+    effects: scheduling::Local,
     direct_await: Option<direct_await::WrapperOccurrence>,
     calls: BTreeMap<String, Call>,
     resolved: BTreeSet<ResolvedCall>,
     inline: Vec<(String, String)>,
     thread_block: ThreadBlockSummary,
     local_cleanup_records: BTreeSet<String>,
-    submitted_callbacks: Vec<(String, String)>,
+    activated_callbacks: Vec<(String, String)>,
+    submitted_tasks: Vec<(String, String)>,
 }
 
 fn resolve_source_body(
@@ -2193,6 +2250,11 @@ fn resolve_source_body(
     bindings: &CallBindings,
     target: Target<'_>,
 ) -> Result<SourceResolution> {
+    let hosted;
+    let row = if super::hosted::covers(row) {
+        hosted = super::hosted::projected(row)?;
+        &hosted
+    } else { row };
     if target != LINUX_X86_64 && row["canonical_body"].as_str().is_some_and(uses_register_asm) {
         return Err(ServerError::new("MissingImplementation", "register assembly requires Linux x86-64"));
     }
@@ -2208,6 +2270,9 @@ fn resolve_source_body(
     let movable = package.function_signature(row).map_err(validation)?.is_movable_fiber();
     let mut resolved = source.direct;
     let mut inline = Vec::new();
+    let mut cold = Vec::new();
+    let mut offloaded = Vec::new();
+    let mut effects = scheduling::Local::new(&source.thread_block);
     let mut thread_block = source.thread_block;
     for pin in &resolved {
         let callee = package.tables["functions"]
@@ -2226,6 +2291,7 @@ fn resolve_source_body(
         }
         if source.offload_direct.contains(pin) {
             check_offload_target(&signature)?;
+            offloaded.push((pin.callee_impl_hash.clone(), pin.callee_impl_hash.clone()));
         }
         let fiber_entry = source.fiber_entry_direct.get(pin);
         let delegated = source.offload_direct.contains(pin) && !source.ordinary_direct.contains(pin);
@@ -2249,7 +2315,14 @@ fn resolve_source_body(
         if let Some(entries) = fiber_entry {
             check_fiber_entry_signature(&signature, entries)?;
         }
-        if source.ordinary_direct.contains(pin) && signature.callable_kind() != llmlang_spg::CallableKind::Async {
+        if source.awaited_direct.contains(pin) {
+            effects.poll();
+        } else if signature.callable_kind() == llmlang_spg::CallableKind::Async {
+            cold.push((pin.callee_impl_hash.clone(), pin.callee_impl_hash.clone()));
+        }
+        if source.awaited_direct.contains(pin)
+            || source.ordinary_direct.contains(pin) && signature.callable_kind() != llmlang_spg::CallableKind::Async
+        {
             inline.push((pin.callee_impl_hash.clone(), pin.callee_impl_hash.clone()));
         }
         let required = package.tables["contracts"]
@@ -2319,6 +2392,7 @@ fn resolve_source_body(
         let signature = package.function_signature(callee).map_err(validation)?;
         if source.offload_names.contains(&source_name) {
             check_offload_target(&signature)?;
+            offloaded.push((source_name.clone(), implementation.into()));
         }
         let fiber_entry = source.fiber_entry_names.get(&source_name);
         let movable_entry = fiber_entry.is_some_and(|entries| entries.contains(&FiberEntryKind::Movable));
@@ -2372,8 +2446,17 @@ fn resolve_source_body(
         if let Some(entries) = fiber_entry {
             check_fiber_entry_signature(&signature, entries)?;
         }
-        let executes_inline = source.ordinary_names.contains(&source_name)
-            && signature.callable_kind() != llmlang_spg::CallableKind::Async;
+        // Construction is cold. A poll runs the selected body inline. For
+        // the exact generic forwarder the concrete callback edge replaces
+        // the unresolved parameter invocation in that body.
+        let executes_inline = if signature.callable_kind() == llmlang_spg::CallableKind::Async {
+            if !source.awaited_names.contains(&source_name) {
+                cold.push((source_name.clone(), implementation.into()));
+            }
+            source.awaited_names.contains(&source_name) && !invokes_first_task_parameter(package, callee)?
+        } else {
+            source.ordinary_names.contains(&source_name)
+        };
         let suspending = signature.callable_kind() == llmlang_spg::CallableKind::Suspending;
         let signature = signature.typed;
         let call = if package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
@@ -2456,7 +2539,12 @@ fn resolve_source_body(
                 suspending,
             }
         };
+        let polled = source.awaited_names.contains(&source_name);
+        if polled && matches!(call, Call::Source { .. }) {
+            effects.poll();
+        }
         if executes_inline {
+            effects.call(&call, polled);
             match &call {
                 Call::HostThread(primitive) => {
                     let effect = match primitive.thread_block() {
@@ -2486,16 +2574,41 @@ fn resolve_source_body(
     if !resource_boundaries.is_empty() {
         return Err(validation("resource operations require a selected interface binding"));
     }
-    let mut submitted_callbacks = Vec::new();
-    for (executor, candidates) in source.submitted_callbacks {
+    let mut activated_callbacks = Vec::new();
+    let mut submitted_tasks = Vec::new();
+    for (executor, tasks) in source.submissions.tasks {
+        if !matches!(calls.get(&executor), Some(Call::HostThread(primitive))
+            if executor.strip_prefix("builtin::") == Some(primitive.name))
+        {
+            return Err(validation("task submission requires the exact hosted executor"));
+        }
+        for name in tasks {
+            match calls.get(&name) {
+                Some(Call::Source { implementation, .. }) => {
+                    submitted_tasks.push((format!("{executor} task -> {name}"), implementation.clone()));
+                }
+                Some(Call::HostThread(primitive))
+                    if matches!(primitive.thread_block(), host_thread::ThreadBlock::Excludes) => (),
+                _ => return Err(validation("unresolved submitted task thread_block boundary")),
+            }
+        }
+    }
+    for (executor, candidates) in source.submissions.callbacks {
         if matches!(calls.get(&executor), Some(Call::HostThread(primitive))
             if executor.strip_prefix("builtin::") == Some(primitive.name))
         {
-            submitted_callbacks.extend(exact_callback_edges(package, &calls, candidates, "")?);
+            let expected = candidates.len();
+            let edges = exact_callback_edges(package, &calls, candidates, "")?;
+            if edges.len() != expected {
+                return Err(validation("unresolved submitted callback thread_block boundary"));
+            }
+            activated_callbacks.extend(edges);
+        } else {
+            return Err(validation("task submission requires the exact hosted executor"));
         }
     }
-    let mut awaited_inline = exact_callback_edges(package, &calls, source.awaited_callbacks, "awaited ")?;
-    awaited_inline.extend(inline);
+    let submitted_callback_count = activated_callbacks.len();
+    activated_callbacks.extend(exact_callback_edges(package, &calls, source.awaited_callbacks, "awaited ")?);
     // Call compatibility links collapse occurrences. Keep this separate and
     // corroborate it with the native resolver's direct-await observation.
     let direct_await = if package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
@@ -2519,9 +2632,11 @@ fn resolve_source_body(
         None
     };
     Ok(SourceResolution {
+        submitted_callback_count, cold, offloaded,
+        effects,
         direct_await,
-        calls, resolved, inline: awaited_inline, thread_block, local_cleanup_records: source.local_cleanup_records,
-        submitted_callbacks,
+        calls, resolved, inline, thread_block, local_cleanup_records: source.local_cleanup_records,
+        activated_callbacks, submitted_tasks,
     })
 }
 
@@ -2533,10 +2648,20 @@ fn resolve_source(
     let coroutine = package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
         && package.function_signature(row).map_err(validation)?.callable_kind()
             != llmlang_spg::CallableKind::Synchronous;
-    if coroutine || !resolution.submitted_callbacks.is_empty() {
-        if let ThreadBlockSummary::MayBlock(path) = summarize_inline_thread_block(
+    if coroutine || !resolution.activated_callbacks.is_empty() || !resolution.submitted_tasks.is_empty() {
+        let summary = summarize_inline_thread_block(
             package, bindings, target, cleanup_owners, &resolution, coroutine,
-        )? {
+        )?;
+        if !resolution.activated_callbacks.is_empty() {
+            summary.require_exclusion("activated coroutine callback")?;
+        } else if matches!(summary, ThreadBlockSummary::IndirectInvocation(_))
+            && !invokes_first_task_parameter(package, row)?
+        {
+            // The exact generic forwarding body is checked with the selected
+            // callback at activation. Other opaque invocations have no bound.
+            summary.require_exclusion("inline coroutine invocation")?;
+        }
+        if let ThreadBlockSummary::MayBlock(path) = summary {
             return Err(validation(format!(
                 "inline coroutine call can block the OS thread (thread_block): {}", path.join(" -> "),
             )));
@@ -2557,7 +2682,7 @@ fn summarize_inline_thread_block(
     let root_edge = |(name, implementation): &(String, String)| {
         (implementation.clone(), vec![name.clone()])
     };
-    let mut pending: Vec<_> = root.submitted_callbacks.iter().rev().map(root_edge).collect();
+    let mut pending = Vec::new();
     if coroutine {
         summary.include(root.thread_block.clone());
         pending.extend(root.inline.iter().rev().map(root_edge));
@@ -2567,6 +2692,10 @@ fn summarize_inline_thread_block(
             }
         }
     }
+    // Visit the concrete activation before any duplicate ordinary edge so a
+    // shared implementation retains its callback and selected-provider witness.
+    pending.extend(root.submitted_tasks.iter().rev().map(root_edge));
+    pending.extend(root.activated_callbacks.iter().rev().map(root_edge));
     while let Some((implementation, path)) = pending.pop() {
         if !visited.insert(implementation.clone()) {
             continue;
@@ -2574,6 +2703,8 @@ fn summarize_inline_thread_block(
         let callee = package.tables["functions"].get(&implementation)
             .ok_or_else(|| validation("missing inline implementation"))?;
         if llmlang_spg::is_c_import(callee) {
+            // Named foreign boundaries retain their existing hosted assumption
+            // gate. They cannot supply a checked callback exclusion.
             summary.include(ThreadBlockSummary::Unknown(path));
             continue;
         }
@@ -2588,6 +2719,8 @@ fn summarize_inline_thread_block(
             if matches!(summary, ThreadBlockSummary::MayBlock(_)) {
                 return Ok(summary);
             }
+            resolution.inline.extend(resolution.activated_callbacks);
+            resolution.inline.extend(resolution.submitted_tasks);
             if let Some(owners) = cleanup_owners {
                 resolution.inline.extend(local_cleanup_calls(
                     package, bindings, owners, target, &resolution.local_cleanup_records,
@@ -2612,7 +2745,7 @@ fn authoring_resolution(
     for target in llmlang_spg::BUILD_TARGETS.iter().copied()
         .filter(|&target| llmlang_spg::target_matches(scope, target))
     {
-        match resolve_source(owner, package, row, bindings, target, None) {
+        match resolve_source(owner, package, row, bindings, target, Some(&bindings.cleanup_owners)) {
             Ok(resolution) => return Ok((target, resolution.resolved)),
             Err(error) if error.code == "MissingImplementation" => {
                 missing.get_or_insert(error);
@@ -3496,7 +3629,10 @@ fn lower_body_inner(
 ) -> Result<(syn::Block, BTreeSet<ResolvedCall>)> {
     require_function_target(row, target)?;
     let mut projected;
-    let row = if let Some(source) = super::unified_simd::source(row) {
+    let row = if super::hosted::covers(row) {
+        projected = super::hosted::projected(row)?;
+        &projected
+    } else if let Some(source) = super::unified_simd::source(row) {
         super::unified_simd::selected("", package, row, bindings)?;
         projected = row.clone();
         projected["canonical_body"] = json!(super::unified_simd::runtime_source(source));
@@ -3825,6 +3961,14 @@ fn lower_body_inner(
             requirements.requires_std = true;
             return Ok((super::byte_output::lower(op), BTreeSet::new()));
         }
+        if llmlang_spg::named_function_text::owned_cursor::signature(&declaration) {
+            let implementation = row["impl_hash"].as_str().ok_or_else(|| validation("missing byte cursor implementation"))?;
+            let catalog = bindings.interfaces.get(implementation)
+                .ok_or_else(|| validation("missing byte cursor binding catalog"))?;
+            let body = super::owned_cursor::lower(package, row, &declaration, catalog)?;
+            requirements.requires_std = true;
+            return Ok((body, BTreeSet::new()));
+        }
         if llmlang_spg::named_function_text::byte_reservation_signature(&declaration) {
             let implementation = row["impl_hash"].as_str().ok_or_else(|| validation("missing byte reservation implementation"))?;
             let catalog = bindings.interfaces.get(implementation)
@@ -3905,7 +4049,7 @@ fn lower_body_inner(
             pending.extend(calls.iter().map(|c| c.callee_impl_hash.clone()));
             return Ok((super::parent_record::checked(package, row)?.0.body, calls.into_iter().collect()));
         }
-        if super::record_call::covers(row) {
+        if super::record_call::tail(row) {
             if super::record_call::external(row)?.is_some() {
                 let call = super::record_call::lower(package, row, bindings, target)?;
                 pending.insert(call.call.callee_impl_hash.clone());
@@ -3995,6 +4139,13 @@ fn lower_body_inner(
             };
             return Ok((body, direct.into_iter().chain(vectors).collect()));
         }
+        if let Some(call) = super::owned_byte_update::checked_row(package, row)? {
+            let signature = package.function_signature(row).map_err(validation)?;
+            pending.insert(call.callee_impl_hash.clone());
+            requirements.requires_std = true;
+            let body = super::owned_byte_update::lower(&signature.typed, &call)?;
+            return Ok((body, BTreeSet::from([call])));
+        }
         if let Some(body) = super::unified_source::checked_owned_byte_vec(package, row)? {
             let signature = package.function_signature(row).map_err(validation)?;
             if signature.typed["parameters"][0]["type"] == "Allocation<U8>" {
@@ -4035,8 +4186,10 @@ fn lower_body_inner(
                 super::byte_search::check_row(package, row, &signature)?;
                 super::byte_search::lower(&signature)?
             } else {
-                super::byte_update::check_row(package, row, &signature)?;
-                super::byte_update::lower(&signature)?
+                let provider = super::byte_update::check_row(package, row, &signature)?;
+                pending.extend(provider.iter().map(|call| call.callee_impl_hash.clone()));
+                let body = super::byte_update::lower(&signature, provider.as_ref())?;
+                return Ok((body, provider.into_iter().collect()));
             };
             return Ok((body, BTreeSet::new()));
         }
@@ -4915,7 +5068,7 @@ pub(super) fn lower(
             continue;
         }
         if export == &main_name {
-            let unified = super::unified_source::is_unified_row(package, row);
+            let unified = super::unified_source::is_unified_row(package, row) && !super::hosted::covers(row);
             let launch = if unified { super::launch_arguments::checked_row(package, row)? } else { None };
             if unified && super::startup_frame::ordinary_launcher::covers(row) {
                 requirements.checked_bootstrap_prefix =
@@ -4988,7 +5141,7 @@ pub(super) fn lower(
             let source = if unified {
                 None
             } else {
-                Some(row["canonical_body"].as_str().expect("native main source"))
+                Some(row["canonical_body"].as_str().or_else(||super::hosted::source(row)).expect("native main source"))
             };
             if !exact_layouts && unified {
                 // The unified hosted main unwraps the checked-error closure
@@ -5444,7 +5597,7 @@ pub(super) fn lower(
         // Named floating bodies reuse the native floating lowerer after
         // cross-checking the source against the stored AST and call pins.
         let source = if super::unified_source::is_unified_row(package, row) {
-            super::unified_float::source(row).or_else(|| super::unified_simd::source(row))
+            super::unified_float::source(row).or_else(|| super::unified_simd::source(row)).or_else(||super::hosted::source(row))
         } else {
             Some(row["canonical_body"].as_str().expect("native function source"))
         };
@@ -5536,7 +5689,7 @@ pub(super) fn lower(
         requirements.requires_std |= requirements.managed_regions;
         let primitive = super::unified_source::primitive_name(row)?;
         let wrapper = primitive.is_some();
-        let unified = !wrapper && super::unified_source::is_unified_row(package, row) && super::unified_float::source(row).is_none() && super::unified_simd::source(row).is_none();
+        let unified = !wrapper && !super::hosted::covers(row) && super::unified_source::is_unified_row(package, row) && super::unified_float::source(row).is_none() && super::unified_simd::source(row).is_none();
         #[cfg(test)]
         let transfer_comparison = bindings.byte_transfer_comparisons.contains_key(&implementation);
         #[cfg(not(test))]
@@ -5548,7 +5701,24 @@ pub(super) fn lower(
         } else {
             None
         };
+        let generic_sum_call = super::sum_call::covers(row);
+        if generic_sum_call {
+            requirements.requires_std |= row["canonical_body"]["body"]["call"]["type_arguments"]
+                .as_array().is_some_and(|args| args.iter().any(|t| t == "ByteVec"));
+        }
+        let owned_cursor = unified && signature["result"] == "Iterator<U8>"
+            && llmlang_spg::named_function_text::owned_cursor::signature(
+                &llmlang_spg::FunctionSignature { typed: signature.clone() });
         let native_type = |kind: &Value, parameter: bool| {
+            if generic_sum_call {
+                return super::sum_call::native_type(kind.as_str().unwrap_or_default());
+            }
+            if owned_cursor && !parameter {
+                return Ok(parse_quote!(impl ::core::iter::Iterator<Item = u8>));
+            }
+            if owned_cursor && parameter && kind == "ByteVec" {
+                return Ok(parse_quote!(Vec<u8>));
+            }
             if outcome.is_some() && super::structural_result::covers_sum_try(&signature) {
                 return match kind.as_str() {
                     Some("ByteVec") => Ok(parse_quote!(Vec<u8>)),
@@ -5588,7 +5758,7 @@ pub(super) fn lower(
                     (Some(item), 1) => parse_quote!(impl FnMut(&#item) -> bool + 'slice),
                     _ if unified && super::bounded_byte_append::covers(&signature)
                         && parameter["type"] == "Sequence<U8>" => parse_quote!(&[u8]),
-                    _ if unified && super::owned_byte_vec::covers(&signature)
+                    _ if unified && (super::owned_byte_vec::covers(&signature) || super::owned_byte_update::covers(&signature))
                         && parameter["type"] == "ByteVec" => parse_quote!(Vec<u8>),
                     _ if primitive == Some(builtin::SYSCALL) && parameter["type"] == "USize" => {
                         // The fixed 64-bit source type maps to the native
@@ -6512,13 +6682,16 @@ mod tests {
         });
         functions.insert(leaf.clone(), scalar_leaf.clone());
         let root = SourceResolution {
+            submitted_callback_count: 0, cold: Vec::new(), offloaded: Vec::new(),
+            effects: Default::default(),
             direct_await: None,
             calls: BTreeMap::new(),
             resolved: BTreeSet::new(),
             inline: Vec::new(),
             thread_block: ThreadBlockSummary::Excludes,
             local_cleanup_records: BTreeSet::new(),
-            submitted_callbacks: vec![("submitted callback".into(), outer)],
+            submitted_tasks: Vec::new(),
+            activated_callbacks: vec![("submitted callback".into(), outer)],
         };
         let bindings = CallBindings::default();
         let summarize = |package: &Package| {

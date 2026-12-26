@@ -783,8 +783,13 @@ fn check_file_cleanup_provider(
     }
     let renamed = server.call("apply_change_set", request(revision, "cleanup-renamed", vec![
         proposal(&body.replace("|fd|", "|handle|").replace("close(fd)", "close(handle)")),
-    ])).unwrap_err();
-    assert!(renamed.message.contains("conflicting immutable implementation"), "{renamed}");
+    ]))?;
+    assert_eq!(renamed["identities"]["dispose"], cleanup);
+    assert_eq!(renamed["diagnostics"][0]["candidates"][0]["exact_identity"], true);
+    let revision = &renamed["revision"];
+    let replay = server.call("verify_workspace", json!({"workspace_id": id, "expected_revision": revision}))?;
+    assert_eq!(replay["report"]["ok"], true);
+    assert_eq!(replay["report"]["report"]["file_cleanup"][cleanup]["canonical_candidate"], *candidate);
     assert!(candidate["named_text"]["text"].as_str().unwrap().contains("| fd |"));
     let stale = server.call("apply_change_set", request(revision, "cleanup-unavailable", vec![
         import(&"ff".repeat(32)),

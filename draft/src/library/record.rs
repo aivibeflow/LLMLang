@@ -223,7 +223,8 @@ fn logical_scalar_reference(record: wire::NamedScalarReference, typed_text: bool
             },
         });
     }
-    if typed_text || result.starts_with("Record_") || result.starts_with("Result<Record_")
+    let abstract_sum = matches!(result.as_str(), "T" | "U" | "Option<T>" | "Option<U>" | "Result<T, U>");
+    if abstract_sum || typed_text || result.starts_with("Record_") || result.starts_with("Result<Record_")
         || record.parameters.iter().any(|ty| ty.starts_with("Record_") || ty == "Sequence<U8>")
     {
         let tag = |tag| -> Result<_> { Ok(serde_json::from_value(Value::String(tag))?) };
@@ -662,6 +663,26 @@ mod unified_function_wire_tests {
         assert_eq!(decode_unified_function_row(&bytes).unwrap(), (function.impl_hash.clone(), row.clone()));
         assert_eq!(decode_unified_function_row(&old).unwrap().1["canonical_body"], row["canonical_body"]);
         assert_eq!(decode_unified_function_row(&old).unwrap().1["impl_hash"], row["impl_hash"]);
+        let mut proposed = function.clone();
+        proposed.named_text.as_mut().unwrap().text = text.text.replace("total", "price");
+        assert!(proposed.reuses_named_row(&row).unwrap());
+        // Independent records do not acquire a display precedence from
+        // workspace reuse. Discovery cannot authorize the conflicting row.
+        let mut index = crate::semantic_identity::FunctionIndex::default();
+        index.insert(function.clone()).unwrap();
+        assert!(index.warning(&proposed).is_err());
+        assert!(index.insert(proposed.clone()).is_err());
+        assert!(index.warning(&function).unwrap().unwrap().candidates[0].exact_identity);
+        let mut changed = row.clone();
+        changed["named_text"]["version"] = json!(999);
+        assert!(proposed.reuses_named_row(&changed).is_err());
+        let mut changed = row.clone();
+        changed["named_text"]["unknown"] = json!(true);
+        assert!(proposed.reuses_named_row(&changed).is_err());
+        let mut other = proposed.clone();
+        other.named_text.as_mut().unwrap().scalar_signature = Some("(first: I64, right: I64) -> I64".into());
+        other.named_text.as_mut().unwrap().text = text.text.replace("left", "first");
+        assert!(!other.reuses_named_row(&row).unwrap());
         for replacement in ["{ let total = (left - right); return total; }", "{  let total = (left + right); return total; }"] {
             let mut invalid = record.clone();
             invalid.canonical_text.as_mut().unwrap().text = Some(replacement.into());
@@ -716,7 +737,19 @@ mod unified_function_wire_tests {
         let bytes = encode_unified_function_row(&function.impl_hash, &row).unwrap();
         let record = wire::SemanticFunctionRecord::decode(bytes.as_slice()).unwrap();
         assert!(record.canonical_body.is_none());
-        assert_eq!(decode_unified_function_row(&bytes).unwrap(), (function.impl_hash, row));
+        assert_eq!(decode_unified_function_row(&bytes).unwrap(), (function.impl_hash.clone(), row));
+        let mut proposed = function.clone();
+        let text = &mut proposed.named_text.as_mut().unwrap().text;
+        *text = text.replace("difference", "balance");
+        let stored = function.to_row().unwrap();
+        assert!(proposed.reuses_named_row(&stored).unwrap());
+        let mut missing = proposed.clone();
+        missing.named_text.as_mut().unwrap().scalar_references.pop();
+        assert!(missing.reuses_named_row(&stored).is_err());
+        let mut forged = proposed;
+        let text = &mut forged.named_text.as_mut().unwrap().text;
+        *text = text.replace(&pin, &"99".repeat(32));
+        assert!(forged.reuses_named_row(&stored).is_err());
         let mut swapped = record.clone();
         let text = swapped.canonical_text.as_mut().unwrap().text.as_mut().unwrap();
         *text = text.replace("subtract(right, difference)", "subtract(difference, right)");

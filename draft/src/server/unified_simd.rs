@@ -68,7 +68,7 @@ pub(super) fn check(package: &Package, row: &Value) -> Result<()> {
 }
 
 /// These block instructions have exactly one implementation for the given
-/// prototype and target. Reconstruct the two content addresses from the
+/// prototype and target. Reconstruct the content addresses from the
 /// corresponding typed bodies, never from a mutable interface selection.
 pub(super) fn references(package: &Package, row: &Value) -> Result<Value> {
     check(package, row)?;
@@ -78,30 +78,43 @@ pub(super) fn references(package: &Package, row: &Value) -> Result<Value> {
     let text = source(row).unwrap();
     let mut references = Vec::new();
     let scope = if text.contains("builtin::simd_") { "builtin" } else { "libm" };
-    for (suffix, shape) in [("i32x4", "I32,4"), ("u8x16", "U8,16")] {
-        for store in [false, true] {
-            let operation = if store { "store" } else { "load" };
+    for (suffix, shape) in [("i32x4", "I32,4"), ("u8x16", "U8,16"), ("i16x8", "I16,8")] {
+        for operation in ["load", "store", "add_sat"] {
+            let store = operation == "store";
+            let saturating = operation == "add_sat";
             let name = format!("{scope}::simd_{operation}_{suffix}(");
             if !text.contains(&name) {
                 continue;
             }
-            let prototype = if store {
+            let prototype = if saturating {
+                format!("(a: Vector<{shape}>, b: Vector<{shape}>) -> Vector<{shape}>")
+            } else if store {
                 format!("(destination: WriteBlock<{shape}>, value: Vector<{shape}>) -> Unit")
             } else {
                 format!("(source: ReadBlock<{shape}>) -> Vector<{shape}>")
             };
             let signature = llmlang_spg::parse_function_signature(&package.manifest, &prototype)
                 .map_err(validation)?;
-            let (named, body) = if store {
+            let (named, body) = if saturating {
+                // Reconstruct the existing package call. Never authorize
+                // assembly, synthesize a lane theorem or select a fallback.
+                let (named, body) = forward::project(
+                    package,
+                    &signature,
+                    &format!("{{ builtin::simd_add_sat_{suffix}(a, b) }}"),
+                    row["provided_contract_hash"].as_str().unwrap_or_default(),
+                )?;
+                (named, serde_json::from_value(body)?)
+            } else if store {
                 NamedFunctionText::from_unit_simd_store(
                     &package.manifest.language_version,
                     &signature,
                     "{ *destination = vector_to_array(value); }",
-                )
+                ).map_err(validation)?
             } else {
                 NamedFunctionText::from_simd(&signature, "{ vector_from_array(*source) }")
-            }
-            .map_err(validation)?;
+                    .map_err(validation)?
+            };
             let (hash, _) = package.tables["function_signatures"]
                 .iter()
                 .find(|(_, s)| s["function_signature_content"] == prototype)

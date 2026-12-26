@@ -63,3 +63,128 @@ class CoverageTests(unittest.TestCase):
                     dict(gap, callable_probe={"diagnostic": "missing", "body_hash": "ad" * 32})]:
             with self.assertRaisesRegex(ValueError, "bootstrap probe"):
                 bootstrap_gaps([bad])
+
+
+class CatalogTests(unittest.TestCase):
+    def test_live_selections_include_unbound_and_alternate_inputs(self):
+        from check_unified_coverage import ROOT, catalog_inventory
+
+        result = catalog_inventory(ROOT / "draft")
+        self.assertEqual((result["roots"], result["bound"], result["private"], result["unified"]),
+                         (42, 580, 19, 417))
+        self.assertEqual(result["darwin"], dict(declarations=10, portable=21, refused=11))
+        self.assertEqual(result["libm"], dict(stored=121, hardware=13))
+        self.assertEqual(result["core"], dict(stored=66, selected=61))
+        self.assertEqual(result["compiler_replaced"], 33)
+        self.assertEqual(result["stdio_replaced"], 4)
+        self.assertEqual({name: [pin[:8] for pin in pins] for name, pins in result["detached"].items()},
+                         {"packages/syscalls": ["20e8194f", "b3922bab", "ce9b2060"]})
+
+    def test_reject_darwin_authority_or_linux_import_drift(self):
+        from pathlib import Path
+        from unittest.mock import patch
+        import json
+        from check_unified_coverage import ROOT, catalog_inventory
+
+        base = ROOT / "draft"
+        original = Path.read_bytes
+        path = base / "build/server/tests/fixtures/darwin_publication.json"
+        bad = json.loads(original(path))["stdlib"]["layouts"]
+        bad["stdlib.TransferError"]["geometry"]["field_offsets"][1] = 4
+        for name, key, value, error in (
+                ("stdlib", "layouts", bad, "layout identity differs"),
+                ("darwin_io", "verification", "VERIFIED", "changed authority"),
+                ("stdlib", "profile", {"abi": "linux-x86_64-sysv", "version": 1}, "layout scope differs"),
+                ("stdlib", "layouts", {}, "layout scope differs"),
+                ("stdlib", "imports", {"darwin_io:native_package": "00" * 32}, "portable stdlib closure")):
+            report = json.loads(original(path))
+            report[name][key] = value
+            with patch.object(Path, "read_bytes", lambda p: json.dumps(report).encode() if p == path else original(p)):
+                with self.assertRaisesRegex(ValueError, error):
+                    catalog_inventory(base)
+
+    def test_darwin_file_refusal_cannot_be_promoted_or_rebound(self):
+        from pathlib import Path
+        from unittest.mock import patch
+        import json
+        from check_unified_coverage import ROOT, catalog_inventory
+
+        base = ROOT / "draft"
+        original = Path.read_bytes
+        path = base / "build/server/tests/fixtures/darwin_publication.json"
+        for role, key, value in (("dispose", "providers", {}), ("read_exact", "status", "VERIFIED"),
+                                 ("open", "requirements", []), ("write", "source_digest", "")):
+            report = json.loads(original(path))
+            report["refusals"]["candidates"][role][key] = value
+            with patch.object(Path, "read_bytes", lambda p: json.dumps(report).encode() if p == path else original(p)):
+                with self.assertRaisesRegex(ValueError, f"Darwin File {role} proof request differs"):
+                    catalog_inventory(base)
+
+    def test_reject_libm_deadline_and_replaced_pin(self):
+        from pathlib import Path
+        from unittest.mock import patch
+        import json
+        from check_unified_coverage import ROOT, catalog_inventory
+
+        base = ROOT / "draft"
+        original = Path.read_bytes
+        path = base / "reports/implementation-080-composed.json"
+        for key in ("status", "pins"):
+            report = json.loads(original(path))
+            numbers = report["numerical"]
+            if key == "pins":
+                numbers[key][next(iter(numbers[key]))] = "00" * 32
+            else:
+                numbers[key] = "UNKNOWN"
+            with patch.object(Path, "read_bytes", lambda p: json.dumps(report).encode() if p == path else original(p)):
+                with self.assertRaisesRegex(ValueError, "libm evidence differs"):
+                    catalog_inventory(base)
+
+    def test_reject_stale_stdio_import_and_same_count_debug_drift(self):
+        from pathlib import Path
+        from unittest.mock import patch
+        from check_unified_coverage import ROOT, catalog_inventory
+
+        base = ROOT / "draft"
+        original = Path.read_bytes
+        for table, before, after, message in (
+            ("manifest", b'"dependencies":{', b'"dependencies":{"bootstrap_scalar_stdio":"1",', "stale V15"),
+            ("functions", b'"arch":""', b'"arch":"x86_64"', "row digests differ"),
+        ):
+            path = base / "packages/stdlib" / (table + ".json")
+            changed = original(path).replace(before, after, 1)
+            self.assertNotEqual(changed, original(path))
+            with patch.object(Path, "read_bytes", lambda p: changed if p == path else original(p)):
+                with self.assertRaisesRegex(ValueError, message):
+                    catalog_inventory(base)
+
+    def test_reject_changed_compiler_evidence_with_same_length(self):
+        from pathlib import Path
+        from unittest.mock import patch
+        from check_unified_coverage import ROOT, catalog_inventory
+
+        base = ROOT / "draft"
+        original = Path.read_bytes
+        path = base / "packages/bootstrap_rust_compiller/verification_runs.dump"
+        raw = original(path)
+        changed = raw[:-1] + bytes([raw[-1] ^ 1])
+        with patch.object(Path, "read_bytes", lambda p: changed if p == path else original(p)):
+            with self.assertRaisesRegex(ValueError, "changed compiler verification_runs dump"):
+                catalog_inventory(base)
+
+    def test_reject_missing_private_libc_record_with_unchanged_version(self):
+        import json
+        from pathlib import Path
+        from unittest.mock import patch
+        from check_unified_coverage import ROOT, catalog_inventory
+
+        base = ROOT / "draft"
+        fixture = base / "build/server/tests/fixtures/core_publication.json"
+        original = Path.read_bytes
+        receipt = json.loads(original(fixture))
+        rows = receipt["libc"]["functions"]
+        del rows[next(pin for pin, row in rows.items() if not row["selected"])]
+        changed = json.dumps(receipt).encode()
+        with patch.object(Path, "read_bytes", lambda p: changed if p == fixture else original(p)):
+            with self.assertRaisesRegex(ValueError, "libc: core provider count drift"):
+                catalog_inventory(base)

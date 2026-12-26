@@ -16,6 +16,15 @@ pub(super) fn render_named(value: &Value, ast: &Value) -> Result<String> {
 fn render_body(value: &Value, packages: bool, words: bool) -> Result<String> {
     fn expr(value: &Value, packages: bool) -> Result<String> {
         match value.as_array().map(Vec::as_slice) {
+            Some([tag, elements]) if packages && tag == "array" => {
+                let elements = elements.as_array().ok_or_else(|| invalid("expected array elements"))?;
+                let values = elements.iter().map(|value| expr(value, packages)).collect::<Result<Vec<_>>>()?;
+                Ok(format!("[{}]", values.join(", ")))
+            }
+            Some([tag, name]) if packages && tag == "len" =>
+                Ok(format!("slice::len({})", expr(&json!(["var", name]), packages)?)),
+            Some([tag, name, index]) if packages && tag == "index" =>
+                Ok(format!("{}[{}]", expr(&json!(["var", name]), packages)?, expr(index, packages)?)),
             Some([tag, literal])
                 if (tag == "i64" && literal.is_i64()) || (tag == "bool" && literal.is_boolean()) =>
             {
@@ -34,12 +43,15 @@ fn render_body(value: &Value, packages: bool, words: bool) -> Result<String> {
                 syn::parse_str::<syn::Ident>(name).map_err(|error| invalid(error.to_string()))?;
                 Ok(name.to_owned())
             }
+            Some([tag, operand]) if packages && tag == "not" => {
+                Ok(format!("(!{})", expr(operand, packages)?))
+            }
             Some([tag, op, left, right])
                 if tag == "bin"
-                    && matches!(
+                    && ((packages && matches!(op.as_str(), Some("&&" | "||"))) || matches!(
                         op.as_str(),
                         Some("+" | "-" | "*" | "/" | "==" | "!=" | "<" | "<=" | ">" | ">=")
-                    ) =>
+                    )) =>
             {
                 Ok(format!(
                     "({} {} {})",
@@ -82,13 +94,27 @@ fn render_body(value: &Value, packages: bool, words: bool) -> Result<String> {
         let mut statements = Vec::new();
         for item in items {
             let statement = match item.as_array().map(Vec::as_slice) {
-                Some([tag, name, value]) if tag == "let" => {
+                Some([tag, name, index, value]) if packages && tag == "store" => {
+                    let place = expr(&json!(["index", name, index]), packages)?;
+                    format!("{place} = {};", expr(value, packages)?)
+                }
+                Some([tag, name, value]) if packages && tag == "assign" => {
+                    let name = expr(&json!(["var", name]), packages)?;
+                    format!("{name} = {};", expr(value, packages)?)
+                }
+                Some([tag, name, value]) if packages && (tag == "let_bool" || tag == "let_mut_bool") => {
+                    let mutable = if tag == "let_mut_bool" { "mut " } else { "" };
+                    let name = expr(&json!(["var", name]), packages)?;
+                    format!("let {mutable}{name}: Bool = {};", expr(value, packages)?)
+                }
+                Some([tag, name, value]) if tag == "let" || (packages && tag == "let_mut") => {
+                    let mutable = if tag == "let_mut" { "mut " } else { "" };
                     let name = expr(&json!(["var", name]), packages)?;
                     if let Some([tag, target, mode, _, _, operand]) =
                         value.as_array().map(Vec::as_slice).filter(|_| packages)
                     {
                         if words && tag == "integer_conversion" && mode == "proof" && target != "iword" && target != "uword" {
-                            format!("let {name} = {};", expr(value, packages)?)
+                            format!("let {mutable}{name} = {};", expr(value, packages)?)
                         } else if tag == "integer_conversion" {
                             let spelling = integer_type_name(target.as_str().ok_or_else(|| invalid("missing conversion type"))?)?;
                             let operand = expr(operand, packages)?;
@@ -100,12 +126,12 @@ fn render_body(value: &Value, packages: bool, words: bool) -> Result<String> {
                                 }
                                 _ => return Err(invalid("unsupported named conversion policy")),
                             };
-                            format!("let {name}: {spelling} = {initializer};")
+                            format!("let {mutable}{name}: {spelling} = {initializer};")
                         } else {
-                            format!("let {name} = {};", expr(value, packages)?)
+                            format!("let {mutable}{name} = {};", expr(value, packages)?)
                         }
                     } else {
-                        format!("let {name} = {};", expr(value, packages)?)
+                        format!("let {mutable}{name} = {};", expr(value, packages)?)
                     }
                 }
                 Some([tag, value]) if tag == "return" => format!("return {};", expr(value, packages)?),
@@ -263,8 +289,23 @@ pub(super) fn replay(signature: &str, text: &str, retained: &[ScalarReference]) 
 pub(super) type PackagePaths<'a> = BTreeMap<String, &'a PackageCall>;
 
 pub(super) fn statements(block: &Block, paths: &PackagePaths<'_>) -> Result<Vec<Value>> {
+    statement_ir(block, paths, false)
+}
+
+pub(super) fn statement_ir(block: &Block, paths: &PackagePaths<'_>, counted: bool) -> Result<Vec<Value>> {
     block.stmts.iter().map(|statement| {
         match statement {
+            Stmt::Expr(Expr::While(w), None) if counted =>
+                Ok(json!(["while", expression(&w.cond, paths)?, statement_ir(&w.body, paths, true)?])),
+            Stmt::Expr(Expr::Assign(update), Some(_)) if counted => {
+                let Expr::Path(path) = update.left.as_ref() else { return Err(invalid("expected counter")); };
+                let name = path.path.get_ident().ok_or_else(|| invalid("expected local counter"))?;
+                Ok(json!(["assign", name.to_string(), expression(&update.right, paths)?]))
+            }
+            Stmt::Expr(Expr::Break(b), Some(_)) if counted && b.label.is_none() && b.expr.is_none() =>
+                Ok(json!(["break"])),
+            Stmt::Expr(Expr::Continue(c), Some(_)) if counted && c.label.is_none() =>
+                Ok(json!(["continue"])),
             Stmt::Local(local) => {
                 let (pattern, target) = match &local.pat {
                     Pat::Type(pat) => {
@@ -274,21 +315,35 @@ pub(super) fn statements(block: &Block, paths: &PackagePaths<'_>) -> Result<Vec<
                         let name = ty.path.get_ident().filter(|_| ty.qself.is_none())
                             .ok_or_else(|| invalid("expected a named scalar conversion type"))?;
                         let name = name.to_string();
-                        let target = crate::target_word::conversion_tag(&name)
+                        let target = if name == "Bool" { Some("bool") } else { crate::target_word::conversion_tag(&name) }
                             .ok_or_else(|| invalid("unsupported named scalar conversion type"))?;
                         (pat.pat.as_ref(), Some(target))
                     }
                     pat => (pat, None),
                 };
                 let Pat::Ident(pattern) = pattern else {
-                    return Err(invalid("expected an immutable scalar binding"));
+                    return Err(invalid("expected a scalar binding"));
                 };
+                let mutable = pattern.mutability.is_some();
                 let init = &local.init.as_ref().ok_or_else(|| invalid("missing scalar initializer"))?.expr;
                 let value = match target {
+                    Some("bool") => {
+                        let tag = if mutable { "let_mut_bool" } else { "let_bool" };
+                        return Ok(json!([tag, pattern.ident.to_string(), expression(init, paths)?]));
+                    }
                     Some(target) => initializer(init, target, paths)?,
                     None => expression(init, paths)?,
                 };
-                Ok(json!([ "let", pattern.ident.to_string(), value ]))
+                let tag = if mutable { "let_mut" } else { "let" };
+                Ok(json!([tag, pattern.ident.to_string(), value]))
+            }
+            Stmt::Expr(Expr::Assign(assign), Some(_)) => {
+                let place = expression(&assign.left, paths)?;
+                if place[0] == "index" {
+                    return Ok(json!(["store", place[1], place[2], expression(&assign.right, paths)?]));
+                }
+                if place[0] != "var" { return Err(invalid("expected named scalar local")); }
+                Ok(json!(["assign", place[1], expression(&assign.right, paths)?]))
             }
             Stmt::Expr(Expr::Return(value), Some(_)) => {
                 let value = value.expr.as_ref().ok_or_else(|| invalid("missing scalar return value"))?;
@@ -309,10 +364,10 @@ pub(super) fn statements(block: &Block, paths: &PackagePaths<'_>) -> Result<Vec<
             Stmt::Expr(Expr::If(branch), None) => {
                 let otherwise = match branch.else_branch.as_ref().map(|(_, value)| value.as_ref()) {
                     None => Vec::new(),
-                    Some(Expr::Block(block)) => statements(&block.block, paths)?,
+                    Some(Expr::Block(block)) => statement_ir(&block.block, paths, counted)?,
                     _ => return Err(invalid("expected a formatted scalar else block")),
                 };
-                Ok(json!(["if", expression(&branch.cond, paths)?, statements(&branch.then_branch, paths)?, otherwise]))
+                Ok(json!(["if", expression(&branch.cond, paths)?, statement_ir(&branch.then_branch, paths, counted)?, otherwise]))
             }
             _ => Err(invalid("unsupported named scalar statement")),
         }
@@ -363,6 +418,13 @@ fn conversion(target: &str, mode: &str, operand: Value) -> Value {
 
 fn expression(value: &Expr, paths: &PackagePaths<'_>) -> Result<Value> {
     match value {
+        Expr::Array(array) => Ok(json!(["array",
+            array.elems.iter().map(|item| expression(item, paths)).collect::<Result<Vec<_>>>()?])),
+        Expr::Index(index) => {
+            let base = expression(&index.expr, paths)?;
+            if base[0] != "var" { return Err(invalid("expected local array name")); }
+            Ok(json!(["index", base[1], expression(&index.index, paths)?]))
+        }
         Expr::Paren(value) => expression(&value.expr, paths),
         Expr::Cast(value) if value.attrs.is_empty() => {
             let name = match value.ty.as_ref() {
@@ -381,6 +443,8 @@ fn expression(value: &Expr, paths: &PackagePaths<'_>) -> Result<Value> {
             Lit::Int(literal) => integer(literal, false),
             _ => Err(invalid("unsupported named scalar literal")),
         },
+        Expr::Unary(value) if matches!(value.op, UnOp::Not(_)) =>
+            Ok(json!(["not", expression(&value.expr, paths)?])),
         Expr::Unary(value) if matches!(value.op, UnOp::Neg(_)) => {
             if let Expr::Lit(syn::ExprLit { lit: Lit::Int(literal), .. }) = value.expr.as_ref() {
                 return integer(literal, true);
@@ -399,6 +463,8 @@ fn expression(value: &Expr, paths: &PackagePaths<'_>) -> Result<Value> {
                 BinOp::Le(_) => "<=",
                 BinOp::Gt(_) => ">",
                 BinOp::Ge(_) => ">=",
+                BinOp::And(_) => "&&",
+                BinOp::Or(_) => "||",
                 _ => return Err(invalid("unsupported named scalar operator")),
             };
             Ok(json!(["bin", operator, expression(&value.left, paths)?, expression(&value.right, paths)?]))
@@ -408,6 +474,13 @@ fn expression(value: &Expr, paths: &PackagePaths<'_>) -> Result<Value> {
                 return Err(invalid("expected a named scalar callee"));
             };
             let mut arguments = call.args.iter();
+            if callee.path.segments.len() == 2 && callee.path.segments[0].ident == "slice"
+                && callee.path.segments[1].ident == "len" && call.args.len() == 1
+                && !paths.contains_key("slice.len") {
+                let base = expression(&call.args[0], paths)?;
+                if base[0] != "var" { return Err(invalid("expected local array name")); }
+                return Ok(json!(["len", base[1]]));
+            }
             if callee.path.is_ident("call") {
                 fn hash(argument: Option<&Expr>) -> Result<String> {
                     let Some(Expr::Lit(syn::ExprLit { lit: Lit::Str(value), .. })) = argument else {

@@ -222,7 +222,7 @@ fn archived_status_update_observes_exact_loan_and_write() -> Result<()> {
     use super::{framing_projection, native_projection::PACKAGES, Server};
     use std::path::Path;
 
-    let package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?.0.package();
+    let package = Server::load_snapshot(&Path::new(PACKAGES).join(crate::framing_projection::ARCHIVE))?.0.package();
     let bootstrap = framing_projection::lower_entry(OWNER, &package)?;
     let file = syn::parse_file(&bootstrap.output.source).map_err(validation)?;
     let (old, candidate) = compare(&package, &bootstrap, &file)?;
@@ -278,7 +278,7 @@ fn archived_index_parser_preserves_entries_and_rejection_writes() -> Result<()> 
     use super::{framing_projection, native_projection::PACKAGES, Server};
     use std::path::Path;
 
-    let package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?.0.package();
+    let package = Server::load_snapshot(&Path::new(PACKAGES).join(crate::framing_projection::ARCHIVE))?.0.package();
     let bootstrap = framing_projection::lower_entry(OWNER, &package)?;
     let mut file = syn::parse_file(&bootstrap.output.source).map_err(validation)?;
     let (archived, stored) = index_bodies(&package, &bootstrap, &file)?;

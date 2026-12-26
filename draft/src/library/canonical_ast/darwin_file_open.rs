@@ -45,7 +45,17 @@ pub fn project(source: &str, calls: &[DirectCall; 4]) -> Result<Value> {
             "archived Darwin File open requires its exact providers",
         ));
     }
-    let file = format_ident!("Record_{FILE}");
+    let expected = source_block(FILE, &format_ident!("Usize"));
+    let actual: Block =
+        syn::parse_str(source).map_err(|_| invalid("invalid archived Darwin File open source"))?;
+    if actual.to_token_stream().to_string() != expected.to_token_stream().to_string() {
+        return Err(invalid("archived named Darwin File open body differs"));
+    }
+    Ok(body())
+}
+
+pub(super) fn source_block(record: &str, size: &syn::Ident) -> Block {
+    let file = format_ident!("Record_{record}");
     let access = format_ident!("Constant_{ACCESS}");
     let creation = format_ident!("Constant_{CREATION}");
     let error = format_ident!("Constant_{ERROR}");
@@ -66,7 +76,7 @@ pub fn project(source: &str, calls: &[DirectCall; 4]) -> Result<Value> {
         if length == 0 { return Err(#error::NotFound); }
         if length >= 1024 { return Err(#error::InvalidInput); }
         let mut native_path = [0u8; 1024];
-        let mut index: Usize = 0;
+        let mut index: #size = 0;
         while index < length {
             let byte = path[index];
             if byte == 0 { return Err(#error::InvalidInput); }
@@ -120,12 +130,7 @@ pub fn project(source: &str, calls: &[DirectCall; 4]) -> Result<Value> {
         }
         Ok(file)
     });
-    let actual: Block =
-        syn::parse_str(source).map_err(|_| invalid("invalid archived Darwin File open source"))?;
-    if actual.to_token_stream().to_string() != expected.to_token_stream().to_string() {
-        return Err(invalid("archived named Darwin File open body differs"));
-    }
-    Ok(body())
+    expected
 }
 
 fn body() -> Value {

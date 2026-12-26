@@ -150,7 +150,7 @@ fn profile_requires_both_appends_and_progress_before_continue() -> Result<()> {
         native_projection::PACKAGES,
         Server,
     };
-    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(OWNER))?.0.package();
+    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(crate::framing_projection::ARCHIVE))?.0.package();
     let bootstrap = lower_entry(OWNER, &package)?;
     let file = syn::parse_file(&bootstrap.output.source).map_err(validation)?;
     let item = emitted(&file, native::source_symbol(PROFILE))?;

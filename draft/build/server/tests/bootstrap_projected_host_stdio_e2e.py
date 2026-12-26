@@ -16,13 +16,14 @@ import shutil
 import subprocess
 from tempfile import TemporaryDirectory
 
+from bootstrap_spg_framing_e2e import historical_package
 from mcp_e2e import DRAFT
 from bootstrap_current_frame_preflight_e2e import import_receipt
 from bootstrap_current_stdio_preflight_e2e import build_input
 from bootstrap_projected_host_returning_io import capture_emission, check as check_returning_io
 from unified_duplicates_e2e import session
 
-COMPILER = DRAFT / "packages/bootstrap_rust_compiller"
+COMPILER = historical_package("bootstrap_rust_compiller")
 ARCHIVE_HELPER = "d5f79482a5e0eacb22931e917090eef116215f2824d4f10325e92df0a180bd26"
 ARCHIVE_FRAME = "55968948544817feadaeddee8153768c8cfa004bdd3e35ba8aefce0b8b4d9c45"
 STDIO = "bootstrap_scalar_stdio"
@@ -197,6 +198,20 @@ def observe(executable):
             "inner_and_frame_cases":8}
 
 
+def frame_sources(archived_bytes):
+    archived = {row["implHash"]:row for row in json.loads(archived_bytes)}
+    original, rules = extract(archived)
+    prepared, legacy = lower(original, rules, True)
+    legacy_body, independently_legacy = lower(original, rules, False)
+    assert legacy == independently_legacy
+    def function(name, body, result):
+        return (f"fn {name}(io: &mut impl Stdio, mut validate: impl FnMut(&[u8], u8) -> bool,"
+                f" mut emit: impl FnMut(&[u8], bool, u8) -> Vec<u8>) -> {result} {body}")
+    detached = function("active_frame", prepared, "Result<u8, LlmlangError>")
+    benchmark = function("archived_frame", legacy_body, "u8")
+    return original, legacy, detached, benchmark
+
+
 def exercise(daemon, catalog, stdio, output):
     assert output is None or not output.exists(), output
     input_receipt = json.loads((catalog / "replay.json").read_bytes())
@@ -209,16 +224,7 @@ def exercise(daemon, catalog, stdio, output):
     assert published["imports"] == {"stdlib:native_package":STDLIB}
     archive_file = COMPILER / "functions.json"
     archived_bytes = archive_file.read_bytes()
-    archived = {row["implHash"]:row for row in json.loads(archived_bytes)}
-    original, rules = extract(archived)
-    prepared, legacy = lower(original, rules, True)
-    legacy_body, independently_legacy = lower(original, rules, False)
-    assert legacy == independently_legacy
-    def function(name, body, result):
-        return (f"fn {name}(io: &mut impl Stdio, mut validate: impl FnMut(&[u8], u8) -> bool,"
-                f" mut emit: impl FnMut(&[u8], bool, u8) -> Vec<u8>) -> {result} {body}")
-    detached = function("active_frame", prepared, "Result<u8, LlmlangError>")
-    benchmark = function("archived_frame", legacy_body, "u8")
+    original, legacy, detached, benchmark = frame_sources(archived_bytes)
     fixture = FIXTURE.read_text()
     rustc = shutil.which(os.environ.get("RUSTC", "rustc"))
     assert rustc

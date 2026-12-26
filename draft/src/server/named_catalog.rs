@@ -78,7 +78,14 @@ fn named_lowering_catalog() -> crate::Result<()> {
     let mut programs = Vec::new();
     for parent in ["packages", "examples"] {
         for entry in std::fs::read_dir(root.join(parent)).unwrap() {
-            let path = entry.unwrap().path();
+            let entry = entry.unwrap();
+            // Keep the historical inventory on the same snapshots as native
+            // projection when a live package migrates to unified storage.
+            let path = if parent == "packages" {
+                crate::native_projection::archive_path(entry.file_name().to_str().expect("package name"))
+            } else {
+                entry.path()
+            };
             if !path.join("functions.json").is_file() {
                 continue;
             }

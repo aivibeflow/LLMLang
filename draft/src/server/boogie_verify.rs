@@ -58,7 +58,7 @@ fn proof_cache(request: &Value, toolchain: &Value) -> Option<ProofReceipts> {
         .map(|(key, value)| (key.as_bytes().to_vec(), value.as_bytes().to_vec()))
         .collect();
     environment.sort_unstable();
-    let scope = digest(json!([
+    let scope = probe::proof_scope(json!([
         "llmlang-rust-boogie-proof/v2",
         settings["server_digest"],
         std::env::consts::ARCH,

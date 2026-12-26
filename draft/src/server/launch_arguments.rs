@@ -29,6 +29,26 @@ pub(super) fn check_contract(package: &Package, contract: &str) -> Result<()> {
     Ok(())
 }
 
+// Only the pure exit dispatch may carry process observations. The
+// process checker binds these to the selected main and runs them at
+// verification and commit. Frame providers retain the empty contract.
+pub(super) fn check_dispatch_contract(
+    package: &Package,
+    contract: &str,
+    dispatch: &EntryDispatch,
+) -> Result<()> {
+    if !matches!(dispatch, EntryDispatch::Exit(_)) {
+        return check_contract(package, contract);
+    }
+    changes::check_exact_function_contract(package, contract)?;
+    if package.tables["contract_rules"].values().any(|rule| {
+        rule["contract_hash"] == contract && rule["kind"] != super::process_contract::KIND
+    }) {
+        return Err(validation("argument exit dispatch supports only process cases"));
+    }
+    Ok(())
+}
+
 fn frame_provider(package: &Package, reference: &DirectCall) -> Result<()> {
     let row = package.tables["functions"]
         .get(&reference.impl_hash)
@@ -198,9 +218,9 @@ pub(super) fn checked_row(
     let contract = row["provided_contract_hash"]
         .as_str()
         .ok_or_else(|| validation("missing LaunchArgs contract"))?;
-    check_contract(package, contract)?;
     let body = unified_source::decode_row(package, row)?.body;
     let dispatch = EntryDispatch::from_body(&body).map_err(validation)?;
+    check_dispatch_contract(package, contract, &dispatch)?;
     frame_ref(&dispatch, package)?;
     Ok(Some((
         syn::parse_str(parameter).map_err(validation)?,

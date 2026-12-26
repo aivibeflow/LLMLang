@@ -1,0 +1,770 @@
+//! Closed Linux hosted operations. The binder environment is lexical. Cold
+//! values can only move between locals or into the registered pair runner.
+use super::{PackageCall, AST_ENCODING_VERSION};
+use crate::{
+    invalid,
+    named_function_text::{NamedFunctionText, TEXT_VERSION},
+    Result,
+};
+use quote::ToTokens;
+use serde_json::{json, Value};
+use std::collections::{BTreeMap, BTreeSet};
+use syn::{Block, Expr, Pat, Stmt};
+
+pub const KIND: &str = "hosted_execution";
+pub fn recognizes(text: &NamedFunctionText) -> bool {
+    text.package_references
+        .iter()
+        .any(|p| registration(&p.qualified_interface).is_some())
+}
+pub fn registration(interface: &str) -> Option<String> {
+    let name = format!("builtin__{}", interface.strip_prefix("builtin.")?);
+    crate::primitive::hosted_signature(&name).map(|_| name)
+}
+fn bad() -> crate::Error {
+    invalid("invalid hosted operand, capture, effect or ownership transfer")
+}
+fn binder(p: &Pat) -> Result<String> {
+    let Pat::Ident(v) = p else { return Err(bad()) };
+    if !v.attrs.is_empty() || v.by_ref.is_some() || v.mutability.is_some() || v.subpat.is_some() {
+        return Err(bad());
+    }
+    Ok(v.ident.to_string())
+}
+fn path(e: &Expr) -> Result<String> {
+    let Expr::Path(p) = e else { return Err(bad()) };
+    if !p.attrs.is_empty()
+        || p.qself.is_some()
+        || p.path.leading_colon.is_some()
+        || p.path.segments.iter().any(|s| !s.arguments.is_empty())
+    {
+        return Err(bad());
+    }
+    Ok(p.path
+        .segments
+        .iter()
+        .map(|s| s.ident.to_string())
+        .collect::<Vec<_>>()
+        .join("."))
+}
+fn int(e: &Expr, suffix: &str) -> Result<i64> {
+    let Expr::Lit(v) = e else { return Err(bad()) };
+    let syn::Lit::Int(i) = &v.lit else {
+        return Err(bad());
+    };
+    if !v.attrs.is_empty() || i.suffix() != suffix {
+        return Err(bad());
+    }
+    i.base10_parse().map_err(|_| bad())
+}
+fn variant<'a>(arm: &'a syn::Arm, name: &str) -> Result<&'a Pat> {
+    let Pat::TupleStruct(p) = &arm.pat else {
+        return Err(bad());
+    };
+    if !arm.attrs.is_empty()
+        || arm.guard.is_some()
+        || !p.attrs.is_empty()
+        || p.qself.is_some()
+        || !p.path.is_ident(name)
+        || p.elems.len() != 1
+    {
+        return Err(bad());
+    }
+    Ok(&p.elems[0])
+}
+#[derive(Default)]
+struct Parser {
+    locals: BTreeMap<String, (usize, String)>,
+    consumed: BTreeSet<usize>,
+    refs: BTreeSet<String>,
+    mode: &'static str,
+}
+impl Parser {
+    fn bind(&mut self, name: String, ty: &str) -> Result<usize> {
+        let id = self.locals.len();
+        if self.locals.insert(name, (id, ty.into())).is_some() {
+            return Err(bad());
+        }
+        Ok(id)
+    }
+    fn read(&mut self, e: &Expr, ty: &str) -> Result<Value> {
+        let &(id, ref t) = self.locals.get(&path(e)?).ok_or_else(bad)?;
+        if ty != t || ty == "ComputationI64" && !self.consumed.insert(id) {
+            return Err(bad());
+        }
+        Ok(json!({"kind":if ty=="ComputationI64"{"move"}else{"binding"},"id":id,"type":ty}))
+    }
+    fn call(&mut self, e: &Expr, awaited: bool) -> Result<(String, Value)> {
+        let Expr::Call(c) = e else { return Err(bad()) };
+        if !c.attrs.is_empty() {
+            return Err(bad());
+        }
+        let name = path(&c.func)?;
+        let (params, result) = if let Some(raw) = registration(&name) {
+            let signature = crate::signature::decode_signature(
+                crate::primitive::hosted_signature(&raw).unwrap(),
+            )?;
+            if (signature["callable_kind"] == "async") != awaited {
+                return Err(bad());
+            }
+            let allowed = match self.mode {
+                "task" => {
+                    name.starts_with("builtin.task_completion")
+                        || matches!(name.as_str(), "builtin.task_cancel" | "builtin.task_yield")
+                }
+                "driver" => matches!(
+                    name.as_str(),
+                    "builtin.task_cancel_new" | "builtin.task_run_cancellable_pair_i64"
+                ),
+                "scope" => matches!(
+                    name.as_str(),
+                    "builtin.atomic_new_i64" | "builtin.thread_run_scoped_i64"
+                ),
+                "entry" => name == "builtin.atomic_load_i64",
+                "parent" => name == "builtin.atomic_store_i64",
+                _ => false,
+            };
+            if !allowed {
+                return Err(bad());
+            }
+            self.refs.insert(name.clone());
+            (
+                signature["parameters"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|p| p["type"].as_str().unwrap().to_string())
+                    .collect::<Vec<_>>(),
+                signature["result"].as_str().unwrap().to_owned(),
+            )
+        } else {
+            if self.mode != "driver"
+                || awaited
+                || name.split('.').count() != 2
+                || name.starts_with("builtin.")
+                || c.args.len() > 1
+            {
+                return Err(bad());
+            }
+            (
+                vec!["TaskCancelRef".to_owned(); c.args.len()],
+                "ComputationI64".into(),
+            )
+        };
+        if params.len() != c.args.len() {
+            return Err(bad());
+        }
+        let mut args = Vec::new();
+        for (p, a) in params.iter().zip(&c.args) {
+            args.push(match p.as_str() {
+                "TaskCancelRef" if self.mode == "task" => self.read(a, p)?,
+                "TaskCompletionRef" | "TaskCancelRef" | "AtomicRef<I64>" => {
+                    let Expr::Reference(r) = a else {
+                        return Err(bad());
+                    };
+                    if !r.attrs.is_empty() || r.mutability.is_some() {
+                        return Err(bad());
+                    }
+                    let kind = match p.as_str() {
+                        "TaskCompletionRef" => "TaskCompletion",
+                        "TaskCancelRef" => "TaskCancel",
+                        _ => "Atomic<I64>",
+                    };
+                    json!({"kind":"borrow","value":self.read(&r.expr,kind)?})
+                }
+                "ComputationI64" => self.value(a, p)?,
+                "U32" => json!({"u32":u32::try_from(int(a,"u32")?).map_err(|_|bad())?}),
+                "I64" => json!({"i64":int(a,"i64")?}),
+                "AtomicOrder" => {
+                    let order = path(a)?;
+                    if !matches!(
+                        (self.mode, order.as_str()),
+                        (_, "Relaxed" | "SeqCst") | ("entry", "Acquire") | ("parent", "Release")
+                    ) {
+                        return Err(bad());
+                    }
+                    json!({"order":order})
+                }
+                "ScopedThreadEntryI64" | "ScopedThreadParent" => {
+                    let Expr::Closure(f) = a else {
+                        return Err(bad());
+                    };
+                    let Expr::Block(b) = &*f.body else {
+                        return Err(bad());
+                    };
+                    if !f.attrs.is_empty()
+                        || !f.inputs.is_empty()
+                        || f.capture.is_some()
+                        || f.asyncness.is_some()
+                        || f.movability.is_some()
+                        || f.constness.is_some()
+                        || f.lifetimes.is_some()
+                        || !matches!(f.output, syn::ReturnType::Default)
+                        || b.label.is_some()
+                        || !b.attrs.is_empty()
+                    {
+                        return Err(bad());
+                    }
+                    let entry = p == "ScopedThreadEntryI64";
+                    self.mode = if entry { "entry" } else { "parent" };
+                    let before = self.locals.clone();
+                    let block = self.block(&b.block, if entry { "I64" } else { "Unit" })?;
+                    self.locals = before;
+                    self.mode = "scope";
+                    json!({"kind":"scoped","type":p,"body":block})
+                }
+                _ => return Err(bad()),
+            });
+        }
+        Ok((
+            result.clone(),
+            json!({"kind":if awaited{"await"}else if result=="ComputationI64"{"cold"}else{"call"},"operation":name,"arguments":args,"result":result}),
+        ))
+    }
+    fn settled(&self) -> Result<()> {
+        if self
+            .locals
+            .values()
+            .any(|(id, t)| t == "ComputationI64" && !self.consumed.contains(id))
+        {
+            return Err(bad());
+        }
+        Ok(())
+    }
+    fn outcome(&mut self, m: &syn::ExprMatch, ty: &str) -> Result<Value> {
+        let [yes, no] = m.arms.as_slice() else {
+            return Err(bad());
+        };
+        if !m.attrs.is_empty() || !no.attrs.is_empty() || no.guard.is_some() {
+            return Err(bad());
+        }
+        let (kind, call) = self.call(&m.expr, false)?;
+        self.settled()?;
+        match (kind.as_str(), ty) {
+            ("Option<TaskCompletion>", "TaskCompletion") => {
+                let name = binder(variant(yes, "Some")?)?;
+                if yes.body.to_token_stream().to_string() != name
+                    || no.pat.to_token_stream().to_string() != "None"
+                {
+                    return Err(bad());
+                }
+                Ok(
+                    json!({"kind":"completion","value":call,"otherwise":self.early(&no.body,"I64")?}),
+                )
+            }
+            ("Result<I64,ScopedThreadError>", "I64") => {
+                let name = binder(variant(yes, "Ok")?)?;
+                if yes.body.to_token_stream().to_string() != name
+                    || !matches!(variant(no, "Err")?, Pat::Wild(_))
+                {
+                    return Err(bad());
+                }
+                Ok(
+                    json!({"kind":"scoped_result","value":call,"on_start_error":self.value(&no.body,"I64")?}),
+                )
+            }
+            ("Option<TaskPairOutcomeI64>", "Unit" | "ExitStatus" | "I64") => {
+                let pair = binder(variant(yes, "Some")?)?;
+                let Expr::Match(inner) = &*yes.body else {
+                    return Err(bad());
+                };
+                let [ok, fail] = inner.arms.as_slice() else {
+                    return Err(bad());
+                };
+                let Pat::Tuple(t) = &ok.pat else {
+                    return Err(bad());
+                };
+                if !inner.attrs.is_empty()
+                    || inner.expr.to_token_stream().to_string()
+                        != format!("({pair} . first , {pair} . second)")
+                    || no.pat.to_token_stream().to_string() != "None"
+                    || !t.attrs.is_empty()
+                    || t.elems.len() != 2
+                    || !matches!(fail.pat, Pat::Wild(_))
+                    || [ok, fail]
+                        .iter()
+                        .any(|a| a.guard.is_some() || !a.attrs.is_empty())
+                {
+                    return Err(bad());
+                }
+                let mut pattern = Vec::new();
+                for p in &t.elems {
+                    if p.to_token_stream().to_string() == "None" {
+                        pattern.push(Value::Null);
+                        continue;
+                    }
+                    let Pat::TupleStruct(s) = p else {
+                        return Err(bad());
+                    };
+                    if !s.attrs.is_empty()
+                        || s.qself.is_some()
+                        || !s.path.is_ident("Some")
+                        || s.elems.len() != 1
+                    {
+                        return Err(bad());
+                    }
+                    let Pat::Lit(n) = &s.elems[0] else {
+                        return Err(bad());
+                    };
+                    pattern.push(json!(int(&Expr::Lit(n.clone()), "")?));
+                }
+                let fail_value = |e: &Expr| {
+                    if ty == "Unit" {
+                        self.early(e, "ExitStatus")
+                    } else if ty == "I64" {
+                        signed(e)
+                    } else {
+                        status(e)
+                    }
+                };
+                let mismatch = fail_value(&fail.body)?;
+                let unavailable = fail_value(&no.body)?;
+                let success = if ty == "I64" {
+                    signed(&ok.body)?
+                } else {
+                    self.value(&ok.body, ty)?
+                };
+                Ok(
+                    json!({"kind":"pair_result","value":call,"pattern":pattern,"mismatch":mismatch,
+                    "unavailable":unavailable,"success":success}),
+                )
+            }
+            _ => Err(bad()),
+        }
+    }
+    fn early(&self, e: &Expr, ty: &str) -> Result<Value> {
+        self.settled()?;
+        let Expr::Return(r) = e else {
+            return Err(bad());
+        };
+        if !r.attrs.is_empty() {
+            return Err(bad());
+        }
+        let value = r.expr.as_deref().ok_or_else(bad)?;
+        if ty == "ExitStatus" {
+            status(value)
+        } else {
+            signed(value)
+        }
+    }
+    fn value(&mut self, e: &Expr, ty: &str) -> Result<Value> {
+        match e {
+            Expr::Match(m) => self.outcome(m, ty),
+            Expr::Call(_) | Expr::Await(_) => {
+                let (t, v) = if let Expr::Await(a) = e {
+                    if !a.attrs.is_empty() {
+                        return Err(bad());
+                    }
+                    self.call(&a.base, true)?
+                } else {
+                    self.call(e, false)?
+                };
+                if t != ty {
+                    return Err(bad());
+                }
+                Ok(v)
+            }
+            Expr::Tuple(t) if ty == "Unit" && t.elems.is_empty() && t.attrs.is_empty() => {
+                Ok(json!({"kind":"unit"}))
+            }
+            Expr::Unary(u)
+                if ty == "Bool" && u.attrs.is_empty() && matches!(u.op, syn::UnOp::Not(_)) =>
+            {
+                Ok(json!({"not":self.value(&u.expr,ty)?}))
+            }
+            Expr::Path(_) if ty == "ComputationI64" || self.mode == "entry" && ty == "I64" => {
+                self.read(e, ty)
+            }
+            Expr::Binary(b) if self.mode == "entry" && ty == "I64" && b.attrs.is_empty() => {
+                let op = match b.op {
+                    syn::BinOp::Add(_) => "add",
+                    syn::BinOp::Mul(_) => "mul",
+                    _ => return Err(bad()),
+                };
+                Ok(
+                    json!({"kind":op,"left":self.value(&b.left,ty)?,"right":self.value(&b.right,ty)?}),
+                )
+            }
+            _ if ty == "I64" => signed(e),
+            _ if ty == "ExitStatus" => status(e),
+            _ => Err(bad()),
+        }
+    }
+    fn block(&mut self, block: &Block, result: &str) -> Result<Value> {
+        let mut steps = Vec::new();
+        for (i, s) in block.stmts.iter().enumerate() {
+            let tail = i + 1 == block.stmts.len() && result != "Unit";
+            let step = match s {
+                Stmt::Expr(e, None) if tail => {
+                    json!({"kind":"return","value":self.value(e,result)?})
+                }
+                _ if tail => return Err(bad()),
+                Stmt::Local(l) if l.attrs.is_empty() => {
+                    let init = l
+                        .init
+                        .as_ref()
+                        .filter(|v| v.diverge.is_none())
+                        .ok_or_else(bad)?;
+                    let (ty, value) = match &*init.expr {
+                        Expr::Call(_) => self.call(&init.expr, false)?,
+                        Expr::Match(m) if self.mode == "task" => {
+                            ("TaskCompletion".into(), self.outcome(m, "TaskCompletion")?)
+                        }
+                        Expr::Path(_) if self.mode == "driver" => (
+                            "ComputationI64".into(),
+                            self.read(&init.expr, "ComputationI64")?,
+                        ),
+                        _ => return Err(bad()),
+                    };
+                    if !matches!(
+                        ty.as_str(),
+                        "TaskCompletion" | "TaskCancel" | "Atomic<I64>" | "I64" | "ComputationI64"
+                    ) {
+                        return Err(bad());
+                    }
+                    let id = self.bind(binder(&l.pat)?, &ty)?;
+                    json!({"kind":"let","type":ty,"id":id,"initializer":value})
+                }
+                Stmt::Expr(Expr::If(f), None)
+                    if self.mode == "task" && f.attrs.is_empty() && f.else_branch.is_none() =>
+                {
+                    let [Stmt::Expr(r, Some(_))] = f.then_branch.stmts.as_slice() else {
+                        return Err(bad());
+                    };
+                    json!({"kind":"if_return","condition":self.value(&f.cond,"Bool")?,"value":self.early(r,result)?})
+                }
+                Stmt::Expr(e, semi) if semi.is_some() || matches!(e, Expr::Match(_)) => {
+                    self.value(e, "Unit")?
+                }
+                _ => return Err(bad()),
+            };
+            steps.push(step);
+        }
+        if steps.is_empty() {
+            return Err(bad());
+        }
+        self.settled()?;
+        Ok(Value::Array(steps))
+    }
+}
+fn signed(e: &Expr) -> Result<Value> {
+    let n = if let Expr::Unary(u) = e {
+        if !u.attrs.is_empty() || !matches!(u.op, syn::UnOp::Neg(_)) {
+            return Err(bad());
+        }
+        -int(&u.expr, "i64")?
+    } else {
+        int(e, "i64")?
+    };
+    Ok(json!({"i64":n}))
+}
+fn status(e: &Expr) -> Result<Value> {
+    Ok(json!({"exit_status":u8::try_from(int(e,"")?).map_err(|_|bad())?}))
+}
+
+pub fn project(
+    signature: &str,
+    source: &str,
+    mut resolve: impl FnMut(&str) -> Result<PackageCall>,
+) -> Result<(NamedFunctionText, Value)> {
+    let sig = crate::signature::decode_signature(signature)?;
+    let mut parser = Parser::default();
+    let params = sig["parameters"].as_array().ok_or_else(bad)?;
+    let result = sig["result"].as_str().ok_or_else(bad)?;
+    parser.mode = match (sig["callable_kind"].as_str(), result, params.as_slice()) {
+        (Some("async"), "I64", [p]) if p["type"] == "TaskCancelRef" => {
+            parser.bind(p["name"].as_str().ok_or_else(bad)?.into(), "TaskCancelRef")?;
+            "task"
+        }
+        (Some("async"), "I64", []) => "task",
+        (None, "ExitStatus", []) => "driver",
+        (None, "I64", []) => "scope",
+        _ => return Err(bad()),
+    };
+    if sig.get("safety").is_some() || sig.get("type_parameters").is_some() {
+        return Err(bad());
+    }
+    let syntax: syn::Block = syn::parse_str(source).map_err(|_| bad())?;
+    // The same synchronous pair runner may return a signed status from
+    // a library function. Select it by the tail operation, never by a name.
+    if parser.mode == "scope" {
+        if let Some(Stmt::Expr(Expr::Match(m), None)) = syntax.stmts.last() {
+            if let Expr::Call(c) = &*m.expr {
+                if path(&c.func)? == "builtin.task_run_cancellable_pair_i64" {
+                    parser.mode = "driver";
+                    if syntax.stmts[..syntax.stmts.len() - 1]
+                        .iter()
+                        .any(|s| !matches!(s, Stmt::Local(_)))
+                    {
+                        return Err(bad());
+                    }
+                }
+            }
+        }
+    }
+    let statements = parser.block(&syntax, result)?;
+    if parser.refs.is_empty()
+        || parser.mode == "scope"
+            && statements.as_array().unwrap().last().unwrap()["value"]["kind"] != "scoped_result"
+    {
+        return Err(bad());
+    }
+    let references = parser
+        .refs
+        .iter()
+        .map(|name| {
+            let r = resolve(name)?;
+            if r.package_slot != "builtin" || r.qualified_interface != *name {
+                return Err(bad());
+            }
+            Ok(r)
+        })
+        .collect::<Result<Vec<_>>>()?;
+    let calls = references
+        .iter()
+        .map(|r| json!({"kind":"package_call","reference":r}))
+        .collect::<Vec<_>>();
+    let body = json!({"encoding_version":AST_ENCODING_VERSION,"body":{"kind":KIND,"mode":parser.mode,
+        "parameters":params.iter().map(|p|&p["type"]).collect::<Vec<_>>(),"result":result,"statements":statements,"providers":calls}});
+    let text = NamedFunctionText {
+        version: TEXT_VERSION,
+        text: syntax.to_token_stream().to_string().replace(" :: ", "::"),
+        scalar_signature: Some(signature.to_owned()),
+        package_references: references,
+        primitive_reference: None,
+        adapter_reference: None,
+        vector_clone_trap: None,
+        scalar_references: vec![],
+        record_field_type: None,
+        record_constructor_type_hash: None,
+    };
+    Ok((text, body))
+}
+pub fn replay(text: &NamedFunctionText) -> Result<Value> {
+    let mut refs = text.package_references.iter();
+    let (expected, body) = project(
+        text.scalar_signature.as_deref().ok_or_else(bad)?,
+        &text.text,
+        |_| refs.next().cloned().ok_or_else(bad),
+    )?;
+    if expected != *text {
+        return Err(bad());
+    }
+    Ok(body)
+}
+
+// The decoder renders only typed nodes. Parsing the result rechecks operand
+// roles, lexical slots, ownership and the complete retained requirement set.
+fn render_node(v: &Value, parameter: Option<&str>) -> Result<String> {
+    let render = |v: &Value| render_node(v, parameter);
+    let list = |a: &Value, sep: &str| -> Result<String> {
+        Ok(a.as_array()
+            .ok_or_else(bad)?
+            .iter()
+            .map(render)
+            .collect::<Result<Vec<_>>>()?
+            .join(sep))
+    };
+    let id = || {
+        v["id"]
+            .as_u64()
+            .map(|i| match (parameter, i) {
+                (Some(name), 0) => name.into(),
+                (Some(name), _) => format!("{name}_slot{i}"),
+                (None, _) => format!("slot{i}"),
+            })
+            .ok_or_else(bad)
+    };
+    for (key, suffix) in [("i64", "i64"), ("u32", "u32"), ("exit_status", "")] {
+        if let Some(n) = v[key].as_i64() {
+            return Ok(format!("{n}{suffix}"));
+        }
+    }
+    if let Some(order) = v["order"].as_str() {
+        return Ok(order.into());
+    }
+    if let Some(e) = v.get("not") {
+        return Ok(format!("!{}", render(e)?));
+    }
+    let value = || render(&v["value"]);
+    Ok(match v["kind"].as_str().ok_or_else(bad)? {
+        "let" => format!("let {} = {};", id()?, render(&v["initializer"])?),
+        "binding" | "move" => id()?,
+        "borrow" => format!("&{}", value()?),
+        "unit" => "()".into(),
+        "return" => value()?,
+        "if_return" => format!("if {} {{ return {}; }}", render(&v["condition"])?, value()?),
+        "add" | "mul" => format!(
+            "{} {} {}",
+            render(&v["left"])?,
+            if v["kind"] == "add" { "+" } else { "*" },
+            render(&v["right"])?
+        ),
+        "scoped" => format!("|| {{ {} }}", block_text(&v["body"], parameter)?),
+        "cold" | "await" | "call" => format!(
+            "{}({}){}",
+            v["operation"].as_str().ok_or_else(bad)?.replace('.', "::"),
+            list(&v["arguments"], ", ")?,
+            if v["kind"] == "await" { ".await" } else { "" }
+        ),
+        "completion" => format!(
+            "match {} {{ Some(view) => view, None => return {}, }}",
+            value()?,
+            render(&v["otherwise"])?
+        ),
+        "scoped_result" => format!(
+            "match {} {{ Ok(result) => result, Err(_) => {}, }}",
+            value()?,
+            render(&v["on_start_error"])?
+        ),
+        "pair_result" => {
+            let pat = |i: usize| -> Result<String> {
+                let p = &v["pattern"][i];
+                Ok(if p.is_null() {
+                    "None".into()
+                } else {
+                    format!("Some({})", p.as_i64().ok_or_else(bad)?)
+                })
+            };
+            let ret = if v["success"]["kind"] == "unit" {
+                "return "
+            } else {
+                ""
+            };
+            format!("match {} {{ Some(pair) => match (pair.first, pair.second) {{ ({}, {}) => {}, _ => {ret}{}, }}, None => {ret}{}, }}",
+                value()?,pat(0)?,pat(1)?,render(&v["success"])?,render(&v["mismatch"])?,render(&v["unavailable"])?)
+        }
+        _ => return Err(bad()),
+    })
+}
+fn block_text(a: &Value, parameter: Option<&str>) -> Result<String> {
+    Ok(a.as_array()
+        .ok_or_else(bad)?
+        .iter()
+        .map(|v| {
+            let mut text = render_node(v, parameter)?;
+            if matches!(v["kind"].as_str(), Some("call" | "await" | "unit")) {
+                text.push(';')
+            }
+            Ok(text)
+        })
+        .collect::<Result<Vec<_>>>()?
+        .join(" "))
+}
+pub fn check(ast: &Value) -> Result<()> {
+    lowering(ast, None).map(|_| ())
+}
+
+/// Emit only validated typed operations. The task parameter is the sole
+/// external lexical name. All locals are generated from their binding ID.
+pub fn lowering(ast: &Value, prototype: Option<&str>) -> Result<String> {
+    let b = &ast["body"];
+    let sig = match b["mode"].as_str() {
+        Some("scope") => "() -> I64",
+        Some("driver") if b["result"] == "I64" => "() -> I64",
+        Some("driver") => "() -> ExitStatus",
+        Some("task") if b["parameters"] == json!([]) => "async () -> I64",
+        Some("task") => "async (slot0: TaskCancelRef) -> I64",
+        _ => return Err(bad()),
+    };
+    let mut refs = b["providers"].as_array().ok_or_else(bad)?.iter();
+    let sig = prototype.unwrap_or(sig);
+    let typed = crate::signature::decode_signature(sig)?;
+    let source = format!(
+        "{{ {} }}",
+        block_text(&b["statements"], typed["parameters"][0]["name"].as_str())?
+    );
+    let (_, expected) = project(sig, &source, |_| {
+        Ok(serde_json::from_value(
+            refs.next().ok_or_else(bad)?["reference"].clone(),
+        )?)
+    })?;
+    if expected != *ast {
+        return Err(bad());
+    }
+    Ok(source)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // The graph separately resolves these references against real interfaces.
+    fn reference(name: &str) -> Result<PackageCall> {
+        Ok(PackageCall {
+            package_slot: "builtin".into(),
+            qualified_interface: name.into(),
+            required_interface_hash: "1".repeat(64),
+            required_contract_hash: "2".repeat(64),
+            function_signature_hash: "3".repeat(64),
+        })
+    }
+
+    #[test]
+    fn alpha_renaming_preserves_the_borrow_and_ordered_guards() -> Result<()> {
+        let sig = "async (peer: TaskCancelRef) -> I64";
+        let source = "{
+            let view = match builtin::task_completion(peer) {
+                Some(observed) => observed, None => return -1i64,
+            };
+            if builtin::task_completion_wait_for(&view, 3u32).await { return -2i64; }
+            builtin::task_completion_wait(&view).await;
+            19i64
+        }";
+        let (named, ast) = project(sig, source, reference)?;
+        assert_eq!(replay(&named)?, ast);
+        let (other, renamed) = project(sig, &source.replace("view", "token"), reference)?;
+        assert_ne!(named, other);
+        assert_eq!(renamed, ast);
+        assert_eq!(ast, project(sig, &lowering(&ast, Some(sig))?, reference)?.1);
+        let mut stale = ast.clone();
+        stale["body"]["statements"][1]["condition"]["arguments"][0]["value"]["id"] = json!(0);
+        assert!(check(&stale).is_err());
+        let mut wrong = ast;
+        wrong["body"]["statements"][2]["kind"] = json!("call");
+        assert!(check(&wrong).is_err());
+        Ok(())
+    }
+
+    #[test]
+    fn consuming_a_task_twice_or_crossing_an_exit_fails() -> Result<()> {
+        let sig = "() -> ExitStatus";
+        let source = "{
+            let a = builtin::task_cancel_new();
+            let b = builtin::task_cancel_new();
+            let work = tasks::worker();
+            let held = work;
+            match builtin::task_run_cancellable_pair_i64(&a, held, &b, tasks::worker()) {
+                Some(done) => match (done.first, done.second) {
+                    (Some(1), None) => 0, _ => 1,
+                },
+                None => 2,
+            }
+        }";
+        check(&project(sig, source, reference)?.1)?;
+        for stale in [
+            source.replace("&a, held", "&a, work"),
+            source.replace("&a, held", "&a, tasks::worker()"),
+            source.replace("&b, tasks::worker()", "&b, held"),
+        ] {
+            assert!(project(sig, &stale, reference).is_err());
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn registration_rejects_operand_and_reference_substitution() -> Result<()> {
+        let contract = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509";
+        let mut ast = crate::primitive::wrapper_body("builtin__atomic_store_i64", contract)?;
+        crate::primitive::check_hosted_body(&ast)?;
+        let mut stale = ast.clone();
+        stale["body"]["statements"][0]["value"]["arguments"][1]["id"] = json!(0);
+        assert!(crate::primitive::check_hosted_body(&stale).is_err());
+        ast["body"]["statements"][0]["value"]["reference"] = json!(crate::primitive::reference(
+            "builtin__atomic_load_i64",
+            contract
+        )?);
+        assert!(crate::primitive::check_hosted_body(&ast).is_err());
+        Ok(())
+    }
+}

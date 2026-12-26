@@ -88,7 +88,7 @@ pub(crate) fn resolve<'a>(
 
 // A stable direct pin may lead to a different transitive version. Resolve
 // every edge, including hosted startup, against the same tentative graph.
-fn resolve_in<'a>(
+pub(super) fn resolve_in<'a>(
     server: &'a Server,
     owner: &'a Program,
     root: &str,

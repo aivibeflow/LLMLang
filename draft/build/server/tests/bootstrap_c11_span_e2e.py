@@ -22,7 +22,7 @@ from bootstrap_scalar_own_frame_loop_e2e import (
     check_rejections, emit, publish_exact_span, row_bytes,
 )
 from bootstrap_scalar_own_guard_e2e import project, publish_exact_slice
-from bootstrap_spg_framing_e2e import bundled_fields_row, make_byte_observer
+from bootstrap_spg_framing_e2e import historical_package, bundled_fields_row, make_byte_observer
 from libc_fixtures import export, publish_package
 from mcp_e2e import server, shutdown_suite_daemons
 
@@ -444,7 +444,7 @@ def check_closed_bundle(work, level, bundle, command, site_probe, selected, pins
     # A validly framed callee with changed bytes cannot pass exact row admission.
     offset_change = offset.replace(b"255_i32", b"254_i32", 1)
     assert offset_change != offset and len(offset_change) == len(offset)
-    _, validator_row = bundled_fields_row(PACKAGES / COMPILER, VALIDATOR)
+    _, validator_row = bundled_fields_row(historical_package(COMPILER), VALIDATOR)
     stale = caller.replace(b"end = last + 1_i32", b"end = last + 2_i32", 1)
     swapped = caller.replace(b", input, last)", b", input, @swap@)", 1)
     swapped = swapped.replace(b", input, end)", b", input, last)", 1).replace(b", input, @swap@)", b", input, end)", 1)
@@ -557,7 +557,7 @@ def main():
         try:
             with server(host, work / "state") as client:
                 imports = {
-                    name: client.call("import_package", {"path": str(PACKAGES / name)})
+                    name: client.call("import_package", {"path": str(historical_package(name))})
                     for name in ("builtin", "syscalls", "darwin_io", "stdlib", COMPILER, "bootstrap_spg_framing")
                 }
                 assert imports[COMPILER]["snapshot_id"] == COMPILER_SNAPSHOT
@@ -572,7 +572,7 @@ def main():
                 )
                 assert capacity_pins[0] == CAPACITY
                 observer = make_byte_observer(client, imports["bootstrap_spg_framing"])
-                package = PACKAGES / COMPILER
+                package = historical_package(COMPILER)
                 functions = observe(observer, package, "functions")
                 signatures = observe(observer, package, "function_signatures")
                 capacity_row = row_bytes(functions, capacity_pins[0], 6) + row_bytes(signatures, capacity_pins[2], 2)

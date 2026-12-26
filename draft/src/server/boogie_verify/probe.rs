@@ -65,6 +65,7 @@ fn inputs(boogie: &Path, z3: &Path) -> Option<Inputs> {
 #[derive(Default)]
 struct Request {
     observation: Option<(Inputs, Value)>,
+    scope: Option<(Value, String)>,
 }
 
 thread_local! {
@@ -83,6 +84,24 @@ impl Drop for Scope {
     fn drop(&mut self) {
         CURRENT.replace(self.0.take());
     }
+}
+
+/// Reuse only the serialization and digest of identical proof inputs. Each
+/// provider still probes its current tools, loaded dependencies and environment.
+pub(super) fn proof_scope(inputs: Value) -> Option<String> {
+    CURRENT.with_borrow_mut(|request| {
+        let Some(request) = request else {
+            return super::digest(inputs);
+        };
+        if let Some((previous, digest)) = &request.scope {
+            if previous == &inputs {
+                return Some(digest.clone());
+            }
+        }
+        let digest = super::digest(inputs.clone())?;
+        request.scope = Some((inputs, digest.clone()));
+        Some(digest)
+    })
 }
 
 pub(super) fn version(boogie: &Path, z3: &Path, run: impl FnOnce() -> Value) -> Value {

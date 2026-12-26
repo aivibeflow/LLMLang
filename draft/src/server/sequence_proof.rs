@@ -553,6 +553,29 @@ fn byte_update_branch(
     Ok(())
 }
 
+// The complete exclusive view has the caller's initialized extent.
+// 'after' and 'next' are constrained only by append_initialized_byte
+// instantiated with zero. Reusing storage happens after this call.
+fn borrowed_update_conditions() -> &'static str {
+    r#"(define-fun max_usize () Int 18446744073709551615)
+       (declare-const len Int)
+       (declare-const cursor Int)
+       (declare-const byte Int)
+       (declare-const storage (Array Int Int))
+       (declare-const after (Array Int Int))
+       (declare-const next Int)
+       (assert (and (<= 0 len max_usize) (<= 0 cursor max_usize) (<= 0 byte 255)))
+       (assert (= next (ite (< cursor len) (+ cursor 1) cursor)))
+       (assert (= after (ite (< cursor len) (store storage cursor 0) storage)))
+       (define-fun changed () Bool (distinct next cursor))
+       (define-fun sum () Int (+ (select after cursor) byte))
+       (define-fun final_bytes () (Array Int Int) (ite changed (store after cursor sum) after))
+       (assert (not (and
+           (<= 0 next max_usize)
+           (=> changed (and (< cursor len) (<= 0 sum 255)))
+           (= final_bytes (ite (< cursor len) (store storage cursor byte) storage)))))"#
+}
+
 fn byte_update_conditions(source: &str, slice: &str, prefix: &str, value: &str) -> Result<String> {
     if source.len() > MAX_SOURCE_BYTES {
         return Err(unsupported());
@@ -2528,7 +2551,7 @@ pub(super) fn job(
             || !rule["check_boundary"].is_null() || boundaries.dependencies.contains_key(implementation) {
             return Err(unsupported());
         }
-        let wire = super::memory_read::provider_conditions(implementation, row)?;
+        let wire = super::memory_read::provider_conditions(package, implementation)?;
         let digest = super::hash(&wire)?;
         let mut job = sequence_job(check, implementation, rule, wire);
         job["query_digest"] = json!(digest);
@@ -2735,7 +2758,18 @@ pub(super) fn job(
                 &package.manifest.language_version, catalog,
             ))
         {
-            super::byte_update::check_row(package, row, &signature)?;
+            if let Some(call) = super::byte_update::check_row(package, row, &signature)? {
+                let mut job = sequence_job(check, implementation, rule, borrowed_update_conditions().into());
+                let provider_rule = package.tables["contract_rules"].values()
+                    .find(|candidate| candidate["contract_hash"] == call.required_contract_hash)
+                    .ok_or_else(unsupported)?;
+                job["byte_update_provider"] = json!({
+                    "implementation_hash": call.callee_impl_hash,
+                    "contract_hash": call.required_contract_hash,
+                    "rule_hash": provider_rule["rule_hash"],
+                });
+                return Ok(Some(job));
+            }
             let update = r#"{
                 let capacity = slice::len(bytes);
                 if index < capacity { bytes[index] = value; index + 1 } else { index }
@@ -3149,7 +3183,7 @@ pub(super) fn solve(
         // reports are assembled. Leave them on the ordinary proof path.
         let history_key = (check["kind"] == "body_conformance"
             && check.get("framing_providers").is_none() && check.get("c_string_providers").is_none()
-            && check.get("join_providers").is_none())
+            && check.get("join_providers").is_none() && check.get("byte_update_provider").is_none())
             .then(|| boolean::key(manifest, wire)).flatten();
         let history_candidate = history.zip(history_key.as_deref());
         let receipt = receipts.as_ref().and_then(|cache| {
@@ -3208,7 +3242,7 @@ pub(super) fn solve(
         check["status"] = json!(status);
         check["solver_check"] = json!(solver_checked);
         if status == "VERIFIED" && check["kind"] == "body_conformance"
-            && check.get("verification_run_reuse").is_none()
+            && check.get("byte_update_provider").is_none() && check.get("verification_run_reuse").is_none()
         {
             boolean::record(directory, manifest, wire, check);
         }
@@ -3228,11 +3262,8 @@ pub(super) fn attach(reply: &mut Value, mut checks: Vec<Value>) {
         return;
     }
     let missing: Vec<_> = checks.iter().enumerate().filter_map(|(index, check)| {
-        let providers = check.get("read_providers")?.as_array()?;
-        (!providers.iter().all(|provider| checks.iter().any(|receipt|
-            receipt["status"] == "VERIFIED" && receipt["kind"] == "body_conformance"
-            && receipt["implementation_hash"] == provider["implementation_hash"]
-            && receipt["rule_hash"] == provider["rule_hash"]))).then_some(index)
+        ((check["kind"] == "read_exact_induction" || check.get("read_providers").is_some())
+            && !super::memory_read::dependencies_verified(check, &checks)).then_some(index)
     }).collect();
     for index in missing {
         checks[index]["status"] = json!("UNKNOWN");
@@ -3265,6 +3296,31 @@ pub(super) fn attach(reply: &mut Value, mut checks: Vec<Value>) {
         } else {
             json!("a required C-string provider lacks an exact body proof")
         };
+    }
+    let missing: Vec<_> = checks.iter().enumerate().filter_map(|(index, check)| {
+        let provider = check.get("byte_update_provider")?;
+        (check["status"] == "VERIFIED" && !checks.iter().any(|receipt| {
+            receipt.get("byte_update_provider").is_none()
+                && super::byte_update::verified(receipt, &provider["implementation_hash"],
+                    &provider["contract_hash"], &provider["rule_hash"])
+        })).then_some(index)
+    }).collect();
+    for index in missing {
+        checks[index]["status"] = json!("UNKNOWN");
+        checks[index]["reason"] = json!("exclusive byte reborrow lacks its exact provider body proof");
+    }
+    // Check the owner after invalidating any writer whose own leaf
+    // failed. A solver result alone cannot stand in for that chain.
+    let missing: Vec<_> = checks.iter().enumerate().filter_map(|(index, check)| {
+        let provider = check.get("owned_byte_provider")?;
+        (check["status"] == "VERIFIED" && !checks.iter().any(|receipt|
+            super::byte_update::verified(receipt, &provider["implementation_hash"],
+                &provider["contract_hash"], &provider["rule_hash"])
+        )).then_some(index)
+    }).collect();
+    for index in missing {
+        checks[index]["status"] = json!("UNKNOWN");
+        checks[index]["reason"] = json!("owned byte update lacks its exact exclusive writer proof");
     }
     reply["report"]["sequence_solver"] = checks[0]["solver"].clone();
     if reply["ok"] == true {
@@ -3402,5 +3458,46 @@ fn join_needs_the_selected_append_body_proof() {
         assert_eq!(reply["ok"], accepted);
         assert_eq!(reply["report"]["sequence_checks"][0]["status"],
                    if accepted { "VERIFIED" } else { "UNKNOWN" });
+    }
+}
+
+#[test]
+fn borrowed_update_requires_its_exact_leaf_receipt() {
+    let caller = json!({"kind":"body_conformance","status":"VERIFIED","implementation_hash":"caller",
+        "byte_update_provider":{"implementation_hash":"leaf","contract_hash":"append","rule_hash":"frame"}});
+    let leaf = json!({"kind":"body_conformance","status":"VERIFIED","implementation_hash":"leaf",
+        "contract_hash":"append","rule_hash":"frame"});
+    let verify = |evidence: Option<Value>, expected: bool| {
+        let mut reply = json!({"ok":true,"report":{}});
+        attach(&mut reply, std::iter::once(caller.clone()).chain(evidence).collect());
+        assert_eq!(reply["ok"], expected);
+        assert_eq!(reply["report"]["sequence_checks"][0]["status"],
+                   if expected { "VERIFIED" } else { "UNKNOWN" });
+    };
+    verify(Some(leaf.clone()), true);
+    verify(None, false);
+    for (field, wrong) in [("implementation_hash", "sibling"), ("contract_hash", "stale"),
+        ("rule_hash", "other"), ("status", "UNKNOWN"), ("kind", "public_refinement")] {
+        let mut damaged = leaf.clone();
+        damaged[field] = json!(wrong);
+        verify(Some(damaged), false);
+    }
+}
+
+#[test]
+#[ignore = "requires Z3"]
+fn borrowed_update_proves_bounds_sum_and_complete_frame() {
+    let mut solver = Solver::spawn().unwrap();
+    let mut verify = |wire: &str| solver.check(wire, &[], false, Instant::now() + Duration::from_secs(5)).unwrap();
+    let original = borrowed_update_conditions();
+    assert!(matches!(verify(original), Outcome::Unsat(_)));
+    for (before, after) in [
+        ("(distinct next cursor)", "(= next cursor)"),
+        ("(store storage cursor 0)", "(store storage cursor 1)"),
+        ("(store after cursor sum)", "(store after next sum)"),
+        ("(store storage cursor 0)", "(store (store storage cursor 0) (+ cursor 1) 19)"),
+        ("(ite (< cursor len) (+ cursor 1) cursor)", "(ite (<= cursor len) (+ cursor 1) cursor)"),
+    ] {
+        assert!(matches!(verify(&original.replace(before, after)), Outcome::Sat(_)), "{after}");
     }
 }

@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 from tempfile import TemporaryDirectory
 
+from bootstrap_spg_framing_e2e import historical_package
 from mcp_e2e import DRAFT, local
 from unified_duplicates_e2e import create, session
 from unified_size_spelling_e2e import apply
@@ -23,7 +24,7 @@ APPEND = "stdlib.extend_from_slice"
 
 def stock_launcher():
     """Read the exact selected Linux main and its ordinary type spelling."""
-    package = DRAFT / "packages" / COMPILER
+    package = historical_package(COMPILER)
     interfaces = json.loads((package / "interfaces.json").read_text())
     entry, = (row for row in interfaces if row["name"] == f"{COMPILER}.main")
     bindings = json.loads((package / "bindings.json").read_text())
@@ -75,7 +76,7 @@ def check_stock_launcher(client, workspace):
 
 def archived_source():
     """Recover the entire frame body and update only its admitted size-type spelling."""
-    package = DRAFT / "packages" / COMPILER
+    package = historical_package(COMPILER)
     functions = json.loads((package / "functions.json").read_text())
     signatures = json.loads((package / "function_signatures.json").read_text())
     frame, = (row for row in functions if row["implHash"] == RUN_FRAME)

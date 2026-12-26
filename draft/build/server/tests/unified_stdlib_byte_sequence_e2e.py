@@ -187,9 +187,12 @@ def check_named_text_identity(server, work):
             assert row(client, pin) == first and dump.read_bytes() == first_bytes
 
             workspace = client.call("open_workspace", {"package_name": PACKAGE})
-            refusal = apply(client, workspace, "rename-conflict",
-                            operations("append_byte", signature, other, UPDATE_RULE), succeeds=False)
-            assert refusal["code"] == "InvalidArguments" and "conflicting immutable implementation" in refusal["message"]
+            alias = apply(client, workspace, "rename-reuse",
+                          operations("append_byte", signature, other, UPDATE_RULE)[:2])
+            assert alias["identities"]["append_byte"] == pin
+            assert alias["diagnostics"][0]["candidates"][0]["exact_identity"]
+            verify(client, alias)
+            assert publish(client, alias)["version_hash"] == package["version_hash"]
             assert row(client, pin) == first and dump.read_bytes() == first_bytes
 
     (pin, capacity), (renamed_pin, limit) = stored

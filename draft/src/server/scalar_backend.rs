@@ -243,7 +243,7 @@ fn explicit_conversions<'a>(
 ) -> Result<()> {
     for statement in body {
         match list(statement)? {
-            [tag, binding, value] if tag == "let" => {
+            [tag, binding, value] if tag == "let" || tag == "let_mut" => {
                 if let Some([tag, _, level, _, _, _]) = value.as_array().map(Vec::as_slice) {
                     if tag == "integer_conversion"
                         && matches!(level.as_str(), Some("runtime" | "disable"))
@@ -474,9 +474,11 @@ fn project(tables: &Value, version: &Value, entry: &Value) -> Result<Projection>
     })
 }
 
+#[derive(serde::Serialize, serde::Deserialize)]
 pub(super) struct Projection {
     program: Value,
     boogie_contracts: Value,
+    #[serde(skip)]
     boogie_prepared: std::sync::OnceLock<Value>,
     contract_ir: Value,
     identities: Map<String, Value>,
@@ -520,7 +522,7 @@ pub(super) fn handle(
         ["functions", "interfaces", "contracts", "contract_rules", "bindings", "verification_obligations", "package_declarations"]
             .map(|table| &tables[table]),
     ))?;
-    let projection = projections.get_or_generate(projection_key, || {
+    let projection = projections.get_or_restore(projection_key, || {
         super::run_timing::measure("generator", "scalar obligations", || {
             project(tables, &request["version_hash"], &request["entry_impl_hash"])
         })
@@ -727,6 +729,9 @@ pub(super) fn handle(
             ok = false;
         } else if report["status"] == "NO_OBLIGATIONS" {
             report["status"] = json!("VERIFIED");
+        }
+        if checks.iter().any(|check| check["model"] == super::completion::MODEL) {
+            report["completion_protocol"] = super::completion_protocol::evidence()?.clone();
         }
         report["concurrency_checks"] = json!(checks);
         report["reused_concurrency_checks"] = json!(reused);

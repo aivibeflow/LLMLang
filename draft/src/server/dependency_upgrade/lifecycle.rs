@@ -43,7 +43,20 @@ pub(crate) fn check(
     dependencies: &BTreeMap<String, &Program>,
     replacement: Option<&Program>,
 ) -> Result<BTreeMap<String, String>> {
+    check_in(server, owner, dependencies, replacement, None)
+}
+
+pub(super) fn check_in(
+    server: &Server,
+    owner: &Program,
+    dependencies: &BTreeMap<String, &Program>,
+    replacement: Option<&Program>,
+    views: Option<&publication::Views>,
+) -> Result<BTreeMap<String, String>> {
     let mut contexts = BTreeMap::new();
+    if let Some(candidate) = replacement {
+        callbacks::retained::incoming(server, owner, candidate)?;
+    }
     let incoming_limits = replacement.is_some()
         && owner.tables["contract_rules"]
             .values()
@@ -58,7 +71,7 @@ pub(crate) fn check(
         if !selected_target(owner, target) {
             continue;
         }
-        let members = publication::lifecycle_members(server, owner, target, replacement)?;
+        let members = publication::lifecycle_members_in(server, owner, target, replacement, views)?;
         if incoming_limits {
             // Discard tentative contexts. A rejected repin cannot authorize
             // a later build, even when the relay's VersionHash is unchanged.

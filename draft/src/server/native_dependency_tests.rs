@@ -229,6 +229,10 @@ fn mixed_native_receipts() -> Result<()> {
     let inputs = &report["native_candidate"]["build_inputs"];
     let resolutions = inputs["native_resolutions"].as_array().unwrap();
     assert_eq!(resolutions.len(), 2);
+    // Two direct and two relayed foreign obligations have distinct
+    // evidence even though the only public contract is empty.
+    let contexts = inputs["refinement_contexts"].as_array().unwrap();
+    assert_eq!(contexts.len(), 4);
     assert_eq!(inputs["resolved_dependencies"].as_array().unwrap().len(), 2);
     for (linkage, file, policy) in [
         ("static", &archive, "static_library_only"),
@@ -286,6 +290,7 @@ fn mixed_native_receipts() -> Result<()> {
     let artifact = Path::new(built["artifact"].as_str().unwrap());
     let before = verification_runs::file_digest(artifact)?;
     for path in [
+        "/refinement_contexts/0",
         "/generated_header_sha256",
         "/generated_source_sha256",
         "/rustc",
@@ -311,6 +316,16 @@ fn mixed_native_receipts() -> Result<()> {
     );
     assert_eq!(verification_runs::file_digest(artifact)?, before);
     observe(state.path(), &built);
+    // A fresh selection is possible. Only the two edges relying on the
+    // replaced shared provider should change their proof context.
+    let changed = server.call("build_package", json!({
+        "package_name":"client","target":"linux-x86_64","artifact_kind":"c_shared"
+    }))?;
+    let revised = &changed["build_inputs"];
+    assert_eq!(revised["resolved_dependencies"], inputs["resolved_dependencies"]);
+    let current = revised["refinement_contexts"].as_array().unwrap();
+    assert_eq!(current.len(), 4);
+    assert_eq!(contexts.iter().filter(|c| current.contains(c)).count(), 2);
     Ok(())
 }
 

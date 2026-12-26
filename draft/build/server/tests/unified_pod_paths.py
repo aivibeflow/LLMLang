@@ -220,6 +220,10 @@ def controls(c,ws,ids,releases):
 def exercise(server,work):
     with session(server,work/"author") as c:
         base = apply(c,create(c,"nested"),"layout",layout())
+        # Both workspaces select the same package-local declarations.
+        peer = apply(c,create(c,"nested"),"layout",layout())
+        assert peer["workspace_id"] != base["workspace_id"]
+        assert peer["identities"] == base["identities"]
         ids = base["identities"]
         drops = []
         for key, value in CLEAN.items():
@@ -227,6 +231,8 @@ def exercise(server,work):
             entries[0]["canonical_body"] = entries[0]["canonical_body"].replace("10i64",value)
             drops.extend(entries)
         released = apply(c,base,"release",drops)
+        peer = apply(c,peer,"release",drops)
+        assert peer["identities"] == released["identities"]
         releases = {k:released["identities"][k+"release"] for k in KINDS}
         w = apply(c,released,"factory",ops(ids,"make","factory","owner",MAKE))
         ids.update(w["identities"])
@@ -273,9 +279,15 @@ def exercise(server,work):
         # The renamed binding resolves to the same semantic identity, whose
         # retained named text is immutable in an existing package.
         renamed = ops(ids,"swap","exclusive","U8",SWAP.replace("old","saved"))[:1]
-        err = apply(c,ws,"rename",renamed,succeeds=False)
+        reused = apply(c,ws,"rename",renamed)
+        assert reused["identities"]["swap"] == ids["swap"]
+        address = dict(workspace_id=ws["workspace_id"],mode="raw")
+        assert c.call("inspect_spg",address)["tables"]["functions"] == rows
+        assert c.call("verify_workspace",scope(reused))["report"]["ok"]
+        # The independent workspace has no retained spelling to reuse.
+        err = apply(c,peer,"rename",renamed,succeeds=False)
         assert err["message"] == "conflicting immutable implementation", err
-        edited = apply(c,ws,"replay",replay_ops)
+        edited = apply(c,reused,"replay",replay_ops)
         assert all(edited["identities"][key] == ids[key] for key in [*FORMS,"make"])
         assert c.call("commit_workspace",scope(edited))["version_hash"] == pub["version_hash"]
         checkout = clean_git_package(work/"git",pub)

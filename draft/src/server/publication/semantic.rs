@@ -6,7 +6,10 @@ use llmlang_spg::{Relation, Row};
 #[derive(Default)]
 pub(super) struct Selection {
     pub(super) lifecycle_features: BTreeSet<&'static str>,
-    pub(super) graphs: BTreeMap<String, Graph>,
+    pub(super) graphs: BTreeMap<String, Arc<Graph>>,
+    // One signature resolver per unified owner for this target walk. No
+    // cross-edition links or mutable catalog state enter a unified view.
+    signatures: BTreeMap<String, llmlang_spg::Package>,
     pub(super) rows: BTreeMap<String, BTreeMap<&'static str, BTreeSet<String>>>,
     pub(super) dependencies: BTreeMap<String, BTreeSet<String>>,
 }
@@ -24,13 +27,14 @@ impl Selection {
     /// Only the build's own package exposes all matching structure bindings.
     pub(super) fn expand(
         &mut self,
-        server: &Server,
+        view: Walk<'_>,
         owner: &Program,
         key: &str,
         target: (&str, &str),
         root: Option<&str>,
         interface: Option<&str>,
     ) -> Result<Edges> {
+        let server = view.server;
         let mut edges = Edges::default();
         if !owner.unified {
             return Ok(edges);
@@ -38,7 +42,16 @@ impl Selection {
         let first = !self.graphs.contains_key(key);
         if first {
             self.graphs
-                .insert(key.into(), publication_view(server, owner)?);
+                .insert(key.into(), owner_graph(server, owner, view.views)?);
+            // Keep the same Package::function_signature checks (including
+            // named text), without cloning every body and run for each root.
+            let tables = BTreeMap::from([(
+                "function_signatures".to_owned(),
+                owner.tables["function_signatures"].clone(),
+            )]);
+            self.signatures.insert(key.into(), llmlang_spg::Package::with_tables(
+                owner.manifest.clone(), tables,
+            ).as_unified_profile().map_err(validation)?);
         }
         let graph = &self.graphs[key];
         let rows = self.rows.entry(key.into()).or_default();
@@ -98,7 +111,7 @@ impl Selection {
                     self.lifecycle_features.insert("lang.static.package");
                 }
                 Row::UnifiedFunction(function) => {
-                    let signature = owner.package()
+                    let signature = self.signatures[key]
                         .function_signature(&owner.tables["functions"][hash])
                         .map_err(validation)?;
                     use llmlang_spg::CallableKind;
@@ -106,6 +119,21 @@ impl Selection {
                         CallableKind::Async => { self.lifecycle_features.insert("lang.task_stackless"); }
                         CallableKind::Suspending => { self.lifecycle_features.insert("lang.task_stackful"); }
                         CallableKind::Synchronous => {}
+                    }
+                    if function.canonical_body["body"]["kind"] == llmlang_spg::canonical_ast::hosted::KIND {
+                        let catalog = Server::native_catalog(owner)?;
+                        for name in crate::hosted::workers(&function.canonical_body)?.keys() {
+                            let binding = catalog.get(name).ok_or_else(|| validation("missing local hosted callback"))?;
+                            let (scope, id) = binding.select(target, &owner.tables["functions"])?;
+                            if scope != crate::native::LINUX_X86_64 || target != scope {
+                                return Err(validation("wrong hosted callback target"));
+                            }
+                            let interface = &binding.pin.interface_hash;
+                            pending.push(graph.get("interfaces", &[interface])
+                                .ok_or_else(|| validation("missing hosted callback interface"))?);
+                            edges.functions.insert(id.to_owned());
+                            edges.bindings.insert((interface.clone(), id.to_owned()));
+                        }
                     }
                     if llmlang_spg::checked_callback::invokes_callback(&function.canonical_body) {
                         if target != ("", "") && profile.is_none() {

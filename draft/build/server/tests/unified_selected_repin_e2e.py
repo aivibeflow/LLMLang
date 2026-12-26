@@ -127,8 +127,8 @@ def stale_proof(c, current, previous):
     return errors
 
 
-def platforms(binary, work):
-    with session(binary, work / "dual") as c:
+def platforms(binary, work, store="file"):
+    with session(binary, work / "dual", store) as c:
         x, xi = leaf(c, "lxleaf", LINUX, 7)
         y, yi = leaf(c, "dleaf", MAC, 9)
         a, _ = caller(c, "lxroute", [(x, LINUX)])
@@ -143,6 +143,20 @@ def platforms(binary, work):
         old = execute(c, 7)
         pending = opened(c, ROOT)
         verify(c, pending)
+        # A warm graph does not authenticate live provider files. Check the
+        # same workspace revision before damage, during it and after repair.
+        dump = Path(x["package_path"]) / "functions.dump"
+        original_bytes = dump.read_bytes()
+        try:
+            dump.write_bytes(original_bytes[:-1] + bytes([original_bytes[-1] ^ 1]))
+            damaged = c.call("verify_workspace", scope(pending), succeeds=False)
+            assert damaged["code"] == "ValidationFailed" and "lxleaf" in damaged["message"], damaged
+            dump.unlink()
+            absent = c.call("verify_workspace", scope(pending), succeeds=False)
+            assert absent["code"] == "ValidationFailed" and "lxleaf" in absent["message"], absent
+        finally:
+            dump.write_bytes(original_bytes)
+        assert check_views(verify(c, pending), branches) == initial
         ny, _ = update(c, "dleaf", yi, MAC, WIDE)
         missing = c.call("verify_workspace", scope(opened(c, ROOT)), succeeds=False)
         assert missing["code"] == "MissingDependency" and y["version_hash"] in missing["message"], missing
@@ -170,7 +184,7 @@ def platforms(binary, work):
         current = execute(c, 11)
         assert old["refinement_contexts"] != current["refinement_contexts"]
         stale = stale_proof(c, current, old)
-    with session(binary, work / "cold") as c:
+    with session(binary, work / "cold", store) as c:
         for p in (nx, ny, na, nb, top, client):
             result = c.call("import_package", {"path": p["package_path"]})
             assert result["version_hash"] == p["version_hash"] and result["imports"] == p["imports"]

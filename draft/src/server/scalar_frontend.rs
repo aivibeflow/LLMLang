@@ -9,7 +9,11 @@ use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 
 type Pin<'a> = (&'a str, &'a str);
-type Bindings = BTreeMap<String, String>;
+#[derive(Clone, Default)]
+struct Bindings {
+    scalars: BTreeMap<String, String>,
+    arrays: BTreeMap<String, (String, usize)>,
+}
 
 fn invalid(message: impl Into<String>) -> ServerError {
     ServerError::new("ValidationFailed", message)
@@ -78,12 +82,13 @@ impl<'a> Lowerer<'a, '_> {
             .copied()
             .ok_or_else(|| invalid(format!("missing scalar implementation {}", pin.0)))?;
         let (parameters, result) = signature(&function["typed_signature"])?;
-        let mut bindings = parameters
+        let mut bindings = Bindings::default();
+        bindings.scalars = parameters
             .iter()
             .map(|(name, kind)| (name.to_string(), kind.to_string()))
             .collect();
         let (body, complete) =
-            self.block(list(&function["canonical_body"])?, &mut bindings, result)?;
+            self.block(list(&function["canonical_body"])?, &mut bindings, BTreeSet::new(), result)?;
         if !complete {
             return Err(invalid(format!(
                 "function {identity:?} must return or fail on every path"
@@ -113,6 +118,7 @@ impl<'a> Lowerer<'a, '_> {
         &mut self,
         statements: &'a [Value],
         bindings: &mut Bindings,
+        mut writable: BTreeSet<String>,
         result: &str,
     ) -> Result<(Vec<Value>, bool)> {
         let mut compiled = Vec::new();
@@ -122,13 +128,54 @@ impl<'a> Lowerer<'a, '_> {
                 return Err(invalid("unreachable statement"));
             }
             match list(statement)? {
-                [tag, name, value] if tag == "let" => {
+                [tag, name, index, value] if tag == "store" => {
                     let name = identifier(name)?;
-                    if bindings.contains_key(name) {
+                    let (element, _) = bindings.arrays.get(name)
+                        .ok_or_else(|| invalid("unknown local array"))?;
+                    let (index, width) = self.expression(index, bindings)?;
+                    let (value, kind) = self.expression(value, bindings)?;
+                    if !writable.contains(name) || width != "usize" || *element != kind {
+                        return Err(invalid("invalid array store"));
+                    }
+                    compiled.push(json!(["store", name, index, value]));
+                }
+                [tag, name, value] if tag == "assign" => {
+                    let name = identifier(name)?;
+                    let (term, kind) = self.expression(value, bindings)?;
+                    if !writable.contains(name) || bindings.scalars.get(name) != Some(&kind) {
+                        return Err(invalid("expected an exact writable scalar binding"));
+                    }
+                    compiled.push(json!(["assign", name, term]));
+                }
+                [tag, name, value] if tag == "let" || tag == "let_mut" => {
+                    let name = identifier(name)?;
+                    if bindings.scalars.contains_key(name) || bindings.arrays.contains_key(name) {
                         return Err(invalid(format!("binding {name:?} already exists")));
                     }
+                    if let Some([array, entries]) = value.as_array().map(Vec::as_slice) {
+                        if array == "array" {
+                            let entries = list(entries)?;
+                            if !(1..=256).contains(&entries.len()) { return Err(invalid("invalid array extent")); }
+                            let mut kind = None;
+                            let mut values = Vec::new();
+                            for item in entries {
+                                let (term, ty) = self.expression(item, bindings)?;
+                                if kind.as_ref().is_some_and(|old| old != &ty) {
+                                    return Err(invalid("inconsistent array element type"));
+                                }
+                                kind = Some(ty);
+                                values.push(term);
+                            }
+                            let kind = kind.ok_or_else(|| invalid("empty array"))?;
+                            if tag == "let_mut" { writable.insert(name.to_owned()); }
+                            bindings.arrays.insert(name.to_owned(), (kind.clone(), values.len()));
+                            compiled.push(json!(["array", name, kind, values]));
+                            continue;
+                        }
+                    }
                     let (term, kind) = self.expression(value, bindings)?;
-                    bindings.insert(name.to_owned(), kind);
+                    if tag == "let_mut" { writable.insert(name.to_owned()); }
+                    bindings.scalars.insert(name.to_owned(), kind);
                     compiled.push(json!(["let", name, term]));
                 }
                 [tag, condition, yes, no] if tag == "if" => {
@@ -141,9 +188,9 @@ impl<'a> Lowerer<'a, '_> {
                         return Err(invalid("expected a nonempty scalar then branch"));
                     }
                     let (then_body, then_complete) =
-                        self.block(yes, &mut bindings.clone(), result)?;
+                        self.block(yes, &mut bindings.clone(), writable.clone(), result)?;
                     let (else_body, else_complete) =
-                        self.block(list(no)?, &mut bindings.clone(), result)?;
+                        self.block(list(no)?, &mut bindings.clone(), writable.clone(), result)?;
                     compiled.push(json!(["if", term, then_body, else_body]));
                     complete = then_complete && else_complete;
                 }
@@ -253,12 +300,24 @@ impl<'a> Lowerer<'a, '_> {
                     ))
                 }
             }
+            [tag, name] if tag == "len" => {
+                let (_, length) = bindings.arrays.get(identifier(name)?)
+                    .ok_or_else(|| invalid("unknown length target"))?;
+                Ok((json!(["usize", length]), "usize".into()))
+            }
+            [tag, name, index] if tag == "index" => {
+                let (ty, _) = bindings.arrays.get(identifier(name)?)
+                    .ok_or_else(|| invalid("unknown array read target"))?;
+                let (index, width) = self.expression(index, bindings)?;
+                if width != "usize" { return Err(invalid("array index requires USize")); }
+                Ok((json!(["index", name, index]), ty.clone()))
+            }
             [tag, value] if tag == "bool" && value.is_boolean() => {
                 Ok((expression.clone(), "bool".into()))
             }
             [tag, name] if tag == "var" => {
                 let name = identifier(name)?;
-                let kind = bindings
+                let kind = bindings.scalars
                     .get(name)
                     .ok_or_else(|| invalid(format!("unknown variable {name:?}")))?;
                 Ok((expression.clone(), kind.clone()))
@@ -268,6 +327,7 @@ impl<'a> Lowerer<'a, '_> {
                 let (left, lhs) = self.expression(left, bindings)?;
                 let (right, rhs) = self.expression(right, bindings)?;
                 let kind = match operator {
+                    "&&" | "||" if lhs == "bool" && rhs == "bool" => "bool".into(),
                     "+" | "-" | "*" | "/" => {
                         if lhs != rhs || integer_type(&lhs).is_none() {
                             return Err(invalid(

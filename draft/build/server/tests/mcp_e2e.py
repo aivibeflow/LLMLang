@@ -2763,6 +2763,17 @@ def check_callable_effects(client, executable, root):
                  f'{{ let _ = call("{ids["async_zero"]}", "{ids["plain"]}"); 17i64 }}'),
         *bind("cold_zero", "cold_zero"),
     ]))
+    scheduling = client.call("verify_workspace", scope(second))["scheduling_projection"]
+    rows = scheduling["functions"]
+    pins = second["identities"]
+    exact = rows[pins["exact_zero"]]
+    cold = rows[pins["cold_zero"]]
+    target = ids["async_zero"]
+    assert exact["inline"] == [[target, target]] and exact["known_may_mask"] == 6
+    assert cold["cold"] == [[target, target]] and cold["inline"] == [] and cold["known_may_mask"] == 0
+    assert rows[ids["await_leaf"]]["inline"] == [["effects::leaf", ids["async_leaf"]]]
+    assert rows[ids["stackful"]]["intrinsic_allowed_mask"] == 15
+    assert rows[ids["ordinary"]]["intrinsic_allowed_mask"] == 31
     committed = client.call("commit_workspace", scope(second))
     package = Path(committed["package_path"])
     before = {path.name: path.read_bytes() for path in package.iterdir() if path.is_file()}

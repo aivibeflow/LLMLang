@@ -69,7 +69,7 @@ fn project(package: &Package, source: &str) -> Result<String> {
 #[test]
 fn guarded_offset_preserves_signed_rejection_and_the_bounds_check() -> Result<()> {
     use super::{native_projection::PACKAGES, Server};
-    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(OWNER))?
+    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(crate::bootstrap_tokens::ARCHIVE))?
         .0
         .package();
     let source = package.tables["functions"][INDEX]["canonical_body"]

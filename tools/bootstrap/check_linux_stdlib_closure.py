@@ -31,7 +31,7 @@ def operations(role):
             *author("stdlib", role, signature, source)]
 
 
-def refuse_read_exact(client, ws):
+def refuse_read_exact(client, ws, *, expected_site=None):
     signature, body, contract = stock_body("f6b04326d0dd27a4d97620f5e6db2e840b4063a1eea3e97f685f10afb3a10496")
     # Rebind the historical File and TransferError layouts to this edition.
     def current(text):
@@ -43,9 +43,59 @@ def refuse_read_exact(client, ws):
     fn, _, _ = io.linux_function("stdlib", "read_exact", current(signature), current(body))
     fn["provided_contract"] = contract
     error = io.apply(client, ws, "read-exact", [fn], succeeds=False)
+    from check_linux_loans import check_digest, check_review, stale_imports
+    evidence = error.pop("verification")
     assert error == {"code": "ValidationFailed", "message": "read_exact requires all-return suffix confinement, release and isolation evidence"}, error
+    review, site = evidence["loan_review"], evidence["site"]
+    check_review(review, "read")
+    check_digest("linux-read-exact-loan/v1", site)
+    assert site["review_query"] == review["query_hash"]
+    assert site["reader"]["impl_hash"] == "90fe191633b62f2cb8405586009c94d3ed6c22ecb44b9bbe6058d0651bccdd2e"
+    assert site["receiver"] == dict(parameter=0, role="exclusive_file")
+    assert site["destination"] == dict(parameter=1, role="exclusive_suffix", range="[base+p,base+n)")
+    assert site["errno_suffix"] == "unspecified"
+    bounds = site["conditional_bounds"]
+    assert bounds["status"] == "CONDITIONAL_ARITHMETIC_ONLY"
+    assert bounds["variables"] == ["base", "progress", "length"]
+    limit = (1 << 63) - 1
+    def vector(row):
+        assert set(row) == {"coefficients", "upper"}
+        return [*row["coefficients"], row["upper"]]
+    premises = list(map(vector, bounds["premises"]))
+    assert premises == [[-1,0,0,0],[0,-1,0,0],[0,1,-1,-1],[0,0,1,16384],[1,0,1,limit]]
+    assert [vector(row) for _,row in bounds["consequences"]] == [
+        [-1,-1,0,0],[1,1,0,limit-1],[0,1,-1,-1],[0,-1,1,16384],[0,0,1,limit]]
+    for terms, goal in bounds["consequences"]:
+        assert all(0 <= i < len(premises) for i in terms)
+        assert [sum(premises[i][j] for i in terms) for j in range(4)] == vector(goal)
+    assert bounds["required_entry"] and bounds["required_provider"]
+    if expected_site is not None:
+        assert site["query_hash"] == expected_site
+    from check_memory_read_exact import local_suffix
+    reborrow = dict(fn, canonical_body=local_suffix(fn["canonical_body"]))
+    second = io.apply(client, ws, "read-exact-reborrow", [reborrow], succeeds=False)
+    assert second == dict(error, verification=evidence), second
+    stale_imports(client, ws, "read-exact", [fn])
     print("read_exact", error, flush=True)
     return error["message"]
+
+
+def trap_assumption(report, inputs):
+    """Check the selected Linux abort primitive against this checkout's runtime."""
+    pin = "211017b738173b852d702f73b7b2626c5e0acbea3a37d408198be12f49d7f8a2"
+    contract = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+    trap, = (row for row in report["primitive_boundaries"] if row["primitive"] == "builtin__trap")
+    target = {"arch": "x86_64", "os": "linux"}
+    model = dict(primitive="builtin__trap", provided_contract_hash=contract, requires=[],
+                 effects=["terminate_process"], outcomes=[dict(kind="aborts_process")])
+    assert trap["implementation_hash"] == pin and trap["contract_hash"] == contract
+    assert trap["primitive_contract"] == model and trap["status"] == "ASSUMED"
+    runtime = active.catalog.runtime_digest()
+    assert trap["target"] == target and trap["primitive_runtime_digest"] == runtime
+    expected = active.catalog.identity(["llmlang-primitive-contracts/v1", target, pin, runtime,
+                                        inputs["language_version"], inputs["language_component_registry_digest"], model])
+    assert trap["primitive_contract_hash"] == expected
+    return expected
 
 
 def author(client, base, work):
@@ -118,8 +168,8 @@ def author(client, base, work):
                 assert any(c["implementation_hash"] == append and c["kind"] == "body_conformance"
                            and c["rule_hash"] == provider["rule_hash"] and c["status"] == "VERIFIED"
                            for c in report["sequence_checks"])
-            assert all(c["primitive_assumptions"] == [
-                "sha256:2d5141700a92157923ad70d2b46e1cd39774133a3df2449fe0da9d0bfa6501af"] for c in checks)
+            trap = trap_assumption(report, io.build(client, providers[0], False)["build_inputs"])
+            assert all(c["primitive_assumptions"] == [trap] for c in checks)
     active.recipe.export_catalog(work, [*providers[:2], pub])
     print("Committed", pub["version_hash"], flush=True)
     return dict(pins=pins, proofs=proofs, refusals=refusals, previous=intermediate["version_hash"],

@@ -28,7 +28,7 @@ ROUTES = ["call", "start_workspace", "apply", "verify_revision", "commit",
           "import_snapshot_expected", "build", "recover"]
 GATES = [
     ([], "Check the recorded O-6 decision against T-5, selected pairs and proof applicability."),
-    ([18], "Replay equivalence for each supported body and edition. Reconcile every gap."),
+    ([18], "Check unchanged programs across frontends and account separately for pre-release replacements."),
     (range(5, 18), "Confirm every admitted AST family and rejection in the edition matrix."),
     ([19, 20], "Recompute target membership, exact imports, bindings and VersionHash on publication and import."),
     ([24, 25, 31], "Check V15–17 and unknown codecs. Establish release applicability before replay."),
@@ -93,6 +93,16 @@ def ci_capture(raw, digest, pins, parents, contains_main, read=None):
 def inventory(files, read):
     roots = sorted({path.rsplit("/", 1)[0] for path in files
                     if re.fullmatch(r"draft/(packages|examples)/[^/]+/(manifest|package|functions)\.json", path)})
+    # Keep the historical ledger and current binary package disjoint.
+    labels = {}
+    for owner in ("bootstrap_spg_framing", "bootstrap_scalar_stdio", "bootstrap_rust_compiller"):
+        archived = "draft/build/server/tests/fixtures/" + owner
+        current = "draft/packages/" + owner
+        if archived + "/package.json" in files:
+            plan.require(current not in roots and current + "/manifest.pb" in files,
+                         "missing or ambiguous active publication " + owner)
+            roots.append(archived)
+            labels[archived] = current
     packages, functions = {}, []
     for root in roots:
         metadata = json.loads(read(root + "/package.json"))
@@ -103,7 +113,8 @@ def inventory(files, read):
         selected, = [v for v in json.loads(read(root + "/versions.json")) if v["version"] == version]
         packages[name] = dict(path=root, version=version, version_hash=selected["versionHash"],
                               snapshot=metadata["snapshot_id"], **manifest)
-        functions.extend((root[6:], fn) for fn in json.loads(read(root + "/functions.json")))
+        label = labels.get(root, root)
+        functions.extend((label[6:], fn) for fn in json.loads(read(root + "/functions.json")))
     for name, pkg in packages.items():
         for key in ("snapshot", "version_hash", "language_component_registry_digest"):
             plan.require(re.fullmatch("[0-9a-f]{64}", pkg[key]), f"{name}: invalid {key}")
@@ -263,7 +274,30 @@ def report(args):
     live_named = ["draft/reports/implementation-073-075-live-named." + ext for ext in ("md", "json")]
     live_named += ["tools/bootstrap/check_live_named_catalog.py", TESTS + "fixtures/framing_readiness.json",
                    SERVER + "inspection.rs", TESTS + "unified_named_writers_e2e.py"]
+    if TESTS + "fixtures/bootstrap_spg_framing/package.json" in files:
+        live_named += [TESTS + "current_framing_catalog_e2e.py", TESTS + "framing_contract_pins.py"]
+        live_named += sorted(path for path in files if path.startswith((
+            "draft/packages/bootstrap_spg_framing/", "draft/packages/profiles/linux-framing/")))
+    if TESTS + "fixtures/darwin_publication.json" in files:
+        live_named += ["tools/bootstrap/current_darwin_providers.py", TESTS + "fixtures/darwin_publication.json",
+                       "tools/bootstrap/darwin_io_0_3_0_evidence.json"]
+        live_named += sorted(path for path in files if path.startswith("draft/packages/profiles/darwin/"))
+    if TESTS + "fixtures/libm_publication.json" in files:
+        live_named += ["tools/bootstrap/current_libm_provider.py", TESTS + "fixtures/libm_publication.json"]
+    if TESTS + "fixtures/core_publication.json" in files:
+        live_named += ["tools/bootstrap/current_core_providers.py", TESTS + "fixtures/core_publication.json"]
+        live_named += sorted(path for path in files if path.startswith("draft/packages/profiles/linux-core/"))
+    if TESTS + "fixtures/bootstrap_rust_compiller/package.json" in files:
+        live_named += [TESTS + "current_compiler_catalog_e2e.py", TESTS + "fixtures/compiler_publication.json"]
+        live_named += sorted(path for path in files if path.startswith("draft/packages/bootstrap_rust_compiller/"))
+    if TESTS + "fixtures/bootstrap_scalar_stdio/package.json" in files:
+        live_named += [TESTS + "current_stdio_catalog_e2e.py", TESTS + "fixtures/stdio_proofs.json"]
+        live_named += sorted(path for path in files if path.startswith("draft/packages/bootstrap_scalar_stdio/"))
     sums = ["draft/reports/implementation-073-075-parametric-sums.md",
+            "draft/reports/implementation-073-075-sum-calls.md",
+            "draft/reports/implementation-073-075-sum-calls.json",
+            "tools/bootstrap/check_sum_calls.py", "draft/src/library/named_function_text/sum_call.rs",
+            SERVER + "sum_call.rs", SERVER + "obligations.rs",
             "draft/reports/implementation-073-075-ast-vocabulary.json",
             "tools/bootstrap/check_ast_vocabulary.py", "tools/bootstrap/check_parametric_sums.py",
             "draft/src/library/named_function_text/parametric_sum.rs", SERVER + "structural_result.rs",

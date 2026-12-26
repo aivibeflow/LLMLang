@@ -21,7 +21,14 @@ PACKAGES = Path(__file__).resolve().parents[3] / "packages"
 MAGIC = b"LLSPG\x0b\r\n"
 MAX_RAW = 1 << 20
 MAX_COMPRESSED = MAX_RAW + MAX_RAW // 255 + 16
-PACKAGE = PACKAGES / "bootstrap_spg_framing"
+PACKAGE = Path(__file__).resolve().parent / "fixtures/bootstrap_spg_framing"
+
+
+def historical_package(name):
+    """Resolve the V15 comparison graph independently of current publications."""
+    return (PACKAGE.parent if name in (PACKAGE.name, "bootstrap_scalar_stdio", "bootstrap_rust_compiller") else PACKAGES) / name
+
+
 TYPED_FIELDS = {
     "functions": (
         "implHash", "canonicalBody", "providedContractHash",

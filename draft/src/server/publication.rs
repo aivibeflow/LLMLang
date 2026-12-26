@@ -40,6 +40,85 @@ use llmlang_spg::unified_imports::{self, Import};
 use llmlang_spg::Graph;
 use serde_json::{json, Map, Value};
 use std::collections::{BTreeMap, BTreeSet};
+use std::{cell::RefCell, rc::Rc, sync::Arc};
+
+type GraphMap = Rc<RefCell<BTreeMap<(bool, String), Arc<Graph>>>>;
+
+/// Only the pruned, target-independent owner graph is shared. Every walk
+/// resolves its own bindings, lifecycle, caller requirements and proofs.
+pub(super) struct Views<'a> {
+    server: &'a Server,
+    root: &'a Program,
+    graphs: GraphMap,
+}
+
+// Nested verification routines also invoke the ordinary publication walkers.
+// The request runs synchronously. Address tokens are only compared, never
+// dereferenced. The private guard cannot escape during(), which borrows both
+// objects for the entire operation, including early returns and unwinding.
+#[derive(Clone)]
+struct NestedViews {
+    server: *const Server,
+    root: *const Program,
+    graphs: GraphMap,
+}
+
+thread_local! {
+    static NESTED: RefCell<Option<NestedViews>> = const { RefCell::new(None) };
+}
+
+impl<'a> Views<'a> {
+    pub(super) fn new(server: &'a Server, root: &'a Program) -> Self {
+        Self { server, root, graphs: Rc::default() }
+    }
+
+    pub(super) fn during<T>(&self, operation: impl FnOnce() -> T) -> T {
+        struct Restore(Option<NestedViews>);
+        impl Drop for Restore {
+            fn drop(&mut self) {
+                NESTED.replace(self.0.take());
+            }
+        }
+        let _restore = Restore(NESTED.replace(Some(self.nested())));
+        operation()
+    }
+
+    fn nested(&self) -> NestedViews {
+        NestedViews { server: self.server, root: self.root, graphs: self.graphs.clone() }
+    }
+}
+
+pub(super) fn owner_graph(
+    server: &Server, owner: &Program, views: Option<&Views<'_>>,
+) -> Result<Arc<Graph>> {
+    let build = || crate::run_timing::measure("admission", "build owner graph", || {
+        publication_view(server, owner).map(Arc::new)
+    });
+    let scope = views.map(Views::nested).or_else(|| NESTED.with(|v| v.borrow().clone()));
+    let Some(scope) = scope.filter(|v| owner.unified && std::ptr::eq(v.server, server)) else {
+        return build();
+    };
+    // A staged root and its active row may even have the same version.
+    // Do not admit transient comparison programs or replacement overlays.
+    let root = std::ptr::eq(scope.root, owner);
+    if !root && !server.state.snapshots.get(&super::publication_storage::unified_key(&owner.name))
+        .is_some_and(|current| std::ptr::eq(current, owner))
+    {
+        return build();
+    }
+    let key = (root, owner.name.clone());
+    if let Some(graph) = scope.graphs.borrow().get(&key) {
+        let event = match (views.is_some(), root) {
+            (true, _) => "reuse owner graph",
+            (false, true) => "reuse nested candidate",
+            (false, false) => "reuse nested snapshot",
+        };
+        return crate::run_timing::measure("admission", event, || Ok(graph.clone()));
+    }
+    let graph = build()?;
+    scope.graphs.borrow_mut().insert(key, graph.clone());
+    Ok(graph)
+}
 
 fn string<'a>(row: &'a Value, field: &str) -> Result<&'a str> {
     row[field]
@@ -192,9 +271,16 @@ fn projection(server: &Server, program: &Program) -> Result<Value> {
 /// per-target build closure is an independent diagnostic and is reported
 /// alongside the membership projection whether or not that projection is
 /// available.
+#[cfg(test)]
 pub(super) fn diagnostic(server: &Server, program: &Program) -> Value {
-    let closures = build_closures(server, program);
-    let mut report = match projection(server, program) {
+    revision_diagnostic(server, program, None, None)
+}
+
+pub(super) fn revision_diagnostic(
+    server: &Server, program: &Program, checked: Option<Value>, views: Option<&Views>,
+) -> Value {
+    let closures = revision_closures(server, program, views);
+    let mut report = match checked.map(Ok).unwrap_or_else(|| projection(server, program)) {
         Ok(report) => report,
         Err(error) => json!({"available": false, "reason": error.message}),
     };
@@ -282,14 +368,18 @@ fn owner_pins(owner: &Program) -> Result<OwnerPins> {
 /// Keep construction private to the gate which replays the implication.
 #[derive(Default)]
 pub(super) struct CallbackSelections(
-    BTreeMap<(String, PackageCall), (String, obligations::ResolvedBinding)>
+    BTreeMap<(String, PackageCall), (String, obligations::ResolvedBinding, Option<Value>)>
 );
 
 impl CallbackSelections {
     pub(super) fn admits(&self, site: &(String, PackageCall), selected: &str,
         binding: &obligations::ResolvedBinding) -> bool
     {
-        self.0.get(site).is_some_and(|(id, checked)| id == selected && checked == binding)
+        self.0.get(site).is_some_and(|(id, checked, _)| id == selected && checked == binding)
+    }
+
+    pub(super) fn admits_record(&self, site: &(String, PackageCall), replay: &Value) -> bool {
+        self.0.get(site).and_then(|(_, _, proof)| proof.as_ref()) == Some(replay)
     }
 }
 
@@ -371,7 +461,12 @@ impl ClosureMembers {
 /// implementations and package pins the build for that target requires.
 /// Never fails the revision: per-target failures degrade to an unavailable
 /// view with the reason.
+#[cfg(test)]
 pub(super) fn build_closures(server: &Server, program: &Program) -> Value {
+    revision_closures(server, program, None)
+}
+
+fn revision_closures(server: &Server, program: &Program, graphs: Option<&Views>) -> Value {
     // The portable designation is always reported: it walks the entry point
     // and the portable binding roots, which every target's build shares.
     let mut targets: BTreeSet<(String, String)> = BTreeSet::from([(String::new(), String::new())]);
@@ -399,7 +494,7 @@ pub(super) fn build_closures(server: &Server, program: &Program) -> Value {
         } else {
             format!("{arch}-{os}")
         };
-        match build_closure(server, program, (arch, os)) {
+        match build_closure(server, program, (arch, os), graphs) {
             Ok(closure) => {
                 let mut view = Map::new();
                 view.insert("available".to_owned(), json!(true));
@@ -525,6 +620,7 @@ pub(super) fn target_members(
 /// incoming dependencies. Never install it in the live catalog or cache.
 #[derive(Clone, Copy)]
 struct Walk<'a> {
+    views: Option<&'a Views<'a>>,
     server: &'a Server,
     replacement: Option<&'a Program>,
 }
@@ -534,7 +630,7 @@ pub(super) fn target_members_in(
     replacement: Option<&Program>,
 ) -> Result<ClosureMembers> {
     let entry = program.selection.entry_point.as_deref().filter(|_| !shared);
-    walk_target(server, program, target, shared, replacement, entry)
+    walk_target(server, program, target, shared, replacement, entry, None)
 }
 
 /// Publication checks the union of the declared targets. A portable export
@@ -549,17 +645,25 @@ pub(super) fn publication_entry<'a>(
     Ok(llmlang_spg::target_matches(scope, target).then_some(entry))
 }
 
+#[cfg(test)]
 pub(super) fn lifecycle_members(
     server: &Server, program: &Program, target: (&str, &str), replacement: Option<&Program>,
 ) -> Result<ClosureMembers> {
-    walk_target(server, program, target, false, replacement, publication_entry(program, target)?)
+    lifecycle_members_in(server, program, target, replacement, None)
+}
+
+pub(super) fn lifecycle_members_in(
+    server: &Server, program: &Program, target: (&str, &str), replacement: Option<&Program>,
+    views: Option<&Views>,
+) -> Result<ClosureMembers> {
+    walk_target(server, program, target, false, replacement, publication_entry(program, target)?, views)
 }
 
 fn walk_target(
     server: &Server, program: &Program, target: (&str, &str), shared: bool,
-    replacement: Option<&Program>, entry: Option<&str>,
+    replacement: Option<&Program>, entry: Option<&str>, views: Option<&Views>,
 ) -> Result<ClosureMembers> {
-    let view = Walk { server, replacement };
+    let view = Walk { server, replacement, views };
     let candidate_key = format!("{}[candidate]", program.name);
     let mut members = ClosureMembers::default();
     members.required.path.push(program.name.clone());
@@ -623,7 +727,7 @@ pub(super) fn verification_members(
         if !llmlang_spg::target_matches(llmlang_spg::target_scope(function).map_err(validation)?, target) {
             return Err(validation("verification root has an incompatible target"));
         }
-        visit_implementation(Walk { server, replacement: None }, program, &key, Some(root), None, target, &mut walked, &mut members)?;
+        visit_implementation(Walk { server, replacement: None, views: None }, program, &key, Some(root), None, target, &mut walked, &mut members)?;
     }
     if let Some(error) = members.required.missing.take() {
         return Err(error);
@@ -633,9 +737,9 @@ pub(super) fn verification_members(
 }
 
 fn build_closure(
-    server: &Server, program: &Program, target: (&str, &str),
+    server: &Server, program: &Program, target: (&str, &str), views: Option<&Views>,
 ) -> Result<Map<String, Value>> {
-    let members = target_members(server, program, target, false)?;
+    let members = walk_target(server, program, target, false, None, program.selection.entry_point.as_deref(), views)?;
     let mut package_pins = Map::new();
     let mut pin_errors = Map::new();
     for (owner, slots) in &members.slots {
@@ -693,7 +797,7 @@ fn visit_implementation<'a>(
     let server = view.server;
     let mut edges = members
         .semantic
-        .expand(server, owner, owner_key, target, root, interface)?;
+        .expand(view, owner, owner_key, target, root, interface)?;
     for (hash, name, operation) in edges.retained_cleanups {
         if let Some(call) = semantic::retained_cleanup(
             server,
@@ -836,7 +940,7 @@ pub(super) fn verification_requirement(
     }
     let mut members = ClosureMembers::default();
     members.required.path.push(owner.name.clone());
-    visit_requirements(Walk { server, replacement: None }, comparison, &owner.name, implementation, target,
+    visit_requirements(Walk { server, replacement: None, views: None }, comparison, &owner.name, implementation, target,
         &mut BTreeSet::new(), &mut members, &BTreeSet::from([reference.clone()]), &BTreeSet::new())?;
     if let Some(error) = members.required.missing.take() {
         return Err(error);
@@ -879,7 +983,7 @@ pub(super) fn compare_syscall_sites(
             }
             sites.insert(call);
         }
-        visit_requirements(Walk { server, replacement: None }, program, &program.name, root, target,
+        visit_requirements(Walk { server, replacement: None, views: None }, program, &program.name, root, target,
             &mut walked, &mut members, &sites, &BTreeSet::new())?;
     }
     if let Some(error) = members.required.missing.take() {
@@ -949,11 +1053,12 @@ fn visit_requirements(
                     // Never substitute a changed public revision on prototype
                     // equality alone. Replay the upgrade gate against the old
                     // caller-owned requirement and this target's pinned body.
+                    let mut record_proof = None;
                     if llmlang_spg::checked_callback::record_operand(&owner.package()
                         .function_signature(function).map_err(validation)?.typed).is_some() {
-                        super::dependency_upgrade::callbacks::records::selection(&owner.package(),&provider.package(),
+                        record_proof = Some(super::dependency_upgrade::callbacks::records::selection(&owner.package(),&provider.package(),
                             reference,&provider.tables["functions"][selected.implementation_hash],
-                            &selected.pin.required_contract_hash)?;
+                            &selected.pin.required_contract_hash)?);
                     } else if selected.interface_hash != reference.required_interface_hash {
                         super::dependency_upgrade::prove(server, owner, reference, provider,
                             selected.implementation_hash, &selected.pin.required_contract_hash, &mut json!({}))?;
@@ -966,7 +1071,7 @@ fn visit_requirements(
                     let signature = provider.package().function_signature(row).map_err(validation)?;
                     llmlang_spg::checked_callback::check_provider(&publication_view(server,provider)?, &function, &signature.typed, &pin).map_err(validation)?;
                     let site = (impl_hash.to_owned(), reference.clone());
-                    let checked = (hash.to_owned(), selected.resolved_dependent_binding(target, &provider.publication_inputs()?)?);
+                    let checked = (hash.to_owned(), selected.resolved_dependent_binding(target, &provider.publication_inputs()?)?, record_proof);
                     if members.callbacks.0.insert(site, checked.clone()).is_some_and(|old| old != checked) {
                         return Err(validation("ambiguous selected callback authorization"));
                     }
@@ -989,7 +1094,7 @@ fn visit_requirements(
                 || super::startup_frame::ordinary_output::covers(function)
                 || super::startup_frame::project_helper::covers(function)
                 || super::startup_frame::ordinary_launcher::covers(function)
-                || super::record_call::covers(function)
+                || super::record_call::tail(function)
                 || super::structural_result::nominal::external(function)?.is_some()
                 || super::foreign_tail::covers(function)
                 || function["canonical_body"]["body"]["kind"] == "checked_apply"
@@ -1114,24 +1219,33 @@ fn slot_provider<'a>(
 /// Validate every unified candidate. The historical projection remains
 /// optional because historical structure bindings cannot always be expressed.
 pub(super) fn check_revision(server: &Server, program: &Program) -> Result<()> {
+    check_revision_projection(server, program, None).map(drop)
+}
+
+/// Reuse the projection computed by the mandatory gate only within this
+/// immutable verification call. Commit still checks the final stamped rows.
+pub(super) fn check_revision_projection(server: &Server, program: &Program, views: Option<&Views>) -> Result<Option<Value>> {
     if !program.unified && !program.selection.publication_projection {
-        return Ok(());
+        return Ok(None);
     }
-    let graph = publication_view(server, program)?;
+    let graph = owner_graph(server, program, views)?;
     let selection = publication_selection(program)?;
     let manifest = selected_manifest_from_graph(&graph, &selection).map_err(validation)?;
+    let mut checked = None;
     if program.unified {
         let version = Server::unified_version_hash(program)?;
-        if manifest.version_hash().map_err(validation)? != version
-            || manifest.projection().map_err(validation)?
-                != program.tables["versions"][version]["selected_manifest"]
-        {
+        if manifest.version_hash().map_err(validation)? != version {
             return Err(validation("unified publication selection differs from the stamped manifest"));
         }
+        let projection = manifest.projection().map_err(validation)?;
+        if projection != program.tables["versions"][version]["selected_manifest"] {
+            return Err(validation("unified publication selection differs from the stamped manifest"));
+        }
+        checked = Some(json!({"available": true, "version_hash": version, "projection": projection}));
     }
     validate_membership_closure(&graph, &manifest).map_err(validation)?;
     if program.unified { semantic::check_bound_lifecycle(&graph, program)?; }
-    Ok(())
+    Ok(checked)
 }
 
 /// Reconstruct the SelectedManifest of an imported unified package and
@@ -1487,6 +1601,38 @@ mod tests {
         let verified = author.call("verify_workspace", scope).unwrap();
         assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
         assert_eq!(verified["publication_projection"]["available"], json!(true));
+    }
+
+    #[test]
+    fn graph_reuse_requires_the_borrowed_revision() {
+        let directory = crate::tests::private_state_directory();
+        let mut server = Server::open(directory.path()).unwrap();
+        let workspace = server.call("create_package", json!({
+            "name": "borrowed", "unified": true,
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+        })).unwrap();
+        let root = &server.state.workspaces[workspace["workspace_id"].as_str().unwrap()].program;
+        let views = Views::new(&server, root);
+        let graph = owner_graph(&server, root, Some(&views)).unwrap();
+        let repeated = owner_graph(&server, root, Some(&views)).unwrap();
+        assert!(Arc::ptr_eq(&graph, &repeated));
+        let mut replacement = root.clone();
+        let separate = owner_graph(&server, &replacement, Some(&views)).unwrap();
+        assert!(!Arc::ptr_eq(&graph, &separate));
+        replacement.tables.get_mut("functions").unwrap().insert("invalid".into(), json!({}));
+        assert!(owner_graph(&server, &replacement, Some(&views)).is_err());
+        views.during(|| {
+            let nested = || owner_graph(&server, root, None).unwrap();
+            assert!(Arc::ptr_eq(&graph, &nested()));
+            assert!(owner_graph(&server, &replacement, None).is_err());
+            let other = Views::new(&server, root);
+            other.during(|| assert!(!Arc::ptr_eq(&graph, &nested())));
+            assert!(Arc::ptr_eq(&graph, &nested()));
+        });
+        assert!(!Arc::ptr_eq(&graph, &owner_graph(&server, root, None).unwrap()));
+        let next = Views::new(&server, root);
+        let fresh = owner_graph(&server, root, Some(&next)).unwrap();
+        assert!(!Arc::ptr_eq(&graph, &fresh));
     }
 
     #[test]

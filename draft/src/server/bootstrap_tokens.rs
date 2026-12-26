@@ -11,6 +11,7 @@ use llmlang_spg::canonical_ast::{
 };
 use quote::{quote, ToTokens};
 
+pub(super) const ARCHIVE: &str = "../build/server/tests/fixtures/bootstrap_rust_compiller";
 pub(super) const OWNER: &str = "bootstrap_rust_compiller";
 pub(super) const EXPECTED: &str = "80565129d28878a071d902b43ad30814d555b3afd30a5b5a74c242e6e23b7465";
 pub(super) const OPERATOR: &str = "8b99b6dbe6fb0ccaaf7d5271ec30c056cb8a42b4eb4ac134fec212b1266a94e4";
@@ -245,7 +246,7 @@ fn token_consumers_require_exact_scans_bounds_and_returns() -> Result<()> {
         native_projection::PACKAGES,
         Server,
     };
-    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(OWNER))?.0.package();
+    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(crate::bootstrap_tokens::ARCHIVE))?.0.package();
     let bootstrap = lower_entry(OWNER, &package)?;
     let file = syn::parse_file(&bootstrap.output.source).map_err(validation)?;
     let [token, other, operator] = [TOKEN, EXPECTED, OPERATOR].map(native::source_symbol);

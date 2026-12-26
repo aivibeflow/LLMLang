@@ -172,12 +172,30 @@ pub(crate) fn project_source(
             .to_token_stream()
             .to_string()
     };
-    if actual.to_token_stream().to_string() != expected {
+    let authored = actual.to_token_stream().to_string();
+    if authored != expected && (stored || authored != local_suffix_body(&operation)?) {
         return Err(invalid(
             "File read_exact changed its exclusive suffix, progress update or outcome branches",
         ));
     }
     Ok((named, operation))
+}
+
+// Authoring sugar only. The whole loop must match, including the sole
+// use of the fresh exclusive reborrow and every exit. No local survives
+// the call, retry or return. Stored text always uses the direct form.
+fn local_suffix_body(operation: &FileReadExactCandidate) -> Result<String> {
+    let mut block = loop_body(parse_quote!(stdlib::io::read(file, suffix)), operation);
+    let [_, _, Stmt::Expr(Expr::While(repeat), _), _] = block.stmts.as_mut_slice() else {
+        return Err(invalid("missing canonical read_exact loop"));
+    };
+    repeat.body.stmts.insert(
+        0,
+        parse_quote!(
+            let suffix = &mut dst[transferred as USize..];
+        ),
+    );
+    Ok(block.to_token_stream().to_string())
 }
 
 fn loop_body(call: Expr, operation: &FileReadExactCandidate) -> Block {

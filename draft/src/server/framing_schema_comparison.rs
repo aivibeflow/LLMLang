@@ -489,7 +489,7 @@ fn archived_schema_renderers_keep_tables_and_bounds() -> Result<()> {
     use super::{framing_projection, native_projection::PACKAGES, Server};
     use std::path::Path;
 
-    let package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?.0.package();
+    let package = Server::load_snapshot(&Path::new(PACKAGES).join(crate::framing_projection::ARCHIVE))?.0.package();
     let bootstrap = framing_projection::lower_entry(OWNER, &package)?;
     let file = syn::parse_file(&bootstrap.output.source).map_err(validation)?;
     check(&package, &bootstrap, &file)?;
@@ -528,7 +528,7 @@ fn archived_schema_renderers_observe_wire_order_and_cardinality() -> Result<()> 
     use super::{framing_projection, native_projection::PACKAGES, Server};
     use std::{path::Path, process::Command};
 
-    let package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?.0.package();
+    let package = Server::load_snapshot(&Path::new(PACKAGES).join(crate::framing_projection::ARCHIVE))?.0.package();
     let bootstrap = framing_projection::lower_entry(OWNER, &package)?;
     let trap = native::source_symbol(RENDERERS[4].0);
     let text = native::source_symbol(RENDERERS[6].0);

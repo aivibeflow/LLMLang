@@ -266,7 +266,7 @@ def main():
                 }
                 prior = client.call("import_package", {"path": str(parent)})
                 assert prior["snapshot_id"] == json.loads((parent / "package.json").read_text())["snapshot_id"]
-                provider = client.call("import_package", {"path": str(PACKAGES / "bootstrap_scalar_stdio")})
+                provider = client.call("import_package", {"path": str(Path(__file__).resolve().parent / "fixtures/bootstrap_scalar_stdio")})
                 reader_snapshot = client.call("import_package", {
                     "path": str(reader / "draft/packages/bootstrap_spg_framing"),
                 })

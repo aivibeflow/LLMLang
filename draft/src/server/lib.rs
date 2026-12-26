@@ -18,6 +18,8 @@ mod bitcast;
 mod builtin;
 mod callable_source;
 mod changes;
+mod completion;
+mod completion_protocol;
 mod concurrency_checks;
 mod concurrency_execution;
 mod concurrency_verification;
@@ -201,13 +203,16 @@ mod migration;
 mod size_spelling;
 mod obligations;
 mod owned_byte_vec;
+mod owned_byte_update;
 mod owned_text;
 mod owned_c_string;
 mod utf8_transfer;
 mod errno_adapter;
+mod hosted;
 mod byte_output;
 mod numeric_entry;
 mod byte_reservation;
+mod owned_cursor;
 mod primitive_contracts;
 mod proof_certificates;
 mod proof_derivations;
@@ -283,6 +288,7 @@ mod record_result;
 mod memory_read;
 mod structural_result;
 mod record_call;
+mod sum_call;
 mod record_mutation;
 mod parent_record;
 mod decimal_write;
@@ -379,7 +385,7 @@ fn validation(error: impl fmt::Display) -> ServerError {
     ServerError::new("ValidationFailed", error.to_string())
 }
 
-#[derive(Clone, Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize, PartialEq)]
 struct Program {
     name: String,
     selection: Selection,
@@ -455,7 +461,7 @@ impl Program {
     }
 }
 
-#[derive(Clone, Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize, PartialEq)]
 struct Workspace {
     base_snapshot: String,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -469,6 +475,7 @@ struct Workspace {
 
 #[derive(Default)]
 struct FileResourceChecks {
+    descriptor_transfers: BTreeMap<String, Value>,
     closes: BTreeMap<String, Value>,
     opens: BTreeMap<String, Value>,
     seeks: BTreeMap<String, Value>,
@@ -512,7 +519,7 @@ impl RevisionVerification {
     }
 }
 
-#[derive(Clone, Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize, PartialEq)]
 struct Receipt {
     digest: String,
     principal_uid: u32,
@@ -520,7 +527,7 @@ struct Receipt {
     result: Value,
 }
 
-#[derive(Clone, Default, Serialize, Deserialize)]
+#[derive(Clone, Default, Serialize, Deserialize, PartialEq)]
 struct State {
     sequence: u64,
     snapshots: BTreeMap<String, Program>,
@@ -732,15 +739,15 @@ impl Server {
             resolution_receipts: std::sync::Mutex::new(BTreeMap::new()),
             workspace_prefix,
             storage,
-            root,
             state_solver: std::sync::Mutex::new(None),
             verification_plans: Default::default(),
-            call_projections: Default::default(),
-            scalar_projections: Default::default(),
-            boogie_queries: Default::default(),
+            call_projections: proof_derivations::Derivations::local(&root),
+            scalar_projections: proof_derivations::Derivations::local(&root),
+            boogie_queries: proof_derivations::Derivations::local(&root),
             imported_cleanup_proofs: Default::default(),
             public_float_queries: Default::default(),
-            state_compositions: Default::default(),
+            state_compositions: proof_derivations::Derivations::local(&root),
+            root,
             principal_uid: metadata.uid(),
             _lock: lock,
         };
@@ -811,6 +818,15 @@ impl Server {
                 cache_stats::journal("verify_workspace", &verification.response["cache_stats"]);
                 let mut next = self.state.clone();
                 let workspace = next.workspaces.get_mut(&args.workspace_id).unwrap();
+                // Preserve the last successful foreign selection on any
+                // failed retry, even without an explicit native candidate.
+                if verification.response["report"]["ok"] != true
+                    && workspace.reports.get(&args.expected_revision).is_some_and(|previous|
+                        previous["report"]["ok"] == true && !foreign_tail::selections(previous).is_empty())
+                {
+                    return Err(ServerError::new("VerificationFailed",
+                        "native provider dependency verification failed").with_verification(verification.response));
+                }
                 let result = verification.record(self, &mut workspace.program)?;
                 workspace.reports.insert(args.expected_revision, result.clone());
                 self.store(next)?;
@@ -1150,15 +1166,25 @@ impl Server {
     }
 
     fn validate(&self, program: &Program) -> Result<Package> {
+        self.validate_in(program, None)
+    }
+
+    fn validate_in(&self, program: &Program, views: Option<&publication::Views>) -> Result<Package> {
         if program.manifest.language_version == llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION
             && program.selection.entry_point.is_some()
         {
             return Err(ServerError::new("UnsupportedProfile", "exact layout functions require the adopting entry-point model"));
         }
         let package = self.combined_package(program)?;
-        self.authorize_call_membership(program, &package)?;
-        changes::check_identities(&program.name, &program.package(), &program.selection)?;
-        self.validate_native(program, &package)?;
+        run_timing::measure("admission", "call membership", || {
+            self.authorize_call_membership(program, &package)
+        })?;
+        run_timing::measure("admission", "owner identities", || {
+            changes::check_identities(&program.name, &program.package(), &program.selection)
+        })?;
+        run_timing::measure("admission", "native validation", || {
+            self.validate_native(program, &package, views)
+        })?;
         self.validate_sources(program, &package)?;
         let conversion_contracts: BTreeSet<_> = package.tables["contract_rules"]
             .values()
@@ -1199,11 +1225,11 @@ impl Server {
         Ok(())
     }
 
-    fn check_graph(&self, program: &Program, package: &Package) -> Result<()> {
+    fn check_graph(&self, program: &Program, package: &Package, views: Option<&publication::Views>) -> Result<()> {
         // Only the owner's rows can establish its published membership.
         // Validate that claim before resolving the linked build graph.
         if program.unified {
-            publication::publication_view(self, program)?;
+            publication::owner_graph(self, program, views)?;
         }
         let mut combined = package.clone();
         inspection::resolved_graph(&program.name, &mut combined)?;
@@ -1330,6 +1356,9 @@ impl Server {
 
     fn selected_catalogs(&self, program: &Program, dependencies: &BTreeMap<String, &Program>) -> Result<native::CallBindings> {
         let mut bindings = native::CallBindings::default();
+        if std::iter::once(program).chain(dependencies.values().copied()).any(|p| !p.tables["structures"].is_empty()) {
+            bindings.cleanup_owners = Self::implementation_owners(program, dependencies);
+        }
         for candidate in std::iter::once(program).chain(dependencies.values().copied()) {
             bindings.syscall_contracts.insert(
                 &candidate.tables["functions"], &candidate.tables["contract_rules"],
@@ -1345,6 +1374,29 @@ impl Server {
             }
             let catalog = std::sync::Arc::new(catalog);
             for (implementation,row) in &candidate.tables["functions"] {
+                if unified_float::uses_conversion(row) {
+                    unified_float::check_catalog(row, &catalog, &candidate.tables["functions"])?;
+                }
+                if hosted::covers(row) {
+                    let provider = dependencies.values().copied().find(|p|p.name == BUILTIN && p.unified)
+                        .ok_or_else(||validation("missing builtin hosted package"))?;
+                    let mut selected = Self::native_catalog(provider)?;
+                    let imports=llmlang_spg::unified_imports::from_rows(&candidate.tables["imports"],false).map_err(validation)?;
+                    let mut local = (*catalog).clone();
+                    for reference in hosted::refs(row)? {
+                        let binding = selected.remove(&reference.qualified_interface)
+                            .ok_or_else(||validation("unresolved hosted operation"))?;
+                        if !imports.iter().any(|i|i.library == BUILTIN
+                            && i.kind == llmlang_spg::unified_imports::ImportType::NativePackage
+                            && i.version.as_ref() == Some(&binding.pin.version_hash))
+                            || binding.pin.interface_hash != reference.required_interface_hash
+                            || local.insert(reference.qualified_interface, binding).is_some() {
+                            return Err(validation("hosted execution requires exact builtin version and interface"));
+                        }
+                    }
+                    bindings.interfaces.insert(implementation.clone(), std::sync::Arc::new(local));
+                    continue;
+                }
                 if let Some(reference) = unified_simd::forward::reference(row) {
                     let provider = dependencies.values().copied().find(|p|p.name == BUILTIN && p.unified)
                         .ok_or_else(||validation("missing builtin instruction package"))?;
@@ -1373,8 +1425,8 @@ impl Server {
         Ok(bindings)
     }
 
-    fn validate_native(&self, program: &Program, package: &Package) -> Result<()> {
-        self.check_graph(program, package)?;
+    fn validate_native(&self, program: &Program, package: &Package, views: Option<&publication::Views>) -> Result<()> {
+        self.check_graph(program, package, views)?;
         Self::check_entry_point(program)?;
         let local = program.package();
         let mut atomic_wrappers = BTreeMap::new();
@@ -1449,6 +1501,10 @@ impl Server {
             let interface_hash = binding["interface_hash"].as_str().unwrap();
             let interface = &local.tables["interfaces"][interface_hash];
             let name = interface["name"].as_str().unwrap();
+            if program.unified {
+                syscall_contracts::scalar::check_binding(&program.name, function, interface_hash, binding,
+                    program.native_export(interface_hash).is_some())?;
+            }
             if foreign_tail::covers(function)
                 && (interface["public_contract_hash"] != function["provided_contract_hash"]
                     || llmlang_spg::target_scope(binding).map_err(validation)? != native::LINUX_X86_64)
@@ -1681,18 +1737,24 @@ impl Server {
     }
 
     fn selected_owners(program: &Program, package: &Package, dependencies: &BTreeMap<String, &Program>) -> Result<BTreeMap<String, Option<String>>> {
+        Ok(if package.tables["structures"].is_empty() {
+            BTreeMap::new()
+        } else {
+            Self::implementation_owners(program, dependencies)
+        })
+    }
+
+    fn implementation_owners(program: &Program, dependencies: &BTreeMap<String, &Program>) -> BTreeMap<String, Option<String>> {
         let mut owners = BTreeMap::new();
-        if !package.tables["structures"].is_empty() {
-            for candidate in std::iter::once(program).chain(dependencies.values().copied()) {
-                for implementation in candidate.tables["functions"].keys() {
-                    let owner = owners.entry(implementation.clone()).or_insert_with(|| Some(candidate.name.clone()));
-                    if owner.as_deref() != Some(&candidate.name) {
-                        *owner = None;
-                    }
+        for candidate in std::iter::once(program).chain(dependencies.values().copied()) {
+            for implementation in candidate.tables["functions"].keys() {
+                let owner = owners.entry(implementation.clone()).or_insert_with(|| Some(candidate.name.clone()));
+                if owner.as_deref() != Some(&candidate.name) {
+                    *owner = None;
                 }
             }
         }
-        Ok(owners)
+        owners
     }
 
     #[cfg(test)]
@@ -1758,6 +1820,7 @@ impl Server {
         }
         let (output, _) = self.native_output_for(program, &mut package.clone(), native::LINUX_X86_64, false,
             RuntimeProfile::Auto, None, #[cfg(test)] None)?;
+        let mut descriptor_transfers = BTreeMap::new();
         for (implementation, row) in resources {
             let expected = match row["canonical_body"]["body"]["kind"].as_str() {
                 Some(llmlang_spg::canonical_ast::dispatch::KIND) => {
@@ -1776,6 +1839,18 @@ impl Server {
             if !output.calls.get(implementation).is_some_and(|calls| calls.len() == expected) {
                 return Err(validation("File resource publication requires its checked operation in the Linux output"));
             }
+            if row["canonical_body"]["body"]["kind"] == "file_acquisition" {
+                // Reconstruct from the owning graph after native assembly checks.
+                let plan = native_resource::stdio_shape::replay_acquisition(
+                    self, program, &program.package(), implementation, row)?;
+                if output.calls.get(implementation) != Some(&BTreeSet::from([plan.call.clone()]))
+                    || output.calls.get(&plan.call.callee_impl_hash) != Some(&BTreeSet::from([plan.raw.clone()])) {
+                    return Err(validation("descriptor transfer lost its exact emitted fcntl path"));
+                }
+                let evidence = native_resource::affine::descriptor_transfer::compose(
+                    implementation, &plan, &output.file_closes, &output.file_seeks)?;
+                descriptor_transfers.insert(implementation.clone(), evidence);
+            }
             if row["canonical_body"]["body"]["kind"] == "file_close"
                 && !output.file_closes.contains_key(implementation)
             {
@@ -1792,7 +1867,7 @@ impl Server {
                 return Err(validation("bootstrap stdio acquisition publication requires assembled caller and selected cleanup evidence"));
             }
         }
-        Ok(FileResourceChecks { opens: output.file_opens, closes: output.file_closes, seeks: output.file_seeks,
+        Ok(FileResourceChecks { descriptor_transfers, opens: output.file_opens, closes: output.file_closes, seeks: output.file_seeks,
             stdio_forwards: output.stdio_forwards })
     }
 
@@ -2104,7 +2179,7 @@ impl Server {
         // Keep the selected call graph in the build's transient SPG.
         let rows = obligations::rows(package, &output.calls)?;
         obligations::replace(package, rows);
-        self.check_graph(program, package)?;
+        self.check_graph(program, package, None)?;
         let emitted = output
             .calls
             .keys()
@@ -2143,10 +2218,18 @@ impl Server {
         }).collect::<BTreeSet<_>>();
         let mut frame_requirements = BTreeSet::new();
         for &id in &emitted {
-            if frame_layout::checked_row(package, &package.tables["functions"][id])?.is_some() {
+            if frame_layout::checked_row(package, &package.tables["functions"][id])?.is_some()
+                || owned_byte_update::checked_row(package, &package.tables["functions"][id])?.is_some()
+            {
                 frame_requirements.insert(id);
             }
         }
+        let array_requirements = emitted.iter().copied().filter(|&hash| {
+            let row = &package.tables["functions"][hash];
+            unified_source::is_unified_row(package, row)
+                && scalar_source::has_array_initializer(&row["canonical_body"]["body"])
+                && scalar_source::supported_signature(package, row)
+        }).collect::<BTreeSet<_>>();
         let requires_proof = || -> Result<bool> {
             for hash in output.calls.keys() {
                 let row = &package.tables["functions"][hash];
@@ -2156,7 +2239,7 @@ impl Server {
                 } else {
                     scalar_source::body(package, row)?.into_owned()
                 };
-                if scalar_source::requires_narrowing_proof(&body) {
+                if scalar_source::requires_narrowing_proof(&body) || scalar_source::requires_array_proof(&body) {
                     return Ok(true);
                 }
             }
@@ -2169,6 +2252,7 @@ impl Server {
             memory_read::kind(&package.tables["functions"][*id]).is_some()).collect::<BTreeSet<_>>();
         let scoped_proof_roots = current_errno_requirements.iter().copied()
             .chain(streams.iter().copied())
+            .chain(array_requirements.iter().copied())
             .chain(buffer_requirements.iter().map(|(implementation, _)| *implementation))
             .chain(integral_admission.roots())
             .chain(guarded_floats.iter().copied())
@@ -2217,12 +2301,14 @@ impl Server {
                 }))
             });
             let missing_layout_evidence = bindings.layout_sizes.values().any(|plan| !plan.verified(&report["report"]));
-            let missing_buffer_evidence = buffer_requirements.iter().any(|(implementation, rule)| {
-                !report["report"]["sequence_checks"].as_array().is_some_and(|checks| checks.iter().any(|check| {
-                    check["kind"] == "body_conformance" && check["status"] == "VERIFIED"
-                        && check["implementation_hash"] == *implementation && check["rule_hash"] == *rule
-                }))
-            });
+            let missing_buffer_evidence = byte_update::missing_proof(package, emitted.iter().copied(), &report["report"])?
+                || owned_byte_update::missing_proof(package, emitted.iter().copied(), &report["report"])?
+                || buffer_requirements.iter().any(|(implementation, rule)| {
+                    !report["report"]["sequence_checks"].as_array().is_some_and(|checks| checks.iter().any(|check| {
+                        check["kind"] == "body_conformance" && check["status"] == "VERIFIED"
+                            && check["implementation_hash"] == *implementation && check["rule_hash"] == *rule
+                    }))
+                });
             let missing_float_evidence = guarded_floats.iter().any(|id| {
                 !report["report"]["floating_checks"].as_array().is_some_and(|checks| checks.iter().any(|check| {
                     check["kind"] == "body_conformance" && check["status"] == "VERIFIED"
@@ -2230,7 +2316,12 @@ impl Server {
                         && check["contract_hash"] == package.tables["functions"][*id]["provided_contract_hash"]
                 }))
             });
-            if missing_state_evidence || missing_managed_evidence || missing_generic_evidence
+            let missing_array_evidence = array_requirements.iter().any(|&hash| {
+                !scalar_source::verified_array_body(
+                    &report["report"], hash, &package.tables["functions"][hash]["provided_contract_hash"],
+                )
+            });
+            if missing_array_evidence || missing_state_evidence || missing_managed_evidence || missing_generic_evidence
                 || missing_float_evidence
                 || missing_total_evidence || missing_buffer_evidence || missing_errno_evidence || missing_layout_evidence
                 || !integral_admission.verified(&report["report"]) || report["ok"] != true || !matches!(
@@ -2244,6 +2335,8 @@ impl Server {
                     "record state requires a proof before compilation"
                 } else if !total_requirements.is_empty() {
                     "a total scalar body requires a proof before compilation"
+                } else if missing_array_evidence {
+                    "fixed local arrays require verified body and bounds before compilation"
                 } else if missing_float_evidence {
                     "guarded float operations require domain and body proofs before compilation"
                 } else if missing_layout_evidence {
@@ -2288,7 +2381,7 @@ impl Server {
 
     fn call_rows(&self, program: &Program, package: &Package) -> Result<BTreeMap<String, Value>> {
         let key = self.generator_inputs("llmlang-resolved-calls-input/v1", program, None, None)?;
-        let rows = self.call_projections.get_or_generate(key, || {
+        let rows = self.call_projections.get_or_restore(key, || {
             run_timing::measure("generator", "resolved call obligations", || self.derive_call_rows(program, package))
         })?;
         Ok((*rows).clone())
@@ -2359,14 +2452,19 @@ impl Server {
             }
         }
         for caller in package_calls.keys() {
-            if unified_simd::forward::reference(&program.tables["functions"][caller]).is_some() {
+            if hosted::covers(&program.tables["functions"][caller])
+                || unified_simd::forward::reference(&program.tables["functions"][caller]).is_some() {
                 calls.entry(caller.clone()).or_default();
             }
         }
         for (caller, references) in &mut calls {
             let row = &program.tables["functions"][caller];
-            if unified_simd::source(row).is_some() {
+            if hosted::covers(row) {
+                *references = hosted::selected(&program.name, package, row, &catalogs)?;
+            } else if unified_simd::source(row).is_some() {
                 *references = unified_simd::selected(&program.name, package, row, &catalogs)?;
+            } else if unified_float::uses_conversion(row) {
+                *references = unified_float::selected(&program.name, package, row, &catalogs)?;
             } else if owned_c_string::covers(row) {
                 let (calls, _) = owned_c_string::checked_row(package, row)?;
                 let catalog = catalogs.interfaces.get(caller)
@@ -2388,7 +2486,7 @@ impl Server {
                 *references = factory.select(package, catalog)?.into_iter().collect();
             } else if structural_result::nominal::forwarding(row) {
                 *references = structural_result::nominal::select(package, row, &catalogs)?.into_iter().collect();
-            } else if record_call::covers(row) {
+            } else if record_call::tail(row) {
                 let catalog = catalogs.interfaces.get(caller)
                     .ok_or_else(|| validation("missing record caller binding catalog"))?;
                 *references = record_call::checked(package, row)?.select(package, catalog)?.into_iter().collect();
@@ -2432,6 +2530,7 @@ impl Server {
                     return Err(validation("calls to unsafe functions require an unsafe block"));
                 }
                 if signature.callable_kind() != llmlang_spg::CallableKind::Synchronous
+                    && !hosted::covers(&program.tables["functions"][caller])
                     && !(call.binding.is_none() && signature.callable_kind() == llmlang_spg::CallableKind::Async
                         && unified_computation::awaits(package, &program.tables["functions"][caller],
                             &call.callee_impl_hash, &call.required_contract_hash)?)
@@ -2503,6 +2602,12 @@ impl Server {
                     let catalog = catalogs.interfaces.get(implementation).ok_or_else(|| validation("missing bounded output catalog"))?;
                     byte_output::intrinsics(package, catalog, op)?;
                 }
+                if llmlang_spg::named_function_text::owned_cursor::signature(&signature) {
+                    let catalog = catalogs.interfaces.get(implementation)
+                        .ok_or_else(|| validation("missing byte cursor binding catalog"))?;
+                    let op = owned_cursor::check_row(package, row, &signature)?;
+                    owned_cursor::check_intrinsics(package, catalog, &op)?;
+                }
                 if llmlang_spg::named_function_text::byte_reservation_signature(&signature) {
                     let catalog = catalogs.interfaces.get(implementation)
                         .ok_or_else(|| validation("missing fallible byte reservation binding catalog"))?;
@@ -2573,7 +2678,7 @@ impl Server {
                 );
             }
         }
-        let records = package_calls.keys().filter(|id| record_call::covers(&program.tables["functions"][*id])
+        let records = package_calls.keys().filter(|id| record_call::tail(&program.tables["functions"][*id])
             || program.tables["functions"][*id]["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::nominal::KIND)
             .map(String::as_str).collect::<BTreeSet<_>>();
         if !records.is_empty() {
@@ -3528,6 +3633,16 @@ impl Server {
                         check["predicate"] = json!(plan.op.predicate());
                         check["rule_hash"] = plan.proof["rule_hash"].clone();
                         check["errno_adapter"] = plan.proof.clone();
+                        if matches!(plan.op, errno_adapter::Op::Dup | errno_adapter::Op::Dup3) {
+                            // A checked integer conversion cannot mint or displace an owner.
+                            check["descriptor_authority"] = json!({
+                                "status": "UNSUPPORTED", "profile": "linux_file_descriptor",
+                                "scalar_query_hash": plan.proof["query_hash"],
+                                "missing_relation": if plan.op == errno_adapter::Op::Dup3 {
+                                    "atomic_replacement_with_destination_authority"
+                                } else { "fresh_acquisition_from_borrowed_source" },
+                            });
+                        }
                         pointer_origin_checks.push(errno_adapter::origin(row, hash, &plan, &boundaries, check.clone())?);
                         check["status"] = json!("PROVED_UNDER_ASSUMPTION");
                         syscall_checks.push(check);
@@ -3571,7 +3686,11 @@ impl Server {
                         .and_then(|id| rules_by_contract.get(id))
                         .map(Vec::as_slice)
                         .unwrap_or_default();
-                    if let Some((proof, premise_kind, native_read, errno_boundary, fact)) = prefix_proofs.get(hash) {
+                    if hosted::covers(row) && row["canonical_body"]["body"]["mode"] != "scope" {
+                        let catalog = catalogs.interfaces.get(hash)
+                            .ok_or_else(|| validation("missing completion binding catalog"))?;
+                        concurrency_jobs.push(completion::job(package, hash, &check, rules, &boundaries, catalog)?);
+                    } else if let Some((proof, premise_kind, native_read, errno_boundary, fact)) = prefix_proofs.get(hash) {
                         platform_premises.extend(proof_platform::Premise::from_check(hash, &check, *fact));
                         if let Some(rule) = rules.first() {
                             check["implementation_hash"] = json!(hash);
@@ -3668,6 +3787,8 @@ impl Server {
                     && scalar_source::supported_signature(package, row)
                 {
                     "package_call"
+                } else if scalar_source::requires_array_proof(&body) {
+                    "array_bounds"
                 } else if scalar_source::requires_narrowing_proof(&body) {
                     "narrowing_range"
                 } else {
@@ -3702,6 +3823,10 @@ impl Server {
                 if memory_read::kind(&package.tables["functions"][hash]) == Some(true) {
                     frame_proofs.insert(hash);
                     sequence_checks.push(memory_read::loop_job(package, hash, &package.tables["functions"][hash])?);
+                }
+                if let Some(job) = owned_byte_update::proof_job(package, &package.tables["functions"][hash])? {
+                    frame_proofs.insert(hash);
+                    sequence_checks.push(job);
                 }
                 if let Some(job) = frame_layout::proof_job(package, &package.tables["functions"][hash])? {
                     frame_proofs.insert(hash);
@@ -3943,6 +4068,9 @@ impl Server {
             }).ok_or_else(|| validation("ordinary transfer requires the resolved syscall primitive premise"))?;
             let correspondence = dependent_syscall::ordinary_review(package, &function, &edge)?
                 .ok_or_else(|| validation("ordinary transfer verification requires reviewed correspondence"))?;
+            if correspondence.get("conditional_scalar").is_some() && program.name != "syscalls" {
+                return Err(validation("scalar wrapper requires the syscalls owner"));
+            }
             let evidence = json!({
                 "status": "CONDITIONAL", "implementation_hash": implementation, "obligation_hash": id,
                 "correspondence": correspondence, "primitive_contract_hash": primitive["primitive_contract_hash"],
@@ -4216,25 +4344,39 @@ impl Server {
         // daemon build cannot authorize new proof or history writes.
         require_profile(program.unified, &program.manifest.language_version)?;
         self.check_workspace_base(workspace)?;
-        let package = self.validate(program)
+        let views = publication::Views::new(self, program);
+        views.during(|| self.verify_admitted(args, workspace, &views, &stats))
+    }
+
+    fn verify_admitted(
+        &self, args: &RevisionInput, workspace: &Workspace, views: &publication::Views,
+        stats: &cache_stats::Scope,
+    ) -> Result<RevisionVerification> {
+        let program = &workspace.program;
+        let package = run_timing::measure("admission", "validate revision", || {
+            self.validate_in(program, Some(views))
+        })
             .map_err(|error| dependency_upgrade::with_verified_selection(self, workspace, error))?;
-        self.check_live_inputs(program)?;
+        run_timing::measure("admission", "live inputs", || {
+            self.check_live_inputs(program)
+        })?;
         // The same closure check runs again on the final stamped candidate.
-        run_timing::measure("mcp-stage", "verify_revision/publication gate", || {
-            publication::check_revision(self, program)
+        let checked = run_timing::measure("mcp-stage", "verify_revision/publication gate", || {
+            publication::check_revision_projection(self, program, Some(views))
         })?;
         // Diagnostic-only ADR-075 publication projection: reported in the
         // verify response, never written to the wire or any publication path.
         let publication = run_timing::measure(
             "mcp-stage", "verify_revision/publication projection",
-            || Ok::<_, ServerError>(publication::diagnostic(self, program)),
+            || Ok::<_, ServerError>(publication::revision_diagnostic(self, program, checked, Some(views))),
         )?;
+        let scheduling = native::scheduling::projection(self, program, &package)?;
         let changed_pins = self.changed_package_pins_diagnostic(workspace, program);
         // Re-run this gate in commit (which calls verify_revision), even
         // without a direct pin edit. An active transitive selection can
         // change beneath an otherwise unchanged direct VersionHash.
         let upgrade = run_timing::measure("mcp-stage", "verify_revision/dependency upgrade", || {
-            dependency_upgrade::check(self, program, &workspace.base_snapshot)
+            dependency_upgrade::check_in(self, program, &workspace.base_snapshot, Some(views))
         })?;
         if let Some(ref gate) = upgrade {
             if gate["ok"] != true {
@@ -4397,6 +4539,7 @@ impl Server {
                     report["report"]["file_cleanup_native_source"] = json!("CHECKED");
                     if acquisitions {
                         report["report"]["file_acquisition_native_source"] = json!("CHECKED_CONDITIONAL");
+                        report["report"]["descriptor_transfers"] = json!(checked.descriptor_transfers);
                     }
                     if reads {
                         report["report"]["file_read_native_source"] = json!("CHECKED_CONDITIONAL");
@@ -4427,6 +4570,17 @@ impl Server {
                     report["message"] = json!("File release publication requires its checked associated binding");
                 }
             }
+        }
+        if report["ok"] == true
+            && (byte_update::missing_proof(
+                &package, program.tables["functions"].keys().map(String::as_str), &report["report"],
+            )? || owned_byte_update::missing_proof(
+                &package, program.tables["functions"].keys().map(String::as_str), &report["report"],
+            )?)
+        {
+            report["ok"] = json!(false);
+            report["report"]["status"] = json!("REJECTED");
+            report["message"] = json!("byte update requires its exact body and local provider proofs");
         }
         if report["ok"] == true
             && sequence_proof::missing_record_suffix_evidence(&package, &program.tables["functions"], &report["report"])?
@@ -4488,6 +4642,9 @@ impl Server {
             "report": report,
             "failures": failures,
         });
+        if let Some(projection) = scheduling {
+            response["scheduling_projection"] = projection;
+        }
         if let Some(pins) = changed_pins {
             response["changed_package_pins"] = pins;
         }
@@ -4520,6 +4677,23 @@ impl Server {
             }
         }
         Ok(RevisionVerification { portable, response })
+    }
+
+    fn successful_commit_report(report: &Value) -> bool {
+        report["ok"] == true
+            && matches!(
+                report["report"]["status"].as_str(),
+                Some(
+                    "VERIFIED"
+                        | "NO_OBLIGATIONS"
+                        | "TESTED"
+                        | "VERIFIED_AND_TESTED"
+                        | "ASSUMPTIONS_RECORDED"
+                        | "PARTIALLY_VERIFIED"
+                        | "TESTED_WITH_ASSUMPTIONS"
+                        | "PARTIALLY_VERIFIED_AND_TESTED"
+                )
+            )
     }
 
     fn commit(&mut self, args: RevisionInput) -> Result<Value> {
@@ -4585,6 +4759,14 @@ impl Server {
                 }
             }
         }
+        if let Some(previous) = workspace.reports.get(&args.expected_revision) {
+            if previous["report"]["ok"] == true && previous.get("scheduling_projection").is_some()
+                && previous["scheduling_projection"] != verification.response["scheduling_projection"]
+            {
+                return Err(ServerError::new("VerificationFailed",
+                    "scheduling inputs changed after verification; verify the workspace again"));
+            }
+        }
         if program.unified {
             if let Some(previous) = workspace.reports.get(&args.expected_revision) {
                 if previous.get("native_candidate").is_some() && previous["native_candidate"] != verification.response["native_candidate"] {
@@ -4611,21 +4793,7 @@ impl Server {
         })?;
         workspace.reports.insert(args.expected_revision, verification.clone());
         let report = &verification["report"];
-        if report["ok"] != true
-            || !matches!(
-                report["report"]["status"].as_str(),
-                Some(
-                    "VERIFIED"
-                        | "NO_OBLIGATIONS"
-                        | "TESTED"
-                        | "VERIFIED_AND_TESTED"
-                        | "ASSUMPTIONS_RECORDED"
-                        | "PARTIALLY_VERIFIED"
-                        | "TESTED_WITH_ASSUMPTIONS"
-                        | "PARTIALLY_VERIFIED_AND_TESTED"
-                )
-            )
-        {
+        if !Self::successful_commit_report(report) {
             let next = run_timing::measure("mcp-stage", "commit_workspace/stage rejected state", || -> Result<_> {
                 let mut next = self.state.clone();
                 next.workspaces.insert(args.workspace_id, workspace);
@@ -5064,7 +5232,7 @@ impl Server {
         let mut receipt = json!([]);
         let mut selected_bindings = json!([]);
         let mut feature_contexts = BTreeSet::new();
-        let mut refinement_contexts = BTreeSet::new();
+        let mut refinements = None;
         let mut capability_graph = Value::Null;
         let (mut package, selected) = if program.unified {
             publication::check_revision(self, program)?;
@@ -5088,9 +5256,9 @@ impl Server {
             for provider in dependencies.values() {
                 self.check_live_snapshot(provider)?;
             }
-            refinement_contexts = dependency_upgrade::build_refinements(
+            refinements = Some(dependency_upgrade::build_refinements(
                 self, program, &dependencies, target, &members, &capability_graph["digest"],
-            )?;
+            )?);
             receipt = members.receipt();
             selected_bindings = members.selected_bindings();
             (self.combine_selected(program, &dependencies)?, Some((&dependencies, members)))
@@ -5140,8 +5308,11 @@ impl Server {
                 }
                 inputs["native_compiler"] = compiler;
             }
-            if !refinement_contexts.is_empty() {
-                inputs["refinement_contexts"] = json!(refinement_contexts);
+            if let Some(refinements) = refinements {
+                refinements.check_native(&output)?;
+                if !refinements.contexts.is_empty() {
+                    inputs["refinement_contexts"] = json!(refinements.contexts);
+                }
             }
             if args.expected_build_inputs.as_ref().is_some_and(|expected| *expected != inputs) {
                 return Err(ServerError::new("MissingDependency",
@@ -5325,6 +5496,29 @@ impl Server {
     /// Recheck content identities before using restored catalog rows. This
     /// does not require the other packages of a stale caller to be active.
     fn revalidate_catalog(&self, state: &State) -> Result<()> {
+        for (id, workspace) in &state.workspaces {
+            if !workspace.program.unified {
+                continue;
+            }
+            // Drafts have no live dump to compare. Replay their own typed
+            // text and the exact inputs to any retained idempotency receipt.
+            for (key, row) in &workspace.program.tables["functions"] {
+                llmlang_spg::semantic_identity::SemanticFunction::from_row(key, row)
+                    .map_err(|e| validation(format!("workspace {id}: {e}")))?;
+            }
+            let mut seen = BTreeSet::new();
+            for (key, receipt) in &workspace.requests {
+                let revision = receipt.result["revision"].as_u64()
+                    .filter(|r| *r > 0 && *r <= workspace.revision)
+                    .ok_or_else(|| validation("invalid workspace receipt revision"))?;
+                if key.is_empty() || !seen.insert(revision) || receipt.result["workspace_id"] != *id
+                    || receipt.result["package_name"] != workspace.program.name
+                    || receipt.digest != hash(&(revision - 1, &receipt.operations))?
+                {
+                    return Err(validation(format!("invalid workspace receipt for {id}")));
+                }
+            }
+        }
         for (id, program) in &state.snapshots {
             let check = || -> Result<()> {
                 if catalog_key(program)? != *id {
@@ -5332,6 +5526,7 @@ impl Server {
                 }
                 if program.unified {
                     self.check_version_hash_integrity(program)?;
+                    changes::check_identities(&program.name, &program.package(), &program.selection)?;
                     publication::check_import(self, program)?;
                     self.check_live_snapshot(program)?;
                 }
@@ -5360,9 +5555,18 @@ impl Server {
                     // an eligible daemon if this build can only inspect it.
                     require_profile(program.unified, &program.manifest.language_version)?;
                     if program.unified {
+                        self.check_binding_version(program, &pending.catalog_key)?;
                         if let Some((_, current)) = self.active_unified(&program.name)? {
                             current.check_retained_functions(program)?;
+                            if current.publication_inputs()? != program.publication_inputs()? {
+                                self.check_replacement_paths(program)?;
+                            }
                         }
+                        self.check_pending_transition(&pending, program)?;
+                        // Replay admission of the switched root against the
+                        // unchanged providers, including exact call ownership
+                        // and obligations. Other callers can have stale pins.
+                        self.validate(program)?;
                     }
                     self.revalidate_catalog(&pending.state)?;
                     let index = Self::rebuild_body_index(&pending.state.snapshots)?;
@@ -8239,7 +8443,7 @@ mod tests {
         let program = &server.state.workspaces[id.as_str().unwrap()].program;
         let members = publication::target_members(&server, program, native::LINUX_X86_64, false).unwrap();
         let package = server.combine_selected(program, &server.selected_providers(&members).unwrap()).unwrap();
-        server.check_graph(program, &package).unwrap();
+        server.check_graph(program, &package, None).unwrap();
         let (implementation, slot) = members.foreign.iter().next().unwrap();
         assert_eq!(members.foreign.len(), 1);
         assert_eq!(slot.slot.version, None);
