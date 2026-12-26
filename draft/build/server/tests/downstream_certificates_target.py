@@ -6,7 +6,7 @@ import json
 import os
 from pathlib import Path
 
-from framing_certificates_target import FRAMING, INVENTORY, LANE, LINKED, PACKAGES, PROVIDERS, SEARCH, TRIM, inspect, session, validate
+from framing_certificates_target import comparable, CSTRING, FRAMING, INVENTORY, LANE, LINKED, PACKAGES, PROVIDERS, SEARCH, TRIM, inspect, session, validate
 from package_certificates_target import queries_sent, traced_z3
 from stdlib_certificates_target import ROOT, files, witnesses
 from verification_maintained_cache import digest
@@ -68,9 +68,10 @@ def compare(directory):
     # A refreshed stdlib adds the trim proof. The pre-linked reader
     # still solves that exact query while importing the provider.
     trim = int(any(p["query"] == TRIM for p in intact["proofs"].values()))
+    owned = int(any(p["query"] == CSTRING for p in intact["proofs"].values()))
     if trim:
         assert previous["imports"][:2] == intact["imports"][:2]
-        assert set(previous["imports"][2]["queries"]) == set(intact["imports"][2]["queries"]) | {TRIM}
+        assert set(previous["imports"][2]["queries"]) == set(intact["imports"][2]["queries"]) | ({TRIM, CSTRING} if owned else {TRIM})
     else:
         assert previous["imports"][:3] == intact["imports"][:3]
     old = set(previous["imports"][-1]["queries"])
@@ -78,9 +79,9 @@ def compare(directory):
     assert old <= {p["query"] for p in intact["proofs"].values()}
     assert set(damaged["imports"][2]["queries"]) == set(intact["imports"][2]["queries"]) | {SEARCH}
     assert not intact["imports"][-1]["queries"] and not damaged["imports"][-1]["queries"]
-    assert [sum(r["starts"] for r in c["imports"]) for c in captures.values()] == [7, 2 - trim, 3 - trim]
+    assert [sum(r["starts"] for r in c["imports"]) for c in captures.values()] == [7, 2 - trim - owned, 3 - trim - owned]
     key = "certificate/llmlang-sequence-fragments/v1/"
-    for mode, passed, failed in (("prior", 8, trim), ("fresh", 16 + trim, 0), ("damaged", 14 + trim, 2)):
+    for mode, passed, failed in (("prior", 8, trim), ("fresh", 16 + trim + 2 * owned, 0), ("damaged", 14 + trim + 2 * owned, 2)):
         events = captures[mode]["imports"][-1]["events"]
         assert events[key + "passed"] == passed and events.get(key + "failed", 0) == failed
     result = dict(stores=["file", "sqlite"], versions={r["name"]: r["version"] for r in previous["imports"]},
@@ -101,12 +102,12 @@ def compare(directory):
             for row in rows[4:]:
                 if row["phase"] == "commit":
                     continue
-                semantics.add(digest([row[k] for k in ("projection", "checks", "queries", "status")]))
+                semantics.add(comparable(row))
                 linked = row.get("linked_proofs", {})
                 if mode == "final":
-                    assert set(linked) == {SEARCH, "0564c2d5ea55615a4c6d8867550386d088423abc5ad67861c116af88efaba627"}
+                    assert set(linked) == ({CSTRING} if owned else set()) | {SEARCH, "0564c2d5ea55615a4c6d8867550386d088423abc5ad67861c116af88efaba627"}
                     for query, witness in linked.items():
-                        assert result["avoided"][witness["run"]]["query"] == query
+                        assert intact["proofs"][witness["run"]]["query"] == query
                 else:
                     assert not linked
             pair.append([dict(r, store=None) for r in rows])

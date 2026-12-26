@@ -7,7 +7,7 @@ import json
 import os
 from pathlib import Path
 
-from framing_certificates_target import FRAGMENTS, PACKAGES, SEARCH, TRIM, TOTAL, inspect
+from framing_certificates_target import CSTRING, FRAGMENTS, PACKAGES, SEARCH, TRIM, TOTAL, inspect
 from package_certificates_target import queries_sent, traced_z3
 from verification_maintained_cache import CATALOG, digest, scope, session
 
@@ -32,9 +32,10 @@ def witnesses(runs):
         proofs[key] = dict(query=payload[:64].decode(), size=len(payload),
                            obligation=row["obligationHash"], digest=sha256(payload).hexdigest())
     extra = int(any(p["query"] == TRIM for p in proofs.values()))
-    sizes = [82, 93, 159, 169, 169, 169, 169, 169, 377, 507, 1162] + [169, 195] * extra
+    owned = int(any(p["query"] == CSTRING for p in proofs.values()))
+    sizes = [77, 169] * owned + [82, 93, 159, 169, 169, 169, 169, 169, 377, 507, 1162] + [169, 195] * extra
     assert sorted(p["size"] for p in proofs.values()) == sorted(sizes)
-    assert sorted(Counter(p["query"] for p in proofs.values()).values()) == [1] * (7 + extra) + [4 + extra]
+    assert sorted(Counter(p["query"] for p in proofs.values()).values()) == [1] * (7 + extra + owned) + [4 + extra + owned]
     return proofs
 
 
@@ -89,7 +90,7 @@ def compare(root):
         first, second = (json.loads((root / f"{store}-{mode}/observations.json").read_bytes())
                          for store in ("file", "sqlite"))
         assert first == second
-        hits = {"consume": 9, "damaged": 4, "baseline": 2}[mode]
+        hits = {"consume": 10, "damaged": 5, "baseline": 2}[mode]
         builds = first["builds"]
         assert [c["direct_z3_checks_started"] for c in builds] == [10 - hits, 0]
         for c in [*builds, first["cache"]]:
@@ -110,8 +111,8 @@ def compare(root):
                 assert set(first["queries"]) == set(original["queries"]) - keys
             else:
                 assert first["source"] != original["source"]
-                # The selector-4 control leaves the checked scan and trim intact.
-                assert set(first["queries"]) == set(original["queries"]) - {SEARCH, TRIM}
+                # The selector-4 control leaves scan, trim and CString intact.
+                assert set(first["queries"]) == set(original["queries"]) - {SEARCH, TRIM, CSTRING}
 
 
 def compare_catalog(root):
@@ -151,19 +152,19 @@ def compare_catalog(root):
                 total = sum(r["events"].get("solver/Boogie and Z3", [0])[0] for r in selected)
                 assert total == {"import": 1, "cold": 3}.get(phase, 0)
                 if phase == "import":
-                    assert direct == (10 if mode == "baseline" else 3)
+                    assert direct == (10 if mode == "baseline" else 2)
                     continue
                 assert direct == ((11 if mode == "baseline" else 5 + 52 - TOTAL) if phase == "cold" else 0)
                 histories = [r["cache"]["verification_runs"] for r in selected]
                 for field in ("package_rows", "certificates_rechecked", "package_solver_checks_avoided"):
-                    assert sum(h[field] for h in histories) == (48 if mode == "baseline" else 9 + TOTAL + 2)
+                    assert sum(h[field] for h in histories) == (48 if mode == "baseline" else 10 + TOTAL + 3)
                 assert sum(h["local_rows"] for h in histories) == (0 if phase == "cold" else (6 if mode == "baseline" else 52 - TOTAL))
         first, second = per_store
         assert first == second
         arms[mode] = first
     changes = [(r["package"], r["phase"], a[2], b[2])
                for r, a, b in zip(expected[1], arms["baseline"], arms["consume"]) if a[2] != b[2]]
-    assert changes == [("stdlib", "import", 8, 1),
+    assert changes == [("stdlib", "import", 8, 0),
                        ("bootstrap_spg_framing", "cold", 6, 52 - TOTAL)]
 
 

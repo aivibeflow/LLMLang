@@ -138,8 +138,13 @@ fn projection_input(program: &Program, dependencies: &BTreeMap<String, &Program>
 }
 
 fn sequence_context(check: &Value, query_digest: &str) -> Value {
-    json!({"check_kind": "sequence_rule", "contract_hash": check["contract_hash"],
-        "rule_hash": check["rule_hash"], "certificate_query_digest": query_digest})
+    let mut context = json!({"check_kind": "sequence_rule", "contract_hash": check["contract_hash"],
+        "rule_hash": check["rule_hash"], "certificate_query_digest": query_digest});
+    if let Some(providers) = check.get("c_string_providers") {
+        context["c_string_providers"] = providers.clone();
+        context["primitive_assumptions"] = check["primitive_assumptions"].clone();
+    }
+    context
 }
 
 fn state_context(check: &Value) -> Value {
@@ -898,7 +903,16 @@ mod tests {
             if history.sequence(check, &key).next().is_none() { continue; }
             matches.insert(key.clone());
             matched_rows += 1;
-            if key == SEARCH || key == "13051dc7861f3479c10c875ddf7a0255326e43962e32c086340d4bc33ec026eb" {
+            if key == CSTRING {
+                for path in ["/c_string_providers/0/implementation_hash", "/c_string_providers/0/rule_hash",
+                    "/c_string_providers/1/implementation_hash", "/c_string_providers/1/rule_hash",
+                    "/primitive_assumptions/0"] {
+                    let mut changed = check.clone();
+                    *changed.pointer_mut(path).unwrap() = json!("other");
+                    assert!(history.sequence(&changed, &key).next().is_none());
+                }
+            }
+            if key == CSTRING || key == SEARCH || key == "13051dc7861f3479c10c875ddf7a0255326e43962e32c086340d4bc33ec026eb" {
                 let run = history.sequence(check, &key).next().unwrap();
                 let mut changed = program.clone();
                 changed.tables.get_mut("verification_obligations").unwrap()
@@ -914,11 +928,13 @@ mod tests {
                 assert!(history.sequence(&changed, &key).next().is_none());
             }
         }
-        assert_eq!((matched_rows, matches.len()), (10, 9));
+        assert_eq!((matched_rows, matches.len()), (11, 10));
+        assert!(matches.contains(CSTRING));
         assert!(matches.contains(SEARCH));
         Ok(())
     }
 
+    const CSTRING: &str = "feee615c7a544f31ff3a619368b311c7d8c5f897e670dc01c8887290c8b1d71b";
     const SEARCH: &str = "abad8e8ae90819bf22af437d84d115cb6833c01f31a774b14b63079e84c0a48e";
 
     #[test]

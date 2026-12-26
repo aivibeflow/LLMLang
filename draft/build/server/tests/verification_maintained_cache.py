@@ -10,6 +10,7 @@ from time import monotonic_ns
 from mcp_e2e import TestSession, connect_http, scope
 from mcp_test_daemon import daemon
 
+CSTRING = "feee615c7a544f31ff3a619368b311c7d8c5f897e670dc01c8887290c8b1d71b"
 FRAMING_PACKAGE_HITS = 52
 PREVIOUS_HITS = 46
 CATALOG = Path(__file__).resolve().parents[3] / "reports/implementation-073-075-live-named.json"
@@ -43,22 +44,34 @@ def session(binary, root, store):
             yield TestSession(connection, root), cpu_ns
 
 
-def check_reuse(row, framing_certificates=0):
+def comparable_queries(checks):
+    """Compare identical body checks across the introduction of CString history."""
+    for check in checks:
+        if check.get("history_query_digest") == CSTRING:
+            assert check["predicate"] == "owns_c_string(input)" and check["kind"] == "body_conformance"
+            assert check["implementation_hash"] == "7b18c96da9b46d827de4ef40b31042a5843dae91f000d484b95583c597901c0b"
+            assert check["rule_hash"] == "b9617a0f9b47dd38dbd6e1de8e4c2b7143ee31c401ca820c86aa1844d7a94640"
+            yield dict(check, history_query_digest=None)
+        else:
+            yield check
+
+
+def check_reuse(row, framing_certificates=0, *, cstring=True):
     stats = row["cache"]
     events = row["events"]
     assert stats["boogie_batches_started"] == events.get("solver/Boogie and Z3", [0])[0]
     assert stats["direct_z3_checks_started"] == events.get("solver/Z3", [0])[0]
     # Keep root-only coverage distinct from the two independently replayed
     # provider obligations reported in the linked workspace.
-    linked = 2 if framing_certificates == FRAMING_PACKAGE_HITS else 0
+    linked = 2 + int(cstring) if framing_certificates == FRAMING_PACKAGE_HITS else 0
     if framing_certificates and row["package"] == "bootstrap_spg_framing" and row["phase"] == "cold":
         runs = stats["verification_runs"]
         assert stats["direct_z3_checks_started"] == 52 - framing_certificates, row
         # Count the selected stdlib replays in lookups only.
-        nested = 2 if framing_certificates == PREVIOUS_HITS else 17
+        nested = 2 if framing_certificates == PREVIOUS_HITS else 17 + 2 * int(cstring)
         hits = framing_certificates + linked + nested
         assert runs["local_rows"] == 0, row
-        assert runs["lookups"] == {"hits": hits, "misses": (71 if linked else 68) - hits}, row
+        assert runs["lookups"] == {"hits": hits, "misses": (71 + 3 * int(cstring) if linked else 68) - hits}, row
         assert runs["package_rows"] == runs["certificates_rechecked"] == framing_certificates + linked, row
         assert runs["package_solver_checks_avoided"] == framing_certificates + linked, row
     if row["phase"] in ("warm", "commit", "restart"):
@@ -150,7 +163,7 @@ def run(binary, archives, work, names, store="sqlite", reapply=False, wave6=Fals
                 checks = reply["report"]["report"].get("sequence_checks", [])
                 row["sequence_digest"] = digest([{key: c.get(key) for key in (
                     "kind", "implementation_hash", "predicate", "rule_hash", "status",
-                    "history_query_digest")} for c in checks])
+                    "history_query_digest")} for c in comparable_queries(checks)])
                 row["sequence_queries"] = [
                     dict(query=c["history_query_digest"], predicate=c["predicate"],
                          status=c["status"], solver=c["solver_check"],
