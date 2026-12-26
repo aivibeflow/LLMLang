@@ -1,4 +1,4 @@
-//! A retained scalar requirement can outlive a provider's public revision.
+//! A retained requirement can outlive a provider's public revision.
 //! Replay both obligations against the concrete build selection. Full
 //! publication verification still checks every declared dependency.
 use super::*;
@@ -33,38 +33,72 @@ pub(crate) fn build_refinements(
             return Err(validation("selected refinement implementation changed"));
         }
         let public = &selected.pin.required_contract_hash;
-        if public == &call.required_contract_hash {
-            continue;
-        }
-
-        // A checked aggregate callback has a field model, not a scalar
-        // signature. Replay both proofs on the exact edge matched in
-        // publication::visit_requirements and bind them to this build.
-        use llmlang_spg::checked_callback::{record_operand, Application, Target};
-        if let Some(row) = owner.tables["functions"].get(body) {
-            if matches!(
-                Application::from_body(&row["canonical_body"]).map_err(validation)?,
-                Some(Application { target: Target::PackageCall(edge), .. }) if &edge == call
-            ) && record_operand(&owner.package().function_signature(row).map_err(validation)?.typed).is_some() {
-                let function = provider.tables["functions"].get(implementation)
-                    .ok_or_else(|| validation("missing selected record callback"))?;
-                let proof = callbacks::records::selection(
-                    &owner.package(), &provider.package(), call, function, public,
-                )?;
-                contexts.insert(hash(&(
-                    "llmlang-selected-record-callback/v1",
-                    target,
-                    graph_digest,
-                    caller,
-                    body,
-                    call,
-                    implementation,
-                    &selected.pin,
-                    &proof["refinement_proof"],
-                    &proof["implementation_proof"],
-                ))?);
-                continue;
+        // Even identical contracts do not establish that the selected
+        // callback body conforms or that a previous binding still applies.
+        use llmlang_spg::checked_callback::{Application, Target};
+        let callback = owner.tables["functions"]
+            .get(body)
+            .map(|row| Application::from_body(&row["canonical_body"]))
+            .transpose()
+            .map_err(validation)?
+            .flatten();
+        let mut callback_context = None;
+        if matches!(callback, Some(Application {target:Target::PackageCall(edge),..}) if &edge == call)
+        {
+            let retained = callbacks::retained::premises(owner, body, call, target)?;
+            let binding =
+                selected.resolved_dependent_binding(target, &provider.publication_inputs()?)?;
+            if !members
+                .callbacks
+                .admits(&(body.clone(), call.clone()), implementation, &binding)
+            {
+                return Err(validation(
+                    "callback build differs from selected application",
+                ));
             }
+            let function = &provider.tables["functions"][implementation];
+            let inputs = hash(&(
+                "llmlang-selected-callback/v1",
+                target,
+                graph_digest,
+                caller,
+                Server::unified_version_hash(owner)?,
+                &retained,
+                &binding,
+                implementation,
+                &function["provided_contract_hash"],
+            ))?;
+            match retained["inputs"]["kind"].as_str() {
+                Some("owned_record") => {
+                    let proof = callbacks::records::selection(
+                        &owner.package(),
+                        &provider.package(),
+                        call,
+                        function,
+                        public,
+                    )?;
+                    contexts.insert(hash(&(&inputs, proof))?);
+                    continue;
+                }
+                Some("unsafe_pointer_identity") => {
+                    let proof = callbacks::retained::pointer_proof(
+                        provider,
+                        implementation,
+                        call,
+                        &selected.interface_hash,
+                        public,
+                    )?;
+                    contexts.insert(hash(&(&inputs, proof))?);
+                    continue;
+                }
+                Some("scalar") => {
+                    let effects = effects::resolve(server, provider, implementation, target)?;
+                    callback_context = Some(hash(&(&inputs, effects))?);
+                }
+                _ => return Err(validation("unsupported callback premises")),
+            }
+        } else if public == &call.required_contract_hash {
+            continue;
         }
         let mut evidence = json!({});
         prove_requirement(owner, call, provider, implementation, public, &mut evidence)?;
@@ -84,7 +118,7 @@ pub(crate) fn build_refinements(
                 prove_provider_in(server, provider, implementation, public, &selected_deps)?;
             proofs.insert(key.clone(), result);
         }
-        contexts.insert(hash(&(
+        let context = hash(&(
             "llmlang-selected-public-refinement/v1",
             target,
             graph_digest,
@@ -95,7 +129,11 @@ pub(crate) fn build_refinements(
             &selected.pin,
             &evidence["refinement_proof"],
             &proofs[&key],
-        ))?);
+        ))?;
+        contexts.insert(match callback_context {
+            Some(callback) => hash(&(callback, context))?,
+            None => context,
+        });
     }
     Ok(contexts)
 }

@@ -10630,8 +10630,12 @@ separate receipt for this implication. The [build check](draft/src/server/depend
 replays the changed scalar requirement and provider conformance, using
 only dependencies of the selected provider body. The optional
 `build_inputs.refinement_contexts` binds the resulting proofs to the
-target, selected graph, caller, requirement and actual binding. Unchanged
-public contracts need no extra implication receipt. Publication still
+target, selected graph, caller, requirement and actual binding. Ordinary scalar calls with unchanged
+public contracts need no extra implication receipt. For checked package
+callbacks the [callback replacement replay](draft/reports/implementation-080-callback-replacement.md)
+also binds the selected implementation and retained premises on equal
+public contracts. It covers rows 080–082, 090 and 130 for the tested
+scalar, unsafe pointer identity and Linux by-value record forms. Publication still
 checks all declared pins. The Linux leaf change from 7 to 11 preserves
 the router's modular queries and changes the client's proof receipt.
 Omitted, corrupted and old receipts fail exact replay.

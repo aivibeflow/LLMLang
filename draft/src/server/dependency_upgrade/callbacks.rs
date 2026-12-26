@@ -2,6 +2,7 @@
 //! binding refinement and provider conformance are independent judgments.
 use super::*;
 pub(crate) mod records;
+pub(crate) mod retained;
 use llmlang_spg::checked_callback::{Application, Target};
 
 // An identity leaf has a structural proof for every valid value of a
