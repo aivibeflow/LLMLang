@@ -11968,3 +11968,10 @@ covers scalar and equal-shape array expression joins, checked local
 updates and snapshots, and pinned calls through named replay, verification
 and Linux observations. General aggregate aliases, statement-bearing
 arms and suspension remain outside this projection.
+
+U147 [copyable record values](draft/reports/implementation-074-record-values.md)
+adds immutable unsigned record construction, projection and guarded choices
+on the exact Linux constructor path. The state proof covers intermediate
+literals as well as the return. Whole-result obligations remain separate.
+Nested layouts, cleanup owners and arbitrary record inputs are outside this
+extension.

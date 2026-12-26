@@ -1,4 +1,5 @@
 //! Replay an exact record literal, its scalar bindings and the final record move.
+mod values;
 use super::ordinary_scalar;
 use crate::canonical_ast::{
     AstEnvelope, AuthoredExpression as Expr, AuthoredRecordField, AuthoredStatement as Stmt,
@@ -218,6 +219,13 @@ pub(super) fn body(block: &syn::Block, signature: &str, type_hash: &str) -> Resu
     // Only the parameter projection is used here. The literal supplies the
     // independent record result, with the type resolved by the package.
     let (parameters, _) = ordinary_scalar::parse_signature(&format!("{parameters}) -> U8"))?;
+    // Preserve previously admitted literal and final-move identities.
+    original(block, &parameters, pin, type_hash).or_else(|original| {
+        values::body(block, &parameters, pin, type_hash).map_err(|_| original)
+    })
+}
+
+fn original(block: &syn::Block, parameters: &[(String, ScalarType)], pin: &str, type_hash: &str) -> Result<AstEnvelope> {
     let mut inputs = parameters.iter().cloned().collect::<BTreeMap<_, _>>();
     if inputs.values().any(|ty| {
         matches!(
@@ -321,7 +329,7 @@ pub(super) fn body(block: &syn::Block, signature: &str, type_hash: &str) -> Resu
     });
     let body = ScalarBody::normalize(
         &parameters
-            .into_iter()
+            .iter().cloned()
             .map(|(name, ty)| (name, BodyType::Scalar(ty)))
             .collect::<Vec<_>>(),
         record_type,

@@ -287,6 +287,7 @@ mod write_all;
 mod stdio_entry;
 mod write_loop;
 mod record_result;
+mod record_values;
 mod memory_read;
 mod structural_result;
 mod record_call;

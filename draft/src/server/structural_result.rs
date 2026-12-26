@@ -251,6 +251,15 @@ pub(super) fn project_constructor(
             "record construction requires its exact record_result contract",
         ));
     }
+    if super::record_values::extended(&envelope.body) {
+        super::record_values::Model::build(&envelope.body,
+            (0..envelope.body.parameters.len()).map(|i| format!("record_input_{i}")).collect(),
+            Some(&declaration))?;
+        let body = syn::parse_str(&text.text).map_err(validation)?;
+        return Ok((text, envelope, CheckedRow {
+            body, layouts: BTreeMap::from([(pin.to_owned(), layout)]),
+        }));
+    }
     let fields = match envelope.body.statements.as_slice() {
         [.., Statement::Return {
             value: Expression::RecordLiteral { fields, .. },

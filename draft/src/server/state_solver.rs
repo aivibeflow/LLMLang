@@ -724,6 +724,15 @@ fn evaluate_construction(
     for (field, argument) in field_arguments {
         values.insert(field.clone(), value_at(&arguments, text(argument)?)?);
     }
+    let mut sites = Vec::new();
+    if let Some(body) = construction.get("record_expression") {
+        let inputs = list(&construction["ordered_inputs"])?.iter()
+            .map(|name| value_at(&arguments, text(name)?)).collect::<Result<Vec<_>>>()?;
+        let model = super::record_values::Model::build(&serde_json::from_value(body.clone())?, inputs, None)?;
+        script.push_str(&model.script);
+        values = model.result;
+        sites = model.sites;
+    }
     // Bind the premise in the checked formula itself. Even when two
     // revisions have identical projected fields, their assumptions differ.
     let premise = if let Some(enums) = job.get("record_enums") {
@@ -798,15 +807,6 @@ fn evaluate_construction(
             result["root_struct_impl_hash"] = construction["root_struct_impl_hash"].clone();
         }
         let transition_before = before.as_ref().filter(|_| rule["kind"] == "transition");
-        let models = if let Some(before) = transition_before {
-            result["after"] = fields.clone();
-            vec![("before", before), ("after", &values)]
-        } else if field_arguments.is_empty() {
-            result["state"] = fields.clone();
-            vec![("state", &values)]
-        } else {
-            vec![("state", &values), ("arguments", &arguments)]
-        };
         let predicate = term(&rule["predicate"], &mut |operand| {
             let state = match operand["state"].as_str() {
                 Some("before") => transition_before.ok_or_else(|| invalid("missing concrete transition entry state"))?,
@@ -819,8 +819,36 @@ fn evaluate_construction(
                 value_at(state, first_field(operand)?)
             }
         })?;
+        // Each literal establishes its own invariant, even when dead after
+        // initialization. Only the selected branch constructs its value.
+        // Report the first executed invalid literal, not a later valid return.
+        // Keep each rule's witness symbols local to its own query.
+        let mut query = script.clone();
+        let mut witness = values.clone();
+        let mut predicate = predicate;
+        for (index, (guard, site)) in sites.iter().enumerate().rev() {
+            let required = term(&rule["predicate"], &mut |operand| value_at(site, first_field(operand)?))?;
+            let failed = format!("invalid_site_{index}");
+            writeln!(query, "(define-fun {failed} () Bool (and {guard} (not {required})))").unwrap();
+            predicate = format!("(and (not {failed}) {predicate})");
+            for (slot, (name, current)) in witness.iter_mut().enumerate() {
+                let actual = value_at(site, name)?;
+                let selected = format!("observed_{index}_{slot}");
+                writeln!(query, "(define-fun {selected} () Int (ite {failed} {actual} {current}))").unwrap();
+                *current = selected;
+            }
+        }
+        let models = if let Some(before) = transition_before {
+            result["after"] = fields.clone();
+            vec![("before", before), ("after", &witness)]
+        } else if field_arguments.is_empty() && sites.is_empty() {
+            result["state"] = fields.clone();
+            vec![("state", &witness)]
+        } else {
+            vec![("state", &witness), ("arguments", &arguments)]
+        };
         let certificate_route = certificates.filter(|_| can_certify_construction(job));
-        prove_with_certificate(solver, &script, predicate, &models, &mut result, deadline,
+        prove_with_certificate(solver, &query, predicate, &models, &mut result, deadline,
             certificate_route, history.filter(|_| job.get("static_revision").is_none()))?;
         reports.push(result);
     }
