@@ -78,6 +78,8 @@ After the basic allocator, compare demand paging, copy-on-write and swap with re
 
 The [Linux descriptor lease study](LEASE-FD-01/REPORT.md) recorded both quota policies through teardown. Its independent checker stopped on reordered evidence, leaving the comparison inconclusive. The [replacement ledger](LEASE-FD-AUDIT-01/REPORT.md) reconciled the eight archived traces and rejected ten original evidence changes plus one missing-field control.
 
+The [paired Linux transfer protocol](CQ-LEASE-01/protocol.md) schedules 10,000 allocation cycles per policy with private descriptors and a separate peer exit.
+
 ## OS-03 Asynchronous IPC
 
 **`os-async-ipc` · KRN-05, 09, 10, 14.** Can asynchronous delivery improve throughput for independent requests without losing cancellation, ownership or a short-call latency budget?
@@ -116,6 +118,8 @@ Sweep 16 B, 4 KiB and 1 MiB at depths 1, 8 and 64. Match useful work and offered
 The [single-slot model](CQ-ARM-01/REPORT.md) used three conditional signals versus six unconditional signals across six schedules. Both policies directly woke the client twice. The stock seL4 comparison remains open. In the [two-generation model](CQ-ARM-02/REPORT.md), four of six histories required another wait cycle after an empty inspection. Omitting the recheck left a blocked client with a ready reply in the rearm-gap control.
 
 In the [Linux eventfd prototype](CQ-EVENTFD-01/REPORT.md), one counter read returned 1 for 100 shared replies after producer exit. Using that value as queue depth stranded a reply in a two-slot control.
+
+The [Linux lease and completion protocol](CQ-LEASE-01/protocol.md) adds read-only descriptor transfer, reverse replies, cancellation and supervised peer exit.
 
 ## OS-04 CPU policy and scaling
 
