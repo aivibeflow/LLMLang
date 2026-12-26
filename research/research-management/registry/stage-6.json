@@ -982,14 +982,17 @@
       "goal": "Can the complete system preserve open-file identity across replacement for both a native and an unmodified Linux client?",
       "status": "partial",
       "reports": {
-        "matrix-protocol": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-09-READ-C1/protocol.md"
+        "matrix-protocol": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-09-READ-C1/protocol.md",
+        "matrix-results": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-09-READ-C1/REPORT.md"
       },
       "criteria": [
         {
           "id": "c1",
           "test": "Replay the versioned read matrix for both clients against a separate reference store. Check identifiers, offsets, data, errors, late replies, cancellation and resource balances after each fault.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "matrix-results"
+          ]
         },
         {
           "id": "c2",
