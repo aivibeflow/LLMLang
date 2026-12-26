@@ -117,57 +117,180 @@
       "close": {
         "code": "InvalidArguments",
         "labeled": "13dec51aab3e26273ab8b4e41cc503a6655686dd1f6591b2b5ffc4a3f8013874",
-        "message": "explicit File close requires Linux x86-64 scope"
+        "message": "Darwin File requires checked provider and lifecycle evidence",
+        "providers": {
+          "darwin_io.close": "6de20738c92be4b8d38c0e990b14d5469c22438576f2d37fd722318d90f62f97",
+          "darwin_io.errno_location": "29877f132c4607920ebaf1a6405373b4b86f67a698fe195c7e7e4abb157ba7bb"
+        },
+        "requirements": [
+          "consuming_release",
+          "close_returns_with_descriptor_consumed",
+          "failure_errno_load"
+        ],
+        "source_digest": "eb690f991309a8b651ce2db81e0f1e358553ae7ef17f0a9fa43a7908495bd1ac",
+        "status": "REQUIRES_PROOF"
       },
       "dispose": {
-        "code": "ValidationFailed",
+        "code": "InvalidArguments",
         "labeled": "55445ce133c451692b8e997a79b497b2353478414c7d87454aca3772a3c1a67a",
-        "message": "record mutation requires one qualified tail call without later use of moved values"
+        "message": "Darwin File requires checked provider and lifecycle evidence",
+        "providers": {
+          "darwin_io.close": "6de20738c92be4b8d38c0e990b14d5469c22438576f2d37fd722318d90f62f97"
+        },
+        "requirements": [
+          "vacate_before_close",
+          "close_returns_with_descriptor_consumed"
+        ],
+        "source_digest": "215e85236c0dc2b78168da59e2c5d75412ef994c9bb94daccbcd923c6ab3956e",
+        "status": "REQUIRES_PROOF"
       },
       "open": {
-        "code": "ValidationFailed",
+        "code": "InvalidArguments",
         "labeled": "cc0f94e28babd20ff7c880267fccfd2025525aa4755def6497e9b72ffbe5201e",
-        "message": "named structural Result exceeds its text budget"
+        "message": "Darwin File requires checked provider and lifecycle evidence",
+        "providers": {
+          "darwin_io.errno_location": "29877f132c4607920ebaf1a6405373b4b86f67a698fe195c7e7e4abb157ba7bb",
+          "darwin_io.fstat": "a1cb791a1e07da2fdb7873dda93f1bba421e3fafbe184096b04e75bbee660617",
+          "darwin_io.open": "2a04c58cfb743585bb93818962c65260b0d5a088719ecb4e7a3ac1b4434f62b8",
+          "darwin_io.stat": "71926519f58272f8f92f022ea65dc71dc75cf587a39dbaa9347298e24fe2f344"
+        },
+        "requirements": [
+          "path_pointer_extent",
+          "open_descriptor_ownership",
+          "stat_output_layout_and_initialization",
+          "cleanup_on_error",
+          "failure_errno_load"
+        ],
+        "source_digest": "0acb172142abb5f5d8d110dbc33d50c71e454d1f0518e2613e3f601274410d81",
+        "status": "REQUIRES_PROOF"
       },
       "read": {
         "code": "InvalidArguments",
         "labeled": "c17397ab528dd38776db63e32695db5c4b4f41dc87c84cad5a4bc4426b419ebe",
-        "message": "named Linux read Result requires Linux x86-64 scope"
+        "message": "Darwin File requires checked provider and lifecycle evidence",
+        "providers": {
+          "darwin_io.errno_location": "29877f132c4607920ebaf1a6405373b4b86f67a698fe195c7e7e4abb157ba7bb",
+          "darwin_io.read": "d53ac1a13ed03b56682d955b31e8372529c66285d98704d8f591fa68e30c8922"
+        },
+        "requirements": [
+          "read_prefix_bound",
+          "exclusive_loan_release",
+          "failure_errno_load"
+        ],
+        "source_digest": "724dc8d74ae702c37dd638fd315f801943b44178f1b9888e5592c5b745a5a8df",
+        "status": "REQUIRES_PROOF"
       },
       "read_exact": {
-        "code": "ValidationFailed",
+        "code": "InvalidArguments",
         "labeled": "fbd4c5f8bbd548636e89d7ed34167f1359a4891bf123365707f12be0a2e6570f",
-        "message": "exact read requires the scoped stdlib owner"
+        "message": "Darwin File requires checked provider and lifecycle evidence",
+        "providers": {},
+        "requirements": [
+          "selected_local_read",
+          "suffix_confinement",
+          "all_return_loan_release",
+          "isolation"
+        ],
+        "source_digest": "e390440e98e4887de379d26049eccb3926d19e7c1ab031608486e80d51aba3db",
+        "status": "REQUIRES_PROOF"
       },
       "seek": {
-        "code": "ValidationFailed",
+        "code": "InvalidArguments",
         "labeled": "54d97aaf4e143a48cb88a0b112a1ebffd56816801b9221da06f8386a9e067403",
-        "message": "File seek authoring requires its Linux x86-64 callable-effects owner"
+        "message": "Darwin File requires checked provider and lifecycle evidence",
+        "providers": {
+          "darwin_io.errno_location": "29877f132c4607920ebaf1a6405373b4b86f67a698fe195c7e7e4abb157ba7bb",
+          "darwin_io.lseek": "fb0f63bb5c70404be809b7e44794ce8c73f8033b2dac21d8455add01f16a75da"
+        },
+        "requirements": [
+          "lseek_preserves_descriptor",
+          "failure_errno_load"
+        ],
+        "source_digest": "a893d79102c3dad4ccdd78d7b5f33ddf033ede423ca8a0a20e795273a639a564",
+        "status": "REQUIRES_PROOF"
       },
       "stderr": {
-        "code": "ValidationFailed",
+        "code": "InvalidArguments",
         "labeled": "b41c11d049834faa6edd18c2fe1fc5f10e1b798e632a60da72820d85eafb293b",
-        "message": "unsupported structural Result body: Result branch has an unexpected statement"
+        "message": "Darwin File requires checked provider and lifecycle evidence",
+        "providers": {
+          "darwin_io.duplicate": "04f6e12aafd13f23512408aec2555e5f8facb7b7f70fdb9251631d32d19119a5",
+          "darwin_io.errno_location": "29877f132c4607920ebaf1a6405373b4b86f67a698fe195c7e7e4abb157ba7bb",
+          "darwin_io.get_flags": "0e6714ef42cf9b99764077d2e0eb0e36cbbeeba2a712f56f0f49853d4d451e9e"
+        },
+        "requirements": [
+          "owned_duplicate",
+          "flags_preserve_descriptor",
+          "cleanup_on_error",
+          "failure_errno_load"
+        ],
+        "source_digest": "024f3b7ff1a7fb9245d5447087e6950565697365a37e9dc0f99c699926b726e4",
+        "status": "REQUIRES_PROOF"
       },
       "stdin": {
-        "code": "ValidationFailed",
+        "code": "InvalidArguments",
         "labeled": "3928f62feed57c3a564b3027fbec76c8d0db913ef89dba6f0f380ea1188a710d",
-        "message": "unsupported structural Result body: Result branch has an unexpected statement"
+        "message": "Darwin File requires checked provider and lifecycle evidence",
+        "providers": {
+          "darwin_io.duplicate": "04f6e12aafd13f23512408aec2555e5f8facb7b7f70fdb9251631d32d19119a5",
+          "darwin_io.errno_location": "29877f132c4607920ebaf1a6405373b4b86f67a698fe195c7e7e4abb157ba7bb",
+          "darwin_io.get_flags": "0e6714ef42cf9b99764077d2e0eb0e36cbbeeba2a712f56f0f49853d4d451e9e"
+        },
+        "requirements": [
+          "owned_duplicate",
+          "flags_preserve_descriptor",
+          "cleanup_on_error",
+          "failure_errno_load"
+        ],
+        "source_digest": "67ba639dbd4214095e6ba8f3c4d61a97bcdbb64fa6e4c4b6fdd318b323734dbe",
+        "status": "REQUIRES_PROOF"
       },
       "stdout": {
-        "code": "ValidationFailed",
+        "code": "InvalidArguments",
         "labeled": "fcee542464d84c5f77c71a6f40c1f30b4bfbcd1c469befbcf50f18b8413fa9f1",
-        "message": "unsupported structural Result body: Result branch has an unexpected statement"
+        "message": "Darwin File requires checked provider and lifecycle evidence",
+        "providers": {
+          "darwin_io.duplicate": "04f6e12aafd13f23512408aec2555e5f8facb7b7f70fdb9251631d32d19119a5",
+          "darwin_io.errno_location": "29877f132c4607920ebaf1a6405373b4b86f67a698fe195c7e7e4abb157ba7bb",
+          "darwin_io.get_flags": "0e6714ef42cf9b99764077d2e0eb0e36cbbeeba2a712f56f0f49853d4d451e9e"
+        },
+        "requirements": [
+          "owned_duplicate",
+          "flags_preserve_descriptor",
+          "cleanup_on_error",
+          "failure_errno_load"
+        ],
+        "source_digest": "c890f237704856c26309756628512d94aff1ac36b75d365918d2d4b424b92834",
+        "status": "REQUIRES_PROOF"
       },
       "write": {
-        "code": "ValidationFailed",
+        "code": "InvalidArguments",
         "labeled": "5ae4ba06b89d4e3c67999ed7fed94f092963c28cbba3ac0b65c6715a4c17b2b1",
-        "message": "unsupported structural Result payload"
+        "message": "Darwin File requires checked provider and lifecycle evidence",
+        "providers": {
+          "darwin_io.errno_location": "29877f132c4607920ebaf1a6405373b4b86f67a698fe195c7e7e4abb157ba7bb",
+          "darwin_io.write": "742c3f07990a25589200517f61bd23b974f0de57e2b19e82fbebd1cd995d61d1"
+        },
+        "requirements": [
+          "shared_loan_release",
+          "write_count_bound",
+          "failure_errno_load"
+        ],
+        "source_digest": "ef68b77472ac1b3771caf3d0d3588290cc3f2b94978a62bd800b9612e7e47fd8",
+        "status": "REQUIRES_PROOF"
       },
       "write_all": {
         "code": "InvalidArguments",
         "labeled": "346677c003beb13d852a18e4e92b7f6cbe8b59a917ad96f9b9891f58d0262cca",
-        "message": "named File write_all requires Linux x86-64 scope"
+        "message": "Darwin File requires checked provider and lifecycle evidence",
+        "providers": {},
+        "requirements": [
+          "selected_local_write",
+          "positive_bounded_progress",
+          "shared_suffix_release"
+        ],
+        "source_digest": "6af21976a08c162e67b0651901ab31120327d2f70aadb680286c0908b846ac22",
+        "status": "REQUIRES_PROOF"
       }
     },
     "selection": {

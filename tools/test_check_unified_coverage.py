@@ -103,6 +103,23 @@ class CatalogTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, error):
                     catalog_inventory(base)
 
+    def test_darwin_file_refusal_cannot_be_promoted_or_rebound(self):
+        from pathlib import Path
+        from unittest.mock import patch
+        import json
+        from check_unified_coverage import ROOT, catalog_inventory
+
+        base = ROOT / "draft"
+        original = Path.read_bytes
+        path = base / "build/server/tests/fixtures/darwin_publication.json"
+        for role, key, value in (("dispose", "providers", {}), ("read_exact", "status", "VERIFIED"),
+                                 ("open", "requirements", []), ("write", "source_digest", "")):
+            report = json.loads(original(path))
+            report["refusals"]["candidates"][role][key] = value
+            with patch.object(Path, "read_bytes", lambda p: json.dumps(report).encode() if p == path else original(p)):
+                with self.assertRaisesRegex(ValueError, f"Darwin File {role} proof request differs"):
+                    catalog_inventory(base)
+
     def test_reject_libm_deadline_and_replaced_pin(self):
         from pathlib import Path
         from unittest.mock import patch

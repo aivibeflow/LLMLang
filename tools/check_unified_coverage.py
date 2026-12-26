@@ -219,6 +219,27 @@ def darwin_inventory(base, archived_function_rows):
     mac = {f["implHash"] for f in rows if (f["arch"], f["os"]) == ("aarch64", "macos")}
     if len(mac) != 11 or mac != {v["labeled"] for v in report["refusals"]["candidates"].values()}:
         raise ValueError("Darwin File alternatives differ")
+    def roles(package):
+        directory = base / "packages" / package
+        interfaces = {r["interfaceHash"]: r["name"]
+                      for r in json.loads((directory / "interfaces.json").read_bytes())}
+        return {interfaces[b["interfaceHash"]]: b["implHash"]
+                for b in json.loads((directory / "bindings.json").read_bytes())
+                if (b["arch"], b["os"]) == ("aarch64", "macos")}
+
+    providers = {name: mapping[pin]["implementation"] for name, pin in roles("darwin_io").items()}
+    candidates = report["refusals"]["candidates"]
+    bodies = {r["implHash"]: r["canonicalBody"] for r in rows}
+    filenames = {name.split(".")[-1]: pin for name, pin in roles("stdlib").items()}
+    if len(candidates) != 11 or filenames != {name: r["labeled"] for name, r in candidates.items()}:
+        raise ValueError("Darwin File role changed")
+    for name, candidate in candidates.items():
+        calls = re.findall(r"darwin_io\s*::\s*(\w+)", bodies[candidate["labeled"]])
+        required = {"darwin_io." + role for role in calls}
+        if (candidate["status"] != "REQUIRES_PROOF" or not candidate["requirements"]
+                or not re.fullmatch(r"[a-f0-9]{64}", candidate["source_digest"])
+                or candidate["providers"] != {role: providers[role] for role in required}):
+            raise ValueError(f"Darwin File {name} proof request differs")
     return dict(declarations=len(wire), portable=len(portable), refused=len(mac))
 
 

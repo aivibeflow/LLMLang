@@ -50,31 +50,43 @@ The binding VersionHash therefore stays unchanged. Replay independently
 recomputes each geometry digest and type identity, including target
 and version. The Linux descriptor profile cannot select the Darwin File.
 
-## Remaining callable gates
+## File operation checks and remaining proof requirements
 
-All eleven probes now run with these records available. The exact
-Darwin File still requires a consuming dispose binding. Structure
-selection currently accepts only the Linux descriptor lifecycle.
-A separate uncommitted workspace selects the exact darwin_io version.
+Ordinary `apply_change_set` now checks the eleven named candidates in an
+uncommitted stdlib workspace. The [source checker](../../../src/library/canonical_ast/darwin_file_source.rs)
+parses each complete block and compares it with the closed operation
+for its typed signature. The current forms use the new nominal records
+and USize spelling. The archived comparisons retain their original pins
+and spelling. The open form has its own bounded parser, so the general
+Result printer limit is unchanged.
+
+The [workspace check](../../../src/server/changes/darwin_file.rs) requires
+the exact record layouts, types and provided contract. For direct
+System calls it also requires the current darwin_io package version
+and the interface identities covering the C prototypes and effects.
 The [receipt](../../../build/server/tests/fixtures/darwin_publication.json)
-records the first diagnostic for every labeled candidate.
+maps those requirements to the selected declaration implementations.
+Each source digest covers the normalized block, typed signature,
+contract, profile, records, calls and outstanding requirements under
+the current language and registry. It cannot serve as a BodyHash,
+ImplHash, solver run or authority for execution.
 
-| Candidates | Remaining ordinary authoring refusal |
-| --- | --- |
-| dispose | Record mutation requires a qualified tail call and rejects this release closure |
-| stdin, stdout, stderr | Structural Result rejects a branch statement in descriptor acquisition |
-| read | Named read Result requires Linux x86-64 scope |
-| write | Unsupported structural Result payload |
-| close | Explicit File close requires Linux x86-64 scope |
-| write_all | Named File write_all requires Linux x86-64 scope |
-| read_exact | Exact read requires its scoped stdlib owner |
-| seek | File seek requires the Linux callable-effects owner |
-| open | Named structural Result exceeds the text budget |
+| Candidate | Locally checked shape | Missing evidence |
+| --- | --- | --- |
+| dispose | Exclusive receiver, release closure and discarded close result | Vacate before close and return with descriptor consumed |
+| close | Owned receiver, release and failure-only errno conversion | Consuming close and valid failure errno access |
+| stdin, stdout, stderr | Exact descriptor, duplicate, flags and Result branches | Owned acquisition, descriptor preservation, failure cleanup and errno access |
+| open | Options, path and creation flags, stat and fstat exits | Pointer bounds, descriptor ownership, initialized metadata layout, cleanup and errno access |
+| seek | SeekFrom branches, checked offset and result mapping | Descriptor preservation and failure errno access |
+| read | Mutable prefix, access guard, EOF and byte count | Bounded prefix effects, exclusive loan release and errno access |
+| write | Shared prefix, access guard, zero and byte count | Count bound, shared loan release and errno access |
+| write_all | Shared suffix, interrupted retry and progress | Selected local writer, positive bounded progress and shared suffix release |
+| read_exact | Mutable suffix, EOF, retry and partial progress | Selected local reader, suffix confinement, loan release on every return and isolation |
 
-These are first refusals. Passing a layout check establishes no
-descriptor effects, pointer permissions or loan proofs. The original
-[stdlib](../../stdlib) and [darwin_io](../../darwin_io) remain available
-for their existing consumers.
+Each operation returns `REQUIRES_PROOF` before staging. The File structure
+binding remains blocked on the cleanup lifecycle. No pending operation
+is in the product catalog. The original [stdlib](../../stdlib) and
+[darwin_io](../../darwin_io) remain available for existing consumers.
 
 ## Replay
 

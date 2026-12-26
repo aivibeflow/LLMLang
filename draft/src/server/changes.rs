@@ -4,6 +4,7 @@ mod foreign_loan;
 #[path = "fixed_output_diagnostic.rs"]
 mod fixed_output_diagnostic;
 mod checked_callback;
+mod darwin_file;
 
 use crate::{native, native_record, scalar_source, ServerError};
 use llmlang_spg::{
@@ -1558,6 +1559,9 @@ pub(super) fn put_unified_function(
             return Err(invalid("stackful suspension requires an admitted fiber boundary"));
         }
         return put_scalar_function(owner, package, parsed, source, provided, (arch, os));
+    }
+    if owner == "stdlib" && (arch, os) == ("aarch64", "macos") {
+        darwin_file::check(package, parsed, source, provided)?;
     }
     if let Some(body) = checked_callback::project(package, &parsed.typed, source)? {
         let named = llmlang_spg::named_function_text::NamedFunctionText::from_checked_forward(source, parsed, &body)

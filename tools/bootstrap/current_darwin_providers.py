@@ -1,6 +1,7 @@
 """Publish and restore Darwin metadata without building or executing Darwin code."""
 
 import argparse
+import re
 from collections import Counter
 from pathlib import Path
 
@@ -140,6 +141,9 @@ def probe(client):
     ws = client.call("open_workspace", {"package_name": "stdlib"})
     tables = package_tables(client, "stdlib")
     provider = package_tables(client, "darwin_io")
+    manifest = client.call("inspect_spg", dict(package_name="stdlib", mode="raw"))["manifest"]
+    bindings = {r["interfaceHash"]: r["implHash"] for r in provider["bindings"].values()}
+    geometry = layouts(tables)
     current = {v["canonicalDeclaration"]["name"]: k for k, v in tables["structures"].items()}
     old = roster.DRAFT / "packages/stdlib"
     alias = {v["structImplHash"]: current[v["canonicalDeclaration"]["name"]] for v in read(old / "structures.json")
@@ -191,8 +195,56 @@ def probe(client):
         fn["provided_contract"] = interface["public_contract"] = f["providedContractHash"]
         assert f["providedContractHash"] == api["publicContractHash"]
         refused[name] = io.apply(client, staged, "probe-" + name, [fn | TARGET, interface, link | TARGET], succeeds=False)
-        assert refused[name]["code"] in ("ValidationFailed", "InvalidArguments")
-        refused[name]["labeled"] = b["implHash"]
+        row = refused[name]
+        assert row["code"] == "InvalidArguments", row
+        evidence = row.pop("verification")["darwin_file"]
+        assert evidence["status"] == "REQUIRES_PROOF"
+        request = evidence["request"]
+        assert evidence["source_digest"] == catalog.fingerprint(["llmlang-darwin-file-source/v1",
+            manifest["language_version"], manifest["language_component_registry_digest"], request])
+        assert request["operation"] == name and request["contract"] == f["providedContractHash"]
+        assert request["profile"] == ABI and request["requirements"]
+        assert "".join(request["named"].split()) == "".join(fn["canonical_body"].split())
+        calls = request["providers"]
+        assert {c["qualified_interface"] for c in calls} == {
+            "darwin_io." + role for role in re.findall(r"darwin_io\s*::\s*(\w+)", body)}
+        assert request["import"] == (dict(library="darwin_io", type="native_package", version=roster.DECLARATIONS)
+                                     if calls else None)
+        pins = {}
+        for ref in calls:
+            key = ref["required_interface_hash"]
+            retained = provider["interfaces"][key]
+            assert ref["package_slot"] == "darwin_io" and ref["qualified_interface"] == retained["name"]
+            assert ref["required_contract_hash"] == retained["publicContractHash"]
+            assert ref["function_signature_hash"] == retained["functionSignatureHash"]
+            pins[retained["name"]] = bindings[key]
+        records = ["stdlib.File"]
+        if name == "open":
+            records.append("stdlib.OpenOptions")
+        if name in ("read_exact", "write_all"):
+            records.append("stdlib.TransferError")
+        assert request["records"] == [dict(record=current[n], layout=geometry[n]["layout"],
+                                            type=geometry[n]["type"]) for n in records]
+        row.update(labeled=b["implHash"], providers=pins, source_digest=evidence["source_digest"],
+                   status=evidence["status"], requirements=request["requirements"])
+        changed = fn["canonical_body"].replace("{", "{ return; ", 1)
+        rejected = io.apply(client, staged, "mutate-" + name, [dict(fn | TARGET, canonical_body=changed)], succeeds=False)
+        assert rejected == dict(code="ValidationFailed", message="changed Darwin File operation body"), rejected
+        if name == "dispose":
+            fresh = client.call("open_workspace", dict(package_name="stdlib"))
+            missing = io.apply(client, fresh, "missing-provider", [fn | TARGET], succeeds=False)
+            assert "exact darwin_io version pin" in missing["message"], missing
+            # Replacing close_descriptor by the empty contract changes the
+            # required interface even though the C prototype still matches.
+            weaker = [dict(op, public_contract=io.local("c" + f["providedContractHash"][:16]))
+                      if op.get("name") == "darwin_io.close" else op for op in ops]
+            weakened = io.apply(client, fresh, "weaker-provider", [*weaker, fn | TARGET], succeeds=False)
+            assert weakened["message"] == "Darwin File provider signature or effect contract differs", weakened
+        if name == "read":
+            plain = next(k for k in tables["contracts"] if k.startswith("64c40369"))
+            rejected = io.apply(client, staged, "drop-prefix", [dict(fn | TARGET, provided_contract=plain)], succeeds=False)
+            assert rejected["message"] == "Darwin File operation has a different provided contract", rejected
+    assert package_tables(client, "stdlib") == tables
     assert len(refused) == 11
     return dict(selection=error, stale=wrong, candidates=refused)
 
