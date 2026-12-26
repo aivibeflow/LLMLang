@@ -8,6 +8,8 @@
 pub(crate) mod validator_length;
 mod framing;
 mod generation;
+mod selected;
+use selected::Renderer;
 use generation::Generator;
 
 use super::z3_solver::{Outcome, Solver};
@@ -1870,6 +1872,7 @@ fn byte_append_assumption<'a>(
 }
 
 fn byte_join_job(
+    cache: &selected::Cache,
     package: &Package,
     implementation: &str,
     check: &Value,
@@ -1901,7 +1904,9 @@ fn byte_join_job(
     else { return Ok(None); };
     // A provider with a failed copy proof must fail independently when the
     // verifier traverses the exact ordinary call.
-    let mut result = match byte_join_conditions(source, values_name, separator_name) {
+    let mut result = match selected::conditions(cache, package, implementation, signature, rule,
+        Some(trap_contract), Some((catalog, &["stdlib::append_bytes"])),
+        Renderer::Join { source, values: values_name, separator: separator_name }) {
         Ok(query) => sequence_job(check, implementation, rule, query),
         Err(error) if error.code == "UnsupportedProfile" => return Ok(None),
         Err(error) => return Err(error),
@@ -1911,6 +1916,7 @@ fn byte_join_job(
 }
 
 fn c_string_job(
+    cache: &selected::Cache,
     package: &Package,
     implementation: &str,
     check: &Value,
@@ -1926,11 +1932,13 @@ fn c_string_job(
         return Ok(None);
     }
     let Some(trap) = abort_assumption(implementation, boundaries) else { return Ok(None); };
-    let (conditions, providers) = match super::c_string_proof::query(package, signature, rule, source, catalog) {
+    let (conversion, names, providers) = match super::c_string_proof::prepare(package, signature, rule, source, catalog) {
         Ok(proof) => proof,
         Err(error) if error.code == "UnsupportedProfile" => return Ok(None),
         Err(error) => return Err(error),
     };
+    let conditions = selected::conditions(cache, package, implementation, signature, rule,
+        Some(trap), Some((catalog, &[&names[0], &names[1]])), Renderer::CString(conversion))?;
     let mut job = sequence_job(check, implementation, rule, conditions);
     job["primitive_assumptions"] = json!([trap]);
     job["c_string_providers"] = providers;
@@ -1938,6 +1946,7 @@ fn c_string_job(
 }
 
 fn errno_framing_job(
+    cache: &selected::Cache,
     package: &Package,
     implementation: &str,
     check: &Value,
@@ -1958,7 +1967,14 @@ fn errno_framing_job(
         return Ok(None);
     };
     let row = &package.tables["functions"][implementation];
-    let (conditions, providers) = match super::errno_framing_proof::query(package, row, signature, rule, source, catalog) {
+    let (conditions, providers) = match super::errno_framing_proof::prepare(package, row, signature, rule, catalog)
+        .and_then(|(input, providers)| {
+            let query = selected::conditions(cache, package, implementation, signature, rule,
+                Some(trap), Some((catalog, &["stdlib::unsigned_abs", "stdlib::decimal_digits",
+                    "stdlib::write_decimal_digits", "stdlib::append_bytes"])),
+                Renderer::Diagnostic { source, input: &input })?;
+            Ok((query, providers))
+        }) {
         Ok(proof) => proof,
         Err(error) if error.code == "UnsupportedProfile" => return Ok(None),
         Err(error) => return Err(error),
@@ -2082,6 +2098,7 @@ fn checked_utf8_copy_query(append: bool) -> String {
 }
 
 fn text_copy_job(
+    cache: &selected::Cache,
     package: &Package,
     implementation: &str,
     check: &Value,
@@ -2116,7 +2133,9 @@ fn text_copy_job(
     }
     let Some(trap_contract) = byte_append_assumption(package, implementation, boundaries, catalog)?
     else { return Ok(None); };
-    let mut result = match text_copy_conditions(source, value, other) {
+    let mut result = match selected::conditions(cache, package, implementation, signature, rule,
+        Some(trap_contract), Some((catalog, &["stdlib::append_bytes"])),
+        Renderer::Copy { source, value, other }) {
         Ok(query) => sequence_job(check, implementation, rule, query),
         Err(error) if error.code == "UnsupportedProfile" => return Ok(None),
         Err(error) => return Err(error),
@@ -2596,8 +2615,10 @@ pub(super) fn job(
             }
             super::changes::check_exact_function_contract(package, contract)?;
             let query = if super::stream_dispatch::covers(row) {
-                llmlang_spg::canonical_ast::dispatch::assurance::conditions(package, body, predicate)
-                    .map_err(super::validation)?
+                let input = llmlang_spg::canonical_ast::dispatch::assurance::ConditionInput::resolve(
+                    package, body, predicate).map_err(super::validation)?;
+                selected::conditions(conditions, package, implementation, &signature, rule,
+                    None, None, Renderer::Dispatch(input))?
             } else {
                 generated(rule, Generator::Framing)?
             };
@@ -2647,7 +2668,7 @@ pub(super) fn job(
         if super::owned_c_string::is_join(row) {
             // Only after strict current-edition projection, reuse the checked
             // two-pass traversal over the internal size spelling.
-            let mut result = byte_join_job(package, implementation, check, rules, &signature,
+            let mut result = byte_join_job(conditions, package, implementation, check, rules, &signature,
                 &source.replace("USize", "Usize"), boundaries, catalog)?;
             if let Some(job) = &mut result {
                 let (append, _, append_rule) = proof_provider(package, catalog, "stdlib::append_bytes")?;
@@ -2657,22 +2678,24 @@ pub(super) fn job(
             }
             return Ok(result);
         }
-        return c_string_job(package, implementation, check, rule, &signature, source, boundaries, catalog);
+        return c_string_job(conditions, package, implementation, check, rule, &signature, source, boundaries, catalog);
     }
     if let ([rule], Some(catalog), Some(_)) = (rules, catalog, super::owned_text::form(row)) {
         use llmlang_spg::canonical_ast::owned_text::Form;
         let (form, provider, _) = super::owned_text::checked_row(package, row)?;
         super::owned_text::select(package, catalog, form, provider)?;
-        let (query, trap) = if form == Form::PushChar {
+        let (name, append, trap) = if form == Form::PushChar {
             // The checked body encodes the original Unicode scalar into a
             // live four-byte buffer, then reborrows the complete UTF-8 view
             // into the exact append provider. Its public proof is a call
             // obligation of this row.
-            (checked_utf8_copy_query(true), None)
+            ("stdlib::push_str", true, None)
         } else {
             let Some(trap) = abort_assumption(implementation, boundaries) else { return Ok(None); };
-            (checked_utf8_copy_query(form == Form::Append), Some(trap))
+            ("stdlib::append_bytes", form == Form::Append, Some(trap))
         };
+        let query = selected::conditions(conditions, package, implementation, &signature, rule,
+            trap, Some((catalog, &[name])), Renderer::Utf8 { append })?;
         let mut evidence = sequence_job(check, implementation, rule, query);
         if let Some(trap) = trap { evidence["primitive_assumptions"] = json!([trap]); }
         return Ok(Some(evidence));
@@ -2804,10 +2827,10 @@ pub(super) fn job(
     if let ([rule], Some(source)) = (rules, row["canonical_body"].as_str()) {
         if signature.get("type_parameters").is_none() {
             if let Some(catalog) = catalog {
-                if let Some(job) = c_string_job(package, implementation, check, rule, &signature, source, boundaries, catalog)? {
+                if let Some(job) = c_string_job(conditions, package, implementation, check, rule, &signature, source, boundaries, catalog)? {
                     return Ok(Some(job));
                 }
-                if let Some(job) = errno_framing_job(package, implementation, check, rule, &signature, source, boundaries, catalog)? {
+                if let Some(job) = errno_framing_job(conditions, package, implementation, check, rule, &signature, source, boundaries, catalog)? {
                     return Ok(Some(job));
                 }
             }
@@ -2879,12 +2902,12 @@ pub(super) fn job(
     if signature.get("type_parameters").is_none() {
         if let (Some(source), Some(catalog)) = (row["canonical_body"].as_str(), catalog) {
             if let Some(job) = byte_join_job(
-                package, implementation, check, rules, &signature, source, boundaries, catalog,
+                conditions, package, implementation, check, rules, &signature, source, boundaries, catalog,
             )? {
                 return Ok(Some(job));
             }
             if let Some(job) = text_copy_job(
-                package, implementation, check, rules, &signature, source, boundaries, catalog,
+                conditions, package, implementation, check, rules, &signature, source, boundaries, catalog,
             )? {
                 return Ok(Some(job));
             }

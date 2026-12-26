@@ -33,7 +33,7 @@ impl<'a> Node<'a> {
     }
 }
 fn field_stream(
-    package: &crate::Package,
+    providers: &Providers<'_>,
     root: Node<'_>,
     id: usize,
     count: u64,
@@ -54,7 +54,7 @@ fn field_stream(
         let Op::Direct(pin) = call.op() else {
             return Err(bad());
         };
-        let row = package.tables["functions"].get(pin).ok_or_else(bad)?;
+        let row = providers.0.get(pin).ok_or_else(bad)?;
         require(guarantees(
             row["provided_contract_hash"].as_str().ok_or_else(bad)?,
             "length_delimited_fields()",
@@ -74,7 +74,7 @@ fn field_stream(
 fn key(
     root: Node<'_>,
     id: usize,
-    package: &crate::Package,
+    providers: &Providers<'_>,
     selected: (usize, usize, usize),
     indirect: bool,
     errors: &mut Vec<String>,
@@ -128,7 +128,7 @@ fn key(
         let Op::Direct(pin) = call.op() else {
             return Err(bad());
         };
-        let row = package.tables["functions"].get(pin).ok_or_else(bad)?;
+        let row = providers.0.get(pin).ok_or_else(bad)?;
         let (fields, column) = call.pair()?;
         require(
             fields.slot()? == locations
@@ -172,7 +172,7 @@ fn key(
     require(count == 1)
 }
 pub(super) fn check(
-    package: &crate::Package,
+    providers: &Providers<'_>,
     root: Node<'_>,
     routes: bool,
     errors: &mut Vec<String>,
@@ -185,7 +185,7 @@ pub(super) fn check(
         let node = Node(root.0, i);
         match &s.2 {
             Op::Direct(pin) => {
-                let ast = &package.tables["functions"].get(pin).ok_or_else(bad)?["canonical_body"];
+                let ast = &providers.0.get(pin).ok_or_else(bad)?["canonical_body"];
                 require(ast["body"]["kind"] != KIND)?;
                 if ast["body"]["kind"] != file_buffer::KIND
                     || file_buffer::decode(ast)?.0 != file_buffer::WRITE
@@ -256,20 +256,20 @@ pub(super) fn check(
         return Err(bad());
     };
     require((*function, *signature) == *other && function != signature)?;
-    let selected = field_stream(package, root, *function, 6, errors)?;
-    require(field_stream(package, root, *signature, 2, errors)? == selected)?;
+    let selected = field_stream(providers, root, *function, 6, errors)?;
+    require(field_stream(providers, root, *signature, 2, errors)? == selected)?;
     let (implementation, contract) = fields.ok_or_else(bad)?;
     if routes {
         selection::check(
-            package,
+            providers,
             root,
             selected,
             [*function, *signature, implementation, contract],
             errors,
         )?;
     }
-    key(root, implementation, package, selected, false, errors)?;
-    key(root, contract, package, selected, true, errors)?;
+    key(root, implementation, providers, selected, false, errors)?;
+    key(root, contract, providers, selected, true, errors)?;
     let owner = output.ok_or_else(bad)?;
     for (i, s) in root.0.iter().enumerate() {
         match &s.2 {
