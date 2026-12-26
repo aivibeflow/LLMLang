@@ -60,27 +60,36 @@ def evidence(report, ids, wide=False):
     return {r["caller_impl_hash"]: r["verification_context_hash"] for r in checks}
 
 
+def points(c):
+    rows = declarations("points")
+    mac = dict(abi="macos-aarch64-c", version=1)
+    extra = [dict(rows[3], id="apple", target_abi_profile=mac),
+             dict(rows[4], id="arm", layout=local("apple"))]
+    base = apply(c, create(c, "points"), "declare", rows + extra + [RULE, interface("points")])
+    ids = base["identities"]
+    binding = dict(op="bind_structure", name="points.Range", structure=ids["range"],
+                   expected_structure=None, **LINUX)
+    assert ids["layout"] != ids["apple"] and ids["type"] != ids["arm"]
+    ops = operation(base, "points")
+    initial = apply(c, base, "provide", [binding, dict(binding, **MAC)] + ops
+                    + scalar("lx", LINUX, "{ return 7i32; }", ids["positive"], ids["api"])
+                    + scalar("darwin", MAC, "{ return 9i32; }", ids["positive"], ids["api"]))
+    projection = verify(c, initial)["publication_projection"]["projection"]
+    bindings = projection["structure_bindings"]
+    assert {r["target_abi_profile"]["abi"]: r["type_hash"] for r in bindings} == {
+        "linux-x86_64-sysv": ids["type"], mac["abi"]: ids["arm"]}
+    first = publish(c, initial)
+    old = initial["identities"]
+    return base, first, old
+
+
 def exercise(binary, work, store):
     with session(binary, work / "author", store) as c:
+        base, first, old = points(c)
         rows = declarations("points")
         mac = dict(abi="macos-aarch64-c", version=1)
-        extra = [dict(rows[3], id="apple", target_abi_profile=mac),
-                 dict(rows[4], id="arm", layout=local("apple"))]
-        base = apply(c, create(c, "points"), "declare", rows + extra + [RULE, interface("points")])
         ids = base["identities"]
-        binding = dict(op="bind_structure", name="points.Range", structure=ids["range"],
-                       expected_structure=None, **LINUX)
-        assert ids["layout"] != ids["apple"] and ids["type"] != ids["arm"]
         ops = operation(base, "points")
-        initial = apply(c, base, "provide", [binding, dict(binding, **MAC)] + ops
-                        + scalar("lx", LINUX, "{ return 7i32; }", ids["positive"], ids["api"])
-                        + scalar("darwin", MAC, "{ return 9i32; }", ids["positive"], ids["api"]))
-        projection = verify(c, initial)["publication_projection"]["projection"]
-        bindings = projection["structure_bindings"]
-        assert {r["target_abi_profile"]["abi"]: r["type_hash"] for r in bindings} == {
-            "linux-x86_64-sysv": ids["type"], mac["abi"]: ids["arm"]}
-        first = publish(c, initial)
-        old = initial["identities"]
         weak = dict(RULE, rules=[dict(kind="ensures", predicate="result >= 0")])
         require = dict(ops[1], public_contract=local("plain"))
         consumer = create(c, "consumer")

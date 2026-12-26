@@ -1124,3 +1124,51 @@ Apple arm64 coverage comprises local data layout metadata and scalar
 verification. Native Darwin execution, record mutation on Darwin, resource
 cleanup, foreign loans and general stateful contract variance remain
 outside this evidence. The release gate remains unchanged.
+
+## Caller-specific mutation coverage through a stable relay (U074–U082, U130)
+
+The [three-package MCP test](../build/server/tests/unified_record_closure_repin.py)
+uses two callers of the same Linux mutation. They pass a shared source and
+exclusive destination in opposite parameter orders. Each caller has two
+write checks and one exit check. The replacement reads the low field twice
+where the original reads low then high. Their equality is an entry
+invariant. The old implementation returns the previous destination value
+42 and its replacement returns the copied value 99. The test checks the
+read and write paths in each caller's own parameter space.
+
+[Flat record evidence validation](../src/server/record_mutation/evidence.rs)
+reconstructs the required write and exit checks from the selected typed
+jobs. It compares the full collection, including multiplicity, with solver
+output before accepting aggregate success. Each expected check includes
+its implementation, rule, nominal type and layout, read and write paths,
+and the package call's selected callee, contract, branch and argument order
+where applicable. Shared inputs provide entry facts. Only writes trigger
+the corresponding destination obligations. Missing, duplicated or
+substituted evidence fails. The existing solver still determines the
+verdict for each check and rejection or uncertainty blocks publication.
+
+Both stores select provider VersionHash
+`1014aa03b14bd569274d3bbebc9322e8dc0fe98db60f3e7c4225fea199e80277`.
+The relay's import pin changes. Its VersionHash stays
+`f1f4e56a86f434a43b31b2e9bee29a62b2b12c58d691eef0a08fa13cdb61e5e4`.
+The observer keeps its direct relay pin, VersionHash
+`47f2cc84e7e3429dc326b52d6ac7dde70f40c11d69e388e41d9cbdecaceae744`
+and modular scalar queries. Its concrete Linux receipt follows the new
+transitive provider. The observer also constructs an owned pair with
+ordered local cleanup. Updating the second cleanup to write zero violates
+its positive-field invariant and fails commit. The original cleanup
+selection survives. A pending observer verification from before the
+relay update cannot commit against the new selection.
+
+The two record calls are direct relay exports. The observer selects the
+transitive scalar path and its own cleanup. The test checks Linux O0 and
+O3 before and after replacement and on cold import in both stores.
+Only ABI metadata and the scalar binding are checked for Apple arm64.
+Changing field order, weakening the invariant or attaching a cleanup
+does not satisfy the retained nominal signature. There is no general
+stateful contract variance, cross-package resource disposal or foreign
+loan authorization here.
+
+```sh
+python3 -B draft/build/server/tests/unified_record_closure_repin.py draft/build/server/target/debug/llmlang-server
+```
