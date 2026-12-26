@@ -2531,6 +2531,16 @@ fn unified_version_hash_vectors_cover_exports_and_permutations() {
         "ad26c7cccdd0757983af374060e1c0e32f42da0834e93ae83fb34d7162c6ed55"
     );
 
+    // Repeated identical exports collapse, but a later conflicting declaration
+    // must still be compared against the first record under that key.
+    let mut repeated = exported.clone();
+    repeated.exports.extend(exported.exports.iter().cloned());
+    repeated.exports.extend(exported.exports.iter().cloned());
+    assert_eq!(repeated.projection().unwrap(), exported.projection().unwrap());
+    repeated.exports.extend(renamed.exports.iter().cloned());
+    let error = repeated.version_hash().unwrap_err();
+    assert!(error.to_string().contains("conflicting selected row key"), "{error}");
+
     // Record permutations are not identity data: the same member sets
     // inserted in ascending and in reversed order hash identically to one
     // pinned vector.
