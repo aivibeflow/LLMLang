@@ -213,15 +213,40 @@ fn socket(body: &Block) -> Result<Value> {
     }))
 }
 
+// Dispatch on a real bare call. Comments, strings and namespaced calls
+// must leave unrelated scalar sources on their normal frontend path.
+fn calls(body: &mut Block, role: &str) -> bool {
+    use syn::visit_mut::{self, VisitMut};
+    struct Find<'a>(&'a str, bool);
+    impl VisitMut for Find<'_> {
+        fn visit_expr_call_mut(&mut self, call: &mut syn::ExprCall) {
+            if matches!(call.func.as_ref(), Expr::Path(p) if p.qself.is_none() && p.path.is_ident(self.0)) {
+                self.1 = true;
+            } else {
+                visit_mut::visit_expr_call_mut(self, call);
+            }
+        }
+    }
+    let mut found = Find(role, false);
+    found.visit_block_mut(body);
+    found.1
+}
+
 pub(super) fn preflight(package: &Package, source: &str) -> Result<()> {
-    let Ok(body) = syn::parse_str::<Block>(source) else { return Ok(()) };
+    let Ok(mut body) = syn::parse_str::<Block>(source) else { return Ok(()) };
     let Some(Stmt::Local(local)) = body.stmts.first() else { return Ok(()) };
     let syn::Pat::Ident(name) = &local.pat else { return Ok(()) };
-    let first = initializer(&body.stmts[0]);
-    let (mut frame, message) = match name.ident.to_string().as_str() {
-        "fds" if matches!(first, Some(Expr::Repeat(_))) && source.contains("pipe2") => (pipe(&body)?, "pipe frame still requires pipe2 and poll contracts and descriptor ownership"),
-        "path" if matches!(first, Some(Expr::Lit(ExprLit {lit: Lit::CStr(_), ..}))) && source.contains("execve") => (child(&body)?, "child frame still requires pointer lifetimes and process contracts"),
-        "listener" if matches!(first, Some(Expr::Unsafe(_))) && source.contains("getsockname") => {
+    let role = match (name.ident.to_string().as_str(), initializer(&body.stmts[0])) {
+        ("fds", Some(Expr::Repeat(_))) => "pipe2",
+        ("path", Some(Expr::Lit(ExprLit {lit: Lit::CStr(_), ..}))) => "execve",
+        ("listener", Some(Expr::Unsafe(_))) => "getsockname",
+        _ => return Ok(()),
+    };
+    if !calls(&mut body, role) { return Ok(()) }
+    let (mut frame, message) = match role {
+        "pipe2" => (pipe(&body)?, "pipe frame still requires pipe2 and poll contracts and descriptor ownership"),
+        "execve" => (child(&body)?, "child frame still requires pointer lifetimes and process contracts"),
+        "getsockname" => {
             let mut frame = socket(&body)?;
             frame["version"] = json!(pinned_native_import(package, "linux_net")?.version);
             for role in [CONSTRUCTOR, SIZE] {
@@ -291,6 +316,18 @@ mod tests {
     fn source(rows: &str) -> String {
         let data: Value = serde_json::from_str(rows).unwrap();
         data[0]["canonicalBody"].as_str().unwrap().replace("Usize", "USize")
+    }
+
+    #[test]
+    fn unrelated_sources_do_not_select_the_frame_diagnostic() {
+        let mut body: Block = parse_quote!({
+            let mut fds = [-1_i32; 2];
+            let text = "pipe2";
+            other::pipe2(&mut fds[0]);
+        });
+        assert!(!calls(&mut body, "pipe2"));
+        let mut nested: Block = parse_quote!({ if unsafe { pipe2(&mut fds[0], 0) } < 0 { return 1; } });
+        assert!(calls(&mut nested, "pipe2"));
     }
 
     #[test]
