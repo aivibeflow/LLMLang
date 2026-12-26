@@ -1120,3 +1120,59 @@ The same applies to the host implementation, authentication, snapshot
 integrity and toolchain assumptions above. The check assumes successful
 allocation, conversion and complete I/O. It proves neither termination
 nor native machine-code correctness and grants no new authority.
+
+### Installed scalar launcher acceptance (U128 and U147)
+
+After the translation check, keep the same absolute paths, Cargo
+artifacts, server dep-info and Rust toolchain. Use a fresh output path.
+
+```sh
+python3 -B draft/build/server/tests/current_scalar_acceptance_e2e.py \
+  draft/build/server/target/debug/llmlang-server "$work/check/selfbuild" \
+  "$work/verified" "$work/host-build.jsonl" \
+  "$work/scalar-semantics/published/checkout/ordered_extent" "$work/scalar-acceptance"
+```
+
+The [audit](../../build/server/tests/current_scalar_acceptance_e2e.py)
+checks the indexed archive against the maintained compiler and framing
+packages, all 35 named members, selected call graph, seed, runtime and
+owned Rust. It lowers the pinned first callable branch of `main` with the
+selected stdout and write_all bindings. A [syntax comparison](../../build/server/tests/fixtures/compiler_launcher_ast.rs)
+requires that entire expression in both the seed closure and the owned
+entry, including error returns, frame and ticket strides and final write.
+It detects all three deliberate changes to those last operations.
+
+The audit reconstructs both adapter sources with the installed issuer,
+checks the actual rustc dependency sets and relinks each into scratch.
+Both images must match the installed bytes. Changing the host requires
+reinstalling both adapters even if compiler sources are unchanged.
+The installer refuses partial or duplicate stage rosters. Cargo records,
+dep-info, source files and the local build environment must be trusted.
+The audit records host input hashes but does not reproduce the host binary.
+
+The MCP tool takes an active package name, exact version, Linux x86-64
+target and stage. Only omission leaves the optional unit digest open.
+Explicit null, positional input, arbitrary bodies, paths and user receipts
+are invalid. The server checks live publication and identities, reprojects
+current verification on a copy and requires exact obligation coverage
+and stored successes. Its digest binds the snapshot, registry, query,
+current toolchain, verification contexts, selected bindings and ordered
+member fields including the checked call ticket. The host releases Rust
+only after clean process completion and exact consumption of the expected
+output. Cache statistics are part of the reply, outside the unit digest.
+
+For `ordered_extent` the audit checks all five obligation contexts and
+reconstructs the packet from archived rows and returned evidence. Cold
+Stage1 and reopened Stage2 on File agree on the complete evidence and
+542 bytes (SHA-256 `3deee6d9ef78a14c20be36f0ae9a9707174dcc1be93da402d961d16a821a1a82`).
+Nine invalid requests per stage must fail. The generated `acceptance.json`
+records this local installation and reply. It grants no authorization.
+
+**Remaining limits.** The translation argument applies to the reviewed
+source rules under the preceding premises. AST agreement and repeatable
+linking do not prove executable simulation. Trusted host, digest, process
+credentials, snapshot and toolchain assumptions remain. Allocation and
+ownership in `reserve_output` and `convert_reserved_output`, complete I/O
+and eventual progress remain premises. The compiler ledger stays
+partially verified and native execution stays unchecked. No imported
+package, general compiler, release or clean bootstrap gate is certified.

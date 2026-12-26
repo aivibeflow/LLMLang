@@ -15,7 +15,7 @@ mod unit;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(super) struct Request {
+struct Request {
     package_name: String,
     expected_version_hash: String,
     target: String,
@@ -38,8 +38,21 @@ fn string(v: &Value) -> Result<&str> {
     v.as_str().ok_or_else(refused)
 }
 
+fn request(input: Value) -> Result<Request> {
+    // serde accepts positional structs and treats explicit null as None.
+    // Only an omitted receipt may leave the unit digest unconstrained.
+    let map = input.as_object().ok_or_else(refused)?;
+    if let Some(expected) = map.get("expected_unit_digest") {
+        if !expected.as_str().is_some_and(unit::pin) {
+            return Err(refused());
+        }
+    }
+    Ok(serde_json::from_value(input)?)
+}
+
 impl Server {
-    pub(super) fn emit_verified_scalar_unit(&self, args: Request) -> Result<Value> {
+    pub(super) fn emit_verified_scalar_unit(&self, input: Value) -> Result<Value> {
+        let args = request(input)?;
         let stage = match args.stage.as_str() {
             "stage1" => "LLMLANG_VERIFIED_STAGE1",
             "stage2" => "LLMLANG_VERIFIED_STAGE2",
@@ -407,6 +420,23 @@ fn check_output(members: &[unit::Member<'_>], mut rust: &str) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn receipt_is_optional_but_never_nullable_or_positional() {
+        let pin = "a".repeat(64);
+        let mut args = json!({"package_name":"unit","expected_version_hash":pin,
+            "target":"linux-x86_64","stage":"stage1"});
+        assert!(request(args.clone()).unwrap().expected_unit_digest.is_none());
+        assert!(request(json!(["unit",pin,"linux-x86_64","stage1",pin])).is_err());
+        for value in [Value::Null, json!(false), json!({}), json!(""), json!("F".repeat(64))] {
+            args["expected_unit_digest"] = value;
+            assert!(request(args.clone()).is_err());
+        }
+        args["expected_unit_digest"] = json!(pin);
+        assert_eq!(request(args.clone()).unwrap().expected_unit_digest, Some(pin));
+        args["body"] = json!("{}");
+        assert!(request(args).is_err());
+    }
 
     fn input() -> Vec<u8> {
         let a = "a".repeat(64);

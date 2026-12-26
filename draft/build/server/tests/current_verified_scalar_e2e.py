@@ -23,6 +23,41 @@ from unified_stdlib_byte_sequence_e2e import clean_git_package
 ADAPTER = Path(__file__).resolve().parents[3] / "src/server/verified_scalar/adapter.rs"
 
 
+def adapter_source(original, issuer):
+    marker = "fn main () { use std :: os :: unix :: ffi :: OsStringExt"
+    assert original.count(marker) == 1
+    source = original.replace(marker, marker.replace("fn main", "fn sealed_main"))
+    source += f"""
+const VERIFIED_HOST:[u8;32]={list(bytes.fromhex(issuer))};
+#[path={json.dumps(str(ADAPTER))}] mod verified_adapter;
+fn main() {{
+    if verified_adapter::selected() {{
+        std::process::exit(verified_adapter::launch().unwrap_or(1));
+    }}
+    sealed_main()
+}}
+"""
+    return source
+
+
+def link_flags(deps):
+    args = [
+        os.getenv("RUSTC", "rustc"),
+        "--edition=2021",
+        "--target=x86_64-unknown-linux-gnu",
+        "--cap-lints=allow",
+        "-C",
+        "overflow-checks=yes",
+        "-C",
+        "opt-level=0",
+        "-L",
+        "dependency=" + str(deps["rustix"].parent),
+    ]
+    for name, path in deps.items():
+        args += ["--extern", name + "=" + str(path)]
+    return args
+
+
 def install(server, base, work, cargo_log):
     expected = json.loads(FIXTURE.read_bytes())
     assert json.loads((base / "selfbuild.json").read_bytes()) == expected
@@ -42,37 +77,11 @@ def install(server, base, work, cargo_log):
 
     def link(item):
         stage, path = item
-        original = path.read_text()
-        marker = "fn main () { use std :: os :: unix :: ffi :: OsStringExt"
-        assert original.count(marker) == 1
-        source = original.replace(marker, marker.replace("fn main", "fn sealed_main"))
-        source += f"""
-const VERIFIED_HOST:[u8;32]={list(bytes.fromhex(issuer))};
-#[path={json.dumps(str(ADAPTER))}] mod verified_adapter;
-fn main() {{
-    if verified_adapter::selected() {{
-        std::process::exit(verified_adapter::launch().unwrap_or(1));
-    }}
-    sealed_main()
-}}
-"""
+        source = adapter_source(path.read_text(), issuer)
         unit = work / (stage + ".rs")
         unit.write_text(source)
         binary = work / stage
-        args = [
-            os.getenv("RUSTC", "rustc"),
-            "--edition=2021",
-            "--target=x86_64-unknown-linux-gnu",
-            "--cap-lints=allow",
-            "-C",
-            "overflow-checks=yes",
-            "-C",
-            "opt-level=0",
-            "-L",
-            "dependency=" + str(deps["rustix"].parent),
-        ]
-        for name, path in deps.items():
-            args += ["--extern", name + "=" + str(path)]
+        args = link_flags(deps)
         subprocess.run([*args, unit, "-o", binary], cwd=work, check=True, timeout=180)
         assert digest(run([binary, base / "bundle"], work)) == expected["owned"]
         run([binary, "--verified-scalar-session"], work, 1)
@@ -205,6 +214,13 @@ fn main(){{
 
 def environment(server, root):
     frozen = json.loads((root / "frozen.json").read_bytes())
+    # Reject a partial roster before consulting any inherited stage variables.
+    expected = json.loads(FIXTURE.read_bytes())
+    assert set(frozen) == {"issuer", "version", "owned", "stages"}
+    assert frozen["version"] == expected["version"] and frozen["owned"] == expected["owned"]
+    assert set(frozen["stages"]) == {"stage1", "stage2"}
+    assert len(set(frozen["stages"].values())) == 2
+    assert digest((root / "owned.rs").read_bytes()) == expected["owned"]
     assert digest(server.read_bytes()) == frozen["issuer"]
     env = os.environ.copy()
     for stage, pin in frozen["stages"].items():
