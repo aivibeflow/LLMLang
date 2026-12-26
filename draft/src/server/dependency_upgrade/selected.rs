@@ -85,6 +85,35 @@ pub(super) fn record_obligation(
     Ok((id, expected))
 }
 
+// The forwarding declaration owns its binder-relative receipt. Resolve it
+// in that publication alone, then bind the closed inner tuple to this build.
+pub(super) fn forwarded_sum(
+    provider: &Program,
+    implementation: &str,
+    outer: &Value,
+) -> Result<(Value, Vec<String>)> {
+    let row = &provider.tables["functions"][implementation];
+    let package = provider.package();
+    let plan = sum_call::replay(&package, row, None)?;
+    let calls = plan.select(&package, &Server::native_catalog(provider)?)?;
+    let [edge] = calls.as_slice() else {
+        return Err(validation("expected one forwarding edge"));
+    };
+    // replay checks equality of the empty caller, required and leaf contracts.
+    let contract = &edge.required_contract_hash;
+    let (key, expected) = obligations::sum_instance(
+        &provider.manifest, row, implementation, contract, contract, edge,
+    )?;
+    if provider.tables["verification_obligations"].get(&key) != Some(&expected) {
+        return Err(validation("forwarding obligation differs from selected provider"));
+    }
+    let args: Vec<String> = serde_json::from_value(outer.clone()).map_err(validation)?;
+    let inner = llmlang_spg::named_function_text::sum_call::instantiate(
+        &row["canonical_body"], &args,
+    ).map_err(validation)?;
+    Ok((expected, inner))
+}
+
 // The single mutation tail is closed over the caller and its exact
 // provider. In particular, during incoming-edge verification the candidate
 // is not yet installed. Resolving the owner's live imports would replay

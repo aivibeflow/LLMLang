@@ -1121,7 +1121,12 @@ impl Gate<'_> {
                                 check["implementation_proof"] = json!({"backend":"parametric_sum",
                                     "provider":implementation, "type_arguments":args,
                                     "obligation_hash":id});
-                                json!(hash(&("llmlang-parametric-sum-context/v1", &context, &expected, args))?)
+                                if super::sum_call::covers(function) {
+                                    let inner = selected::forwarded_sum(provider, implementation, args)?;
+                                    json!(hash(&("llmlang-forwarded-sum-context/v1", &context, &expected, args, inner))?)
+                                } else {
+                                    json!(hash(&("llmlang-parametric-sum-context/v1", &context, &expected, args))?)
+                                }
                             } else {
                                 json!(hash(&("llmlang-record-call-context/v1", &context, &expected, &plan.jobs))?)
                             };

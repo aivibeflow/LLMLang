@@ -81,7 +81,13 @@ fn local(package: &Package, name: &str, provided: &str) -> Result<String> {
     Ok(pin.into())
 }
 
-fn provider(package: &Package, pin: &str, required: &str) -> Result<FunctionSignature> {
+fn provider(
+    package: &Package,
+    pin: &str,
+    required: &str,
+    caller: &FunctionSignature,
+    types: &[String],
+) -> Result<FunctionSignature> {
     let row = package.tables["functions"]
         .get(pin)
         .ok_or_else(|| validation("missing exact sum provider"))?;
@@ -95,7 +101,21 @@ fn provider(package: &Package, pin: &str, required: &str) -> Result<FunctionSign
         return Err(validation("wrong sum provider contract or scope"));
     }
     let signature = package.function_signature(row).map_err(validation)?;
-    structural_result::checked_generic_sum(package, row, &signature)?;
+    if covers(row) {
+        if caller.typed.get("type_parameters").is_some()
+            || signature.typed.get("type_parameters").is_none()
+        {
+            return Err(validation(
+                "expected a single forwarding step from a closed instance",
+            ));
+        }
+        // Recheck the forwarding declaration against its pinned leaf first.
+        // A generic caller above cannot itself select a forwarder.
+        replay(package, row, None)?;
+        ast::instantiate(&row["canonical_body"], types).map_err(validation)?;
+    } else {
+        structural_result::checked_generic_sum(package, row, &signature)?;
+    }
     Ok(signature)
 }
 
@@ -108,12 +128,12 @@ pub(super) fn author(
     target: native::Target<'_>,
 ) -> Result<(NamedFunctionText, Value)> {
     contract(package, provided, target)?;
-    let site = ast::parse(source).map_err(validation)?;
+    let site = ast::parse_in(&sig.typed, source).map_err(validation)?;
     let (reference, signature) = if let Some(name) = site.name {
         let slot = name.split_once('.').unwrap().0;
         if slot == owner {
             let pin = local(package, &name, provided)?;
-            let signature = provider(package, &pin, provided)?;
+            let signature = provider(package, &pin, provided, sig, &site.types)?;
             (
                 Reference::Direct(DirectCall {
                     impl_hash: pin,
@@ -138,7 +158,7 @@ pub(super) fn author(
         if r.required_contract_hash != provided {
             return Err(validation("sum direct contract differs"));
         }
-        let signature = provider(package, &r.impl_hash, provided)?;
+        let signature = provider(package, &r.impl_hash, provided, sig, &site.types)?;
         native::check_direct_target(&package.tables["functions"][&r.impl_hash])?;
         (Reference::Direct(r), signature)
     };
@@ -199,7 +219,7 @@ pub(super) fn replay(
     let source = row["named_text"]["text"]
         .as_str()
         .ok_or_else(|| validation("missing sum caller text"))?;
-    let site = ast::parse(source).map_err(validation)?;
+    let site = ast::parse_in(&caller.typed, source).map_err(validation)?;
     let call = &row["canonical_body"]["body"]["call"];
     let (reference, pin) = if let Some((r, pin)) = linked {
         if r.required_contract_hash != provided
@@ -221,7 +241,7 @@ pub(super) fn replay(
         let pin = r.impl_hash.clone();
         (Reference::Direct(r), pin)
     };
-    let sig = provider(package, &pin, provided)?;
+    let sig = provider(package, &pin, provided, &caller, &site.types)?;
     let (named, body) = ast::project(
         &caller.typed,
         source,
@@ -238,7 +258,13 @@ pub(super) fn replay(
     let types = site
         .types
         .iter()
-        .map(|s| native_type(s))
+        .map(|s| {
+            if caller.typed.get("type_parameters").is_some() {
+                syn::parse_str::<syn::Type>(s).map_err(validation)
+            } else {
+                native_type(s)
+            }
+        })
         .collect::<Result<Vec<_>>>()?;
     let args = site
         .arguments

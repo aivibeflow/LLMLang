@@ -5728,7 +5728,7 @@ pub(super) fn lower(
             None
         };
         let generic_sum_call = super::sum_call::covers(row);
-        if generic_sum_call {
+        if generic_sum_call && variables.is_empty() {
             requirements.requires_std |= row["canonical_body"]["body"]["call"]["type_arguments"]
                 .as_array().is_some_and(|args| args.iter().any(|t| t.as_str().is_some_and(|s| s.contains("ByteVec"))));
         }
@@ -5736,7 +5736,7 @@ pub(super) fn lower(
             && llmlang_spg::named_function_text::owned_cursor::signature(
                 &llmlang_spg::FunctionSignature { typed: signature.clone() });
         let native_type = |kind: &Value, parameter: bool| {
-            if generic_sum_call {
+            if generic_sum_call && variables.is_empty() {
                 return super::sum_call::native_type(kind.as_str().unwrap_or_default());
             }
             if owned_cursor && !parameter {

@@ -5866,6 +5866,8 @@ fn check_builtin_access(program: &Program) -> Result<()> {
                 let package = program.package();
                 if body["body"]["kind"] == llmlang_spg::named_function_text::parametric_move::KIND {
                     parent_record::checked_move(&package, row)?;
+                } else if sum_call::covers(row) {
+                    sum_call::replay(&package, row, None)?;
                 } else {
                     let signature = package.function_signature(row).map_err(validation)?;
                     structural_result::checked_generic_sum(&package, row, &signature)?;

@@ -131,7 +131,7 @@ def controls(c, provider):
             (ROWS[4][3], "{ options::ok::<Result<I32,U8>, Option<U8>>(input) }"),
             ("() -> Option<Option<Bool>>", "{ options::empty() }"),
             ("() -> Option<Option<Bool>>", "{ options::empty::<Option<U8>>() }"),
-            ("<T>(value: Option<T>, fallback: T) -> T", "{ options::or_else::<T>(value, fallback) }"),
+            ("<T>(value: Option<T>, fallback: T) -> T", "{ options::or_else::<_>(value, fallback) }"),
             ("<T>(value: Option<T>, fallback: T) -> T", "{ fallback + fallback }"),
             ("<T>(value: Option<T>, fallback: T) -> T", "{ options::or_else::<U>(value, fallback) }"),
             (

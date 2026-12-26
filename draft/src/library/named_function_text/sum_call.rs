@@ -1,4 +1,4 @@
-//! ADR-046. One explicit, closed application of a by-value sum declaration.
+//! ADR-046. One explicit closed or binder-relative application of a by-value sum declaration.
 //! Persist the abstract signature with the reference. Replay never infers
 //! an argument from either the parameter slots or the expected result.
 use super::{
@@ -43,7 +43,7 @@ pub fn concrete_type(text: &str) -> Result<BodyType> {
     Ok(ty)
 }
 
-fn explicit_type(arg: &GenericArgument, depth: usize) -> Result<String> {
+fn explicit_type(arg: &GenericArgument, depth: usize, vars: Option<&[Value]>) -> Result<String> {
     let bad = || invalid("expected a closed explicit sum argument");
     let GenericArgument::Type(Type::Path(t)) = arg else {
         return Err(bad());
@@ -54,7 +54,11 @@ fn explicit_type(arg: &GenericArgument, depth: usize) -> Result<String> {
     let seg = &t.path.segments[0];
     let name = seg.ident.to_string();
     match &seg.arguments {
-        PathArguments::None if scalar(&name) => Ok(name),
+        PathArguments::None
+            if vars.map_or_else(|| scalar(&name), |vs| vs.iter().any(|v| v == &name)) =>
+        {
+            Ok(name)
+        }
         PathArguments::AngleBracketed(a)
             if depth > 0
                 && a.colon2_token.is_none()
@@ -64,7 +68,7 @@ fn explicit_type(arg: &GenericArgument, depth: usize) -> Result<String> {
             let inner = a
                 .args
                 .iter()
-                .map(|p| explicit_type(p, depth - 1))
+                .map(|p| explicit_type(p, depth - 1, vars))
                 .collect::<Result<Vec<_>>>()?;
             Ok(format!("{name}<{}>", inner.join(",")))
         }
@@ -82,6 +86,7 @@ pub fn prototype(sig: &Value) -> Result<RecordCallSignature> {
         .iter()
         .map(|v| v.as_str().unwrap().to_owned())
         .collect::<Vec<_>>();
+    parametric_sum::check_binders(&vars)?;
     let ty =
         |v: &Value| parse_body_type_annotation_in(&v.as_str().unwrap().replace(',', ", "), &vars);
     let signature = RecordCallSignature {
@@ -161,16 +166,70 @@ fn identifier(id: &str) -> bool {
         && !matches!(id, "self" | "Some" | "None" | "Ok" | "Err")
 }
 
+// The existing abstract signatures have at most two distinct binders.
+// The call key uses binder positions, never their authored spelling.
+fn index(s: &str) -> Result<usize> {
+    match s {
+        "T" => Ok(0),
+        "U" => Ok(1),
+        _ => Err(invalid("unresolved sum binder")),
+    }
+}
+
+fn substitute(t: &BodyType, args: &[String]) -> Result<String> {
+    let var = |ty: &BodyType| match ty {
+        BodyType::TypeVar { name } => args
+            .get(index(name)?)
+            .ok_or_else(|| invalid("missing sum binder")),
+        _ => Err(invalid("expected a type variable")),
+    };
+    Ok(match t {
+        BodyType::Option(v) => format!("Option<{}>", var(v)?),
+        BodyType::Result(a, b) => format!("Result<{},{}>", var(a)?, var(b)?),
+        _ => var(t)?.clone(),
+    })
+}
+
 impl Body {
+    fn relative(&self) -> bool {
+        self.call
+            .type_arguments
+            .iter()
+            .any(|a| a.split(['<', '>', ',']).any(|part| index(part).is_ok()))
+    }
+
+    fn abstract_signature(&self) -> Result<RecordCallSignature> {
+        let vars = ["T".into(), "U".into()];
+        let parse = |v: &String| parse_body_type_annotation_in(&v.replace(',', ", "), &vars);
+        let sig = RecordCallSignature {
+            parameters: self.parameters.iter().map(parse).collect::<Result<_>>()?,
+            result: parse(&self.result)?,
+        };
+        let count = arity(&sig)?;
+        if !matches!(self.call.reference, Reference::Direct(_)) {
+            return Err(invalid("expected local sum call with enclosing binders"));
+        }
+        for arg in &self.call.type_arguments {
+            if substitute(&parse(arg)?, &vars[..count])? != *arg {
+                return Err(invalid("noncanonical enclosing binder"));
+            }
+        }
+        Ok(sig)
+    }
+
     fn ast(&self) -> Result<Value> {
         let c = &self.call;
+        if self.relative() {
+            self.abstract_signature()?;
+        }
         if self.kind != KIND
             || arity(&c.signature)? != c.type_arguments.len()
-            || c.type_arguments
-                .iter()
-                .chain(&self.parameters)
-                .chain([&self.result])
-                .any(|a| concrete_type(a).is_err())
+            || !self.relative()
+                && c.type_arguments
+                    .iter()
+                    .chain(&self.parameters)
+                    .chain([&self.result])
+                    .any(|a| concrete_type(a).is_err())
         {
             return Err(invalid(
                 "explicit sum type arguments must be complete and concrete",
@@ -186,17 +245,7 @@ impl Body {
             (Reference::Package(r), "package_call", None) => r.validate()?,
             _ => return Err(invalid("inconsistent generic sum call reference")),
         }
-        let specialize = |t: &BodyType| -> Result<String> {
-            let var = |ty: &BodyType| match ty {
-                BodyType::TypeVar { name } => Ok(&c.type_arguments[usize::from(name == "U")]),
-                _ => Err(invalid("expected a type variable")),
-            };
-            Ok(match t {
-                BodyType::Option(v) => format!("Option<{}>", var(v)?),
-                BodyType::Result(a, b) => format!("Result<{},{}>", var(a)?, var(b)?),
-                _ => var(t)?.clone(),
-            })
-        };
+        let specialize = |t: &BodyType| substitute(t, &c.type_arguments);
         if c.arguments.len() != c.signature.parameters.len()
             || self.parameters.len() != c.arguments.len()
         {
@@ -217,6 +266,35 @@ impl Body {
         Ok(json!({"encoding_version":1,"body":self}))
     }
 }
+/// Compose one checked forwarding edge with a concrete outer instance.
+/// Replay the full specialized signature and slot moves at the inner edge.
+pub fn instantiate(ast: &Value, outer: &[String]) -> Result<Vec<String>> {
+    let mut body: Body = serde_json::from_value(ast["body"].clone())?;
+    body.ast()?;
+    let sig = body.abstract_signature()?;
+    if arity(&sig)? != outer.len() || outer.iter().any(|s| concrete_type(s).is_err()) {
+        return Err(invalid("expected a closed outer instance"));
+    }
+    body.parameters = sig
+        .parameters
+        .iter()
+        .map(|t| substitute(t, outer))
+        .collect::<Result<_>>()?;
+    body.result = substitute(&sig.result, outer)?;
+    for arg in &mut body.call.type_arguments {
+        let ty = parse_body_type_annotation_in(&arg.replace(',', ", "), &["T".into(), "U".into()])?;
+        *arg = substitute(&ty, outer)?;
+    }
+    body.ast()?;
+    Ok(body.call.type_arguments)
+}
+
+pub fn checked_arguments(ast: &Value) -> Result<Vec<String>> {
+    let body: Body = serde_json::from_value(ast["body"].clone())?;
+    body.ast()?;
+    Ok(body.call.type_arguments)
+}
+
 pub(crate) fn canonical(ast: &Value) -> Result<Value> {
     serde_json::from_value::<Body>(ast["body"].clone())?.ast()
 }
@@ -229,7 +307,7 @@ pub struct Site {
 }
 
 pub fn candidate(sig: &Value, source: &str) -> bool {
-    if sig.get("type_parameters").is_some() || !source.contains("::") || source.len() > 8192 {
+    if !source.contains("::") || source.len() > 8192 {
         return false;
     }
     // Leave builtins, including register assembly with its own type arguments,
@@ -242,10 +320,19 @@ pub fn candidate(sig: &Value, source: &str) -> bool {
         || sig["parameters"]
             .as_array()
             .is_some_and(|p| p.iter().any(|v| sum(&v["type"]))))
-        && parse(source).is_ok()
+        && parse_in(sig, source).is_ok()
 }
 
 pub fn parse(source: &str) -> Result<Site> {
+    parse_in(&Value::Null, source)
+}
+
+pub fn parse_in(sig: &Value, source: &str) -> Result<Site> {
+    let vars = sig.get("type_parameters").and_then(Value::as_array);
+    if vars.is_some() {
+        prototype(sig)?;
+    }
+
     let bad = || invalid("expected one explicit generic sum tail call");
     if source.len() > 8192 {
         return Err(bad());
@@ -275,7 +362,13 @@ pub fn parse(source: &str) -> Result<Site> {
     let types = args
         .args
         .iter()
-        .map(|arg| explicit_type(arg, crate::canonical_ast::MAX_SUM_NESTING))
+        .map(|arg| {
+            explicit_type(
+                arg,
+                crate::canonical_ast::MAX_SUM_NESTING,
+                vars.map(Vec::as_slice),
+            )
+        })
         .collect::<Result<Vec<_>>>()?;
     let mut inputs = c.args.iter();
     let (name, direct) = match seg.len() {
@@ -326,9 +419,9 @@ pub fn project(
     reference: Reference,
     signature: RecordCallSignature,
 ) -> Result<(NamedFunctionText, Value)> {
-    let site = parse(source)?;
+    let site = parse_in(sig, source)?;
     let bad = || invalid("invalid generic sum caller signature or reference");
-    if ["type_parameters", "safety", "callable_kind"]
+    if ["safety", "callable_kind"]
         .iter()
         .any(|k| sig.get(k).is_some())
     {
@@ -375,7 +468,7 @@ pub fn project(
         site.types.join(", "),
         inputs.join(", ")
     );
-    let body = Body {
+    let mut body = Body {
         kind: KIND.into(),
         parameters: params
             .iter()
@@ -395,6 +488,22 @@ pub fn project(
                 .collect::<Result<_>>()?,
         },
     };
+    if let Some(vars) = sig["type_parameters"].as_array() {
+        let caller = prototype(sig)?;
+        let spell = |t: &BodyType| Ok(t.unified_annotation()?.replace(", ", ","));
+        body.parameters = caller.parameters.iter().map(spell).collect::<Result<_>>()?;
+        body.result = spell(&caller.result)?;
+        let names = vars
+            .iter()
+            .map(|v| v.as_str().map(String::from).ok_or_else(bad))
+            .collect::<Result<Vec<_>>>()?;
+        for arg in &mut body.call.type_arguments {
+            *arg = spell(&parse_body_type_annotation_in(
+                &arg.replace(',', ", "),
+                &names,
+            )?)?;
+        }
+    }
     let named = NamedFunctionText {
         version: TEXT_VERSION,
         text,
@@ -560,6 +669,50 @@ mod tests {
         ] {
             assert!(concrete_type(bad).is_err(), "{bad}");
         }
+    }
+
+    #[test]
+    fn forwarding_substitutes_by_position_and_preserves_named_binders() {
+        let provider = decode_signature("<T, E>(item: Option<T>, spare: E) -> Option<T>").unwrap();
+        let project_as = |left: &str, right: &str| {
+            let caller = decode_signature(&format!(
+                "<{left}, {right}>(spare: {left}, item: Option<{right}>) -> Option<{right}>"
+            ))?;
+            let reference = Reference::Direct(DirectCall {
+                impl_hash: "a".repeat(64),
+                required_contract_hash: "b".repeat(64),
+            });
+            project(
+                &caller,
+                &format!("{{ options::choose::<{right}, {left}>(item, spare) }}"),
+                reference,
+                prototype(&provider)?,
+            )
+        };
+        let (mut named, tree) = project_as("Left", "Right").unwrap();
+        assert_eq!(replay(&named).unwrap(), Some(tree.clone()));
+        assert_eq!(tree, project_as("U", "T").unwrap().1);
+        assert_eq!(decode_body(&encode_body(&tree).unwrap()).unwrap(), tree);
+        assert_eq!(checked_arguments(&tree).unwrap(), ["U", "T"]);
+        assert_eq!(
+            instantiate(&tree, &["Option<U8>".into(), "Result<I32,U8>".into()]).unwrap(),
+            ["Result<I32,U8>", "Option<U8>"]
+        );
+        for bad in [vec!["Bool".into()], vec!["T".into(), "U".into()]] {
+            assert!(instantiate(&tree, &bad).is_err());
+        }
+        for bad in [
+            json!(["T", "U"]),
+            json!(["U", "U"]),
+            json!(["U", "I32"]),
+            json!(["U", "X"]),
+        ] {
+            let mut forged = tree.clone();
+            forged["body"]["call"]["type_arguments"] = bad;
+            assert!(encode_body(&forged).is_err());
+        }
+        named.text = named.text.replace("Right, Left", "Left, Right");
+        assert!(replay(&named).is_err());
     }
 
     #[test]
