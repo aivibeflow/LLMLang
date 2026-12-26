@@ -1,0 +1,321 @@
+{
+  "0004-syscall-echo": {
+    "edges": {
+      "libc.errno_message": {
+        "archive_impl": "03e62404d54ea7b0815325c20941753665c0e69a2441ba521c67a6856c4f1d27",
+        "interface": "b555f4063c7ea131005e8cd83f3cd64646a4e465b8426fa709b84c6fc0f18f81",
+        "provided": "28c9f3449615fd6f9bbe57d05d0c3581196ade5474f0beb7c9c29ee153346c14",
+        "public": "28c9f3449615fd6f9bbe57d05d0c3581196ade5474f0beb7c9c29ee153346c14",
+        "scope": [
+          "x86_64",
+          "linux"
+        ],
+        "selected": "18791c53916bf23ba6ec8d2451bb4de61bbd988327c586e481cfcd87be222250",
+        "signature": "3d66b47f979a45866aefaa46363d2436abfd1b2fa7d18284552f0f5d421b414d"
+      },
+      "syscalls.read": {
+        "archive_impl": "3c031b9d4aeaeabca997a31c3b7210f6c4631d06176e3a1ed3ca1d73007ee04e",
+        "interface": "b6d5a4e68e346421c285e824941e3a7dca1714fe24db79359029436008a8df6e",
+        "provided": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "scope": [
+          "x86_64",
+          "linux"
+        ],
+        "selected": "ee30be7192c42af4629e78a1e56f32b68c6d21f1df37be1d25039d0746b91627",
+        "signature": "68b526b5059f7a948be2372868046e3b5d74159c0427b564237bf12bfec0fa91"
+      },
+      "syscalls.write": {
+        "archive_impl": "964206d68d5b014cbed8f8e84a1e256e89f3202e777b22cabbf7836c662edc88",
+        "interface": "37a1a3eebb3bb09d9075bae07484c3137ca7465344564a952ba8d664cb8911b5",
+        "provided": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "scope": [
+          "x86_64",
+          "linux"
+        ],
+        "selected": "65e6369cadcce500030242b786c7380541fe5cc3064e6feb1703dd655ea2f97c",
+        "signature": "ac9e194923f7bb1ba295f2d036683ca3b5c3abaaeae7235b41f76eca3018252a"
+      }
+    },
+    "entry_refusal": "unsupported scalar signature type",
+    "implementation": "2041ac164feb55abbaff921fd3b427acab01797bf8b0b1d3ad0114a0e1844465",
+    "imports": {
+      "builtin": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+      "libc": "e0027bf6c35811422fd591b5c2d2d70c33942bdcf31cbf4cd718bd0b294d9023",
+      "syscalls": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+    },
+    "owned_diagnostic_refusal": "unsupported scalar signature type"
+  },
+  "0005-syscall-copy": {
+    "edges": {
+      "libc.errno_message": {
+        "archive_impl": "03e62404d54ea7b0815325c20941753665c0e69a2441ba521c67a6856c4f1d27",
+        "interface": "b555f4063c7ea131005e8cd83f3cd64646a4e465b8426fa709b84c6fc0f18f81",
+        "provided": "28c9f3449615fd6f9bbe57d05d0c3581196ade5474f0beb7c9c29ee153346c14",
+        "public": "28c9f3449615fd6f9bbe57d05d0c3581196ade5474f0beb7c9c29ee153346c14",
+        "scope": [
+          "x86_64",
+          "linux"
+        ],
+        "selected": "18791c53916bf23ba6ec8d2451bb4de61bbd988327c586e481cfcd87be222250",
+        "signature": "3d66b47f979a45866aefaa46363d2436abfd1b2fa7d18284552f0f5d421b414d"
+      },
+      "stdlib.cstring_from_bytes": {
+        "archive_impl": "b4199476d83affc7e4b6f99a177496bdb6113947095c888f1331a40bfc42bcba",
+        "interface": "56564bb60e97617e8e4a08bddad27ef1cc253c815f0c6b26db61098e6b40104d",
+        "provided": "39cf0682270133c09d7e3c11c2317291fe299581c404d75b242bf4fb2bd560f6",
+        "public": "39cf0682270133c09d7e3c11c2317291fe299581c404d75b242bf4fb2bd560f6",
+        "scope": [
+          "x86_64",
+          "linux"
+        ],
+        "selected": "7b18c96da9b46d827de4ef40b31042a5843dae91f000d484b95583c597901c0b",
+        "signature": "9b617d3ea2252441de8374b11028c7cd34eabf2348819f344b2a832b95a5fd68"
+      },
+      "syscalls.close": {
+        "archive_impl": "f110cded299a0c02ce07b3155baa9b8967a466786208f8aa0d16841fbf6b1fdd",
+        "interface": "41b2b2cb8b0424afe9d48b6c82222d1d8958704f6ae87de9c3885262ceb724c7",
+        "provided": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "scope": [
+          "x86_64",
+          "linux"
+        ],
+        "selected": "7b792bc42d2d36f1c6b0cd4a8e1910ac91f5c740d775c073811dd15d177cbcba",
+        "signature": "c5854ed57c954c5a997b5eb6b63af44ce0a7657cbadcd9569b1a2bf15f941b2c"
+      },
+      "syscalls.openat": {
+        "archive_impl": "e72cff0645c9ff149adeb33ddc72038e3613632c52596644c76bbfc0096f4d41",
+        "interface": "634c478f094b8298102370008d37b11a27af69985f982e0eaf734879142db912",
+        "provided": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "scope": [
+          "x86_64",
+          "linux"
+        ],
+        "selected": "16ed5b5bd490177652aaecbef79ed4815a697e760cc999b8caf381ecff601d06",
+        "signature": "5272ae70d97e2248c85aff1c348b326762e371f878d158d596a25bed12dde3c7"
+      },
+      "syscalls.read": {
+        "archive_impl": "3c031b9d4aeaeabca997a31c3b7210f6c4631d06176e3a1ed3ca1d73007ee04e",
+        "interface": "b6d5a4e68e346421c285e824941e3a7dca1714fe24db79359029436008a8df6e",
+        "provided": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "scope": [
+          "x86_64",
+          "linux"
+        ],
+        "selected": "ee30be7192c42af4629e78a1e56f32b68c6d21f1df37be1d25039d0746b91627",
+        "signature": "68b526b5059f7a948be2372868046e3b5d74159c0427b564237bf12bfec0fa91"
+      },
+      "syscalls.write": {
+        "archive_impl": "964206d68d5b014cbed8f8e84a1e256e89f3202e777b22cabbf7836c662edc88",
+        "interface": "37a1a3eebb3bb09d9075bae07484c3137ca7465344564a952ba8d664cb8911b5",
+        "provided": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "scope": [
+          "x86_64",
+          "linux"
+        ],
+        "selected": "65e6369cadcce500030242b786c7380541fe5cc3064e6feb1703dd655ea2f97c",
+        "signature": "ac9e194923f7bb1ba295f2d036683ca3b5c3abaaeae7235b41f76eca3018252a"
+      }
+    },
+    "entry_refusal": "expected ordered LaunchArgs count and byte dispatch: expected `return`",
+    "implementation": "b44a0492d2ac47d3f573fc38ee88ade78f5ffbb8c5c7f9070c11e08c9381e645",
+    "imports": {
+      "builtin": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+      "libc": "e0027bf6c35811422fd591b5c2d2d70c33942bdcf31cbf4cd718bd0b294d9023",
+      "stdlib": "18fbccda0a2f4c223144aa50397f0948d90263590afcaa12afe0af97680c2438",
+      "syscalls": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+    },
+    "owned_diagnostic_refusal": "expected ordered LaunchArgs count and byte dispatch: expected `return`"
+  },
+  "0006-syscall-pipe-poll": {
+    "edges": {
+      "syscalls.close": {
+        "archive_impl": "f110cded299a0c02ce07b3155baa9b8967a466786208f8aa0d16841fbf6b1fdd",
+        "interface": "41b2b2cb8b0424afe9d48b6c82222d1d8958704f6ae87de9c3885262ceb724c7",
+        "provided": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "scope": [
+          "x86_64",
+          "linux"
+        ],
+        "selected": "7b792bc42d2d36f1c6b0cd4a8e1910ac91f5c740d775c073811dd15d177cbcba",
+        "signature": "c5854ed57c954c5a997b5eb6b63af44ce0a7657cbadcd9569b1a2bf15f941b2c"
+      },
+      "syscalls.pipe2": {
+        "archive_impl": "796d4563d4c314bd25e1a6cb9cc61f16bf836836bcd9cc22d69c82ab90b72583",
+        "missing_role": "the unified profile does not admit the MutPtr<I32> type"
+      },
+      "syscalls.poll": {
+        "archive_impl": "766da7c90fda0713c2f8f1e30069f32ade063ca689368d65664c44e074f16467",
+        "missing_role": "the unified profile does not admit the MutPtr<pollfd> type"
+      },
+      "syscalls.read": {
+        "archive_impl": "3c031b9d4aeaeabca997a31c3b7210f6c4631d06176e3a1ed3ca1d73007ee04e",
+        "interface": "b6d5a4e68e346421c285e824941e3a7dca1714fe24db79359029436008a8df6e",
+        "provided": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "scope": [
+          "x86_64",
+          "linux"
+        ],
+        "selected": "ee30be7192c42af4629e78a1e56f32b68c6d21f1df37be1d25039d0746b91627",
+        "signature": "68b526b5059f7a948be2372868046e3b5d74159c0427b564237bf12bfec0fa91"
+      },
+      "syscalls.write": {
+        "archive_impl": "964206d68d5b014cbed8f8e84a1e256e89f3202e777b22cabbf7836c662edc88",
+        "interface": "37a1a3eebb3bb09d9075bae07484c3137ca7465344564a952ba8d664cb8911b5",
+        "provided": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "scope": [
+          "x86_64",
+          "linux"
+        ],
+        "selected": "65e6369cadcce500030242b786c7380541fe5cc3064e6feb1703dd655ea2f97c",
+        "signature": "ac9e194923f7bb1ba295f2d036683ca3b5c3abaaeae7235b41f76eca3018252a"
+      }
+    },
+    "entry_refusal": "scalar body line 2, column 9: expected a plain immutable local name",
+    "implementation": "fbb1a22a70c581e9debf8dda57348cc61bbb40b5d216c0fb1b9929ab297c94b0",
+    "imports": {
+      "syscalls": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+    }
+  },
+  "0007-syscall-child": {
+    "edges": {
+      "builtin.trap": {
+        "archive_impl": "39c2bac38cc6a404e0448efeb1113004c3089fd70c1ea3a3e3e82f9fae774324",
+        "interface": "bade2269c9d12db483a36295cf56f9864b34f66e8fbfe33777a5e12b08acaeb7",
+        "provided": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "scope": [
+          "",
+          ""
+        ],
+        "selected": "211017b738173b852d702f73b7b2626c5e0acbea3a37d408198be12f49d7f8a2",
+        "signature": "67794dc3f92b5bfd0be9780ae6796e04eeeb621090d64fa0551deba9965a8de3"
+      },
+      "syscalls.execve": {
+        "archive_impl": "a89451eab30b154c4ad45870a410e5b9a920d98cdd67257a5596d8e063d55b6c",
+        "missing_role": "the unified profile does not admit the CString type"
+      },
+      "syscalls.exit": {
+        "archive_impl": "5c526d0fe2d18b5966d95aacfc1966e6d0bf67eb9c0510350ddf3204e76b47e4",
+        "missing_role": "unsupported scalar signature type"
+      },
+      "syscalls.fork": {
+        "archive_impl": "ee28307faab25672c453e4c09e56aa192384a9fd17251c12f3d9f9cd626cf8d0",
+        "missing_role": "unsupported scalar signature type"
+      },
+      "syscalls.wait4": {
+        "archive_impl": "52acebefaef2b32b3b863059291a98c104348ece224eb95fb56e6d6d5044bfc2",
+        "missing_role": "the unified profile does not admit the Nullable<MutPtr<I32>> type"
+      }
+    },
+    "entry_refusal": "unsupported scalar signature type",
+    "implementation": "f98e481e195d7acb9acb027e95ea30004566498423ba19c98d22c29918f4f43d",
+    "imports": {
+      "builtin": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+      "syscalls": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+    }
+  },
+  "0008-syscall-tcp-echo": {
+    "edges": {
+      "linux_net.sockaddr_in_loopback": {
+        "archive_impl": "e2d87546fb7fd3e3dbaad11df18f7f8717b5cc8c691a7d9c88bead4a19a48c38",
+        "interface": "9b7268b3807ce304620b39671c919da100c4668c77916913244a076351eaea13",
+        "provided": "c765b2d24e3c45faa6206689bf092a99a37ed33babafa4dfe5b72c0bde548bf7",
+        "public": "c765b2d24e3c45faa6206689bf092a99a37ed33babafa4dfe5b72c0bde548bf7",
+        "scope": [
+          "x86_64",
+          "linux"
+        ],
+        "selected": "d3e6ee306f71adcc819e8526d24a54370cf82a54e8f0597582df1a6da31292d1",
+        "signature": "e1568c2b0e80834915952276c280ebc44b1f2aa860ed2a5a9665d3b821ba661f"
+      },
+      "linux_net.sockaddr_in_size": {
+        "archive_impl": "1a2747ef1eb0f81bf586ff125e4da94f17fe6c54dcf4a4a4a4a07fc514d0b15a",
+        "interface": "2279cd2c628f3cf376d380738fad3a90c1c6c9ad0dc846bdc17761e7477eaae8",
+        "provided": "c9b4280c32e68d204db3f1c6d8d191d826160e77fe25813888aa707fe3a12d04",
+        "public": "c9b4280c32e68d204db3f1c6d8d191d826160e77fe25813888aa707fe3a12d04",
+        "scope": [
+          "x86_64",
+          "linux"
+        ],
+        "selected": "784aae39f704fa332069fc45750b2abeff7b11e46dfb2a2cdc97599919a1e89a",
+        "signature": "e779f6d7355ad50d2370a849f8dd48a7c8968fa77e5c64d61995ad38d845df87"
+      },
+      "syscalls.accept": {
+        "archive_impl": "4808942c2916fd3fd0b39a4ba1339f62302c67384bf2ff159e5d0c23c6bfcf80",
+        "missing_role": "the unified profile does not admit the Nullable<MutPtr<sockaddr>> type"
+      },
+      "syscalls.bind": {
+        "archive_impl": "d22d7a26b3c5602e5fd4136226efdccd166021ab5ae05be3832ae0cf2fa1311b",
+        "missing_role": "the unified profile does not admit the MutPtr<sockaddr> type"
+      },
+      "syscalls.close": {
+        "archive_impl": "f110cded299a0c02ce07b3155baa9b8967a466786208f8aa0d16841fbf6b1fdd",
+        "interface": "41b2b2cb8b0424afe9d48b6c82222d1d8958704f6ae87de9c3885262ceb724c7",
+        "provided": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "scope": [
+          "x86_64",
+          "linux"
+        ],
+        "selected": "7b792bc42d2d36f1c6b0cd4a8e1910ac91f5c740d775c073811dd15d177cbcba",
+        "signature": "c5854ed57c954c5a997b5eb6b63af44ce0a7657cbadcd9569b1a2bf15f941b2c"
+      },
+      "syscalls.connect": {
+        "archive_impl": "702ca0a20c160294aa47a1652f83b14037cec0b97d83ea8a36ab087d087306d5",
+        "missing_role": "the unified profile does not admit the MutPtr<sockaddr> type"
+      },
+      "syscalls.getsockname": {
+        "archive_impl": "6d4fe3fa6dfa02e5915a06a8adf8e4757ec95301bfe4013d9f84c2fc426b507a",
+        "missing_role": "the unified profile does not admit the MutPtr<sockaddr> type"
+      },
+      "syscalls.listen": {
+        "archive_impl": "fa97818ae89eba81f3c44d2db8b03baed9492dd072a49bc48d99d0dc93f47b07",
+        "missing_role": "unsupported scalar signature type"
+      },
+      "syscalls.read": {
+        "archive_impl": "3c031b9d4aeaeabca997a31c3b7210f6c4631d06176e3a1ed3ca1d73007ee04e",
+        "interface": "b6d5a4e68e346421c285e824941e3a7dca1714fe24db79359029436008a8df6e",
+        "provided": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "scope": [
+          "x86_64",
+          "linux"
+        ],
+        "selected": "ee30be7192c42af4629e78a1e56f32b68c6d21f1df37be1d25039d0746b91627",
+        "signature": "68b526b5059f7a948be2372868046e3b5d74159c0427b564237bf12bfec0fa91"
+      },
+      "syscalls.socket": {
+        "archive_impl": "da76ccebec313bd8cd59bfaf97ff588c7001696d2b1d736549c97835ba8d072c",
+        "missing_role": "scalar body line 2, column 34: expected an expression"
+      },
+      "syscalls.write": {
+        "archive_impl": "964206d68d5b014cbed8f8e84a1e256e89f3202e777b22cabbf7836c662edc88",
+        "interface": "37a1a3eebb3bb09d9075bae07484c3137ca7465344564a952ba8d664cb8911b5",
+        "provided": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "scope": [
+          "x86_64",
+          "linux"
+        ],
+        "selected": "65e6369cadcce500030242b786c7380541fe5cc3064e6feb1703dd655ea2f97c",
+        "signature": "ac9e194923f7bb1ba295f2d036683ca3b5c3abaaeae7235b41f76eca3018252a"
+      }
+    },
+    "entry_refusal": "unsupported scalar signature type",
+    "implementation": "c18a9169736826c65952e16d8f51e736e923c51c0f61ccc54ea9d59633c13be0",
+    "imports": {
+      "builtin": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+      "linux_net": "e7342b19f2109daf475b70cfa1df718122e7aa7298e2c9f51875179e3d49e091",
+      "syscalls": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+    }
+  }
+}

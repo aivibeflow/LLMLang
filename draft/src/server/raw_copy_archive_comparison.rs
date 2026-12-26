@@ -481,6 +481,8 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
     for (before, after) in [
         ("&args[1]", "&args[0]"),
         ("O_CREAT | O_EXCL", "O_CREAT"),
+        ("unsafe { syscalls::close(input as U32) };", "return 1;"),
+        ("break 'transfer output;", "break 'transfer input;"),
         ("&buffer[sent..count]", "&buffer[sent..]"),
         ("break 'copy 1", "return 1"),
         (
@@ -527,10 +529,13 @@ fn archived_raw_copy_preserves_path_bytes_transfer_and_cleanup_priority() -> Res
         process::Command,
     };
 
-    let (output, providers) = lower(&program()?.package())?;
+    let package = program()?.package();
+    compare(&package)?;
+    let (output, providers) = lower(&package)?;
     let file = syn::parse_file(&output.source).map_err(validation)?;
     let item = checked_item(&file)?;
-    historical(item, &providers)?;
+    let projection = historical(item, &providers)?;
+    crate::native_resource::affine::stream_cleanup::copy(&projection["body"]);
     let mut changed = item.clone();
     let original = changed.block.to_token_stream().to_string();
     let edit = original.replacen(
