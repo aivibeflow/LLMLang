@@ -319,6 +319,7 @@ The [Boolean wire study](formal-verification/RT-33/BOOL-WIRE-REFINEMENT-01/REPOR
 - [OS-05 Linux descriptor results](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C2/REPORT.md) — old and new descriptors retained distinct access modes through permission changes and replacement.
 - [OS-05 retained descriptor protocol](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C2/protocol.md) — test old and new descriptor rights across permission changes and rebinding on Linux.
 - [OS-05 amended activation results](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-V2/REPORT.md) — the archived and fresh traces each passed 14 mutation checks.
+- [OS-05 live lookup cost protocol](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-COST-01/protocol.md) — compare cold, warm and invalidated opens across four routing and cache configurations.
 - [OS-06 journal and handoff results](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-HANDOFF-C1/REPORT.md) — a lagging standby missed an acknowledged effect while planned migration transferred the settled prefix.
 - [OS-06 process exit results](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-GAP-C2/REPORT.md) — five replacements completed new work while four prior outcomes remained ambiguous.
 - [OS-06 process exit protocol](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-GAP-C2/protocol.md) — distinguish an unresolved effect from successful service restoration after losing the process cache.
