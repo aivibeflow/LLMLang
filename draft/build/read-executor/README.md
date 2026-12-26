@@ -64,3 +64,50 @@ Memory, physical traffic, operation count and arbitrary I/O outside
 this API are unbounded by this grant. The in-memory ledger keeps
 per-invocation records for the scope lifetime. Use bounded scope
 lifetimes. There is no crash recovery or cross-process authorization.
+
+## Optional Unix stream grants
+
+Use [the stream adapter](../../src/server/read_meter.rs) when the host
+owns the Unix socket. Inside the same callback as above, call
+`scope.streams(Limits { staging, dequeued, lifetime, spacing })`.
+Import `Limits` from `llmlang_read_executor::read_meter`. The host
+can issue multiple independent grants. Each remains subject to the
+scope's shared logical byte limit. Use bounded lifetimes and supply
+peers independently of the runtime. See the [stream tests](tests/streams.rs)
+for live usage.
+
+`grant.submit(stream, maximum)` moves one UnixStream into the task
+and returns a child and a read-only trace. The root first reserves
+logical delivery. The blocking worker checks the stream grant again
+at the point of starting its operation. A denial there produces a
+PermissionDenied receipt, no stream read and no staging lease.
+As with other error results, taking this counts one logical operation
+and zero bytes. The socket handle is consumed even on refusal.
+
+`grant.revoke()` closes that generation once. Already admitted stream
+operations retain their rights. The lifetime is relative to issuance.
+Spacing specifies minimum time between grant starts on a monotonic
+clock, with no deferred queue or automatic retry. Neither setting
+interrupts blocking calls. There is no ambient grant or user callback
+for overriding a denial.
+
+`grant.usage()` reports outstanding staging reservations, their
+simultaneous high water, cumulative returned stream bytes, starts and
+revocation. The shared mutex reserves the whole maximum against both
+staging and transport. The provider frees the staging buffer, replaces
+the transport reservation by actual progress and releases unused
+capacity before returning its result to the owner. A discarded result
+still consumed transport. These limits exclude allocator overhead,
+temporary copies, results, aliases and reads outside this grant.
+
+`trace.identity()` gives process-local grant generation and scope
+invocation. Pair this with the child's scheduler slot. The trace
+survives the handle and contains no authority. `trace.snapshot()`
+returns a prefix. Read it after terminal cleanup for a complete
+execution. Sum available thread CPU nanosecond differences across
+suspensions and cleanup once. Add the provider interval separately
+for inclusive CPU. An absent clock sample means missing coverage.
+A buffer record distinguishes initialized bytes, addressable Vec
+capacity and a mincore sample of whole interior 4096-byte pages.
+A missing resident sample means unavailable or no full pages.
+These observations impose no CPU, address space or residency caps.
