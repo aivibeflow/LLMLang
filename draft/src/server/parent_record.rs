@@ -1,5 +1,6 @@
 //! Check one logical parent occurrence against both its declared revision and
 //! its physical slot. Repeated declarations in a diamond have distinct paths.
+mod expressions;
 use super::{
     changes, native, native_record, structural_result::CheckedRow, validation, Package, Result,
 };
@@ -165,6 +166,16 @@ impl Plan<'_> {
                 for (key, v) in values {
                     fields.insert(format!("{name}.{key}"), v);
                 }
+                continue;
+            }
+            if let MemberType::Constant {constant_hash} = &field.kind {
+                let Initializer::Variant {constant_hash: selected, name:variant} = value else {
+                    return Err(validation("expected named unit enum variant"));
+                };
+                if *name != field.name || selected != constant_hash {
+                    return Err(validation("wrong nominal record enum or field"));
+                }
+                fields.insert(name.clone(),json!(expressions::ordinal(self.package,selected,variant)?));
                 continue;
             }
             let (kind, literal) = match value {
@@ -690,6 +701,13 @@ pub(super) fn mutation(
                 pending.push((struct_impl_hash, nested.to_owned(), key));
                 continue;
             }
+            if let MemberType::Constant {constant_hash} = field.kind {
+                expressions::variants(package,&constant_hash)?;
+                let mut key = path.clone();
+                key.push(field.name);
+                fields.insert(key,constant_hash);
+                continue;
+            }
             let MemberType::Scalar(kind) = field.kind else { return Err(validation("expected a scalar leaf")); };
             if exact.field_byte_order(&field.name) != ByteOrder::Host || exact.target_abi_profile() != &abi
                 || !(llmlang_spg::scalar_integer_kind(&kind).is_some() || matches!(kind.as_str(),"Bool"|"IWord"|"UWord"))
@@ -756,51 +774,37 @@ pub(super) fn mutation(
     let mut early = None;
     let mut error = None;
     let mut reads = Vec::new();
+    let mut calculations = Vec::new();
     if direct {
         // Local bindings snapshot the scalar at this write position.
         // Keeping only the path would reread a later value after a swap.
         let mut locals = Vec::<Value>::new();
         let check_path = |path: &[String]| fields.get(path).ok_or_else(|| validation("unknown parent field path"));
-        let mut read = |v: &Read, locals: &[Value], at: usize| -> Result<Value> {
-            let path = match v {
-                Read::I64(value) => return Ok(json!({"value":value,"kind":"I64"})),
-                Read::Bool(value) => return Ok(json!({"value":value,"kind":"Bool"})),
-                Read::Pod(literal) => {
-                    let (kind,value) = literal.typed(&abi).map_err(validation)?;
-                    if literal.is_word() && !fields.values().any(|ty| ty == kind) {
-                        return Err(validation("word conversion lacks a corresponding record field"));
-                    }
-                    return Ok(json!({"value":value,"kind":kind}));
-                }
-                Read::Slot(id) => return id.checked_sub(body.parameters.len())
-                    .and_then(|i| locals.get(i)).cloned().ok_or_else(|| validation("missing scalar snapshot")),
-                Read::Path(path) => path.clone(),
-                Read::Field {slot:0,field} => vec![field.clone()],
-                _ => return Err(validation("expected qualified scalar read")),
-            };
-            let input = json!({"source":path,"source_at":at,"kind":check_path(&path)?});
-            reads.push(input.clone());
-            Ok(input)
+        let mut inputs = expressions::Inputs {
+            package, parameters:body.parameters.len(), fields:&fields, abi:&abi,
+            reads:&mut reads, calculations:&mut calculations, branch:"both",
         };
         let scalar_result = body.result.is_string() && body.result != "Unit";
         for step in &body.steps {
             let (path, mut input) = match step {
                 Step::Bind(v) => {
-                    let frozen = read(v, &locals, writes.len())?;
+                    let frozen = inputs.read(v, &locals, writes.len())?;
                     locals.push(frozen);
                     continue;
                 }
                 Step::ReturnIf {value,..} => {
-                    if scalar_result && read(value, &locals, writes.len())?["kind"] != body.result {
+                    inputs.branch = "early";
+                    if scalar_result && inputs.read(value, &locals, writes.len())?["kind"] != body.result {
                         return Err(validation("wrong early result field type"));
                     }
                     if let Read::Error(code) = value { error = Some(*code); }
                     early = Some(writes.len());
+                    inputs.branch = "normal";
                     continue;
                 }
                 Step::ParentWrite {path,value} => (path.clone(),json!({"value":value,"kind":"I64"})),
-                Step::WritePath {path,value} => (path.clone(),read(value,&locals,writes.len())?),
-                Step::Write {slot:0,field,value} => (vec![field.clone()],read(value,&locals,writes.len())?),
+                Step::WritePath {path,value} => (path.clone(),inputs.read(value,&locals,writes.len())?),
+                Step::Write {slot:0,field,value} => (vec![field.clone()],inputs.read(value,&locals,writes.len())?),
                 _ => return Err(validation("unexpected second record root")),
             };
             if input["kind"] != *check_path(&path)? {
@@ -809,7 +813,7 @@ pub(super) fn mutation(
             input["path"] = json!(path);
             writes.push(input);
         }
-        if scalar_result && read(&body.returned, &locals, writes.len())?["kind"] != body.result {
+        if scalar_result && inputs.read(&body.returned, &locals, writes.len())?["kind"] != body.result {
             return Err(validation("wrong result field type"));
         }
     } else {
@@ -850,6 +854,7 @@ pub(super) fn mutation(
     let mut job = json!({"struct_impl_hash":root,"root_type_hash":root_type,"root_layout_hash":root_layout,"signature":{"roles":[]},
         "composed_mutation":{"scopes":scopes,"writes":writes,"explicit_parent":true,"disjoint_parent_writes":writes.len()>1}});
     if direct {
+        if !calculations.is_empty() { job["calculations"] = json!(calculations); }
         if let Some(at) = early { job["early_exit_after"] = json!(at); }
         if writes.is_empty() {
             job["composed_mutation"]["observe"] = json!({"reads":reads.iter().map(|r| &r["source"]).collect::<Vec<_>>()});
@@ -873,7 +878,7 @@ pub(super) fn mutation(
     ))
 }
 
-// The named readers only admit checked literal casts. Preserve them in
+// The named readers only admit checked word casts. Preserve them in
 // identity and change their type names solely in the native syntax copy.
 fn lower_word_literals(block: &mut syn::Block, abi: &llmlang_spg::structure_layout::TargetAbiProfile) -> Result<()> {
     struct Lower<'a>(&'a llmlang_spg::structure_layout::TargetAbiProfile, bool);
@@ -881,7 +886,14 @@ fn lower_word_literals(block: &mut syn::Block, abi: &llmlang_spg::structure_layo
         fn visit_expr_cast_mut(&mut self, cast: &mut syn::ExprCast) {
             let syn::Type::Path(path) = cast.ty.as_ref() else { self.1 = true; return; };
             let Some(name) = path.path.get_ident() else { self.1 = true; return; };
-            let Ok(kind) = llmlang_spg::target_word::record_scalar(self.0, &name.to_string()) else {
+            let target = name.to_string();
+            self.visit_expr_mut(&mut cast.expr);
+            let kind = match target.as_str() {
+                "I64" => Ok("I64"),
+                "U64" => Ok("U64"),
+                _ => llmlang_spg::target_word::record_scalar(self.0, &target),
+            };
+            let Ok(kind) = kind else {
                 self.1 = true;
                 return;
             };

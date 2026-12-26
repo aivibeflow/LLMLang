@@ -2784,6 +2784,19 @@ fn put(
                         (arch.as_str(), os.as_str()),
                     );
                 }
+                // Resolve ADR-066 names in the selected package context before
+                // the record reader computes the immutable semantic body.
+                let resolved;
+                let canonical_body = if let Some(source) = canonical_body.as_str().filter(|source| {
+                    source.contains("constant") && (parsed.typed["result"]["struct_impl_hash"].is_string()
+                        || parsed.typed["result"]["result"][0]["struct_impl_hash"].is_string()
+                        || llmlang_spg::named_function_text::record_mutation::candidate(&parsed.typed,source))
+                }) {
+                    resolved = visit_authored_constants(source, &catalog.constants, &mut |reference| {
+                        locals.resolve(reference, Table::Constants).map(Some)
+                    })?.map(Value::String);
+                    resolved.as_ref().unwrap_or(canonical_body)
+                } else { canonical_body };
                 return put_unified_function(
                     owner, package, &parsed, &canonical_body, c_import.is_some(), &provided,
                     (arch.as_str(), os.as_str()),

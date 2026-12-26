@@ -167,7 +167,7 @@ def controls(c,ws,ids,releases):
         ("shared","U8",SWAP),
         ("shared","UWord",FORMS["signed"][2]),
         ("exclusive","U8",SWAP.replace("return old;", "return 1u16;")),
-        ("exclusive","U8",SWAP.replace("return old;", "return old + 1u8;")),
+        ("exclusive","U8",SWAP.replace("return old;", "return old + 1u16;")),
         ("owned","U8",SWAP.replace("let old","let stolen = p.tail; let old")),
     ]
     for i,form in enumerate(bad):
@@ -180,6 +180,17 @@ def controls(c,ws,ids,releases):
         err = apply(c,ws,f"abi{i}",[op],succeeds=False)
         assert err["code"] == "ValidationFailed",err
     print(len(bad)+2,"invalid type, ownership or layout controls")
+    # This previously failed during parsing. Check the admitted expression
+    # against the complete U8 range, including 255, before allowing commit.
+    change = ops(ids,"swap","exclusive","U8",SWAP.replace("return old;", "return old + 1u8;"))
+    change[2]["expected_implementation"] = ids["swap"]
+    overflow = apply(c,ws,"early_overflow",change)
+    result = c.call("verify_workspace",scope(overflow))["report"]
+    assert not result["ok"]
+    failed = [r for r in result["report"]["state_mutation_checks"] if r["status"] == "REJECTED"]
+    assert failed and all(r["exit"] == "early" and r["overflow"]["op"] == "add"
+                          and r["before"]["base.first.part_value"] == 255 for r in failed)
+    assert c.call("commit_workspace",scope(overflow),succeeds=False)["code"] == "VerificationFailed"
     for i,key in enumerate(["make","moveout","cleanup"]):
         if key == "cleanup":
             edit = reset("whole",ids,10)
