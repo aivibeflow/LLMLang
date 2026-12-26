@@ -485,7 +485,8 @@
         "r79": "research/language-design/RT-01/RT-01-T14-SEALED-CUTOVER.md",
         "r80": "research/language-design/RT-01/RT-01-T15-SEALED-PROMOTION.md",
         "r81": "research/language-design/RT-01/RT-01-PAIRED-SEALED.md",
-        "r82": "research/language-design/RT-01/DEV-DISCRIMINATION-01/PROTOCOL.md"
+        "r82": "research/language-design/RT-01/DEV-DISCRIMINATION-01/PROTOCOL.md",
+        "r83": "research/language-design/RT-01/DEV-DISCRIMINATION-01/REPORT.md"
       },
       "criteria": [
         {
@@ -581,7 +582,8 @@
             "r79",
             "r80",
             "r81",
-            "r82"
+            "r82",
+            "r83"
           ]
         },
         {
@@ -606,7 +608,8 @@
             "r79",
             "r80",
             "r81",
-            "r82"
+            "r82",
+            "r83"
           ]
         }
       ]
