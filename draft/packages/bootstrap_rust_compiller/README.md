@@ -334,7 +334,7 @@ second input. A one-time installation links a new **host adapter** to each
 already generated 35-member Rust unit. It renames only the outer Rust
 entry, delegates existing commands to it and preserves the original archive
 seal and private-selector refusal. No compiler-owned declaration changes.
-The pair is frozen before either input is published. There is no per-input
+The pair is frozen before any test input is published. There is no per-input
 rebuild, seed invocation or change to the compiler catalog.
 
 From the repository root, use the checked File O0 directory above and the
@@ -373,11 +373,18 @@ forgery, loader injection or control over the trusted processes.
    program. No input path, Rust source or user-supplied receipt enters
    the compiler. The snapshot digest commits to the restored program
    including run history. Physical container encoding is outside this
-   digest. The live SPG reader still checks its records.
+   digest. File and SQLite both use the live SPG publication. The host
+   repeats [the stored program comparison](../../src/server/publication_storage.rs)
+   after output validation. It detects a replacement present at either
+   check. The worker receives immutable bytes and never reopens the store.
+   These checks do not lock out external writers between observations.
 2. Require complete current verification and reproject every body, public
    refinement and call obligation on a private copy with the ordinary
    recorder. Require current verified outcomes and matching historical
-   evidence for all IDs. Reject empty rules, unchecked or partial evidence,
+   evidence for all IDs. The [recorder](../../src/server/verification_runs.rs)
+   supplies the current toolchain digest and verification contexts.
+   The evidence includes the language registry and actual query digest.
+   Cache counters stay outside the receipt. Reject empty rules, unchecked or partial evidence,
    additional tables, imports, nonportable bindings and program entries.
    [The unit format](../../src/server/verified_scalar/unit.rs) admits two
    through four uniquely bound functions with two same-width parameters
@@ -385,7 +392,8 @@ forgery, loader injection or control over the trusted processes.
    Leaves use the exact stored comparison and guarded return grammar.
    Exactly one member calls a selected leaf with reversed parameters.
 3. The unit digest covers ordered binary fields for the package, compiler
-   version, package version, snapshot and evidence, followed by each name,
+   version, package version, snapshot, evidence, v2 profile and declared
+   member count, followed by each name,
    implementation, contract, interface, signature hash, body hash, signature
    text, named digest, named bytes and authority. Scope is fixed to portable.
    A closed member roster supplies the symbol definitions. The existing
@@ -394,13 +402,23 @@ forgery, loader injection or control over the trusted processes.
 4. The server checks and launches the opened compiler image with empty
    environment and a private Unix datagram pair. The [channel](../../src/server/verified_scalar/channel.rs)
    checks the creating parent's credentials and pinned executable around
-   a fresh 32-byte challenge. One datagram binds that challenge, protocol,
-   target, actual compiler image digest and immutable unit. Kernel-supplied
-   sender credentials must match the creator. Truncation or packets above
+   a fresh 32-byte challenge. The host checks the challenge sender against
+   its spawned child PID, UID and GID and rechecks the running image.
+   The response binds that challenge, protocol, target, actual compiler
+   image digest, unit digest and immutable unit. The receiver requires
+   the socket creator's kernel-supplied credentials on the response.
+   The digest checks integrity. Peer identity comes from Linux. No v1
+   fallback is available. Truncation or packets above
    32 KiB fail. Both ends validate the complete unit before the adapter
-   invokes the existing hosted branch. The server privately captures
-   output and checks exit, diagnostics, complete ordered symbol definitions,
-   signatures and direct-call target and operands before returning Rust.
+   invokes the [existing hosted branch](../../src/server/verified_scalar/adapter.rs).
+5. The host applies 15-second socket timeouts and a separate 15-second
+   collection deadline. It drains nonblocking pipes with a 64 KiB stdout
+   limit and refuses any stderr. Handshake or collection failure triggers
+   child termination and wait. Both EOFs and successful exit are required.
+   The host's `check_output` consumes the exact ordered Rust bytes for
+   every signature, branch, operand, checked subtraction, overflow error,
+   selected direct call and propagation. Extra bytes or missing members
+   invalidate the entire result. Only the original output is returned.
    The source proof covers LLMLang. The compiler, adapter, Rust runtime and
    toolchain retain their previous trust status. This is not a theorem of
    emitted Rust equivalence.
@@ -411,17 +429,37 @@ forgery, loader injection or control over the trusted processes.
 |---|---:|---:|---:|
 | `scalar_inputs` | 9 | 1,096 | 131,200 |
 | `ordered_gap` | 5 | 542 | 162 |
+| Same-name replacement | 5 | 541 | 162 |
 
 The second unit returns `right - left` when `left < right` and `right`
-otherwise. Its caller reverses the operands. Neither executable embeds
-any of the six implementation IDs. The first comparison is against the
-four previously sealed member digests. The second uses independently
-computed boundary outcomes. The test records the exact Rust and evidence
-in `inputs-test/results.json`, checks a fresh challenge on every new
-process and rejects stale versions or receipts, unexpected receipt input,
-wrong stage, target or image, unchecked declarations and changed live
-function or verification-run bytes. The channel and decoder tests cover
-nonce, host, stage, size, ticket, truncation, missing symbols, changed
-argument order and partial-output refusals. General package compilation,
-imports, program startup and additional runtime authority remain outside
-this route.
+otherwise. The replacement returns `left` on that second branch and
+updates its contract and the reversed caller. Neither executable embeds
+any of the eight implementation IDs. Each store replays A/B/A, rejects
+a valid but uninstalled same-name replacement and then imports it with
+the exact previous version. Both selected implementation IDs, the call
+edge and all five verification contexts change. Stage2 checks the new
+Stage1 receipt after reopening. The test compares the exact results of
+both stores in `inputs-test/results.json`.
+
+The harness corrupts disposable live function, binding, obligation and
+run tables individually. Each request fails without Rust. By contrast,
+misplaced [local proof receipts](../../src/server/proof_receipts.rs) must
+cause cache misses. The harness checks two misses, renewed solver work
+and unchanged evidence on recovery. Per-store `cache.json` records A and B
+cold and warm, A again, replacement, reopen and recovery in that order.
+The existing trusted local cache boundary still applies.
+
+Run the credential, framing, cleanup and output controls separately.
+
+```sh
+CARGO_PROFILE_DEV_DEBUG=0 cargo test --locked --offline \
+  --manifest-path draft/build/server/Cargo.toml --features verified-scalar-host \
+  --lib -- verified_scalar::
+```
+
+The tests include a sibling holding the correct endpoint, wrong image or
+nonce, short and oversized challenges, packet and ticket mutations,
+missing symbols, altered arithmetic and reversed call order, trailing
+bytes, failed exit, stderr, excess output and a stalled child. They cover
+the direct trusted child only. General package compilation, imports,
+program startup and additional runtime authority remain outside this route.
