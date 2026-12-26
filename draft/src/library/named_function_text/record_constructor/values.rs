@@ -90,6 +90,28 @@ impl Reader<'_> {
                     self.record.clone(),
                 ))
             }
+            // The existing checked U64 operators are also needed inside
+            // branch tests and selected values. Never widen another type.
+            E::Binary(binary) if binary.attrs.is_empty() => {
+                let operator = match binary.op {
+                    BinOp::Add(_) => CheckedArithmetic::Add,
+                    BinOp::Sub(_) => CheckedArithmetic::Subtract,
+                    _ => return Err(bad()),
+                };
+                let (left, ty) = self.value(&binary.left)?;
+                let (right, other) = self.value(&binary.right)?;
+                if ty != BodyType::Scalar(ScalarType::U64) || other != ty {
+                    return Err(bad());
+                }
+                Ok((
+                    Expr::CheckedArithmetic {
+                        operator,
+                        left: Box::new(left),
+                        right: Box::new(right),
+                    },
+                    ty,
+                ))
+            }
             E::If(branch) => {
                 let (yes, no) = super::super::scalar_choice(branch).ok_or_else(bad)?;
                 let mut guard = branch.cond.as_ref();

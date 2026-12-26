@@ -12791,3 +12791,37 @@ resolves exact typed direct providers, including checked multiplication,
 division and Boolean guards. The selected arm alone incurs its call
 preconditions. Remainder by two is expressible through existing arithmetic.
 The ordinary scalar reader continues to reject the percent operator.
+
+C08 [immutable record transfers and loan origins](draft/reports/implementation-074-parent-linear.md)
+tracks one live whole owner through local moves and early returns. Qualified
+scalar reads retain argument slots and physical parent paths through guarded
+calls. The exact move sequence and exit origins participate in proof replay.
+
+C08 [qualified updates across record loans](draft/reports/implementation-074-parent-loans.md)
+checks writes against the exact physical component and every affected
+enclosing invariant. Early and normal returns retain separate evidence
+for each changed root, including the unique owner passed back by value.
+
+C05/C08 [current 0010 Linux selection](draft/reports/implementation-074-balance-current.md)
+restores the unchanged executable with regenerated call obligations and
+checks the full settlement relation against exact helper contracts. A
+separate loan fixture covers receipt materialization. Unified managed
+transaction admission and rollback remain open.
+
+C05/C08 [guarded publication and status verification](draft/reports/implementation-074-managed-status.md)
+covers the ADR-054 guarded I64 admission and exclusive update, with
+transaction-commit proofs and an independent scalar preflight. The U64
+runtime transfer and mixed receipt remain outside this static profile.
+Rollback model checks and native observations carry no publication authority.
+
+C05/C08 [mixed transfer receipts and edition decision](draft/reports/implementation-074-managed-receipt.md)
+checks guarded U64 intermediates in immutable receipt construction. The
+separate original exact-layout transfer test exercises its local edit
+and five reads. Unified runtime admission, public mixed-result relations
+and proof of managed atomicity remain open.
+
+C05/C08 [scoped runtime observations](draft/reports/implementation-074-managed-read.md)
+replay five logical 0010 reads, a consuming scalar projection and a shared
+snapshot on selected Linux layouts. The checks are structural. Static
+guarded publication retains its I64 limits. The complete fallible local
+transaction and its business guarantees remain separate gates.
