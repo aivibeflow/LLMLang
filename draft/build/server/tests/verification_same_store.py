@@ -1,6 +1,7 @@
 """Compare exact admission work across preview, commit and restart on Linux."""
 import argparse
 from collections import Counter
+from contextlib import contextmanager
 from hashlib import sha256
 import json
 import os
@@ -23,14 +24,46 @@ def evidence(row):
             if e["route"] == "sequence"}
 
 
-def replay(binary, root, store, optimized):
+@contextmanager
+def measured_session(binary, state, store, timing, requests):
+    with session(binary, state, store) as (client, cpu_ns):
+        call = client.call
+
+        def measured(op, args, *, succeeds=True):
+            timing.write_text("")
+            cpu = cpu_ns()
+            start = monotonic_ns()
+            reply = call(op, args, succeeds=succeeds)
+            wall, cpu = monotonic_ns() - start, cpu_ns() - cpu
+            counts, elapsed = Counter(), Counter()
+            for event in lines(timing):
+                step = event["step"]
+                counts[step] += event.get("count", 1)
+                elapsed[step] += event["elapsed_ns"]
+            requests.append(dict(op=op, succeeds=succeeds, wall_ns=wall, cpu_ns=cpu,
+                                 counts=counts, ns=elapsed, version=reply.get("version_hash"),
+                                 identities=reply.get("identities")))
+            return reply
+
+        with patch.object(client, "call", measured):
+            yield client, cpu_ns
+
+
+def replay(binary, root, store, optimized, *, profile=False):
     root.mkdir(parents=True)
     journal, timing = root / "ci", root / "timing"
     timing.touch()
     phases = []
+    requests = []
+
+    def start_session(state):
+        if profile:
+            return measured_session(binary, state, store, timing, requests)
+        return session(binary, state, store)
+
     with patch.dict(os.environ, LLMLANG_TIMING_JOURNAL=str(timing), LLMLANG_CI_CACHE_JOURNAL=str(journal),
                     LLMLANG_CI_CACHE_TRACE="1"):
-        with session(binary, root / "control", store) as (client, _):
+        with start_session(root / "control") as (client, _):
             check_f80_copysign(client)
             edit = client.call("apply_change_set", apply_request(
                 create(client, "scalar_preview")["workspace_id"], 0, "proof", first_operations()))
@@ -47,6 +80,8 @@ def replay(binary, root, store, optimized):
             start = monotonic_ns()
             reply = client.call(op, args)
             wall, cpu = monotonic_ns() - start, cpu_ns() - cpu
+            if profile:
+                wall, cpu = requests[-1]["wall_ns"], requests[-1]["cpu_ns"]
             if phase == "commit":
                 assert reply["version_hash"] == ROOTS[name]
             else:
@@ -71,15 +106,23 @@ def replay(binary, root, store, optimized):
             print(root.name, store, name, phase, counts, round(wall / 1e6), flush=True)
 
         state = root / "state"
-        with session(binary, state, store) as (client, cpu_ns):
+        with start_session(state) as (client, cpu_ns):
             for name in ("builtin", "syscalls", "stdlib", FRAMING):
                 path = (PROVIDERS if name != FRAMING else PROVIDERS.parents[1]) / name
                 assert client.call("import_package", {"path": str(path)})["version_hash"] == ROOTS[name]
                 if name in ("stdlib", FRAMING):
                     args = scope(client.call("open_workspace", {"package_name": name}))
+                    if profile and name == FRAMING:
+                        edited = client.call("apply_change_set", {
+                            **args, "idempotency_key": "same-pin",
+                            "operations": [{"op": "put_import", "type": "native_package",
+                                            "library": "stdlib", "version": ROOTS["stdlib"]}],
+                        })
+                        assert edited["revision"] == args["expected_revision"] + 1
+                        args["expected_revision"] = edited["revision"]
                     for phase in ("cold", "warm", "commit"):
                         check(name, phase, args)
-        with session(binary, state, store) as (client, cpu_ns):
+        with start_session(state) as (client, cpu_ns):
             for name in ("stdlib", FRAMING):
                 check(name, "restart", scope(client.call("open_workspace", {"package_name": name})))
             # The same daemon must still authenticate a changed live dependency.
@@ -99,6 +142,8 @@ def replay(binary, root, store, optimized):
             # Cold Z3 events can occupy some of the bounded trace slots.
             assert cold and set(cold) <= set(warm) and warm == commit == restarted
     (root / "phases.json").write_text(json.dumps(phases, sort_keys=True))
+    if profile:
+        (root / "requests.json").write_text(json.dumps(requests, sort_keys=True))
     return phases
 
 
@@ -115,11 +160,30 @@ def compare_journals(root):
             assert len(row["evidence"]) == sample
 
 
-def compare(baseline, candidate):
+def compare_parsing(root):
+    before, after = (json.loads((root / v / "requests.json").read_text()) for v in ("before", "after"))
+    for old, new in zip(before, after, strict=True):
+        for key in ("op", "succeeds", "version", "identities"):
+            assert old[key] == new[key], key
+        a, b = Counter(old["counts"]), Counter(new["counts"])
+        for parser, reuse in (("parse signature", "reuse prototype"), ("parse named form", "reuse named form")):
+            assert a[parser] == b[parser] + b[reuse], (old["op"], parser, a[parser], b[parser], b[reuse])
+        for step in ("validate function", "check named signature", "reuse named signature",
+                     "scan dump", "resolved call obligations", "workspace obligations",
+                     "workspace validation obligations"):
+            assert a[step] == b[step], (old["op"], step, a[step], b[step])
+    for step in ("reuse prototype", "reuse named form"):
+        assert sum(r["counts"].get(step, 0) for r in after) > 0
+
+
+def compare(baseline, candidate, *, profile=False):
     for old, new in zip(baseline, candidate, strict=True):
         for key in ("name", "phase", "version", "stats"):
             assert old[key] == new[key], (key, old[key], new[key])
         assert [(o, c) for o, c, _ in old["evidence"]] == [(o, c) for o, c, _ in new["evidence"]]
+        if profile:
+            assert old["counts"] == new["counts"]
+            continue
         assert old["counts"]["check named signature"] == (
             new["counts"]["check named signature"] + new["counts"]["reuse named signature"])
 
@@ -130,12 +194,18 @@ if __name__ == "__main__":
     parser.add_argument("candidate", type=Path)
     parser.add_argument("root", type=Path)
     parser.add_argument("store", choices=["file", "sqlite"])
+    parser.add_argument("--profile-parsing", action="store_true",
+                        help="compare two builds with named signature agreement reuse")
     args = parser.parse_args()
     if not __debug__:
         parser.error("requires assertions")
     root = args.root.resolve() / args.store
     for binary in (args.base, args.candidate):
         print(binary, sha256(binary.read_bytes()).hexdigest(), flush=True)
-    compare(replay(args.base.resolve(), root / "before", args.store, False),
-            replay(args.candidate.resolve(), root / "after", args.store, True))
+    profile = args.profile_parsing
+    compare(replay(args.base.resolve(), root / "before", args.store, profile, profile=profile),
+            replay(args.candidate.resolve(), root / "after", args.store, True, profile=profile),
+            profile=profile)
+    if profile:
+        compare_parsing(root)
     compare_journals(root)
