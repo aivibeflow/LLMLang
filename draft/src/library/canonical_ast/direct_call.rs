@@ -39,6 +39,8 @@ pub const BOOTSTRAP_VERIFY_MATERIAL: &str =
     "6a0fa31ef87dc43af8c98282f5bf61cbc9839223319c4bca5f3251a914a989b7";
 const ACTIVE_BOOTSTRAP_LENGTH_FIELD: &str =
     "bbfb4499c22449c9ec2f20b8f6e98608aec26163eb2052c6d04403e51f582c74";
+const STORED_BOOTSTRAP_GUARD_OPERANDS: &str =
+    "e6fb8c5f80fdd3bbe7b3a4b25e1d9560cb114816945c9cba0d575349aefd2244";
 const ACTIVE_BOOTSTRAP_GUARD_OPERANDS: &str =
     "66c2af40bde20f3b669ee7c82f11f90f7fabaee2858140f66a64a5607354316b";
 
@@ -301,7 +303,7 @@ impl DirectCallSignature {
             let (input, output, exact_kind) = match arguments {
                 [Expression::Binding { id: input }, Expression::Binding { id: output }] =>
                     (input, output, matches!(reference.impl_hash.as_str(),
-                        BOOTSTRAP_GUARD_OPERANDS | ACTIVE_BOOTSTRAP_GUARD_OPERANDS)),
+                        BOOTSTRAP_GUARD_OPERANDS | ACTIVE_BOOTSTRAP_GUARD_OPERANDS | STORED_BOOTSTRAP_GUARD_OPERANDS)),
                 [Expression::Binding { id: input }, Expression::Binding { id: start }, Expression::Binding { id: output }]
                     if active.get(start) == Some(&BodyType::Scalar(ScalarType::Usize)) =>
                     // The named offset emitter resolves and checks the decimal provider

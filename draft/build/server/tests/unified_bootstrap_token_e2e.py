@@ -226,39 +226,49 @@ def prove_decimal_bounds():
                               for name, premise, goal, expected in cases])
 
 
-def prove_operand_writes(ast):
+def prove_operand_writes(ast, *, stored=False):
     statements = ast["body"]["statements"]
     guard = statements[1]
     assert guard["condition"]["operator"] == "not_equal"
     assert guard["condition"]["left"] == {"kind": "slice_len", "operand": {"kind": "binding", "id": 1}}
     length = int(guard["condition"]["right"]["value"])
     assert guard["then_branch"] == [{"kind": "return", "value": {"kind": "bool", "value": False}}]
-    assert statements[4]["id"] == 4 and statements[4]["initializer"]["value"] == "0"
+    slot = 5 if stored else 4
+    init = 6 if stored else 4
+    assert statements[init]["id"] == slot and statements[init]["initializer"]["value"] == "0"
     limits = []
-    for loop in statements[5:7]:
+    for loop in statements[init + 1:init + 3]:
         measure = loop["measure"]
+        assert measure["counter"] == slot
         assert loop["kind"] == "while" and measure["direction"] == "increment_to_bound"
         assert loop["condition"] == {
             "kind": "compare", "operator": "less",
-            "left": {"kind": "binding", "id": 4}, "right": measure["bound"],
+            "left": {"kind": "binding", "id": slot}, "right": measure["bound"],
         }
         limits.append(int(measure["bound"]["value"]))
         advance = loop["body"][-1]
-        assert advance["place"] == {"kind": "local", "id": 4}
+        assert advance["place"] == {"kind": "local", "id": slot}
         assert advance["value"] == {
             "kind": "checked_arithmetic", "operator": "add",
-            "left": {"kind": "binding", "id": 4},
+            "left": {"kind": "binding", "id": slot},
             "right": {"kind": "integer", "ty": "usize", "value": "1"},
         }
-        written, = [branch for branch in loop["body"] if branch["kind"] == "if"
-                    and branch["then_branch"][0].get("kind") == "assign"]
-        for key, bit in (("then_branch", "0"), ("else_branch", "1")):
-            assert written[key][0] == {
-                "kind": "assign",
-                "place": {"kind": "element", "base": {"kind": "binding", "id": 1},
-                          "index": {"kind": "binding", "id": 4}},
-                "value": {"kind": "integer", "ty": "u8", "value": bit},
-            }
+        if stored and len(limits) == 2:
+            # Both literal spellings must write on both possible return values.
+            branch = loop["body"][1]
+            assert branch["kind"] == "if"
+            writers = [branch[key][1] for key in ("then_branch", "else_branch")]
+        else:
+            writers = [loop["body"][len(limits)]]
+        for written in writers:
+            assert written["kind"] == "if"
+            for key, bit in (("then_branch", "0"), ("else_branch", "1")):
+                assert written[key][0] == {
+                    "kind": "assign",
+                    "place": {"kind": "element", "base": {"kind": "binding", "id": 1},
+                              "index": {"kind": "binding", "id": slot}},
+                    "value": {"kind": "integer", "ty": "u8", "value": bit},
+                }
     middle, end = limits
     first = f"(and (<= 0 slot) (< slot {middle}))"
     second = f"(and (<= {middle} slot) (< slot {end}))"

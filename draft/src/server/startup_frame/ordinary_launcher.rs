@@ -83,8 +83,7 @@ pub(crate) fn reference_ir(row: &Value) -> Result<Value> {
         .iter()
         .map(|call| json!({"package_call": call}))
         .collect::<Vec<_>>();
-    let selection = launch::catalog(&row["canonical_body"]).map_err(validation)?;
-    refs.extend(launch::direct_calls(selection).map(|call| json!({
+    refs.extend(launch::selected_direct_calls(&row["canonical_body"]).map_err(validation)?.map(|call| json!({
         "callee_impl_hash": call.impl_hash, "required_contract_hash": call.required_contract_hash,
     })));
     Ok(json!(refs))
@@ -129,7 +128,9 @@ pub(crate) fn selected_calls(
     let io = launch::requirements(&row["canonical_body"]).map_err(validation)?;
     let selection = launch::catalog(&row["canonical_body"]).map_err(validation)?;
     let mut calls = ordinary_output::selected_io(package, id, &io, bindings, target, selection)?.to_vec();
-    for (index, (name, pin)) in launch::sites(selection).into_iter().enumerate() {
+    let direct = launch::selected_direct_calls(&row["canonical_body"]).map_err(validation)?;
+    for (index, ((name, _), reference)) in launch::sites(selection).into_iter().zip(direct).enumerate() {
+        let pin = reference.impl_hash.as_str();
         let selected = catalog
             .get(name)
             .ok_or_else(|| validation(format!("missing exact launcher binding {name}")))?;

@@ -313,7 +313,7 @@ pub(super) fn lower_quoted(signature: &Value, call: &ResolvedCall) -> Result<syn
     }))
 }
 
-pub(super) fn lower(signature: &Value, call: &ResolvedCall) -> Result<syn::Block> {
+pub(super) fn lower(signature: &Value, call: &ResolvedCall, row: &Value) -> Result<syn::Block> {
     let parameter = |index: usize| {
         syn::parse_str::<syn::Ident>(signature["parameters"][index]["name"].as_str()
             .ok_or_else(|| validation("missing token consumer parameter"))?).map_err(validation)
@@ -328,12 +328,30 @@ pub(super) fn lower(signature: &Value, call: &ResolvedCall) -> Result<syn::Block
     // loops advance the same counter exactly once on each continuing path.
     // Each branch writes its current slot, and no scanner argument borrows
     // the exclusive destination. The second loop starts at two.
+    let text: NamedFunctionText = serde_json::from_value(row["named_text"].clone()).map_err(validation)?;
+    // row_call has already reconstructed and compared the exact AST. Retain
+    // the legacy lowering byte-for-byte for existing named guards.
+    let stored = text.is_stored_token_guard();
+    let open = stored.then(|| quote::quote! {
+        let __open = #scan(__source, __at, b"(")?;
+        if __open <= __length { __at = __open; }
+    });
+    let close = stored.then(|| quote::quote! {
+        if __slot == 1 && __open <= __length { __at = #scan(__source, __at, b")")?; }
+    });
+    let (zero, one) = if stored {
+        (quote::quote!(if __open <= __length { &b"0i32"[..] } else { &b"0_i32"[..] }),
+         quote::quote!(if __open <= __length { &b"1i32"[..] } else { &b"1_i32"[..] }))
+    } else {
+        (quote::quote!(b"0_i32"), quote::quote!(b"1_i32"))
+    };
     Ok(syn::parse_quote!({
         let (__source, __result) = (#input, #result);
         if __result.len() != 4 { return Ok(false); }
         let __length = __source.len() as u64;
         let mut __at = #scan(__source, 0, b"{")?;
         __at = #scan(__source, __at, b"if")?;
+        #open
         let mut __slot = 0;
         while __slot < 2 {
             let __on_length = #scan(__source, __at, b"length")?;
@@ -344,19 +362,20 @@ pub(super) fn lower(signature: &Value, call: &ResolvedCall) -> Result<syn::Block
                 __result[__slot] = 1;
                 __at = #scan(__source, __at, b"capacity")?;
             }
+            #close
             let __delimiter = if __slot == 0 { &b"<"[..] } else { &b"{"[..] };
             __at = #scan(__source, __at, __delimiter)?;
             __slot += 1;
         }
         while __slot < 4 {
             __at = #scan(__source, __at, b"return")?;
-            let __on_zero = #scan(__source, __at, b"0_i32")?;
+            let __on_zero = #scan(__source, __at, #zero)?;
             if __on_zero <= __length {
                 __result[__slot] = 0;
                 __at = __on_zero;
             } else {
                 __result[__slot] = 1;
-                __at = #scan(__source, __at, b"1_i32")?;
+                __at = #scan(__source, __at, #one)?;
             }
             __at = #scan(__source, __at, b";")?;
             __at = #scan(__source, __at, b"}")?;

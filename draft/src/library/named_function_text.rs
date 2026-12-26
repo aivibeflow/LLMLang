@@ -189,6 +189,7 @@ enum Form {
     FramingHeader,
     TokenScan,
     TokenGuard,
+    StoredTokenGuard,
     CallOperands,
     CallProjector,
     TokenDecimal,
@@ -270,6 +271,7 @@ impl Form {
     __start + 4 + __count
 }"#,
             Self::TokenGuard => token_guard::SOURCE,
+            Self::StoredTokenGuard => token_guard::STORED_SOURCE,
             Self::CallOperands => call_operands::SOURCE,
             Self::CallProjector => call_projector::SOURCE,
             Self::TokenDecimal => token_decimal::SOURCE,
@@ -418,7 +420,7 @@ impl Form {
             let literal = &names["__bounded_literal"];
             return format!("{{\n    if {start} > {end} || {end} > slice::len({input}) || &{input}[{start}..{end}] != {literal} {{\n        return false;\n    }}\n    true\n}}");
         }
-        if matches!(self, Self::TokenScan | Self::TokenGuard | Self::CallOperands | Self::TokenDecimal | Self::QuotedPin | Self::BinaryOperator | Self::BinaryBody | Self::SharedOrder | Self::SharedWindowSearch | Self::PrefixRewrite | Self::OffsetEmitter | Self::ReadEmitter | Self::RewriteValidator | Self::RewriteRenderer | Self::AuthenticatedRewrite | Self::LinkJoin | Self::LinkValidator | Self::RowProjector | Self::CallProjector | Self::GuardRewrite | Self::GuardDispatch | Self::FramingDecimal | Self::FramingJson | Self::CommandMulti | Self::CommandLeaf | Self::CommandFull | Self::CommandCombined | Self::CommandScopedProjector) {
+        if matches!(self, Self::TokenScan | Self::TokenGuard | Self::StoredTokenGuard | Self::CallOperands | Self::TokenDecimal | Self::QuotedPin | Self::BinaryOperator | Self::BinaryBody | Self::SharedOrder | Self::SharedWindowSearch | Self::PrefixRewrite | Self::OffsetEmitter | Self::ReadEmitter | Self::RewriteValidator | Self::RewriteRenderer | Self::AuthenticatedRewrite | Self::LinkJoin | Self::LinkValidator | Self::RowProjector | Self::CallProjector | Self::GuardRewrite | Self::GuardDispatch | Self::FramingDecimal | Self::FramingJson | Self::CommandMulti | Self::CommandLeaf | Self::CommandFull | Self::CommandCombined | Self::CommandScopedProjector) {
             return render_bindings(crate::record_checks::grammar(self.source()), names).to_string();
         }
         if matches!(self, Self::FrameCapacity | Self::FrameOffset | Self::FrameLayout | Self::FramingHeader | Self::FramingUtf8Scan | Self::FramingHexScan | Self::FramingIdentifierScan) {
@@ -428,7 +430,7 @@ impl Form {
         let index = &names["__index"];
         match self {
             Self::LiteralChoice => unreachable!("rendered above"),
-            Self::FrameCapacity | Self::FrameOffset | Self::FrameLayout | Self::VectorExtend | Self::VectorPush | Self::VectorClone | Self::FieldEnd | Self::FramingHeader | Self::FramingUtf8Scan | Self::FramingHexScan | Self::FramingIdentifierScan | Self::BoundedLiteral | Self::TokenScan | Self::TokenGuard | Self::CallOperands | Self::TokenDecimal | Self::QuotedPin | Self::BinaryOperator | Self::BinaryBody | Self::SharedOrder | Self::SharedWindowSearch | Self::PrefixRewrite | Self::OffsetEmitter | Self::ReadEmitter | Self::RewriteValidator | Self::RewriteRenderer | Self::AuthenticatedRewrite | Self::LinkJoin | Self::LinkValidator | Self::RowProjector | Self::CallProjector | Self::GuardRewrite | Self::GuardDispatch | Self::FramingDecimal | Self::FramingJson | Self::CommandMulti | Self::CommandLeaf | Self::CommandFull | Self::CommandCombined | Self::CommandScopedProjector => unreachable!("rendered above"),
+            Self::FrameCapacity | Self::FrameOffset | Self::FrameLayout | Self::VectorExtend | Self::VectorPush | Self::VectorClone | Self::FieldEnd | Self::FramingHeader | Self::FramingUtf8Scan | Self::FramingHexScan | Self::FramingIdentifierScan | Self::BoundedLiteral | Self::TokenScan | Self::TokenGuard | Self::StoredTokenGuard | Self::CallOperands | Self::TokenDecimal | Self::QuotedPin | Self::BinaryOperator | Self::BinaryBody | Self::SharedOrder | Self::SharedWindowSearch | Self::PrefixRewrite | Self::OffsetEmitter | Self::ReadEmitter | Self::RewriteValidator | Self::RewriteRenderer | Self::AuthenticatedRewrite | Self::LinkJoin | Self::LinkValidator | Self::RowProjector | Self::CallProjector | Self::GuardRewrite | Self::GuardDispatch | Self::FramingDecimal | Self::FramingJson | Self::CommandMulti | Self::CommandLeaf | Self::CommandFull | Self::CommandCombined | Self::CommandScopedProjector => unreachable!("rendered above"),
             Self::Search | Self::Update | Self::BorrowedUpdate | Self::FallibleCopy | Self::FalliblePair | Self::OwnedUpdate => unreachable!("compound renderer"),
             Self::SignedRead => {
                 let offset = &names["__offset"];
@@ -501,7 +503,7 @@ impl Form {
             Self::BinaryBody => (&[("__input", "ByteSlice")], "U8"),
             Self::QuotedPin => (&[("__input", "ByteSlice"), ("__start", "USize"), ("__expected", "ByteSlice")], "USize"),
             Self::TokenDecimal => (&[("__input", "ByteSlice"), ("__start", "USize"), ("__result", "&mut [U8]")], "USize"),
-            Self::TokenGuard => (&[("__input", "ByteSlice"), ("__result", "&mut [U8]")], "Bool"),
+            Self::TokenGuard | Self::StoredTokenGuard => (&[("__input", "ByteSlice"), ("__result", "&mut [U8]")], "Bool"),
             Self::CallOperands => (&[("__input", "ByteSlice"), ("__implementation", "ByteSlice"),
                 ("__contract", "ByteSlice"), ("__result", "&mut [U8]")], "Bool"),
             Self::TokenScan => (&[("__input", "ByteSlice"), ("__start", "USize"), ("__token", "ByteSlice")], "USize"),
@@ -551,7 +553,7 @@ impl Form {
             Self::FramingHeader => framing_header_body(),
             Self::FramingUtf8Scan => crate::canonical_ast::framing_utf8::scan(),
             Self::FramingHexScan | Self::FramingIdentifierScan => framing_scan_body(matches!(self, Self::FramingIdentifierScan)),
-            Self::TokenGuard => token_guard::body(scanner_reference(names)),
+            Self::TokenGuard | Self::StoredTokenGuard => token_guard::body(scanner_reference(names), matches!(self, Self::StoredTokenGuard)),
             Self::CallOperands => call_operands::body(scanner_reference(names),
                 crate::canonical_ast::DirectCall { impl_hash: names["__quoted"].clone(),
                     required_contract_hash: names["__scan_contract"].clone() }, binary_operator_reference(names)),
@@ -1362,7 +1364,11 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn has_checked_borrowed_shape(&self) -> bool {
-        self.parse().is_ok_and(|(form, _)| matches!(form, Form::FallibleCopy | Form::FalliblePair | Form::OwnedUpdate | Form::BorrowedUpdate | Form::TokenGuard | Form::CallOperands | Form::TokenDecimal | Form::QuotedPin | Form::BinaryOperator | Form::BinaryBody | Form::SharedWindowSearch))
+        self.parse().is_ok_and(|(form, _)| matches!(form, Form::FallibleCopy | Form::FalliblePair | Form::OwnedUpdate | Form::BorrowedUpdate | Form::TokenGuard | Form::StoredTokenGuard | Form::CallOperands | Form::TokenDecimal | Form::QuotedPin | Form::BinaryOperator | Form::BinaryBody | Form::SharedWindowSearch))
+    }
+
+    pub fn is_stored_token_guard(&self) -> bool {
+        self.parse().is_ok_and(|(form, _)| matches!(form, Form::StoredTokenGuard))
     }
 
     pub fn is_quoted_pin(&self) -> bool {
@@ -1373,7 +1379,7 @@ impl NamedFunctionText {
         &self, signature: &FunctionSignature,
     ) -> Result<(AstEnvelope, crate::canonical_ast::DirectCall)> {
         let (form, names) = self.parse()?;
-        if !matches!(form, Form::TokenGuard | Form::TokenDecimal | Form::QuotedPin) {
+        if !matches!(form, Form::TokenGuard | Form::StoredTokenGuard | Form::TokenDecimal | Form::QuotedPin) {
             return Err(invalid("expected a closed bootstrap token consumer"));
         }
         self.check_signature(signature)?;
@@ -2007,7 +2013,7 @@ impl NamedFunctionText {
                 return Ok((form, names));
             }
         }
-        for form in [Form::FallibleCopy, Form::FalliblePair, Form::OwnedUpdate, Form::FrameLayout, Form::FrameCapacity, Form::FrameOffset, Form::Search, Form::Update, Form::SignedRead, Form::FieldEnd, Form::FramingHeader, Form::TokenScan, Form::TokenGuard, Form::CallOperands, Form::TokenDecimal, Form::QuotedPin, Form::BinaryOperator, Form::BinaryBody, Form::SharedOrder, Form::SharedWindowSearch, Form::PrefixRewrite, Form::OffsetEmitter, Form::ReadEmitter, Form::RewriteValidator, Form::RewriteRenderer, Form::AuthenticatedRewrite, Form::LinkJoin, Form::LinkValidator, Form::RowProjector, Form::CallProjector, Form::GuardRewrite, Form::GuardDispatch, Form::FramingDecimal, Form::FramingUtf8Scan, Form::FramingHexScan, Form::FramingIdentifierScan, Form::FramingJson, Form::CommandMulti, Form::CommandLeaf, Form::CommandFull, Form::CommandCombined, Form::CommandScopedProjector, Form::BoundedLiteral, Form::VectorExtend, Form::VectorPush, Form::VectorClone] {
+        for form in [Form::FallibleCopy, Form::OwnedUpdate, Form::FrameLayout, Form::FrameCapacity, Form::FrameOffset, Form::Search, Form::Update, Form::SignedRead, Form::FieldEnd, Form::FramingHeader, Form::TokenScan, Form::TokenGuard, Form::StoredTokenGuard, Form::CallOperands, Form::TokenDecimal, Form::QuotedPin, Form::BinaryOperator, Form::BinaryBody, Form::SharedOrder, Form::SharedWindowSearch, Form::PrefixRewrite, Form::OffsetEmitter, Form::ReadEmitter, Form::RewriteValidator, Form::RewriteRenderer, Form::AuthenticatedRewrite, Form::LinkJoin, Form::LinkValidator, Form::RowProjector, Form::CallProjector, Form::GuardRewrite, Form::GuardDispatch, Form::FramingDecimal, Form::FramingUtf8Scan, Form::FramingHexScan, Form::FramingIdentifierScan, Form::FramingJson, Form::CommandMulti, Form::CommandLeaf, Form::CommandFull, Form::CommandCombined, Form::CommandScopedProjector, Form::BoundedLiteral, Form::VectorExtend, Form::VectorPush, Form::VectorClone] {
             let bounded = matches!(form, Form::CommandScopedProjector)
                 .then(scoped_command_projector::bounded_source);
             for template in std::iter::once(form.source()).chain(bounded) {

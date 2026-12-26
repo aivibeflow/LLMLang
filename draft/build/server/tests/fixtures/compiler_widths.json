@@ -1,0 +1,116 @@
+{
+  "combined": {
+    "obligations": [
+      "065039da5f117fea1e7b494d35af3a9c98cf509e300186cc3a458a8b202b1fbd",
+      "20017cba46b6d331fe0e1469526e2b1b3ac51a93d86c1cb5a4d2705053eda567",
+      "34674770ecd2209a1bb8ccc93f237151777ae6c2e02ebc9a43507fbf7b80e9b3",
+      "7d0e06d7f0661d6ac4d1a6cfac5c0b6a81f4f7a03af36ce2122d05ea5be93020",
+      "7ddb331ba0eb1926177502312e1f52b7e17a9bb8c45abc481222839ac739b31c",
+      "800d0eebca18638e48eecbc69e01bd4cabbf36f58159adb2ad18aa8c725c8c53",
+      "b309113ebd1706872d084c507056fc8c095e246533ee80e0794bc1a49a68dfd9",
+      "dc119d81ec5d22b83ace297704e2c0c78a7108a01ffc2b05aaaecf44b1af369e",
+      "f9686774deaf253221ca9f0b5bb8fd0c9a1e2ca2661c8954968f6e20acf39c54"
+    ],
+    "query": "7dcc543e619a857c5041e9a33362cc94f23df47d477bd833e11a40e7e3bc280f",
+    "version": "8dfe4cf386c4cabf2758908e5d0e2d779cdf3010c0761e9b6b2f09866d58e780"
+  },
+  "independent": {
+    "obligations": [
+      "123d99faf5d932a9a7e595ee4b4cb0decb7cf3197bd19fe151e577e4426f2372",
+      "18b77533fe3164474d70e5801d9c95c6fd2c5102e4235f950e99c9f4c94d67f1",
+      "26c7568c0c3309f70759b32f1f98528a7c15a586da2a4597568a995fb7ebb053",
+      "4845ee971f64b28b0268ff4d142868fe4fef6edac8db87761407742fc8993ab6",
+      "7ddb331ba0eb1926177502312e1f52b7e17a9bb8c45abc481222839ac739b31c",
+      "818340ddb926424f819f65d5f22867ab305a002bf433f4529a8b14f2aaa58874",
+      "849768754f24685b0aa898bbb92871eee133a814bfbc8f4620d0ec58a95c0add",
+      "8d395f1331f81833454e783cf9cab1fd430940e37d9ce6e02d6945f930504481",
+      "edbd165342e2d463d0d265fc661139f0c6148f07c7558902ae6487ddaa6340b2"
+    ],
+    "query": "7dcc543e619a857c5041e9a33362cc94f23df47d477bd833e11a40e7e3bc280f",
+    "version": "1a396e9956071adc7de8245bdf3953cba8ccc926c5a214ebc0f10f3d8f4a1318"
+  },
+  "members": {
+    "byte_step": {
+      "binding_scope": [
+        "",
+        ""
+      ],
+      "body": "705feeb1e44c8f918808456858e31941ca0d34b89f058e687b44341ebdcf6451",
+      "calls": [],
+      "contract": "bf7d473434e5b1e99c72d780e2ba9ad47dff1af6d2b6a052c63c0032fe266740",
+      "implementation": "301a4db922c851bb9e0dcdd0b35c4e28d5cb8977bc856b771b44c462361d4c56",
+      "named_sha256": "c6d402a3f19cc8e14d4274761b8a9960fb0eb4c46d3b18afacb1eed221294201",
+      "scope": [
+        "",
+        ""
+      ],
+      "signature": "e9f0a8490b5981171d1803fb8260193413d32fcdd947bcbd175a8c625c549cde",
+      "signature_text": "(left: U8, right: U8) -> U8"
+    },
+    "signed_high": {
+      "binding_scope": [
+        "",
+        ""
+      ],
+      "body": "48436d667a5a5ba6eb3448f1d2be5f58ca71006cb3869b074b71a9e8594d7efe",
+      "calls": [],
+      "contract": "69a128a4bd447131647053f7d35bee61d1913f77adba55f9cd43479451dcf3f4",
+      "implementation": "fc76c93cbf4dad0189918388fd457fe2b3aceacffa4d0d4416332ad55f59e13b",
+      "named_sha256": "b9ecdb36de04a2f70fc5875b717fb8a87e15b88edb10523533fc279677d9c567",
+      "scope": [
+        "",
+        ""
+      ],
+      "signature": "f18c805427a47d74cb9699375fdd9d917fd54ca8fe00b03163df7fdbbdd13e19",
+      "signature_text": "(left: I32, right: I32) -> I32"
+    },
+    "step_reverse": {
+      "binding_scope": [
+        "",
+        ""
+      ],
+      "body": "f696bf24464374d1388aef46da2e0fc620389961675d321f7b250b8739a6b712",
+      "calls": [
+        {
+          "binding": null,
+          "callee_impl_hash": "301a4db922c851bb9e0dcdd0b35c4e28d5cb8977bc856b771b44c462361d4c56",
+          "required_contract_hash": "bf7d473434e5b1e99c72d780e2ba9ad47dff1af6d2b6a052c63c0032fe266740"
+        }
+      ],
+      "contract": "da61fef7d3038c69305b94fab0f9f253ddb639a5ce2bdde491be403336672451",
+      "implementation": "984a7afc88d8a0400b54db1b8e9ce6ae935cf88b6175bfa312df1047ca14ee85",
+      "named_sha256": "7967ce0a20382c6c9082918359e87f59a55b09994575a1fc30265eb5c85719fe",
+      "scope": [
+        "",
+        ""
+      ],
+      "signature": "e9f0a8490b5981171d1803fb8260193413d32fcdd947bcbd175a8c625c549cde",
+      "signature_text": "(left: U8, right: U8) -> U8"
+    },
+    "wide_gap": {
+      "binding_scope": [
+        "",
+        ""
+      ],
+      "body": "60f8c4842e5b12cd7acf159006c5efec7e357d6cada7a1552a3f576f7f47c482",
+      "calls": [],
+      "contract": "8a0ab046f56cb7e4d642e33a2aa47d23d09934e3d3e9950ce87637ba8d1bd43f",
+      "implementation": "f34cbca87a19e1f42e93b2a894f48163fc1a3840323f8f4429fd6c343efee157",
+      "named_sha256": "76f0f6240f30cb79bc62de5ae09829ec68e879e384be84e1376050385825610c",
+      "scope": [
+        "",
+        ""
+      ],
+      "signature": "feef9fa835099a4478a1af2d9260022a0e84657a7faeed5dda3a94d65c51483a",
+      "signature_text": "(left: U64, right: U64) -> U64"
+    }
+  },
+  "owned": "cd69c578774f4f339a2b9d6666cc1e277b5343c3b1bf6080f0dc03827b90fceb",
+  "owned_bytes": 632621,
+  "rust": {
+    "byte_step": "8a67dff4f61902bb473e775e0242a81564e4f2314a79aeef3f4bf58d21dd949d",
+    "signed_high": "3b0ff939b0c8cc7630ef5be062db6b531b3e353d6eb22f5b9ac7abdb769f4088",
+    "step_reverse": "dfea1849ab5a14e59b1dd3b16ee65b9822db89d1f6013445efbe9fa2ebb697b6",
+    "wide_gap": "fc526bb5c8656e1e784b65d24c490df5a7b03b4c327a8917820b573d1133c59f"
+  }
+}

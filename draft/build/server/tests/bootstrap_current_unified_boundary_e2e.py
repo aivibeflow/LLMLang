@@ -116,7 +116,7 @@ def check_source_identities(tables, manifest, archived):
         assert pin == row["implHash"] == digest("llmlang-implementation/v2", identity), pin
 
 
-def check_link_selection(inputs, index, tables):
+def check_link_selection(inputs, index, tables, *, extra_members=()):
     packages = {item["package_name"]: item for item in (index["package"], *index["dependencies"])}
     expected = {}
     for importer, item in packages.items():
@@ -131,7 +131,9 @@ def check_link_selection(inputs, index, tables):
 
     chosen = inputs["bindings"]
     assert {row["package_name"] for row in chosen} == set(packages)
-    assert len(chosen) == len({(row["package_name"], row["interface_hash"]) for row in chosen}) == 49
+    interfaces = {(row["package_name"], row["interface_hash"]) for row in chosen}
+    assert len(chosen) == len(interfaces) == 49 + len(extra_members)
+    assert set(extra_members) <= {row["impl_hash"] for row in chosen if row["package_name"] == COMPILER}
     assert {row["impl_hash"] for row in chosen if row["package_name"] == COMPILER} == set(
         tables[COMPILER]["functions"]
     )

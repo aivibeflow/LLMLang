@@ -7,8 +7,11 @@ from bootstrap_decimal_reference import (
 from bootstrap_length_reference import fingerprint
 
 
-def operand_guard_hash(scanner, contract):
-    source, result, length, at, slot, on_length, delimiter, on_zero = map(binding, range(8))
+def operand_guard_hash(scanner, contract, *, stored=False):
+    source, result, length, at, opened = map(binding, range(5))
+    counter = 5 if stored else 4
+    slot = binding(counter)
+    delimiter = binding(counter + 2)
     joined = 1 << 31
 
     def length_of(operand):
@@ -31,8 +34,8 @@ def operand_guard_hash(scanner, contract):
 
     def counted(stop, *statements):
         return dict(kind="while", condition=compare("less", slot, integer(stop)),
-                    measure=dict(counter=4, bound=integer(stop), direction="increment_to_bound"),
-                    body=[*statements, write_local(4, arithmetic("add", slot, integer(1)))])
+                    measure=dict(counter=counter, bound=integer(stop), direction="increment_to_bound"),
+                    body=[*statements, write_local(counter, arithmetic("add", slot, integer(1)))])
 
     def condition(test, when_true, otherwise):
         return dict(kind="if", condition=test, then_branch=when_true, else_branch=otherwise)
@@ -55,12 +58,27 @@ def operand_guard_hash(scanner, contract):
         guard(compare("not_equal", length_of(result), integer(4)), return_value(dict(kind="bool", value=False))),
         local(3, "usize", call(integer(0), b"{")),
         advance(b"if"),
-        local(4, "usize", integer(0)),
-        counted(2, *alternatives(5, b"length", b"capacity"),
-                condition(compare("equal", slot, integer(0)), joined_token(b"<"), joined_token(b"{")),
-                local(6, BYTE_SLICE, binding(joined)), advance(delimiter)),
-        counted(4, advance(b"return"), *alternatives(7, b"0_i32", b"1_i32"), advance(b";"), advance(b"}")),
-        return_value(compare("equal", call(at, b""), length)),
     ]
+    names = list(alternatives(counter + 1, b"length", b"capacity"))
+    if stored:
+        canonical = compare("less_or_equal", opened, length)
+        statements.extend([
+            local(4, "usize", call(at, b"(")),
+            condition(canonical, [write_local(3, opened)], []),
+        ])
+        names.append(condition(compare("equal", slot, integer(1)),
+                               [condition(canonical, [advance(b")")], [])], []))
+        digits = [condition(canonical, list(alternatives(8, b"0i32", b"1i32")),
+                            list(alternatives(9, b"0_i32", b"1_i32")))]
+    else:
+        digits = alternatives(7, b"0_i32", b"1_i32")
+    statements.extend([
+        local(counter, "usize", integer(0)),
+        counted(2, *names,
+                condition(compare("equal", slot, integer(0)), joined_token(b"<"), joined_token(b"{")),
+                local(counter + 2, BYTE_SLICE, binding(joined)), advance(delimiter)),
+        counted(4, advance(b"return"), *digits, advance(b";"), advance(b"}")),
+        return_value(compare("equal", call(at, b""), length)),
+    ])
 
     return fingerprint([BYTE_SLICE, PARAMETERS[-1]], "bool", *statements)
