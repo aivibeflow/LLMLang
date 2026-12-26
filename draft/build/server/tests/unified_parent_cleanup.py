@@ -20,7 +20,7 @@ def check_drop_order(work, artifact, pins, *, witness="cleanup", owner_pin="pair
         "--extern", f"llmlang_native={artifact['artifact']}", str(work / f"{witness}_0.rs"), "-o", str(output),
     ], check=True, timeout=60)
     ir = output.read_text()
-    [owner] = re.findall(r"^define [^\n]*drop_in_place[^\n]*Record_" + pins[owner_pin]
+    [owner] = re.findall(r"^define [^\n]*(?:drop_in_place|drop_glue)[^\n]*Record_" + pins[owner_pin]
                          + r"[^\n]*\n(.*?)^}", ir, re.M | re.S)
     blocks = dict(re.findall(r"^(\w+):[^\n]*\n(.*?)(?=^\w+:|\Z)", owner, re.M | re.S))
     label = next(iter(blocks))
@@ -29,7 +29,7 @@ def check_drop_order(work, artifact, pins, *, witness="cleanup", owner_pin="pair
     while label not in visited:
         visited.add(label)
         block = blocks[label]
-        order.extend(re.findall(r"^\s*(?:invoke|call) void [^\n]*drop_in_place[^\n]*Record_([a-f0-9]{64})", block, re.M))
+        order.extend(re.findall(r"^\s*(?:invoke|call) void [^\n]*(?:drop_in_place|drop_glue)[^\n]*Record_([a-f0-9]{64})", block, re.M))
         if "ret void" in block:
             break
         label = re.search(r"(?:to|br) label %(\w+)", block).group(1)

@@ -773,6 +773,26 @@ pub(super) fn checked(package: &Package, row: &Value) -> Result<(CheckedRow, Vec
     Ok((checked, jobs))
 }
 
+pub(super) fn local_borrowed_leaf(
+    package: &Package,
+    body: &llmlang_spg::named_function_text::record_mutation::Body,
+    mode: llmlang_spg::structure::ReceiverMode,
+    declaration: &llmlang_spg::structure::Declaration,
+) -> bool {
+    // A direct scalar read on a flat borrowed receiver uses the same exact
+    // host layout as a field write. Such declarations do not have a separate
+    // local structure binding. Never bypass a binding or retained import.
+    package.is_unified_profile()
+        && body.steps.is_empty() && body.parameters.len() == 1
+        && matches!(mode, llmlang_spg::structure::ReceiverMode::Shared | llmlang_spg::structure::ReceiverMode::Exclusive)
+        && matches!(body.returned, llmlang_spg::named_function_text::record_mutation::Read::Field {slot:0,..})
+        && declaration.parents.is_empty()
+        && declaration.fields.iter().all(|field| matches!(field.kind, MemberType::Scalar(_)))
+        && !package.tables["structure_bindings"].values().any(|row| row["structure_name"] == declaration.name)
+        && !package.tables["imports"].values().any(|row|
+            declaration.name.rsplit_once('.').is_some_and(|(owner,_)| row["library"] == owner))
+}
+
 // Walk physical occurrences, not just unique revisions. A shared declaration
 // reached through left and right denotes two independent sets of facts.
 pub(super) fn mutation(
@@ -818,18 +838,8 @@ fn mutation_inner(
         move_types: None,
     };
     let declaration = native_record::declaration(package, root)?;
-    // A direct scalar read on a flat borrowed receiver uses the same exact
-    // host layout as a field write. Such declarations do not have a separate
-    // local structure binding. Never bypass a binding or retained import.
-    let local_leaf = package.is_unified_profile() && !cleanup && projections.is_empty()
-        && body.steps.is_empty() && body.parameters.len() == 1
-        && matches!(mode, ReceiverMode::Shared | ReceiverMode::Exclusive)
-        && matches!(body.returned, llmlang_spg::named_function_text::record_mutation::Read::Field {slot:0,..})
-        && declaration.parents.is_empty()
-        && declaration.fields.iter().all(|field| matches!(field.kind, MemberType::Scalar(_)))
-        && !package.tables["structure_bindings"].values().any(|row| row["structure_name"] == declaration.name)
-        && !package.tables["imports"].values().any(|row|
-            declaration.name.rsplit_once('.').is_some_and(|(owner,_)| row["library"] == owner));
+    let local_leaf = !cleanup && projections.is_empty()
+        && local_borrowed_leaf(package, body, mode, &declaration);
     let root_layout = if local_leaf {
         let (_, _, ty) = super::structural_result::record_layout(package, root, "read", true)?;
         if ty != super::record_call::exact_type(package, root)? {
