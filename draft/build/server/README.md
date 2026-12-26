@@ -184,6 +184,29 @@ ordinary preview behavior.
 Run the [development target](tests/required_boolean_replay_target.py)
 with the server executable as its argument, using the tools listed above.
 
+### Exact obligation review
+
+Pass `review_obligations` to `verify_workspace` for a stricter optional
+commit. Use `state` for projected state mutation checks, or `remaining`
+or `double_remaining` for finite `first_byte` traversals. The latter
+profiles separately check the natural-number domain and strict decrease
+of length minus cursor or twice that difference, in mathematical integers.
+The original combined query still applies. At most 64 split goals share
+a ten-second solver deadline. Unsupported shapes can fail the review.
+
+Inspect `obligation_review.goals` for exact solver inputs and outcomes.
+When `obligation_review.verified` is true, pass the returned
+`required_obligations` object unchanged to `commit_workspace` with the
+same workspace, revision and process-case setting. The pin covers the
+stored program, report, runs and ordered review. A new preview can replace
+it. Commit requires an intact preview, a VERIFIED ordinary report and a
+matching regenerated roster. A mismatch raises `ObligationReviewFailed`.
+Successful guarded commits return the regenerated review. Existing issuer
+checks remain applicable. This local guard grants no proof authority and
+does not change unguarded calls. Run
+[the development test](tests/obligation_review_target.py) with the server
+executable as its argument.
+
 ### Whole-CI cache statistics
 
 Set `LLMLANG_CI_CACHE_JOURNAL` to an output file to record one

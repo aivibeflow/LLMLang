@@ -3938,7 +3938,7 @@ impl CleanupBindingForm {
     }
 }
 
-fn cleanup_provider(
+pub(super) fn cleanup_provider(
     package: &Package,
     bindings: &CallBindings,
     owners: &BTreeMap<String, Option<String>>,

@@ -14,6 +14,8 @@ The [RT-11 private action exchange](toolchain-and-collaboration/RT-11/PRIVATE-AC
 
 The [T06 starter handoff protocol](language-design/RT-01/T06-DURABLE-HANDOFF-01/PROTOCOL.md) tests dependency selection with frozen consumer bodies across a daemon restart. [Both consumers refused the compatible offer](language-design/RT-01/T06-DURABLE-HANDOFF-01/REPORT.md) before modular checking.
 
+The [first-event inventory study](formal-verification/RT-33/EVENT-INVENTORY-01/REPORT.md) rejected stale evidence at publication after a source edit preserved every query key. Next test mixed supported routes with nonempty assumptions.
+
 The [required Boolean replay study](formal-verification/RT-33/REQUIRED-BOOL-01/REPORT.md) checks a caller-selected certificate in live workspace verification on nine isolated catalogs.
 
 The [RT-11 fixed-toolchain trial](toolchain-and-collaboration/RT-11/FIXED-TOOLCHAIN-REUSE-01/REPORT.md) observed rollback and redo hits after a consumed contract edit. All 14 successful warm and fresh pairs matched ELF and header bytes.

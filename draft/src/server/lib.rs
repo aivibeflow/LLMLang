@@ -7,6 +7,7 @@ mod boogie_verify;
 mod boolean_certificates;
 mod boolean_requirement;
 mod event_inventory;
+mod obligation_review;
 pub use boolean_certificates::session as boolean_session;
 mod bootstrap_scalar;
 pub use bootstrap_scalar::emit_bootstrap_scalar;
@@ -41,6 +42,7 @@ mod exact_import_tests;
 mod native_region;
 mod native_constant;
 mod native_resource;
+mod owner_scope;
 mod native_methods;
 mod obligations;
 mod primitive_contracts;
@@ -274,6 +276,7 @@ struct VerificationPlan {
     syscall_boundaries: Vec<Value>,
     syscall_checks: Vec<Value>,
     sequence_checks: Vec<Value>,
+    owner_root: Option<String>,
     pointer_origin_checks: Vec<Value>,
     no_solver_jobs: bool,
     platform_premises: Vec<proof_platform::Premise>,
@@ -454,6 +457,7 @@ impl Server {
             "apply_change_set" => self.apply(serde_json::from_value(args)?),
             "verify_workspace" => {
                 let mut args = args;
+                let review = args.as_object_mut().and_then(|a| a.remove("review_obligations"));
                 let requirement = boolean_requirement::Requirement::take(&mut args)?;
                 let args: RevisionInput = serde_json::from_value(args)?;
                 let verification = self.verify_revision(&args)?;
@@ -463,7 +467,11 @@ impl Server {
                 cache_stats::journal("verify_workspace", &verification.response["cache_stats"]);
                 let mut next = self.state.clone();
                 let workspace = next.workspaces.get_mut(&args.workspace_id).unwrap();
-                let result = verification.record(self, &mut workspace.program)?;
+                let mut result = verification.record(self, &mut workspace.program)?;
+                if let Some(profile) = review {
+                    self.review_obligations(&args, &workspace.program, &mut result,
+                        obligation_review::profile(&profile)?, None)?;
+                }
                 #[cfg(feature = "issuer-admission")]
                 let result = {
                     let mut result = result;
@@ -476,7 +484,11 @@ impl Server {
                 self.store(next)?;
                 Ok(result)
             }
-            "commit_workspace" => self.commit(serde_json::from_value(args)?),
+            "commit_workspace" => {
+                let mut args = args;
+                let required = args.as_object_mut().and_then(|a| a.remove("required_obligations"));
+                self.commit(serde_json::from_value(args)?, required)
+            }
             "import_package" => {
                 let args: Import = serde_json::from_value(args)?;
                 self.import(Path::new(&args.path))
@@ -1602,6 +1614,7 @@ impl Server {
         let mut managed_region_jobs = Vec::new();
         let mut concurrency_jobs = Vec::new();
         let mut sequence_checks = Vec::new();
+        let mut owner_root = None;
         let mut pointer_origin_checks = Vec::new();
         let mut unsupported = Vec::new();
         let mut no_behavioral_obligations = Vec::new();
@@ -1848,12 +1861,31 @@ impl Server {
                         }
                         for structure in records.cleanup_records(package)? {
                             state_checks.insert(hash);
-                            unsupported.push(json!({
-                                "kind": "structure_cleanup",
-                                "implementation_hash": hash,
+                            let mut refusal = json!({
+                                "kind": "structure_cleanup", "implementation_hash": hash,
                                 "struct_impl_hash": structure,
                                 "reason": "the verifier cannot model implicit structure cleanup",
-                            }));
+                            });
+                            if checks.is_empty() && !boundaries.dependencies.contains_key(hash)
+                                && package.tables["structures"].len() == 1
+                            {
+                                if let Some(roles) = obligations.get(hash) {
+                                    match owner_scope::plan(package, hash, &structure, roles, &catalogs,
+                                        &self.native_owners(program, package)?) {
+                                        Some(owner_scope::Plan::Checked(jobs)) => {
+                                            sequence_checks.extend(jobs);
+                                            owner_root = Some(hash.to_owned());
+                                            continue;
+                                        }
+                                        Some(owner_scope::Plan::Counterexample(proof)) => {
+                                            refusal["owner_counterexample"] = proof;
+                                            refusal["reason"] = json!("a local owner remains live at the inner scope exit");
+                                        }
+                                        None => {}
+                                    }
+                                }
+                            }
+                            unsupported.push(refusal);
                         }
                     }
                     if !checks.is_empty() {
@@ -1967,7 +1999,7 @@ impl Server {
             let mut proof_scope = BTreeSet::new();
             let mut pending = Vec::new();
             for (&hash, checks) in &obligations {
-                if generic_providers.contains(hash) {
+                if generic_providers.contains(hash) || owner_root.as_deref() == Some(hash) {
                     continue;
                 }
                 let row = &package.tables["functions"][hash];
@@ -2216,7 +2248,7 @@ impl Server {
             request, generic_projection,
             no_behavioral_obligations: no_behavioral_obligations.into_iter().map(str::to_owned).collect(),
             unsupported, primitive_boundaries: boundaries.rows,
-            syscall_boundaries: syscalls.rows, syscall_checks, sequence_checks,
+            syscall_boundaries: syscalls.rows, syscall_checks, sequence_checks, owner_root,
             pointer_origin_checks, no_solver_jobs, platform_premises,
         })
     }
@@ -2241,7 +2273,9 @@ impl Server {
         let history = history_program.filter(|_| uses_run_history)
             .map(|program| verification_runs::History::open(self, program)).transpose()?;
         let mut sequence_checks = plan.sequence_checks.clone();
-        if !sequence_checks.is_empty() && !sequence_proof::replay_index(package, &mut sequence_checks)? {
+        if let Some(root) = &plan.owner_root {
+            owner_scope::validate(package, root, &mut sequence_checks)?;
+        } else if !sequence_checks.is_empty() && !sequence_proof::replay_index(package, &mut sequence_checks)? {
             self.with_z3_solver(|solver| sequence_proof::solve(
                 &mut sequence_checks, solver, &self.root.join("proof-cache"),
                 &plan.request["package"]["manifest"], history.as_ref(),
@@ -2440,7 +2474,7 @@ impl Server {
         Ok(RevisionVerification { portable, response })
     }
 
-    fn commit(&mut self, args: RevisionInput) -> Result<Value> {
+    fn commit(&mut self, args: RevisionInput, required: Option<Value>) -> Result<Value> {
         if args.event_inventory.as_deref() == Some("inspect") {
             return Err(invalid("commit requires the preview event inventory digest"));
         }
@@ -2448,6 +2482,10 @@ impl Server {
             Ok::<_, ServerError>(self.checked_workspace(&args)?.clone())
         })?;
         let program = &workspace.program;
+        if let Some(pin) = &required {
+            let prior = workspace.reports.get(&args.expected_revision).unwrap_or(&Value::Null);
+            obligation_review::check_preview(&args, program, prior, pin)?;
+        }
         let version = program
             .selection
             .binding_version
@@ -2505,6 +2543,13 @@ impl Server {
             .with_verification(verification));
         }
         let program = &workspace.program;
+        let mut review = None;
+        if let Some(pin) = &required {
+            self.review_obligations(&args, program,
+                workspace.reports.get_mut(&args.expected_revision).expect("recorded revision"),
+                obligation_review::profile(&pin["profile"])?, Some(pin))?;
+            review = Some(workspace.reports[&args.expected_revision]["obligation_review"].clone());
+        }
         #[cfg(feature = "issuer-admission")]
         let _issuer_lock = self.issuer_check(&args.workspace_id, program,
             workspace.reports.get_mut(&args.expected_revision).expect("recorded revision"), true)?;
@@ -2585,6 +2630,9 @@ impl Server {
             "revision": args.expected_revision, "cache_stats": verification["cache_stats"]});
         if let Some(inventory) = verification.get("event_inventory") {
             response["event_inventory"] = inventory.clone();
+        }
+        if let Some(review) = review {
+            response["obligation_review"] = review;
         }
         #[cfg(feature = "issuer-admission")]
         if let Some(decision) = admission {
