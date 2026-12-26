@@ -19,7 +19,7 @@ COMPILER = "bootstrap_rust_compiller"
 ROOTS = {
     **VERSIONS,
     STDIO: "f70491eabf661bb289473b93672cb784a29722c307249a2dd2dd72e713772ef7",
-    COMPILER: "316b7414f7158e8aa24baf338015e2122d25689f54409987a2faf3f59c1a6e8d",
+    COMPILER: "6efa9576f5f6ed87c30d1c502cf2dcfdd7236d65b305af57d66b31629b890704",
 }
 COUNTS = {"builtin": 4, "syscalls": 9, "stdlib": 25, STDIO: 4, FRAMING: 55, COMPILER: 35}
 

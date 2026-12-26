@@ -5,7 +5,7 @@ Use the unified-conformance server on Linux x86-64. Import the published
 then import this directory. Build by package name with target
 `linux-x86_64`, the expected VersionHash and the exact import below.
 
-- VersionHash `316b7414f7158e8aa24baf338015e2122d25689f54409987a2faf3f59c1a6e8d`
+- VersionHash `6efa9576f5f6ed87c30d1c502cf2dcfdd7236d65b305af57d66b31629b890704`
 - `stdlib:native_package` at `8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918`
 
 [Framing](../bootstrap_spg_framing/README.md) and
@@ -39,7 +39,7 @@ requests on both executables, compares their package emissions and
 executes a projected capacity helper with malformed input controls.
 The process controls also test allocation denial, command projections
 and successful single and paired frames. The standalone Stage 0 output
-is 813,996 bytes. The two resulting processes each emit the same 630,611
+is 814,451 bytes. The two resulting processes each emit the same 631,525
 bytes for the compiler package. These are different stages of translation.
 
 ```sh
@@ -101,8 +101,8 @@ pins the handoff and each of the 35 emitted definitions independently.
 The File run restored 49 bindings. The generated `compiler-calls.json`
 accounts for 53 edges within the compiler and 39 to stdlib. The selected
 runtime also depends on four syscall and two builtin bindings. The seed
-Rust was 813,996 bytes, the prepared runtime 194,492 bytes and the owned
-module 630,611 bytes. Both generations rejected nine altered bundles on
+Rust was 814,451 bytes, the prepared runtime 194,512 bytes and the owned
+module 631,525 bytes. Both generations rejected nine altered bundles on
 the check and compile routes, a wrong version and the wrong member scope.
 The tool rejected a changed seed, changed runtime receipt, missing or
 duplicated frame and changed hosted return. The stock process tests
@@ -134,27 +134,43 @@ comparison fails verification and commit. The
 pins both text representations, the semantic identities, binding, obligations,
 verification query and expected Rust. No catalog row is added.
 
-The host checks these pins before passing the exact original MCP submission
-to each compiler's `project-guard` and `project-helper` commands. The commands
-check the supplied keys against the frame. They do not authenticate arbitrary
-source against an ImplHash. The stored canonical form uses `(length < capacity)`
-and `1i32`, while the projector accepts the submitted `length < capacity`
-and `1_i32`. Both stages reject the canonical frame, mismatched keys, an
-unsupported operator and truncation. Each produces the expected LSX and
-401 identical Rust bytes for the submitted source. Rustc links the Stage 2
-output directly with a driver that checks 49 pairs including signed extremes.
+The host checks both frames against the same verified receipt before either
+compiler sees them. The restored frame comes directly from the named record
+after checking the archived bytes, signature, semantic body, implementation,
+contract, selected binding, obligations and query. The original submission
+has `if length < capacity` and `1_i32`. The stored printer emits
+`if (length < capacity)` and `1i32`. The new LLMLang operand guard tracks the
+opening parenthesis, requires its matching delimiter and chooses one literal
+spelling for both branches. It still accepts only the two parameter names,
+strict less-than and return bits zero or one for this signature.
 
-Whole-package compilation remains sealed. The file and member checks in
-[`compile_members`](../../src/server/bootstrap_package_runtime.rs) require
-the compiler's own exact archive. Both stages reject the independently
-restored package bundle. This exercise covers a new source within the existing
-I32 projection grammar. It does not provide general archive compilation or
-change the compiler's conditional verification status.
+Each generation projects both spellings to the same LSX and 401 identical
+Rust bytes. Rustc links the **stored** Stage 2 output directly with a driver
+that checks 49 pairs including signed extremes. Both stages reject changed
+keys, unmatched delimiters, an unsupported operator, a changed binding name,
+wrong literals, mixed spelling and truncation. The projector compares supplied
+keys with frame fields. The host independently rejects a changed body under
+matching keys, a stale query or a different version before projection.
+
+Whole-package compilation remains sealed. Both stages reject the independent
+package bundle. [The archive reader](../../src/server/bootstrap_package_runtime.rs)
+checks every sealed file and [the entry builder](../../src/server/bootstrap_package_entry.rs)
+selects the member roster, native symbols, exact call tickets and supported
+ABI from the compiler build. Accepting another archive would require its own
+authenticated member and provider selection, signature and call tickets
+and a supported entry ABI. This change adds no such package authority.
 
 ## Authoring
 
 Use fresh paths for each phase. The stock launcher is an intermediate
 comparison. Only the hosted launcher is selected in this publication.
+The stock helper remains the comparison input. In a fresh File store
+[hosted publication](../../build/server/tests/current_compiler_guard.py)
+stages its 34 named dependencies in call order. It replaces the operand guard
+and its row projector, then authors the launcher against the new owned frame.
+The other 32 implementations keep their identities. The authoring controls
+check both literal branches against the counted writes, run 32 native operand
+cases and 192 wrong-width cases, and reject five altered guard proposals.
 Preserve the generated archive and its exact verification run records.
 A new authoring run can have different timestamps and physical seals.
 

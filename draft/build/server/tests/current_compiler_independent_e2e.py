@@ -114,8 +114,7 @@ def inputs(tables, query):
     runs = tables["verification_runs"].values()
     assert all(r["status"] == "VERIFIED" for r in runs)
     assert {r["obligationHash"] for r in runs} == set(obligations)
-    # Submit the original verified input verbatim. The archive printer uses a
-    # different spelling, which is retained as an independent refusal control.
+    # Preserve both the author input and the exact restored named record.
     frame = field_bytes(
         [v.encode() for v in (pin, SOURCE, contract, signature, "", "", signature, SIGNATURE)]
     )
@@ -154,11 +153,24 @@ def project(binary, work, bundle, keys, frame, canonical):
     run([binary, "--check-package", bundle, json.loads(FIXTURE.read_bytes())["version"]], work, 1)
     for i in range(3):
         request("project-helper", keys[:i] + ("0" * 64,) + keys[i + 1 :], frame, 1)
-    request("project-helper", keys, canonical, 1)
-    request("project-helper", keys, frame.replace(b"length < capacity", b"length > capacity"), 1)
-    request("project-helper", keys, frame[:-1], 1)
-    assert request("project-guard", keys, frame, 0) == GUARD
-    emitted = request("project-helper", keys, frame, 0)
+        request("project-helper", keys[:i] + ("0" * 64,) + keys[i + 1 :], canonical, 1)
+    for before, after in (
+        (b"length < capacity", b"length > capacity"),
+        (b"if (length", b"if  length"),
+        (b"capacity)", b"capacity "),
+        (b"capacity)", b"capacitY)"),
+        (b"1i32", b"2i32"),
+        (b"0i32", b"0u32"),
+        (b"1i32; ", b"1_i32;"),
+        (b"1i32;", b"1i32x"),
+    ):
+        assert canonical.count(before) == 1
+        request("project-helper", keys, canonical.replace(before, after), 1)
+    for data in (frame, canonical):
+        request("project-helper", keys, data[:-1], 1)
+        assert request("project-guard", keys, data, 0) == GUARD
+    emitted = request("project-helper", keys, canonical, 0)
+    assert emitted == request("project-helper", keys, frame, 0)
     (work / (binary.name + ".rs")).write_bytes(emitted)
     return emitted
 
@@ -216,14 +228,21 @@ def check(server, root, work):
     receipt, keys, frame, canonical = inputs(tables, query)
     oracle = json.loads(EXPECTED.read_bytes())
 
-    def admitted(record, submitted):
+    def admitted(record, submitted, stored):
         # Projector checks equality of keys, not the semantic hash of arbitrary input.
-        return record == oracle["input"] and digest(submitted) == record["frame"]
+        return (
+            record == oracle["input"]
+            and digest(submitted) == record["frame"]
+            and digest(stored) == record["canonical_frame"]
+        )
 
-    assert admitted(receipt, frame)
-    assert not admitted(receipt, frame.replace(b"length < capacity", b"capacity < length"))
-    assert not admitted(dict(receipt, version=expected["version"]), frame)
-    assert not admitted(dict(receipt, query="0" * 64), frame)
+    assert admitted(receipt, frame, canonical)
+    assert not admitted(receipt, frame, canonical.replace(b"length < capacity", b"capacity < length"))
+    assert not admitted(receipt, frame, canonical.replace(b"1i32", b"0i32"))
+    assert not admitted(receipt, frame.replace(b"length < capacity", b"capacity < length"), canonical)
+    assert not admitted(dict(receipt, version=expected["version"]), frame, canonical)
+    assert not admitted(dict(receipt, query="0" * 64), frame, canonical)
+    (work / "canonical.frame").write_bytes(canonical)
     (work / "submitted.frame").write_bytes(frame)
     first, second = [project(binary, work, bundle, keys, frame, canonical) for binary in stages]
     symbol = f"pinned_{keys[0]}_{keys[1]}"

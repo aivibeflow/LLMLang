@@ -87,6 +87,34 @@ pub fn direct_calls(catalog: frame::Catalog) -> [DirectCall; 8] {
     })
 }
 
+// The hosted launcher embeds its row projector's complete named frame.
+// Keep the earlier stock and comparison selections independent.
+const STORED_PROJECTOR: &str = "669373e90a6dd347f26b2743e13a9bc6de1debb750de885422d7fad1888abcbf";
+
+fn selected_calls(
+    catalog: frame::Catalog, projections: &[Projection], callable: Option<&str>,
+) -> Result<[DirectCall; 8]> {
+    let mut calls = direct_calls(catalog);
+    if catalog == frame::Catalog::FileOpen && callable == Some(bootstrap_callable::HOSTED_VERSION) {
+        for projection in projections {
+            if projection.interface()? == COMMAND_INTERFACES[2] {
+                let fields = projection.fields()?;
+                let pin = &projection.frame[fields[0].clone()];
+                if pin == STORED_PROJECTOR.as_bytes() {
+                    calls[4].impl_hash = STORED_PROJECTOR.into();
+                } else if pin != OPEN_PROJECTORS[2].as_bytes() {
+                    return Err(invalid("unknown hosted row projector"));
+                }
+            }
+        }
+    }
+    Ok(calls)
+}
+
+pub fn selected_direct_calls(ast: &Value) -> Result<[DirectCall; 8]> {
+    selected_calls(catalog(ast)?, &projections(ast)?, callable_version(ast)?)
+}
+
 pub fn body(
     catalog: frame::Catalog,
     io: &[PackageCall; 4], window: u64, projections: &[Projection], profile: Option<&Profile>, callable: Option<&str>,
@@ -102,7 +130,7 @@ pub fn body(
         "kind": KIND, "parameters": ["LaunchArgs"], "result": "ExitStatus",
         "stdio": io.iter().zip(frame::IO_IMPLEMENTATIONS).map(|(call, pin)|
             json!({"kind": "package_call", "reference": call, "implementation": pin})).collect::<Vec<_>>(),
-        "local_calls": direct_calls(catalog).iter().zip(sites(catalog)).map(|(call, (name, _))|
+        "local_calls": selected_calls(catalog, projections, callable)?.iter().zip(sites(catalog)).map(|(call, (name, _))|
             json!({"kind": "direct_call", "reference": call, "interface": name})).collect::<Vec<_>>(),
         "ordered_argument_dispatch": "stock_linux_command_guards",
         "receive": {"owner": frame::FILE, "limits": [window, 16385, 12289, 8193, 1285],

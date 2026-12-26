@@ -1,6 +1,6 @@
 {
   "functions": 35,
-  "handoff": "756ed4bfc1953af66aead269f77a4c3bace288c1753e14b2477c726246d476a9",
+  "handoff": "1fdd0cc89d76da634c0001d7c9f14676b493559286ecc3f1d3be785da81f5bd6",
   "members": {
     "bootstrap_rust_compiller.authenticated_source": "d790305c1b92ec62e186a8bc7827eb73edbfe73fd452a703a5ff04bd51b9c645",
     "bootstrap_rust_compiller.binary": "9b63e077094dda3307b2691250271288e49134da42b25dcea75698f3035d1ac6",
@@ -19,8 +19,8 @@
     "bootstrap_rust_compiller.guard_dispatch": "93b3e919436d18b19f7900b786dfe81f856dec80765104fad5726a0a45421c41",
     "bootstrap_rust_compiller.guard_rewrite": "047c3cf5c322bcdb1890ff5a68a1f378bd128140078894f727eb05cb4cfb2534",
     "bootstrap_rust_compiller.layout": "a09c79faf57d327d7025f64a652b17947d12631f1c8bda8cfaad4f3122fb1691",
-    "bootstrap_rust_compiller.main": "a8fb75eec60eadfc4c7a60e8b20a2240954ca7b162a54e373f6bd6195c4fb9a5",
-    "bootstrap_rust_compiller.operand_guard": "4bd075a7ce3dff7085dac05318b1a28680974f89a62fc297bef6fb3839f76b1d",
+    "bootstrap_rust_compiller.main": "6babcb7c8966e8d9600ec3eea3d5a0fa9e794352cb6bdea1d66df2dbb03d6ea4",
+    "bootstrap_rust_compiller.operand_guard": "22ceeb953bca4adefa124ff9137ac289ba3a4ad92290e503653dd5f4937b6f89",
     "bootstrap_rust_compiller.operator": "2fa9d5d3b539d35522a1dd459c8dfb72a8b0606f85fa3b603a926062880bbf43",
     "bootstrap_rust_compiller.project_call": "c94ca23a35f604d62aaa166471c80d7766fee21fa430373f204844ddeb8db159",
     "bootstrap_rust_compiller.project_helper": "1ed6c645bf551c25e0e94badcf28352c1488629c584d9a3d96719a91f0f59e12",
@@ -31,15 +31,15 @@
     "bootstrap_rust_compiller.rewrite_launcher": "b472838497a8361b06f1a6df9b53527b02116faa260ae68fefa729ac0b22c91c",
     "bootstrap_rust_compiller.rewrite_prefix": "cb51902ae013ede48df8477d7d6afcaa0120c19ac8ce47d97540f91b3feee40f",
     "bootstrap_rust_compiller.rewrite_renderer": "c4568828dfad354b64013810b339eafbc5c73809bb5c960384821a9a9ab788b9",
-    "bootstrap_rust_compiller.row_projector": "8abe35dc92372e6a2381626d14a58385d7b27d47ee31fb206ea854a450900f53",
+    "bootstrap_rust_compiller.row_projector": "6af05494b5e22e89ba5d931122c96d0a11dc6fd377e3e3377db16e5d9e676deb",
     "bootstrap_rust_compiller.run_frame": "dfe3fb4849843a283e197e1a3ee0223e50a6b0a1b80cc744260c0a03f4a4fb9e",
     "bootstrap_rust_compiller.scan": "a8e8e4c0711f74ccddf0364a0d26fa34b2a049589faec3b22e6662913494e2a4",
     "bootstrap_rust_compiller.signed_read": "8c60713fbfb1e6ce549c21e7230327bc933cdc611a2aea438400d52ceaca5261",
     "bootstrap_rust_compiller.stride": "4534ae87b4a7e702821004db88bb6cb2286d0e1200ce76b70c502c5083cd37ea",
     "bootstrap_rust_compiller.validator": "35079a476d0d04be2b33be5f3a2b86193de55f79e824ca99d0261eeb95cc3bac"
   },
-  "owned": "8549b76428dd4108f1725e45a40c5117db0f7e6f367f833fcab71c9d9df793dc",
-  "owned_bytes": 630611,
+  "owned": "816db413e0022584de43baeded4131afe09ce4d17a7ce8a0171e32c806eaa5ab",
+  "owned_bytes": 631525,
   "refusals": [
     "changed-binding-scope",
     "changed-named-source",
@@ -52,11 +52,11 @@
     "wrong-root-index"
   ],
   "repeat_runs": 2,
-  "runtime": "1be024e9ec0377c44b297a4e2bbef1caa17d2a0cb8703dc45e863b1f14a0626d",
+  "runtime": "179043661811533542e15475cc5ad4dfd950c6aadf9be5b6dbdb0445b4e8bdb6",
   "rust_inputs": [
     "runtime.rs",
     "owned.rs"
   ],
-  "seed": "47cb4741a5dc3079753a67ef364c93cd1a5da726249e597f0093b5d7cb156d11",
-  "version": "316b7414f7158e8aa24baf338015e2122d25689f54409987a2faf3f59c1a6e8d"
+  "seed": "650e87a16da66c14e26b06d22e92bb8fb4b3d3a60cb9cc1697d995a04899d15b",
+  "version": "6efa9576f5f6ed87c30d1c502cf2dcfdd7236d65b305af57d66b31629b890704"
 }

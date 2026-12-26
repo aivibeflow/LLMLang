@@ -7,7 +7,7 @@ use serde_json::Value;
 
 /// The old launcher used implicit, fixed local subjects. Record the new
 /// subjects in command order with the existing typed direct-call wire form.
-fn projectors(catalog: Catalog) -> Result<Vec<ScalarReference>> {
+fn projectors(body: &Value) -> Result<Vec<ScalarReference>> {
     use crate::canonical_ast::{parse_body_type_annotation as ty, RecordCallSignature};
     let bytes = ty("ByteSlice")?;
     let vector = ty("Vector<U8>")?;
@@ -16,7 +16,7 @@ fn projectors(catalog: Catalog) -> Result<Vec<ScalarReference>> {
     let guard = vec![bytes; 5];
     let mut row = guard.clone();
     row.insert(4, ty("U8")?);
-    Ok(launcher::direct_calls(catalog)
+    Ok(launcher::selected_direct_calls(body)?
         .into_iter()
         .skip(2)
         .take(3)
@@ -47,7 +47,7 @@ impl NamedFunctionText {
             vector_clone_trap: None,
             package_references: io.to_vec(),
             scalar_signature: Some(launcher::SIGNATURE.into()),
-            scalar_references: if catalog != Catalog::Original { projectors(catalog)? } else { Vec::new() },
+            scalar_references: if catalog != Catalog::Original { projectors(&body)? } else { Vec::new() },
             record_field_type: None,
             record_constructor_type_hash: None,
         };
@@ -77,18 +77,21 @@ impl NamedFunctionText {
         {
             return Err(invalid("invalid named ordinary launcher metadata"));
         }
-        let catalog = if self.scalar_references.is_empty() {
+        let catalog = if let [ScalarReference::RecordDirect { reference, .. }, _, _] = self.scalar_references.as_slice() {
+            // Identify the profile by its command projector, then rederive the
+            // entire reference list from the authenticated owned row frames.
+            [Catalog::FileOpen, Catalog::Numeric, Catalog::Reserved].into_iter()
+                .find(|catalog| launcher::direct_calls(*catalog)[2] == *reference)
+                .ok_or_else(|| invalid("unknown ordinary launcher projectors"))?
+        } else if self.scalar_references.is_empty() {
             Catalog::Original
-        } else if self.scalar_references == projectors(Catalog::FileOpen)? {
-            Catalog::FileOpen
-        } else if self.scalar_references == projectors(Catalog::Numeric)? {
-            Catalog::Numeric
-        } else if self.scalar_references == projectors(Catalog::Reserved)? {
-            Catalog::Reserved
         } else {
             return Err(invalid("unknown ordinary launcher projectors"));
         };
         let (named, body) = launcher::project(&self.text, io, catalog)?;
+        if catalog != Catalog::Original && self.scalar_references != projectors(&body)? {
+            return Err(invalid("ordinary launcher references differ from the selected projectors"));
+        }
         if named != self.text {
             return Err(invalid("noncanonical ordinary launcher source"));
         }

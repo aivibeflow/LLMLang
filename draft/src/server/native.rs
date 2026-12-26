@@ -4184,7 +4184,7 @@ fn lower_body_inner(
         let signature = package.function_signature(row).map_err(validation)?.typed;
         if super::token_guard::covers(&signature) {
             let call = super::token_guard::row_call(package, row)?;
-            let body = super::token_guard::lower(&signature, &call)?;
+            let body = super::token_guard::lower(&signature, &call, row)?;
             return Ok((body, BTreeSet::from([call])));
         }
         let byte_search = super::byte_search::covers(&signature);

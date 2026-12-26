@@ -20,6 +20,7 @@ from bootstrap_package_entry_e2e import check_members
 from bootstrap_stock_launcher_process_e2e import COMPILER, execute, session
 from bootstrap_spg_framing_e2e import MAGIC, frames, independent_decoder
 from current_framing_catalog_e2e import PROVIDERS, VERSIONS
+from current_compiler_guard import check_guard, check_parser, publish_helper
 from stage0_kernel_e2e import link_kernel
 from unified_first_block_e2e import package_tables
 from unified_framing_vector_e2e import vector_sources
@@ -60,11 +61,17 @@ def publish(server, tool, intermediates, work):
             assert binding["interface"]["version_hash"] == VERSIONS["stdlib"]
             assert binding["provider_inputs_hash"] == selection.inputs
     helper = json.loads((intermediates / "helper-receipt.json").read_bytes())
-    with session(server, work / "author") as client:
+    with session(server, work / "parser-state") as client:
+        check_parser(client, work)
+    with session(server, work / "stock", request_timeout=1800) as client:
         providers(client, {n: PROVIDERS / n for n in DEPENDENCIES})
         restored = client.call("import_package", {"path": helper["archive"]})
         assert restored["version_hash"] == recipe.OPEN_HELPER
         assert restored["imports"] == {"stdlib:native_package": VERSIONS["stdlib"]}
+        stock = package_tables(client, COMPILER)
+    with session(server, work / "author", request_timeout=1800) as client:
+        providers(client, {n: PROVIDERS / n for n in DEPENDENCIES})
+        publish_helper(client, stock, VERSIONS["stdlib"])
         links = tuple(VERSIONS[name] for name in ("builtin", "stdlib"))
         publication, main, proof, _ = owned.author_launcher(client, tool, links, True)
         assert proof["subject"]["bootstrap_callable"]["version"] == "bootstrap-callable/v6"
@@ -178,6 +185,7 @@ def replay(server, stage0, source, work, authored, store, linker=None):
         graph[COMPILER] = dict(package_name=COMPILER, version_hash=version, imports=pub["imports"])
         tables = {n: package_tables(client, n) for n in graph}
         table = tables[COMPILER]
+        check_guard(table)
         print("Restored", version, len(wire), flush=True)
         request = dict(package_name=COMPILER, target="linux-x86_64", optimize=False,
                        expected_version_hash=version, expected_imports=pub["imports"])
