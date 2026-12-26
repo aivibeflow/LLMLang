@@ -6,7 +6,7 @@ import json
 import os
 from pathlib import Path
 
-from framing_certificates_target import FRAMING, INVENTORY, LINKED, PACKAGES, PROVIDERS, SEARCH, TRIM, inspect, session, validate
+from framing_certificates_target import FRAMING, INVENTORY, LANE, LINKED, PACKAGES, PROVIDERS, SEARCH, TRIM, inspect, session, validate
 from package_certificates_target import queries_sent, traced_z3
 from stdlib_certificates_target import ROOT, files, witnesses
 from verification_maintained_cache import digest
@@ -97,7 +97,7 @@ def compare(directory):
             rows = json.loads((directory / f"{mode}-{store}/observations.json").read_bytes())
             validate(rows, label)
             assert rows[0]["server"] == (previous if mode == "base" else intact)["server"]
-            assert [r["direct"] for r in rows[4:]] == [1, 0, 0, 0]
+            assert [r["direct"] for r in rows[4:]] == [int(mode == "base"), 0, 0, 0]
             for row in rows[4:]:
                 if row["phase"] == "commit":
                     continue
@@ -117,7 +117,8 @@ def compare(directory):
             phases=[dict(phase=r["phase"], direct=r["direct"], history=r["cache"]["verification_runs"],
                          certificates=r["cache"]["certificates"]) for r in rows[4:]])
     assert len(semantics) == 1
-    assert result["workspace"]["base"]["cold_solved"] == result["workspace"]["final"]["cold_solved"]
+    assert result["workspace"]["base"]["cold_solved"] == [LANE]
+    assert result["workspace"]["final"]["cold_solved"] == []
     (directory / "downstream.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
 
 

@@ -5,7 +5,7 @@ import json
 import os
 from pathlib import Path
 
-from framing_certificates_target import FRAGMENTS, FRAMING, HEADER, LINKED, TRIM, PACKAGES, run, validate
+from framing_certificates_target import FRAGMENTS, FRAMING, HEADER, LANE, LINKED, TRIM, PACKAGES, run, validate
 from package_certificates_target import FORMAT, queries_sent, traced_z3
 
 HERE = Path(__file__).resolve().parent
@@ -53,9 +53,9 @@ def compare(root):
             other = result[f"{mode}-{store}"]
             # The earlier reader also solved selected provider queries across
             # the two imports. The damaged-word run uses today's provider replay.
-            extra = LINKED | {TRIM} if mode == "previous" else set()
+            extra = LINKED | {TRIM, LANE} if mode == "previous" else set()
             assert set(other["starts"]) == set(ok["starts"]) | {HEADER} | extra
-            assert set(other["rechecked"]) == set(ok["rechecked"]) - {HEADER}
+            assert set(other["rechecked"]) == set(ok["rechecked"]) - {HEADER} - (extra & {LANE})
     (root / "words.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
 
 

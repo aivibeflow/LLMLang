@@ -12,7 +12,8 @@ fn main() {
     let words = flag.as_deref() == Some(std::path::Path::new("--words"));
     let search = flag.as_deref() == Some(std::path::Path::new("--search"));
     let trim = flag.as_deref() == Some(std::path::Path::new("--trim"));
-    let single = words || search || trim;
+    let lane = flag.as_deref() == Some(std::path::Path::new("--lane"));
+    let single = words || search || trim || lane;
     assert!(flag.is_none() || ground || single);
     assert!(!out.exists() && args.next().is_none());
     let mut package = load(&source, &["2.5.8.1.1"], LoadOptions::default()).unwrap();
@@ -29,7 +30,9 @@ fn main() {
                     .unwrap()
             };
             let selector = (digit(85) & 15) << 4 | digit(86) >> 2;
-            if trim {
+            if lane {
+                selector == 8
+            } else if trim {
                 selector == 7
             } else if search {
                 selector == 6

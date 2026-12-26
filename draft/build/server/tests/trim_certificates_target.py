@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
-from framing_certificates_target import TRIM as KEY
+from framing_certificates_target import LANE, TRIM as KEY
 from search_certificates_target import run as stdlib_run
 from stdlib_certificates_target import ROOT
 
@@ -48,8 +48,8 @@ def compare(root):
             assert sum(r["direct"] for r in rows) == len(queries)
             assert (rows[0]["server"] == producer["server"]) == (mode == "consume")
             assert rows[2]["version"] == producer["version"] and rows[2]["runs"] == producer["after"]
-            assert [r["direct"] for r in rows] == [0, 0, 2 if mode == "previous" else 1, 0, 1, 0, 0, 0]
-            assert rows[4]["solved"] == ["a948853c293ea21a57353fb0d33943ddcffa2065b7442ec00ebbb2f1babe0d33"]
+            assert [r["direct"] for r in rows] == [0, 0, 2 if mode == "previous" else 1, 0, int(mode == "previous"), 0, 0, 0]
+            assert rows[4]["solved"] == ([LANE] if mode == "previous" else [])
             assert rows[4]["status"] == "PARTIALLY_VERIFIED"
             assert [r["passed"] for r in rows[2:4]] == ([16, 16] if mode == "previous" else [18, 17])
             assert [r["refused"] for r in rows[2:4]] == ([2, 1] if mode == "previous" else [0, 0])
@@ -58,7 +58,11 @@ def compare(root):
                     check_reuse(dict(row, events={"solver/Z3": [row["direct"]]}), FRAMING_PACKAGE_HITS)
             semantics.add((rows[3]["version"], rows[4]["projection"], rows[4]["checks"],
                            tuple(rows[4]["queries"])))
-            pair.append((queries, [dict(row, store=None) for row in rows]))
+            normalized = [dict(row, store=None) for row in rows]
+            if mode == "previous":
+                for row in normalized[5:]:
+                    assert row.pop("refused") in (1, 2)
+            pair.append((queries, normalized))
         assert pair[0] == pair[1]
         evidence["framing"][mode] = dict(
             binary=rows[0]["server"], version=rows[3]["version"], status=rows[4]["status"],
@@ -68,10 +72,10 @@ def compare(root):
                          passed=r["passed"], refused=r["refused"],
                          history=r.get("cache", {}).get("verification_runs")) for r in rows])
     assert len(semantics) == 1
-    assert set(evidence["framing"]["previous"]["wires"]) == set(evidence["framing"]["consume"]["wires"]) | {KEY}
+    assert set(evidence["framing"]["previous"]["wires"]) == set(evidence["framing"]["consume"]["wires"]) | {KEY, LANE}
     assert KEY not in evidence["framing"]["consume"]["wires"]
     remaining = "feee615c7a544f31ff3a619368b311c7d8c5f897e670dc01c8887290c8b1d71b"
-    assert set(evidence["framing"]["consume"]["wires"]) == {remaining, rows[4]["solved"][0]}
+    assert set(evidence["framing"]["consume"]["wires"]) == {remaining}
 
     semantics.clear()
     for mode in ("consume", "damaged"):
