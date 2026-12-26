@@ -1,6 +1,7 @@
-//! Reconstruct typed source effects for a selected scalar implementation.
+//! Reconstruct typed source effects for selected scalar and concrete implementations.
 //! Resolve source facts independently of allowlists. The separate static
 //! gate also replays lowering and compiles each restricted scalar closure.
+mod concrete;
 use super::*;
 use llmlang_spg::scheduling::{
     check_scheduling_exclusions, SchedulingBoundary, SchedulingCall, SchedulingNode,
@@ -95,6 +96,17 @@ fn resolve_in<'a>(
     target: native::Target<'_>,
     replacement: Option<&'a Program>,
 ) -> Result<SourceEffects> {
+    resolve_subject(server, owner, root, target, replacement, None)
+}
+
+fn resolve_subject<'a>(
+    server: &'a Server,
+    owner: &'a Program,
+    root: &str,
+    target: native::Target<'_>,
+    replacement: Option<&'a Program>,
+    concrete: Option<(&concrete::Subject, &BTreeSet<&'static str>)>,
+) -> Result<SourceEffects> {
     let mut analysis_contexts = BTreeMap::new();
     let mut inline_calls = BTreeMap::<String, BTreeSet<String>>::new();
     let mut publication_inputs = BTreeMap::new();
@@ -137,15 +149,25 @@ fn resolve_in<'a>(
             )));
         }
         let package = program.package();
-        let signature = direct_types(&package, row, &id, features)?;
-        let provided = row["provided_contract_hash"]
-            .as_str()
-            .ok_or_else(|| validation("missing callback helper contract"))?;
-        scalar_contract(&program.tables, provided, &signature)?;
-        // The checked application projection proves exact forwarding. Retain
-        // a separate consumer occurrence per wrapper: sharing one consumer
-        // must not create a Cartesian product of unrelated target choices.
-        let body = unified_source::proof_ir(&package, row)?;
+        let body = if let Some((subject, direct)) =
+            concrete.filter(|_| program.name == owner.name && id == root)
+        {
+            features.extend(direct);
+            match subject {
+                concrete::Subject::Record => continue,
+                concrete::Subject::Sum(ir) => ir.clone(),
+            }
+        } else {
+            let signature = direct_types(&package, row, &id, features)?;
+            let provided = row["provided_contract_hash"]
+                .as_str()
+                .ok_or_else(|| validation("missing callback helper contract"))?;
+            scalar_contract(&program.tables, provided, &signature)?;
+            // The checked application projection proves exact forwarding. Retain
+            // a separate consumer occurrence per wrapper: sharing one consumer
+            // must not create a Cartesian product of unrelated target choices.
+            unified_source::proof_ir(&package, row)?
+        };
         intermediates(&body, features)?;
         let children = if let Some(app) =
             llmlang_spg::checked_callback::Application::from_body(&row["canonical_body"])
@@ -312,7 +334,11 @@ fn resolve_in<'a>(
         feature_paths,
         inline_calls,
         publication_inputs,
-        scheduling_scope: "typed_scalar_source",
+        scheduling_scope: if concrete.is_some() {
+            "typed_concrete_source"
+        } else {
+            "typed_scalar_source"
+        },
         excluded_source_effects: [
             "kernel_entry",
             "coroutine_switch",
@@ -394,11 +420,15 @@ pub(super) fn limit<'a>(owner: &'a Program, pin: &str) -> Option<&'a Value> {
 // Check the emitted artifact as well as the subject compiled in isolation.
 // Additional exports can introduce runtime dependencies into a shared unit.
 pub(crate) fn check_runtime(output: &native::Output, executable: bool) -> Result<()> {
+    closed_runtime(output, executable, false)
+}
+
+fn closed_runtime(output: &native::Output, executable: bool, verified_record: bool) -> Result<()> {
     if !output.scalar_runtime_free
         || output.executable != executable
         || !output.imports.is_empty()
         || !output.native_resolutions.is_empty()
-        || output.requires_state_verification
+        || (output.requires_state_verification && !verified_record)
     {
         return Err(validation("only_features requires a closed scalar runtime"));
     }
@@ -442,8 +472,17 @@ impl SourceEffects {
                 )));
             }
         }
-        self.compile_context(server, program, root, target, owner, pin, replacement)
-            .map(Some)
+        self.compile_context(
+            server,
+            program,
+            root,
+            target,
+            owner,
+            pin,
+            replacement,
+            false,
+        )
+        .map(Some)
     }
 
     fn compile_context(
@@ -455,6 +494,7 @@ impl SourceEffects {
         owner: &Program,
         pin: &str,
         replacement: Option<&Program>,
+        verified_record: bool,
     ) -> Result<String> {
         let executable = self.startup.is_some();
         if !executable && program.selection.entry_point.as_deref() == Some(root) {
@@ -472,7 +512,9 @@ impl SourceEffects {
             let (snapshot, p) = server
                 .active_unified(name)?
                 .ok_or_else(|| validation("missing selected feature provider"))?;
-            let p = replacement.filter(|candidate| candidate.name == *name).unwrap_or(p);
+            let p = replacement
+                .filter(|candidate| candidate.name == *name)
+                .unwrap_or(p);
             if &p.publication_inputs()? != inputs {
                 return Err(validation("changed selected feature provider"));
             }
@@ -502,7 +544,7 @@ impl SourceEffects {
             #[cfg(test)]
             None,
         )?;
-        check_runtime(&output, executable)?;
+        closed_runtime(&output, executable, verified_record)?;
         let mut expected = BTreeMap::new();
         for (parent, children) in &self.inline_calls {
             let id = parent.rsplit_once('@').unwrap().1;
@@ -547,7 +589,11 @@ impl SourceEffects {
             return Err(validation("missing only_features compiler identity"));
         }
         hash(&(
-            "adr-076/native-scalar/v3",
+            if self.scheduling_scope == "typed_concrete_source" {
+                "adr-076/native-concrete/v1"
+            } else {
+                "adr-076/native-scalar/v3"
+            },
             profile,
             &owner.name,
             owner.publication_inputs()?,
@@ -645,8 +691,15 @@ pub(super) fn check_limits_in(
     for (root, target, pin) in jobs {
         if limit(owner, pin).is_some() {
             contexts.extend(
-                resolve_in(server, owner, root, target, replacement)?
-                    .enforce_in(server, owner, root, target, owner, pin, replacement)?,
+                resolve_in(server, owner, root, target, replacement)?.enforce_in(
+                    server,
+                    owner,
+                    root,
+                    target,
+                    owner,
+                    pin,
+                    replacement,
+                )?,
             );
         }
     }
@@ -658,7 +711,9 @@ pub(super) fn check_limits_in(
             let (_, provider) = server
                 .active_unified(&call.package_slot)?
                 .ok_or_else(|| validation("missing only_features build provider"))?;
-            let provider = replacement.filter(|p| p.name == provider.name).unwrap_or(provider);
+            let provider = replacement
+                .filter(|p| p.name == provider.name)
+                .unwrap_or(provider);
             let selected = publication::select_package_binding(
                 provider,
                 call,
@@ -668,15 +723,17 @@ pub(super) fn check_limits_in(
             if selected.implementation_hash != id {
                 return Err(validation("only_features build binding changed"));
             }
-            contexts.extend(resolve_in(server, provider, id, target, replacement)?.enforce_in(
-                server,
-                provider,
-                id,
-                target,
-                owner,
-                &call.required_contract_hash,
-                replacement,
-            )?);
+            contexts.extend(
+                resolve_in(server, provider, id, target, replacement)?.enforce_in(
+                    server,
+                    provider,
+                    id,
+                    target,
+                    owner,
+                    &call.required_contract_hash,
+                    replacement,
+                )?,
+            );
         }
     }
     Ok(contexts)
@@ -763,6 +820,9 @@ pub(crate) fn projection(
                         _ => {}
                     }
                 }
+                return Ok(());
+            }
+            if concrete::direct(&package, row, &mut features)?.is_some() {
                 return Ok(());
             }
             direct_types(&package, row, id, &mut features)?;
@@ -885,7 +945,20 @@ fn function_features_availability_is_separate_from_grants() {
 
 fn analysis_context(owner: &Program, id: &str, row: &Value) -> Result<String> {
     hash(&(
-        "adr-076/direct-scalar/v3",
+        if row["canonical_body"]["body"]["kind"]
+            == llmlang_spg::named_function_text::record_mutation::KIND
+            || row["canonical_body"]["body"]["parameters"]
+                .as_array()
+                .is_some_and(|params| {
+                    params
+                        .iter()
+                        .any(|p| matches!(p.as_str(), Some("Option<Bool>" | "Result<Bool, I32>")))
+                })
+        {
+            "adr-076/direct-concrete/v1"
+        } else {
+            "adr-076/direct-scalar/v3"
+        },
         env!("CARGO_PKG_VERSION"),
         &owner.manifest.language_version,
         &owner.manifest.language_component_registry_digest,
@@ -983,7 +1056,38 @@ pub(crate) fn eligible(
         .as_str()
         .ok_or_else(|| validation("missing selected graph digest"))?
         .to_owned();
-    let facts = resolve(server, owner, root, target)?;
+    let mut direct = BTreeSet::new();
+    let subject = concrete::direct(&owner.package(), row, &mut direct)?;
+    if subject.is_some() {
+        if published {
+            server.check_live_snapshot(owner)?;
+        }
+        for provider in dependencies.values() {
+            server.check_live_snapshot(provider)?;
+        }
+    }
+    if subject.is_some()
+        && (target != native::LINUX_X86_64
+            || members.has_lifecycle()
+            || !members.foreign.is_empty()
+            || dependencies.values().any(|p| !p.unified))
+    {
+        return Ok(None);
+    }
+    let facts = resolve_subject(
+        server,
+        owner,
+        root,
+        target,
+        None,
+        subject.as_ref().map(|s| (s, &direct)),
+    )?;
+    if subject.is_some()
+        && (facts.links != members.links
+            || !concrete::complete(owner, &dependencies, &graph, &facts)?)
+    {
+        return Ok(None);
+    }
     // A selected package can add entry-independent storage, cleanup or
     // suspension obligations outside the scalar expression traversal.
     let inventory: BTreeSet<String> =
@@ -1048,6 +1152,17 @@ pub(crate) fn eligible(
             proofs.push(proof);
         }
     }
+    let proof = match &subject {
+        Some(s) => concrete::prove(
+            server,
+            owner,
+            root,
+            &pin.required_contract_hash,
+            &dependencies,
+            s,
+        )?,
+        None => super::prove_provider(server, owner, root, &pin.required_contract_hash)?,
+    };
     let native = facts.compile_context(
         server,
         owner,
@@ -1056,8 +1171,8 @@ pub(crate) fn eligible(
         owner,
         &pin.required_contract_hash,
         None,
+        matches!(subject, Some(concrete::Subject::Record)),
     )?;
-    let proof = super::prove_provider(server, owner, root, &pin.required_contract_hash)?;
     let verification_context_hash = hash(&(
         "adr-076/eligible/v1",
         target,

@@ -1029,7 +1029,7 @@ fn parameter_discovery_tool() -> Value {
     ], &["binding_version", "interface_name", "version_hash", "interface_hash", "binding_target", "eligibility"], false);
     let mut definition = tool(
         "find_functions_by_parameter_types",
-        "Find visible concrete functions in a unified package, historical snapshot or workspace revision by their whole parameter type multiset. Results retain the original signature order and exact function and contract identities. Unified rows include the owner VersionHash. Public unified rows also report the interface hash and selected binding target, with empty components for unrestricted dimensions. Omit target to search portable selections. Supply runtime_profile auto and an exact native target for verified public scalar providers only. Optional only_features restricts the selected closure.",
+        "Find visible concrete functions in a unified package, historical snapshot or workspace revision by their whole parameter type multiset. Results retain the original signature order and exact function and contract identities. Unified rows include the owner VersionHash. Public unified rows also report the interface hash and selected binding target, with empty components for unrestricted dimensions. Omit target to search portable selections. Supply runtime_profile auto and an exact native target for verified public scalar, concrete sum and checked record providers. Optional only_features restricts the selected closure.",
         record(&[
             ("scope", scope),
             ("parameters", json!({"type": "array", "items": parameter})),

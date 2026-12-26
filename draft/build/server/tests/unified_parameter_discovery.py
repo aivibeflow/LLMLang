@@ -71,7 +71,11 @@ def stage(c):
     before = c.call("inspect_workspace",dict(workspace_id=draft["workspace_id"]))
     found = check(c,selection,ids,True)
     assert before == c.call("inspect_workspace",dict(workspace_id=draft["workspace_id"]))
-    selected, = [r for r in found if r.get("interface_name") == "points.ab"]
+    eligible = query(c,selection,[named("points.Other"),named("points.Range")],
+                     runtime_profile="auto",only_features=["lang.type.i64"])["matches"]
+    assert len(eligible) == 3 and all(r["eligibility"]["required_features"] == ["lang.type.i64"] for r in eligible)
+    assert c.call("inspect_workspace",dict(workspace_id=draft["workspace_id"])) == before
+    selected, = [r for r in eligible if r.get("interface_name") == "points.ab"]
     name = selected["interface_name"].replace(".","::")
     def call(body):
         return dict(op="put_function",id="forward",provided_contract=ids["plain"],
@@ -152,8 +156,11 @@ def repin(c,ids,client):
     assert len(original["matches"]) == 2
     cursor = query(c,CLIENT,selector,limit=1)["next_cursor"]
     before = query(c,CLIENT,[named("points.Range"),named("points.Other")])
-    # Candidate enumeration confers no scalar profile evidence on records.
-    assert query(c,CLIENT,[named("points.Range"),named("points.Other")],runtime_profile="auto")["matches"] == []
+    params = [named("points.Range"),named("points.Other")]
+    assert query(c,CLIENT,params,runtime_profile="auto",only_features=[])["matches"] == []
+    records = query(c,CLIENT,params,runtime_profile="auto")["matches"]
+    assert [dict(r, eligibility=e["eligibility"]) for r,e in zip(before["matches"],records)] == records
+    assert len(records) == 3 and all(r["eligibility"]["required_features"] == ["lang.type.i64"] for r in records)
     eligible = query(c,CLIENT,selector,runtime_profile="auto")["matches"]
     assert len(eligible) == 1 and eligible[0]["interface_name"] == "client.number"
     assert eligible[0]["eligibility"]["verification_context_hash"]
@@ -200,6 +207,9 @@ def check_sums(c,ids):
         assert len(rows) == 2 and {r["impl_hash"] for r in rows} == {ids[key]},rows
         public, = [r for r in rows if "interface_name" in r]
         assert public["binding_target"] == {"arch":"","os":""}
+        eligible, = query(c,selection,[exact(name)]*2,runtime_profile="auto",only_features=[])["matches"]
+        assert eligible["eligibility"]["required_features"] == []
+        assert dict(public,eligibility=eligible["eligibility"]) == eligible
     for generic in ("Option<T>","Result<T,E>"):
         assert query(c,selection,[exact(generic)]*2,target=None)["matches"] == []
 

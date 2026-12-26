@@ -20,6 +20,7 @@ def observe(c,version,implementation):
     loan = named("stdlib.File","exclusive")
     origin = named("stdlib.SeekFrom","value")
     page = query(c,selected,[origin,loan])
+    assert query(c,selected,[origin,loan],runtime_profile="auto")["matches"] == []
     descriptor = exact({"struct_impl_hash":file})
     assert query(c,selected,[descriptor,exact({"constant_hash":SEEK_FROM})]) == page
     assert query(c,selected,[descriptor,exact({"constant_hash":IO_ERROR})])["matches"] == []

@@ -36,8 +36,8 @@ Unified matches include the owner's `version_hash`. Interface matches
 also disclose the selected `interface_hash` and `binding_target`.
 Empty arch or OS components denote unrestricted dimensions. A private
 exact row has no binding. The contract of a public result comes from
-its interface. Eligibility remains available only via the existing
-verified scalar profile. A structure or enum match alone supplies
+its interface. For eligibility beyond the initial scalar profile see
+[concrete eligibility](implementation-076-concrete-eligibility.md). A structure or enum match alone supplies
 no proof of applicability or permission to call.
 
 A unified cursor binds to the selected publication inputs of every
