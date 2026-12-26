@@ -108,6 +108,107 @@ def framing_replacements(base, rows):
     return {"retired": len(original), "current": len(current), "corrected_refusals": len(gaps)}
 
 
+def catalog_inventory(base):
+    """Count stored occurrences per selection, including independent provider profiles."""
+    tests = base / "build/server/tests"
+    sys.path.insert(0, str(tests))
+    try:
+        from bootstrap_current_unified_boundary_e2e import archived_function_rows
+        from bootstrap_spg_framing_e2e import MAGIC, canonical_row_digest, frames, independent_decoder, logical_dump_row
+    finally:
+        sys.path.remove(str(tests))
+
+    owner = "bootstrap_scalar_stdio"
+    fixture = tests / "fixtures" / owner
+    retired = {r["implHash"] for r in json.loads((fixture / "functions.json").read_bytes())}
+    proofs = json.loads((tests / "fixtures/stdio_proofs.json").read_bytes())
+    current = archived_function_rows(base / "packages" / owner)
+    if (len(retired) != 4 or len(current) != 4 or retired.intersection(current)
+            or proofs.keys() != {"stdin", "stdout", "read", "write_all"}
+            or {p["implementation"] for p in proofs.values()} != current.keys()):
+        raise ValueError("stdio replacement inventory drift")
+
+    decode = independent_decoder()
+    totals = Counter()
+    detached = {}
+    literal_owners = Counter()
+    for tree in ("packages", "examples"):
+        for path in sorted((base / tree).rglob("functions.dump")):
+            root = path.parent
+            label = root.relative_to(base).as_posix()
+
+            def records(table):
+                return list(frames((root / (table + ".dump")).read_bytes()))
+
+            def rows(table):
+                items = json.loads((root / (table + ".json")).read_bytes())
+                stored = Counter(block[8:40] for block in records(table))
+                for item in items:
+                    logical = logical_dump_row(item)
+                    if table == "bindings":
+                        key = ":".join(item[field] for field in ("versionHash", "interfaceHash", "arch", "os"))
+                    else:
+                        key = item[{"versions": "versionHash", "functions": "implHash",
+                                    "verification_obligations": "obligationHash"}[table]]
+                    body = item.get("canonicalBody")
+                    if isinstance(body, dict) and "foreign" in body:
+                        logical["canonical_body"] = {"foreign": logical_dump_row(body["foreign"])}
+                    stored[canonical_row_digest(key, logical)] -= 1
+                if any(stored.values()):
+                    raise ValueError(f"{label}: {table} row digests differ from dump")
+                return items
+
+            totals["roots"] += 1
+            if (root / "manifest.pb").is_file():
+                for table in ("functions", "bindings", "verification_obligations", "imports"):
+                    for block in records(table):
+                        raw = decode(MAGIC + block)
+                        if any(pin.encode() in raw for pin in retired):
+                            raise ValueError(f"{label}: retired stdio pin in {table}")
+                totals["unified"] += len(records("functions"))
+                continue
+
+            if owner in json.loads((root / "manifest.json").read_bytes())["dependencies"]:
+                raise ValueError(f"{label}: stale V15 stdio selection")
+            version = json.loads((root / "package.json").read_bytes())["selection"]["version"]
+            selected, = (v["versionHash"] for v in rows("versions") if v["version"] == version)
+            functions = rows("functions")
+            local = {row["implHash"] for row in functions}
+            bound = {row["implHash"] for row in rows("bindings") if row["versionHash"] == selected}
+            if not bound <= local or len(local) != len(functions) or local & retired:
+                raise ValueError(f"{label}: invalid function roster")
+            edges = [(row["callerImplHash"], row["calleeImplHash"]) for row in rows("verification_obligations")
+                     if row["kind"] == "call_compatibility"]
+            if any(callee in retired for _, callee in edges):
+                raise ValueError(f"{label}: stale stdio call")
+            reached = set(bound)
+            while extra := {dst for src, dst in edges if src in reached and dst in local} - reached:
+                reached.update(extra)
+            totals["bound"] += len(bound)
+            totals["private"] += len(reached - bound)
+            if local - reached:
+                detached[label] = sorted(local - reached)
+            for row in functions:
+                body = row.get("canonicalBody")
+                if not isinstance(body, str):
+                    continue
+                for pin in retired:
+                    if body.count(pin) != body.count("llmlang_native::llmlang_source_" + pin):
+                        raise ValueError(f"{label}: unexpected reference to {pin}")
+                    if pin in body:
+                        literal_owners[label + "/" + row["implHash"]] += body.count(pin)
+    # Only these exact source rows contain past launcher symbol substitutions.
+    compiler = "packages/bootstrap_rust_compiller/"
+    if literal_owners != {
+        compiler + "820eee7cca8e10be85028b7f106b090f6c900b14d29be2d12de7c8e7875b72e1": 12,
+        compiler + "bf5eb11befeeb583b339ca9c595fd57ad7851eee13d046fe5b1aa778f38e2238": 8,
+        compiler + "d5f79482a5e0eacb22931e917090eef116215f2824d4f10325e92df0a180bd26": 4,
+    }:
+        raise ValueError("review changed historical stdio symbol references")
+    return dict(totals, detached=detached, historical_symbol_literals=literal_owners,
+                stdio_replaced=len(retired))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bootstrap-gaps", action="store_true",
@@ -123,15 +224,17 @@ def main():
         for row in json.loads(path.read_text(encoding="utf-8"))
     ]
     try:
-        fixture = SNAPSHOT.parent / "bootstrap_spg_framing/functions.json"
-        sources.extend(("packages/bootstrap_spg_framing", row) for row in json.loads(fixture.read_bytes()))
+        for owner in ("bootstrap_spg_framing", "bootstrap_scalar_stdio"):
+            fixture = SNAPSHOT.parent / owner / "functions.json"
+            sources.extend(("packages/" + owner, row) for row in json.loads(fixture.read_bytes()))
         rows = json.loads(SNAPSHOT.read_text(encoding="utf-8"))["rows"]
         counts, gaps = account(sources, rows)
         probes = bootstrap_gaps(rows)
         framing = framing_replacements(base, rows)
+        catalog = catalog_inventory(base)
     except (ValueError, KeyError, TypeError, OSError) as exc:
         sys.exit(f"Invalid unified coverage evidence — {exc}")
-    summary = {"rows": sum(counts.values()), "status": counts, "gaps": gaps, "framing": framing}
+    summary = {"rows": sum(counts.values()), "status": counts, "gaps": gaps, "framing": framing, "catalog": catalog}
     if args.bootstrap_gaps:
         summary["bootstrap"] = probes
     print(json.dumps(summary, sort_keys=True))

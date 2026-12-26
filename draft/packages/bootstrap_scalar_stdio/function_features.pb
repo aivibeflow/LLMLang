@@ -1,0 +1,33 @@
+HR&
+package_name:bootstrap_scalar_stdioRS
+registry_digest:@64a50c5cad2271810f9ecff0975bde5612169244229c7238552fab32ab6c24dfRÄ
+rowsHRª
+Å255521e443c13f4f3fe22c677e042cc9b1b009621201607c8f3f478fad3a906f:1d537846a759d1e9a4c90f244b7a68f5e68ffeef0acb658f4121538c1d018fadHR[
+analysis_context_digest:@1d537846a759d1e9a4c90f244b7a68f5e68ffeef0acb658f4121538c1d018fadR\
+diagnostics@RK:IValidationFailed: explicit callable safety is outside the scalar fragmentR
+direct_featuresRM
+	impl_hash:@255521e443c13f4f3fe22c677e042cc9b1b009621201607c8f3f478fad3a906fR
+status:
+incompleteRª
+Å8b54b85a93923bde13e3e412a9be4c7e3bf5149198ccb45d07c90250bda581a5:f4257b14e6d960c67ace7a1e95b2626ef69cb67f3012aea44180a5436e395a14HR[
+analysis_context_digest:@f4257b14e6d960c67ace7a1e95b2626ef69cb67f3012aea44180a5436e395a14R\
+diagnostics@RK:IValidationFailed: explicit callable safety is outside the scalar fragmentR
+direct_featuresRM
+	impl_hash:@8b54b85a93923bde13e3e412a9be4c7e3bf5149198ccb45d07c90250bda581a5R
+status:
+incompleteRª
+Åb598e3b11ee8e537986fa41b08e6cb320f3618ee7a3b76075c3400ea2e7e2204:ebc37b8a1d2e569087fd265d2172d8dd0449a01b51f1a22c5f8262df1237284bHR[
+analysis_context_digest:@ebc37b8a1d2e569087fd265d2172d8dd0449a01b51f1a22c5f8262df1237284bR\
+diagnostics@RK:IValidationFailed: explicit callable safety is outside the scalar fragmentR
+direct_featuresRM
+	impl_hash:@b598e3b11ee8e537986fa41b08e6cb320f3618ee7a3b76075c3400ea2e7e2204R
+status:
+incompleteRª
+Åee366eca4a3f213d5d96c3b9f70fa59a3f0a2335045ada0793fc56a5f4fadf1e:5f78f55443ca76f0cab6df1d75beb2da3c3de45ae87fe3031c97f0685bcaa198HR[
+analysis_context_digest:@5f78f55443ca76f0cab6df1d75beb2da3c3de45ae87fe3031c97f0685bcaa198R\
+diagnostics@RK:IValidationFailed: explicit callable safety is outside the scalar fragmentR
+direct_featuresRM
+	impl_hash:@ee366eca4a3f213d5d96c3b9f70fa59a3f0a2335045ada0793fc56a5f4fadf1eR
+status:
+incompleteRP
+version_hash:@f70491eabf661bb289473b93672cb784a29722c307249a2dd2dd72e713772ef7
