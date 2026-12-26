@@ -3450,7 +3450,7 @@ fn constructor_name(call: &ExprCall) -> Option<&'static str> {
 }
 
 /// Whether one call is the `slice::len` element-count form.
-fn slice_len_path(call: &ExprCall) -> Option<()> {
+pub(super) fn slice_len_path(call: &ExprCall) -> Option<()> {
     qualified_pair_path(call, "slice", "len")
 }
 

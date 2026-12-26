@@ -2155,6 +2155,12 @@ impl Server {
                 frame_requirements.insert(id);
             }
         }
+        let array_requirements = emitted.iter().copied().filter(|&hash| {
+            let row = &package.tables["functions"][hash];
+            unified_source::is_unified_row(package, row)
+                && scalar_source::has_array_initializer(&row["canonical_body"]["body"])
+                && scalar_source::supported_signature(package, row)
+        }).collect::<BTreeSet<_>>();
         let requires_proof = || -> Result<bool> {
             for hash in output.calls.keys() {
                 let row = &package.tables["functions"][hash];
@@ -2164,7 +2170,7 @@ impl Server {
                 } else {
                     scalar_source::body(package, row)?.into_owned()
                 };
-                if scalar_source::requires_narrowing_proof(&body) {
+                if scalar_source::requires_narrowing_proof(&body) || scalar_source::requires_array_proof(&body) {
                     return Ok(true);
                 }
             }
@@ -2177,6 +2183,7 @@ impl Server {
             memory_read::kind(&package.tables["functions"][*id]).is_some()).collect::<BTreeSet<_>>();
         let scoped_proof_roots = current_errno_requirements.iter().copied()
             .chain(streams.iter().copied())
+            .chain(array_requirements.iter().copied())
             .chain(buffer_requirements.iter().map(|(implementation, _)| *implementation))
             .chain(integral_admission.roots())
             .chain(guarded_floats.iter().copied())
@@ -2238,7 +2245,12 @@ impl Server {
                         && check["contract_hash"] == package.tables["functions"][*id]["provided_contract_hash"]
                 }))
             });
-            if missing_state_evidence || missing_managed_evidence || missing_generic_evidence
+            let missing_array_evidence = array_requirements.iter().any(|&hash| {
+                !scalar_source::verified_array_body(
+                    &report["report"], hash, &package.tables["functions"][hash]["provided_contract_hash"],
+                )
+            });
+            if missing_array_evidence || missing_state_evidence || missing_managed_evidence || missing_generic_evidence
                 || missing_float_evidence
                 || missing_total_evidence || missing_buffer_evidence || missing_errno_evidence || missing_layout_evidence
                 || !integral_admission.verified(&report["report"]) || report["ok"] != true || !matches!(
@@ -2252,6 +2264,8 @@ impl Server {
                     "record state requires a proof before compilation"
                 } else if !total_requirements.is_empty() {
                     "a total scalar body requires a proof before compilation"
+                } else if missing_array_evidence {
+                    "fixed local arrays require verified body and bounds before compilation"
                 } else if missing_float_evidence {
                     "guarded float operations require domain and body proofs before compilation"
                 } else if missing_layout_evidence {
@@ -3662,6 +3676,8 @@ impl Server {
                     && scalar_source::supported_signature(package, row)
                 {
                     "package_call"
+                } else if scalar_source::requires_array_proof(&body) {
+                    "array_bounds"
                 } else if scalar_source::requires_narrowing_proof(&body) {
                     "narrowing_range"
                 } else {

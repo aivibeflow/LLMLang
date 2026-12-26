@@ -2465,14 +2465,15 @@ fn put_scalar_function(
     // Provider versions stay outside the identity (ADR-073).
     // Unknown spellings, ambiguous slots and ambiguous
     // requirement revisions fail closed here.
-    let requirement = if super::scalar_source::has_qualified_calls(source) {
-        Some(
-            super::scalar_source::unified_requirement_context(package)?.ok_or_else(|| {
-                invalid(
-                    "the qualified package calls do not resolve against the candidate's retained package requirements",
-                )
-            })?,
-        )
+    let (qualified, local_length) = super::scalar_source::qualified_calls(source);
+    let requirement = if qualified {
+        let context = super::scalar_source::unified_requirement_context(package)?;
+        if context.is_none() && !local_length {
+            return Err(invalid(
+                "the qualified package calls do not resolve against the candidate's retained package requirements",
+            ));
+        }
+        context
     } else {
         None
     };
@@ -2487,6 +2488,11 @@ fn put_scalar_function(
         )?,
         None => super::scalar_source::lower_typed(source, &package.manifest.language_version, &tags)?,
     };
+    if parsed.callable_kind() != llmlang_spg::CallableKind::Synchronous
+        && super::scalar_source::requires_array_proof(&ir)
+    {
+        return Err(invalid("fixed array locals require a synchronous scalar body"));
+    }
     if let Some(record) = returned_layout_size(&ir) {
         if parsed.callable_kind() == llmlang_spg::CallableKind::Suspending {
             return Err(invalid("layout query cannot introduce a suspension boundary"));
