@@ -218,7 +218,7 @@ pub(super) fn state_context(check: &Value) -> Value {
     }
     for key in ["owned_moves", "loan_update", "immutable_exits", "transfer_release", "projected_input_digest", "initializer_call", "partial_initialization", "cleanup_sequence", "guard_value", "shared_arguments", "argument_paths", "argument_slots", "parameter_index", "type_hash", "layout_hash", "root_type_hash", "root_layout_hash", "required_contract_hash",
                 "parent_projection", "component_projection", "callee_step", "certificate_query_digest",
-                "observation_call_chain"] {
+                "observation_call_chain", "declared_boundary", "rule_kind", "record_words", "record_enums"] {
         if let Some(value) = check.get(key) {
             context[key] = value.clone();
         }
@@ -1331,6 +1331,11 @@ mod tests {
             "binding": null,
         }))).collect::<Vec<_>>());
         let forwarded = receipt(&observation);
+        for key in ["declared_boundary", "record_words", "record_enums"] {
+            let mut changed = observation.clone();
+            changed[key] = json!("selected");
+            assert_ne!(receipt(&changed), forwarded);
+        }
         assert_ne!(forwarded, direct);
 
         for (field, replacement) in [

@@ -728,6 +728,134 @@ fn can_certify_construction(job: &Value) -> bool {
     job.get("staged_write").is_none() && job.get("observation").is_none()
 }
 
+fn construction_rules(job: &Value) -> Result<impl Iterator<Item = &Value>> {
+    let mutation = job.get("staged_write").is_some() && job.get("observation").is_none();
+    Ok(list(&job["rules"])?.iter().filter(move |rule| {
+        rule["kind"] == "invariant" || mutation && rule["kind"] == "transition"
+    }))
+}
+
+// Derive the same ordered subjects for a solver run and a local verdict hit.
+// Solver diagnostics, certificates and reuse metadata are never premises.
+fn construction_subject(job: &Value, rule: &Value, sites_empty: bool) -> Result<Value> {
+    let construction = &job["construction"];
+    let staged_write = job.get("staged_write");
+    let observation = job.get("observation");
+    let mutation = staged_write.filter(|_| observation.is_none());
+
+    let kind = if mutation.is_some() { "structure_mutation" } else { "structure_construction" };
+    let mut result = base_result(job, rule, kind);
+    if let Some(write) = staged_write {
+        for key in ["before", "writes", "callee_impl_hash", "required_contract_hash"] {
+            result[key] = write[key].clone();
+        }
+        if rule["check_boundary"] == "write" {
+            result["step"] = write["step"].clone();
+        }
+        if mutation.is_some() {
+            result["rule_kind"] = rule["kind"].clone();
+        }
+    }
+    if let Some(observation) = observation {
+        result["declared_boundary"] = rule["check_boundary"].clone();
+        result["check_boundary"] = json!("observation");
+        for key in ["callee_impl_hash", "required_contract_hash", "reads", "step"] {
+            result[key] = observation[key].clone();
+        }
+    }
+    for key in [
+        "record_enums", "record_words", "type_hash", "layout_hash", "root_type_hash",
+        "root_layout_hash", "observation_call_chain", "initializer_call",
+        "partial_initialization", "cleanup_sequence", "owned_moves",
+    ] {
+        if let Some(pin) = job.get(key) {
+            result[key] = pin.clone();
+        }
+    }
+    if let Some(source) = job.get("projected_input") {
+        result["projected_input_digest"] = json!(digest(source.clone())?);
+    }
+    let scoped = construction.get("component_path");
+    if let Some(path) = scoped {
+        result["component_path"] = path.clone();
+        result["root_struct_impl_hash"] = construction["root_struct_impl_hash"].clone();
+    }
+    if let Some(calls) = job["projected_input"].get("calls") {
+        result["projected_calls"] = calls.clone();
+    }
+    let field_arguments = obj(&construction["field_arguments"])?;
+    if rule["kind"] == "transition" {
+        result["after"] = construction["fields"].clone();
+    } else if construction.get("component_inputs").is_none() && field_arguments.is_empty() && sites_empty {
+        result["state"] = construction["fields"].clone();
+    }
+    Ok(result)
+}
+
+fn construction_receipt(job: &Value, rows: &[Value], sites_empty: bool) -> Result<bool> {
+    let mut remaining = rows.iter();
+    for rule in construction_rules(job)? {
+        let mut expected = construction_subject(job, rule, sites_empty)?;
+        expected["status"] = json!("VERIFIED");
+        if remaining.next() != Some(&expected) {
+            return Ok(false);
+        }
+    }
+    Ok(!rows.is_empty() && remaining.next().is_none())
+}
+
+#[test]
+fn construction_receipts_require_exact_effects_and_ordered_rule_coverage() {
+    let mut job = json!({
+        "implementation_hash":"caller", "struct_impl_hash":"record", "contract_hash":"contract",
+        "construction":{"fields":{"n":2},"field_arguments":{}},
+        "staged_write":{"before":{"n":1},"writes":[["n"]],"step":3,
+            "callee_impl_hash":"setter","required_contract_hash":"write-contract"},
+        "rules":[{"kind":"invariant","rule_hash":"range","check_boundary":"write"},
+                 {"kind":"transition","rule_hash":"increase","check_boundary":"operation_exit"}]
+    });
+    let mut first = json!({
+        "kind":"structure_mutation","implementation_hash":"caller","struct_impl_hash":"record",
+        "contract_hash":"contract","before":{"n":1},"writes":[["n"]],"step":3,
+        "callee_impl_hash":"setter","required_contract_hash":"write-contract",
+        "rule_hash":"range","rule_kind":"invariant","check_boundary":"write",
+        "state":{"n":2},"status":"VERIFIED"
+    });
+    let mut second = first.clone();
+    second.as_object_mut().unwrap().remove("step");
+    second.as_object_mut().unwrap().remove("state");
+    second["after"] = json!({"n":2});
+    second["rule_hash"] = json!("increase");
+    second["rule_kind"] = json!("transition");
+    second["check_boundary"] = json!("operation_exit");
+    let rows = [first.clone(), second.clone()];
+    assert!(construction_receipt(&job, &rows, true).unwrap());
+    assert!(!construction_receipt(&job, &rows[..1], true).unwrap());
+    assert!(!construction_receipt(&job, &[second, first.clone()], true).unwrap());
+    for field in ["before", "writes", "callee_impl_hash", "required_contract_hash", "step", "checked_certificate"] {
+        let mut stale = rows.clone();
+        stale[0][field] = json!("stale");
+        assert!(!construction_receipt(&job, &stale, true).unwrap());
+    }
+
+    job["observation"] = json!({"reads":[["n"]],"step":4,"callee_impl_hash":"reader",
+        "required_contract_hash":"read-contract"});
+    job["observation_call_chain"] = json!([{"callee_impl_hash":"inner"}]);
+    first.as_object_mut().unwrap().remove("rule_kind");
+    first["kind"] = json!("structure_construction");
+    first["declared_boundary"] = json!("write");
+    first["check_boundary"] = json!("observation");
+    for key in ["callee_impl_hash", "required_contract_hash", "reads", "step"] {
+        first[key] = job["observation"][key].clone();
+    }
+    first["observation_call_chain"] = job["observation_call_chain"].clone();
+    let observed = std::slice::from_ref(&first);
+    assert!(construction_receipt(&job, observed, true).unwrap());
+    assert!(!construction_receipt(&job, observed, false).unwrap());
+    job["observation_call_chain"][0]["callee_impl_hash"] = json!("replacement");
+    assert!(!construction_receipt(&job, observed, true).unwrap());
+}
+
 fn evaluate_construction(
     inputs: &generation::Inputs,
     job: &Value,
@@ -744,57 +872,16 @@ fn evaluate_construction(
         return Err(invalid("wrong state construction material"));
     };
     let construction = &job["construction"];
-    let fields = &construction["fields"];
-    let field_arguments = obj(&construction["field_arguments"])?;
-    let joined = construction.get("component_inputs").is_some();
     // A cached formula does not establish a satisfiable input domain.
     if let Some(premise) = input_premise {
         if !input_sat.check(job, premise, arguments, solver, deadline)? {
             return Err(invalid("cannot establish a satisfiable projected record input"));
         }
     }
-    let staged_write = job.get("staged_write");
-    let observation = job.get("observation");
-    let mutation = staged_write.filter(|_| observation.is_none());
     let mut predicates = predicates.iter();
     let mut reports = Vec::new();
-    for rule in list(&job["rules"])?
-        .iter()
-        .filter(|rule| rule["kind"] == "invariant" || mutation.is_some() && rule["kind"] == "transition")
-    {
-        let kind = if mutation.is_some() { "structure_mutation" } else { "structure_construction" };
-        let mut result = base_result(job, rule, kind);
-        if let Some(write) = staged_write {
-            for key in ["before", "writes", "callee_impl_hash", "required_contract_hash"] {
-                result[key] = write[key].clone();
-            }
-            if rule["check_boundary"] == "write" {
-                result["step"] = write["step"].clone();
-            }
-            if mutation.is_some() {
-                result["rule_kind"] = rule["kind"].clone();
-            }
-        }
-        if let Some(observation) = observation {
-            result["declared_boundary"] = rule["check_boundary"].clone();
-            result["check_boundary"] = json!("observation");
-            for key in ["callee_impl_hash", "required_contract_hash", "reads", "step"] {
-                result[key] = observation[key].clone();
-            }
-        }
-        for key in ["record_enums","record_words","type_hash", "layout_hash", "root_type_hash", "root_layout_hash", "observation_call_chain", "initializer_call", "partial_initialization", "cleanup_sequence", "owned_moves"] {
-            if let Some(pin) = job.get(key) {
-                result[key] = pin.clone();
-            }
-        }
-        if let Some(source) = job.get("projected_input") {
-            result["projected_input_digest"] = json!(digest(source.clone())?);
-        }
-        let scoped = construction.get("component_path");
-        if let Some(path) = scoped {
-            result["component_path"] = path.clone();
-            result["root_struct_impl_hash"] = construction["root_struct_impl_hash"].clone();
-        }
+    for rule in construction_rules(job)? {
+        let mut result = construction_subject(job, rule, sites.is_empty())?;
         let transition_before = before.as_ref().filter(|_| rule["kind"] == "transition");
         let predicate = predicates.next().ok_or_else(|| invalid("missing construction condition"))?;
         // Each literal establishes its own invariant, even when dead after
@@ -818,17 +905,14 @@ fn evaluate_construction(
             }
         }
         let models = if let Some(before) = transition_before {
-            result["after"] = fields.clone();
             vec![("before", before), ("after", &witness)]
-        } else if !joined && field_arguments.is_empty() && sites.is_empty() {
-            result["state"] = fields.clone();
+        } else if result.get("state").is_some() {
             vec![("state", &witness)]
         } else {
             vec![("state", &witness), ("arguments", arguments)]
         };
         if let Some(calls) = job["projected_input"].get("calls") {
             predicate = components::call_conditions(construction,calls,&arguments,predicate)?;
-            result["projected_calls"] = calls.clone();
         }
         // Definedness is a goal, never an assumption. Retain evaluated
         // intermediates even when discarded before constructing the record.
@@ -1747,14 +1831,31 @@ impl Cache {
         key: &str,
         section: &str,
         job: &Value,
-        structures: &Value,
+        inputs: &generation::Inputs,
         deadline: Instant,
     ) -> Option<Vec<Value>> {
+        let structures = inputs.structures;
         let Value::Array(rows) = super::proof_receipts::read_receipt(&self.directory, key, "rows")? else {
             return None;
         };
         if matches!(section, "state_compatibility_jobs" | "state_composition") {
             state_models::validate(section, job, structures, &rows, deadline)?;
+        }
+        if section == "state_construction_jobs" {
+            // Only an expression can introduce guarded literal sites. Recover
+            // their presence from the current typed model, never the receipt.
+            let sites_empty = if job["construction"].get("record_expression").is_some() {
+                let query = generation::get(inputs, "construction", job, || {
+                    generation::construction(job).map(Material::Construction)
+                }).ok()?;
+                let Material::Construction(model) = query.as_ref() else { return None };
+                model.sites.is_empty()
+            } else {
+                true
+            };
+            if !construction_receipt(job, &rows, sites_empty).ok()? {
+                return None;
+            }
         }
         if job.get("type_hash").is_some() && job.get("construction").is_some()
             && job["construction"]["parameters"] == json!({}) && can_certify_construction(job)
@@ -1882,7 +1983,7 @@ pub(super) fn evaluate(
                 continue;
             }
             if let (Some(cache), Some(key)) = (&cache, &key) {
-                let receipt = cache.read(key, section, job, structures, deadline);
+                let receipt = cache.read(key, section, job, &inputs, deadline);
                 if let Some(hit) = super::cache_stats::verdict(receipt) {
                     reused += hit.len();
                     rows.extend(hit);
