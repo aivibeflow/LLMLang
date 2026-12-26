@@ -1,5 +1,9 @@
 # Contributing
 
+## Multi-agent development
+
+All agent contributions MUST follow the [multi-agent development protocol](MULTI-AGENT-DEVELOPMENT.md): claim a complete non-overlapping task scope via GitHub Issues and the project journal, integrate reviewed task PRs into `dev`, and run full required checks on the exact candidate before a promotion to `main`. Do not bypass the coordinator, branch protections, or evidence requirements. The activation and migration conditions in that protocol are mandatory.
+
 ## Project language
 
 Write project files in English, including documentation, plans, ADRs, RFCs, code comments, and user-facing strings.
@@ -65,9 +69,16 @@ records or report titles. Review the resulting links and stage new files before
 checking against the base. The
 [verdict instructions](research/research-management/registry/README.md#closing-a-criterion)
 describe evidence for a newly met criterion. Run
-`python3 -B tools/check_research_transitions.py --base "$(git rev-parse origin/main)"`
-with full history. Required CI also checks for dropped obligations on a
+`python3 -B tools/check_research_transitions.py --base "$BASE_SHA"` with
+full history, where BASE_SHA is the exact actual PR target base (dev for
+an agent task, main for promotion or an authorized legacy direct PR).
+Pass `--previous <full previous PR head SHA>` on synchronization where
+previous-head retention is required; do not substitute origin/main for dev. Required CI also checks for dropped obligations on a
 shared PR and exercises offline negative controls in both modes.
+
+For promotions from dev, the documentation fast path alone is not sufficient:
+follow the [full mandatory pre-merge promotion gate](MULTI-AGENT-DEVELOPMENT.md#4-promote-complete-batches-to-main)
+even for documentation-only batches.
 
 ## Optional process-case CI
 
