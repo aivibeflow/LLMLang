@@ -12041,3 +12041,8 @@ resolves exact typed direct providers, including checked multiplication,
 division and Boolean guards. The selected arm alone incurs its call
 preconditions. Remainder by two is expressible through existing arithmetic.
 The ordinary scalar reader continues to reject the percent operator.
+
+C08 [immutable record transfers and loan origins](draft/reports/implementation-074-parent-linear.md)
+tracks one live whole owner through local moves and early returns. Qualified
+scalar reads retain argument slots and physical parent paths through guarded
+calls. The exact move sequence and exit origins participate in proof replay.

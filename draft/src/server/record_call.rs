@@ -551,7 +551,8 @@ fn project(
         let (callee, _) = record_mutation::checked(package, provider)?;
         (callee, serde_json::from_value(provider["canonical_body"]["body"].clone())?)
     };
-    if body.qualified() && (!paths.is_empty() || body.steps.iter().any(|s| !matches!(s,Step::ParentWrite {..}))) {
+    if body.qualified() && (!paths.is_empty() || (!body.immutable_exits()
+        && body.steps.iter().any(|s| !matches!(s, Step::ParentWrite { .. })))) {
         return Err(validation("qualified record bodies require their own direct verification"));
     }
     let parameters = sig.typed["parameters"]
@@ -611,6 +612,11 @@ fn project(
     let remap = |read: &mut Read| match read {
         Read::Slot(i) if *i < slots.len() => *i = slots[*i],
         Read::Field { slot, .. } => *slot = slots[*slot],
+        Read::Path(path) if slots[0] != 0 => {
+            *read = Read::At { slot: slots[0], path: std::mem::take(path) };
+        }
+        Read::At { slot, path } if slots[*slot] == 0 => *read = Read::Path(std::mem::take(path)),
+        Read::At { slot, .. } => *slot = slots[*slot],
         _ => {}
     };
     let caller_types = parameters.iter().map(|p| p["type"].clone()).collect::<Vec<_>>();

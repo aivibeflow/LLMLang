@@ -45,6 +45,8 @@ pub enum Read {
     Error(i32),
     // Always rooted at the sole concrete record in slot zero.
     Path(Vec<String>),
+    // Nonzero argument slots retain the entire physical path.
+    At { slot: usize, path: Vec<String> },
     Field { slot: usize, field: String },
     Bool(bool),
     I64(i64),
@@ -178,7 +180,66 @@ impl Body {
         Ok(())
     }
 
+    /// A closed, read-only body with either one live owner transferred
+    /// on every exit, or borrowed scalar observations. A moved local
+    /// replaces its source slot immediately, including on fallthrough.
+    pub fn immutable_exits(&self) -> bool {
+        if self.kind != KIND || self.parameters.is_empty() {
+            return false;
+        }
+        let mut owner = None;
+        let mut flag = None;
+        for (i, ty) in self.parameters.iter().enumerate() {
+            match receiver_type(ty) {
+                Some((pin, mode)) if crate::check_hash(pin).is_ok() => {
+                    if mode == ReceiverMode::Owned && owner.replace(i).is_some() {
+                        return false;
+                    }
+                }
+                None if ty == "Bool" && i + 1 == self.parameters.len() => flag = Some(i),
+                _ => return false,
+            }
+        }
+        if owner.is_some_and(|i| self.parameters[i] != self.result)
+            || (owner.is_none() && !scalar(&self.result))
+        {
+            return false;
+        }
+        let exit = |read: &Read, live: Option<usize>| {
+            if let Some(i) = live {
+                return matches!(read,Read::Slot(j) if *j==i);
+            }
+            let (slot, path) = match read {
+                Read::Path(p) if p.len() >= 2 => (0, p.as_slice()),
+                Read::At { slot, path } if *slot > 0 && path.len() >= 2 => (*slot, path.as_slice()),
+                Read::Field { slot, field } => (*slot, std::slice::from_ref(field)),
+                _ => return false,
+            };
+            self.parameters.get(slot).and_then(receiver_type).is_some()
+                && path.iter().all(|s| crate::structure::identifier(s))
+        };
+        let mut live = owner;
+        let mut next = self.parameters.len();
+        let mut early = false;
+        for step in &self.steps {
+            match step {
+                Step::Bind(Read::Slot(i)) if live == Some(*i) => {
+                    live = Some(next);
+                    next += 1;
+                }
+                Step::ReturnIf { condition, value }
+                    if !early && flag == Some(*condition) && exit(value, live) =>
+                {
+                    early = true
+                }
+                _ => return false,
+            }
+        }
+        early == flag.is_some() && exit(&self.returned, live)
+    }
+
     fn validate(&self) -> Result<()> {
+        if self.immutable_exits() { return Ok(()); }
         let mut owned = None;
         let mut multiple = false;
         for (i, t) in self.parameters.iter().enumerate() {
@@ -217,7 +278,7 @@ impl Body {
                 valid(field) && self.parameters.get(*slot).and_then(receiver_type).is_some()
             }
             Read::Slot(i) => *i < n && self.parameters.get(*i).is_none_or(scalar),
-            Read::Unit | Read::Path(_) | Read::OkOwner(_) | Read::Error(_) => false,
+            Read::Unit | Read::At{..} | Read::Path(_) | Read::OkOwner(_) | Read::Error(_) => false,
             _ => true,
         };
         if self.qualified() {
@@ -365,6 +426,8 @@ fn read(e: &Expr, names: &[String]) -> Result<Read> {
             match read(&f.base, names)? {
                 Read::Slot(slot) => Ok(Read::Field {slot, field:id.to_string()}),
                 Read::Field {slot:0, field} => Ok(Read::Path(vec![field,id.to_string()])),
+                Read::Field {slot,field} => Ok(Read::At {slot,path:vec![field,id.to_string()]}),
+                Read::At {slot,mut path}=>{path.push(id.to_string());Ok(Read::At{slot,path})}
                 Read::Path(mut path) => { path.push(id.to_string()); Ok(Read::Path(path)) }
                 _ => Err(bad()),
             }
@@ -401,17 +464,25 @@ pub fn candidate(sig: &Value, source: &str) -> bool {
     let Some(args) = sig["parameters"].as_array() else { return false };
     args.iter().any(|a| receiver_type(&a["type"]).is_some())
         && compound::parse(source).is_ok_and(|b| {
-            if args.len() == 1 || args.iter().filter(|a| a["type"]["struct_impl_hash"].is_string()).count() > 1 {
-                let tail = match b.stmts.as_slice() {
-                    [Stmt::Expr(Expr::Return(r), _)] => r.expr.as_deref(),
-                    [Stmt::Expr(e, None)] => Some(e),
+            // Assignment-only moves and terminal observations share the
+            // ordinary reader. Do not capture provider-call initializers.
+            let plain = b.stmts.iter().all(|s| match s {
+                Stmt::Local(l) => l.init.as_ref().is_some_and(|i| matches!(*i.expr, Expr::Path(_))),
+                Stmt::Expr(Expr::If(_) | Expr::Path(_) | Expr::Field(_) | Expr::Return(_), _) => true,
+                _ => false,
+            });
+            if plain {
+                let tail = match b.stmts.last() {
+                    Some(Stmt::Expr(Expr::Return(r), _)) => r.expr.as_deref(),
+                    Some(Stmt::Expr(e, None)) => Some(e),
                     _ => None,
                 };
-                if args.iter().any(|arg| arg["type"]["struct_impl_hash"].is_string() && arg["type"] == sig["result"]
-                    && matches!(tail, Some(Expr::Path(p)) if arg["name"].as_str().is_some_and(|n| p.path.is_ident(n))))
-                {
-                    return true;
-                }
+                let transfer = matches!(tail, Some(Expr::Path(_))) && args.iter().any(|a|
+                    a["type"]["struct_impl_hash"].is_string() && a["type"] == sig["result"]);
+                let observation = matches!(tail, Some(Expr::Field(_))) && scalar(&sig["result"])
+                    && args.iter().all(|a| a["type"] == "Bool" || a["type"]["borrow"].is_string())
+                    && (args.len() > 1 || b.stmts.len() == 1);
+                if transfer || observation { return true; }
             }
             let word = matches!(sig["result"].as_str(), Some("IWord" | "UWord"));
             // Arithmetic and word casts belong to the qualified receiver
@@ -594,6 +665,38 @@ mod tests {
         let pin = json!({"struct_impl_hash":"a".repeat(64)});
         json!({"parameters":[{"name":"a","type":{"borrow":"shared","type":pin}},
                              {"name":"b","type":{"borrow":"exclusive","type":pin}}],"result":"I64"})
+    }
+
+    #[test]
+    fn immutable_exits_track_live_slots_and_borrow_origins() -> Result<()> {
+        let ty = json!({"struct_impl_hash":"a".repeat(64)});
+        let mut sig = json!({"parameters":[{"name":"a","type":{"borrow":"shared","type":ty}},
+            {"name":"b","type":ty},{"name":"flag","type":"Bool"}],"result":ty});
+        let (text, node) = project(
+            &sig,
+            "{ let next = b; if flag { return next; } let last = next; return last; }",
+        )?;
+        let ast = node.ast()?;
+        assert_eq!(decode_body(&encode_body(&ast)?)?, ast);
+        assert_eq!(text.project(&"b".repeat(64))?, ast);
+        for bad in [
+            "{ let next = b; if flag { return b; } return next; }",
+            "{ if flag { return b; } return a; }",
+            "{ let next = b; let again = b; if flag { return next; } return again; }",
+        ] {
+            assert!(project(&sig, bad).is_err());
+        }
+        sig["parameters"][1]["type"] = sig["parameters"][0]["type"].clone();
+        sig["result"] = json!("I64");
+        let (text, node) = project(
+            &sig,
+            "{ if flag { return b.left.base.id; } return a.right.base.id; }",
+        )?;
+        assert_eq!(text.project(&"b".repeat(64))?, node.ast()?);
+        let mut forged = node.ast()?;
+        forged["body"]["steps"][0]["return_if"]["value"]["at"]["slot"] = json!(2);
+        assert!(encode_body(&forged).is_err());
+        Ok(())
     }
 
     #[test]

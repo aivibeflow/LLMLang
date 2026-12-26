@@ -98,6 +98,7 @@ fn footprint(
                 }
             }
         }
+        if let Some(flow)=job.get("immutable_exits") {row["immutable_exits"]=flow.clone();}
         expected.push(identity(&row)?);
     }
     Ok(())
@@ -265,6 +266,16 @@ fn whole_record_checks_bind_both_phases_and_each_occurrence() {
     });
     let jobs = [job];
     check(&jobs, &valid).unwrap();
+    let mut transfer = jobs.clone();
+    transfer[0]["immutable_exits"] = json!({"owner":0,"moves":[[0,1]],"origins":[{"exit":"normal","transfer":1}]});
+    assert!(check(&transfer, &valid).is_err());
+    let mut moved = valid.clone();
+    for row in &mut moved {
+        row["immutable_exits"] = transfer[0]["immutable_exits"].clone();
+    }
+    check(&transfer, &moved).unwrap();
+    moved[1]["immutable_exits"]["origins"][0]["transfer"] = json!(0);
+    assert!(check(&transfer, &moved).is_err());
     assert!(check(&jobs, &valid[..1]).is_err());
     for key in [
         "component_path",

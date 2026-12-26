@@ -116,6 +116,7 @@ fn read(expr: &Read, features: &mut Features) -> Result<()> {
         | Read::OkOwner(_)
         | Read::Error(_)
         | Read::Path(_)
+        | Read::At { .. }
         | Read::Field { .. }
         | Read::Variant { .. }
         | Read::Unit => (),

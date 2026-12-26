@@ -1436,6 +1436,7 @@ fn evaluate_mutation(
             }
         }) {
             let mut result = base_result(job, rule, "structure_mutation");
+            if let Some(flow)=job.get("immutable_exits") {result["immutable_exits"]=flow.clone();}
             if let Some(i) = rule["parameter_index"].as_u64() {
                 // Shared inputs contribute entry facts. Only writes to this
                 // argument trigger its write and operation-exit obligations.
@@ -1464,7 +1465,7 @@ fn evaluate_mutation(
             if let Some(step) = step {
                 result["step"] = json!(step);
             }
-            if whole && rule.get("component_path").is_some() {
+            if value_phase && rule.get("component_path").is_some() {
                 for key in ["component_path", "root_struct_impl_hash", "root_type_hash", "root_layout_hash"] {
                     result[key] = rule[key].clone();
                 }

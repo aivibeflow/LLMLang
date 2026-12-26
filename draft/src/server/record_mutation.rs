@@ -1,6 +1,7 @@
 //! Resolve every place against the selected package. The solver uses distinct
 //! symbols per parameter even when several arguments share a declaration.
 mod evidence;
+mod immutable;
 pub(super) use evidence::check as check_evidence;
 use super::{
     changes, native,
@@ -57,7 +58,7 @@ pub(super) fn project(
         ));
     }
     let (text, body) = record_mutation::project(&sig.typed, source).map_err(validation)?;
-    if body.qualified() && !claims.is_empty() {
+    if (body.qualified() || immutable::applies(package,&body)?) && !claims.is_empty() {
         return Err(validation("qualified record paths require an empty function contract"));
     }
     if !claims.is_empty() {
@@ -144,6 +145,9 @@ pub(super) fn plan(
     syntax: syn::Block,
     cleanup: bool,
 ) -> Result<(CheckedRow, Value)> {
+    if !cleanup && immutable::applies(package,body)? {
+        return immutable::plan(package,body,syntax);
+    }
     let copies = body.parameters.iter().filter(|p| p["struct_impl_hash"].is_string()).count() > 1;
     if copies && body.steps.is_empty() {
         let Read::Slot(slot) = body.returned else { return Err(validation("missing composed result slot")) };
@@ -277,7 +281,7 @@ fn flat_plan(
     let mut types = inputs.to_vec();
     let input = |read: &Read, types: &[Value]| -> Result<(Value, Value, Value)> {
         let (kind, value) = match read {
-            Read::Path(_) | Read::OkOwner(_) | Read::Error(_) | Read::Binary {..} | Read::Select {..} | Read::Payload {..} | Read::FixedCast {..} | Read::WordCast {..} | Read::Variant {..} => return Err(validation("unexpected nested scalar read")),
+            Read::At {..} | Read::Path(_) | Read::OkOwner(_) | Read::Error(_) | Read::Binary {..} | Read::Select {..} | Read::Payload {..} | Read::FixedCast {..} | Read::WordCast {..} | Read::Variant {..} => return Err(validation("unexpected nested scalar read")),
             Read::Field { slot, field } => {
                 let name = place(*slot, field);
                 return Ok((field_type(&name)?, json!({"field":name}), json!([[name]])));

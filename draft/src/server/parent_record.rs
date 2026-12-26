@@ -694,6 +694,26 @@ pub(super) fn mutation(
     projections: &[Vec<String>],
     cleanup: bool,
 ) -> Result<(CheckedRow, Value)> {
+    mutation_inner(package, body, syntax, projections, cleanup, false)
+}
+
+// Only the immutable transfer/loan checker uses this view. The ordinary
+// projected constructor and whole-copy routes still require recursive Copy.
+pub(super) fn immutable_input(package: &Package, pin: &str) -> Result<(CheckedRow, Value)> {
+    let body = llmlang_spg::named_function_text::record_mutation::Body::whole(
+        &json!({"struct_impl_hash":pin}),
+    ).map_err(validation)?;
+    mutation_inner(package, &body, syn::parse_quote!({}), &[], false, true)
+}
+
+fn mutation_inner(
+    package: &Package,
+    body: &llmlang_spg::named_function_text::record_mutation::Body,
+    syntax: syn::Block,
+    projections: &[Vec<String>],
+    cleanup: bool,
+    immutable: bool,
+) -> Result<(CheckedRow, Value)> {
     use llmlang_spg::{
         named_function_text::record_mutation::Step,
         structure::{receiver_type, ReceiverMode},
@@ -734,7 +754,7 @@ pub(super) fn mutation(
                 "parent mutation requires compatible selected parent layouts",
             ));
         }
-        if whole && (decl.copy_policy != llmlang_spg::structure::CopyPolicy::Copyable
+        if whole && ((!immutable && decl.copy_policy != llmlang_spg::structure::CopyPolicy::Copyable)
             || decl.contract_hash.is_none()
             || decl.fields.iter().any(|f| !matches!(&f.kind,
                 MemberType::Structure { .. } | MemberType::Scalar(_))))

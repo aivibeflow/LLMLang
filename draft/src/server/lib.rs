@@ -3505,7 +3505,7 @@ impl Server {
                         let row = &package.tables["functions"][hash];
                         if record_call::covers(row) {
                             let call = record_call::checked(package, row)?;
-                            if call.jobs.iter().any(|j| j["mutation"]["whole_value"] == true)
+                            if call.jobs.iter().any(|j| j["mutation"]["whole_value"] == true || j.get("immutable_exits").is_some())
                                 && !checked.contains(call.call.callee_impl_hash.as_str())
                             {
                                 return Err(validation("missing whole record provider proof scope"));
