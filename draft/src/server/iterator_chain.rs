@@ -202,7 +202,17 @@ pub(super) fn job(p: &Package, id: &str, row: &Value) -> Result<Value> {
 
 pub(super) fn reconcile(checks: &mut [Value]) {
     for i in 0..checks.len() {
+        let vector = checks[i].get("vector_call").is_some();
         let count = match checks[i]["kind"].as_str() {
+            _ if vector => match checks[i]["vector_call"]["form"].as_str() {
+                Some("both") => 2,
+                Some("push" | "extend" | "indexed") => 1,
+                _ => {
+                    checks[i]["status"] = json!("UNKNOWN");
+                    checks[i]["reason"] = json!("missing vector transfer form");
+                    continue;
+                }
+            },
             Some(llmlang_spg::named_function_text::zip_consumer::KIND) => 2,
             Some(ast::KIND) => 2,
             Some(llmlang_spg::named_function_text::owned_event::KIND) => 1,
@@ -212,10 +222,13 @@ pub(super) fn reconcile(checks: &mut [Value]) {
         if checks[i]["status"] != "VERIFIED" {
             continue;
         }
-        if !checks[i]["iterator_providers"]
+        let field = if vector { "vector_providers" } else { "iterator_providers" };
+        if !checks[i][field]
             .as_array()
             .is_some_and(|providers| {
                 providers.len() == count
+                    && (!vector || count == 1
+                        || providers[0]["implementation_hash"] != providers[1]["implementation_hash"])
                     && providers.iter().all(|p| {
                         ["body_conformance", "call_refinement"].iter().all(|kind| {
                             checks.iter().any(|c| {
@@ -233,7 +246,11 @@ pub(super) fn reconcile(checks: &mut [Value]) {
             })
         {
             checks[i]["status"] = json!("UNKNOWN");
-            checks[i]["reason"] = json!("missing exact cursor or first-event body or caller proof");
+            checks[i]["reason"] = json!(if vector {
+                "missing exact vector provider or caller proof"
+            } else {
+                "missing exact cursor or first-event body or caller proof"
+            });
         }
     }
 }

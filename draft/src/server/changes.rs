@@ -2004,6 +2004,11 @@ pub(super) fn put_unified_function(
         let (text, body) = super::owned_text::project(package, parsed, provided, source, (arch, os))?;
         return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
     }
+    if let Some(mode) = llmlang_spg::named_function_text::vector_call::recognize(&parsed.typed) {
+        let (text, body) = llmlang_spg::named_function_text::vector_call::project(mode, source).map_err(crate::validation)?;
+        super::vector_call::validate(package, &body, provided, (arch, os))?;
+        return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
+    }
     if let Some(mode) = llmlang_spg::named_function_text::observation_call::recognize(&parsed.typed) {
         let (text, body) = llmlang_spg::named_function_text::observation_call::project(mode, source).map_err(crate::validation)?;
         super::observation_call::validate(package, &body, provided, (arch, os))?;

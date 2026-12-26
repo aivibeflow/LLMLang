@@ -358,6 +358,9 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         || ast["body"]["kind"] == crate::named_function_text::observation_call::ZIP_KIND {
         crate::named_function_text::observation_call::decode(ast)?;
         ast.clone()
+    } else if ast["body"]["kind"] == crate::named_function_text::vector_call::KIND {
+        crate::named_function_text::vector_call::decode(ast)?;
+        ast.clone()
     } else if ast["body"]["kind"] == crate::named_function_text::zip_consumer::KIND {
         crate::named_function_text::zip_consumer::decode(ast)?;
         ast.clone()

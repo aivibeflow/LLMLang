@@ -302,6 +302,7 @@ mod structural_result;
 mod record_call;
 mod sum_call;
 mod iterator_chain;
+mod vector_call;
 mod zip_consumer;
 mod owned_event;
 mod observation_call;
@@ -3920,6 +3921,13 @@ impl Server {
             let mut frame_proofs = BTreeSet::new();
             for &hash in &checked {
                 let row = &package.tables["functions"][hash];
+                if vector_call::covers(row) && !vector_call::forwarding(row)? {
+                    frame_proofs.insert(hash);
+                    let mut job = json!({"kind":llmlang_spg::named_function_text::vector_call::KIND,
+                        "implementation_hash":hash,"contract_hash":row["provided_contract_hash"]});
+                    vector_call::proof(package, hash, None, catalogs.interfaces.get(hash).map(std::sync::Arc::as_ref), &mut job)?;
+                    sequence_checks.push(job);
+                }
                 if zip_consumer::covers(row) {
                     frame_proofs.insert(hash);
                     sequence_checks.push(zip_consumer::job(package, hash, row)?);

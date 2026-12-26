@@ -4006,6 +4006,14 @@ fn lower_body_inner(
             requirements.requires_std = true;
             return Ok((body, resolved.into_iter().collect()));
         }
+        // Exact Unit vector calls must precede the scalar Unit store decoder.
+        if super::vector_call::covers(row) {
+            let implementation = row["impl_hash"].as_str().ok_or_else(|| validation("missing vector caller identity"))?;
+            let (body, calls) = super::vector_call::lower(package, row, bindings.interfaces.get(implementation).map(std::sync::Arc::as_ref))?;
+            pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
+            requirements.requires_std = true;
+            return Ok((body, calls));
+        }
         if let Some([destination, value]) = super::unit_simd_store::checked_row(package, row)? {
             return Ok((parse_quote!({ *#destination = #value.to_array(); Ok(()) }), BTreeSet::new()));
         }
@@ -5759,6 +5767,9 @@ pub(super) fn lower(
             && llmlang_spg::named_function_text::owned_cursor::signature(
                 &llmlang_spg::FunctionSignature { typed: signature.clone() });
         let native_type = |kind: &Value, parameter: bool| {
+            if !parameter && super::vector_call::covers(row) {
+                return super::vector_call::native_type(row, None);
+            }
             if !parameter && super::zip_consumer::covers(row) {
                 return super::zip_consumer::native_type(row, None);
             }
@@ -5823,6 +5834,7 @@ pub(super) fn lower(
             .enumerate()
             .map(|(index, parameter)| {
                 let kind = match (slice_item, index) {
+                    _ if unified && super::vector_call::covers(row) => super::vector_call::native_type(row, Some(index))?,
                     _ if unified && super::zip_consumer::covers(row) => super::zip_consumer::native_type(row, Some(index))?,
                     _ if unified && super::observation_call::covers(row) => super::observation_call::parameter(row, index)?,
                     (_, 1) if unified && llmlang_spg::checked_callback::invokes_callback(&row["canonical_body"]) =>
@@ -5884,6 +5896,7 @@ pub(super) fn lower(
                 && !super::foreign_tail::covers(row)
                 && !super::generic_arithmetic::unified(row)
                 && !super::iterator_chain::covers(row)
+                && !super::vector_call::covers(row)
                 && !super::zip_consumer::covers(row)
                 && !super::owned_event::covers(row)
                 && !super::observation_call::covers(row)

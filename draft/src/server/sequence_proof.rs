@@ -2580,6 +2580,13 @@ pub(super) fn job(
         };
         input.conditions(conditions)
     };
+    if super::vector_call::covers(row) {
+        let [rule] = rules else { return Err(unsupported()) };
+        if boundaries.dependencies.contains_key(implementation) { return Err(unsupported()); }
+        let mut job = sequence_job(check, implementation, rule, String::new());
+        super::vector_call::proof(package, implementation, Some(rule), catalog, &mut job)?;
+        return Ok(Some(job));
+    }
     if super::observation_call::covers(row) {
         let [rule] = rules else { return Err(unsupported()) };
         if boundaries.dependencies.contains_key(implementation) { return Err(unsupported()); }
@@ -3210,6 +3217,7 @@ pub(super) fn solve(
         // These provider dependencies are discharged by attach after the solver
         // reports are assembled. Leave them on the ordinary proof path.
         let history_key = (check["kind"] == "body_conformance"
+            && check.get("vector_providers").is_none()
             && check.get("iterator_providers").is_none() && check.get("framing_providers").is_none() && check.get("c_string_providers").is_none()
             && check.get("join_providers").is_none() && check.get("byte_update_provider").is_none())
             .then(|| boolean::key(manifest, wire)).flatten();

@@ -173,6 +173,9 @@ pub(super) fn rows(package: &Package, calls: &CallsByCaller) -> Result<BTreeMap<
             let (id, row) = if super::observation_call::covers(row) {
                 let args = super::observation_call::argument(row, call)?;
                 compatibility_instance(&package.manifest, caller, caller_provided, provided, call, Some(args))?
+            } else if super::vector_call::covers(row) {
+                let args = super::vector_call::argument(row, call)?;
+                compatibility_instance(&package.manifest, caller, caller_provided, provided, call, Some(args))?
             } else if super::zip_consumer::covers(row) {
                 let args = super::zip_consumer::argument(row, call)?;
                 compatibility_instance(&package.manifest, caller, caller_provided, provided, call, Some(args))?
