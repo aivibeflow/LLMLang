@@ -2957,6 +2957,12 @@ outstanding slot. A saved exit survives deferral and redispatch.
 The model gives no guarantee that a task will ever be dispatched.
 All nine primitive boundaries remain **ASSUMED**.
 
+The [queue guard checks](draft/reports/implementation-074-synchronization.md)
+cover waiter replacement, detach and publication in 12 bounded orders.
+They assume Rust guard lifetimes and mutex visibility. Reentrant wake
+and drop probes exercise the unlocked callbacks. Actual wake delivery,
+scheduler progress and unwind behavior remain open.
+
 ## Imported records, projected loans and partial initialization (005, 008, 009, 011, 012, 014, 018)
 
 The [implementation notes](draft/adr/implementation-073-075-ast.md#imported-records-conditional-moves-and-partial-construction-005-008-009-011-012-014-018)
