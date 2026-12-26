@@ -53,6 +53,7 @@ pub enum Initializer {
     I64(i64),
     Pod(Pod),
     Variant { constant_hash: String, name: String },
+    Payload { constant_hash: String, name: String, values: Vec<Initializer> },
     Bool(bool),
     Factory {
         kind: String,
@@ -77,6 +78,11 @@ impl Initializer {
     fn parse_root(expr: &Expr, mut factory: Option<(usize, Self)>) -> Result<Self> {
         let bad = || invalid("expected explicit parent record or exact scalar initializer");
         match expr {
+            Expr::Call(call) if call.attrs.is_empty() && !call.args.is_empty() => {
+                let Self::Variant {constant_hash,name} = Self::parse(&call.func)? else { return Err(bad()) };
+                let values = call.args.iter().map(Self::parse).collect::<Result<Vec<_>>>()?;
+                Ok(Self::Payload {constant_hash,name,values})
+            }
             Expr::Path(p) if p.attrs.is_empty() && p.qself.is_none()
                 && p.path.leading_colon.is_none() && p.path.segments.len() == 2
                 && p.path.segments.iter().all(|s| s.arguments.is_empty()) => {
@@ -158,7 +164,13 @@ impl Initializer {
         }
     }
     fn validate(&self, prefix: usize) -> Result<()> {
-        if let Self::Variant {constant_hash, name} = self {
+        if let Self::Payload {values,..} = self {
+            if values.is_empty() || !values.iter().all(|v| matches!(v,Self::Bool(_) | Self::I64(_))
+                || matches!(v,Self::Pod(n) if !n.is_word())) {
+                return Err(invalid("expected fixed scalar payload literals"));
+            }
+        }
+        if let Self::Variant {constant_hash, name} | Self::Payload {constant_hash,name,..} = self {
             crate::check_hash(constant_hash)?;
             if name.starts_with("r#") || syn::parse_str::<syn::Ident>(name).is_err() {
                 return Err(invalid("invalid enum variant"));

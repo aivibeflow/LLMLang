@@ -50,17 +50,34 @@ pub enum Read {
     I64(i64),
     Pod(super::parent_record::Pod),
     Variant { constant_hash: String, name: String },
+    Payload { constant_hash: String, name: String, values: Vec<Read> },
+    Select { path: Vec<String>, arms: Vec<EnumArm> },
+    FixedCast { value: Box<Read>, target: String, annotated: bool },
     Binary { op: Arithmetic, left: Box<Read>, right: Box<Read> },
     WordCast { value: Box<Read>, target: String },
     Unit,
 }
 #[derive(Clone, Copy, Debug, Serialize, Deserialize)]
 #[serde(rename_all="snake_case")]
-pub enum Arithmetic { Add, Sub, Mul }
+pub enum Arithmetic { Add, Sub, Mul, Div, Rem }
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EnumArm {
+    pub constant_hash: String,
+    pub name: String,
+    pub arity: usize,
+    // Slot indices here are local to this payload pattern.
+    pub result: Read,
+}
+
+fn fixed_literal(v: &Read) -> bool {
+    matches!(v,Read::I64(_) | Read::Bool(_)) || matches!(v,Read::Pod(n) if !n.is_word())
+}
 
 impl Read {
     fn expression(&self) -> bool {
-        matches!(self, Self::Binary {..} | Self::WordCast {..} | Self::Variant {..})
+        matches!(self, Self::FixedCast{..} | Self::Select{..} | Self::Payload{..} | Self::Binary {..} | Self::WordCast {..} | Self::Variant {..})
     }
 }
 pub fn scalar(t: &Value) -> bool {
@@ -97,6 +114,14 @@ impl Body {
                     Read::Slot(i) if (self.parameters.len()..n).contains(i) => (),
                     Read::I64(_) | Read::Pod(_) | Read::Bool(_) => (),
                     Read::Variant {constant_hash, name} if crate::check_hash(constant_hash).is_ok() && valid(name) => (),
+                    Read::FixedCast {value,target,..} if crate::scalar_integer_kind(target).is_some() => pending.push(value),
+                    Read::Payload {constant_hash,name,values} if crate::check_hash(constant_hash).is_ok()
+                        && valid(name) && !values.is_empty() && values.iter().all(fixed_literal) => (),
+                    Read::Select {path,arms} if !path.is_empty() && path.iter().all(|s|valid(s))
+                        && !arms.is_empty() && arms.iter().all(|arm| {
+                            crate::check_hash(&arm.constant_hash).is_ok() && valid(&arm.name)
+                                && (fixed_literal(&arm.result) || matches!(arm.result,Read::Slot(i) if i < arm.arity))
+                        }) => (),
                     Read::Binary {left, right,..} => { pending.push(left); pending.push(right); }
                     Read::WordCast {value, target} if matches!(target.as_str(),"IWord"|"UWord"|"I64"|"U64") => pending.push(value),
                     _ => return false,
@@ -221,15 +246,69 @@ fn read(e: &Expr, names: &[String]) -> Result<Read> {
                 syn::BinOp::Add(_) => Arithmetic::Add,
                 syn::BinOp::Sub(_) => Arithmetic::Sub,
                 syn::BinOp::Mul(_) => Arithmetic::Mul,
+                syn::BinOp::Div(_) => Arithmetic::Div,
+                syn::BinOp::Rem(_) => Arithmetic::Rem,
                 _ => return Err(bad()),
             };
             Ok(Read::Binary {op, left:Box::new(read(&b.left,names)?), right:Box::new(read(&b.right,names)?)})
         }
-        Expr::Cast(c) if c.attrs.is_empty() && !matches!(*c.expr, Expr::Lit(_) | Expr::Unary(_)) => {
+        Expr::Match(m) if m.attrs.is_empty() => {
+            let path = match read(&m.expr,names)? {
+                Read::Path(p) => p,
+                Read::Field {slot:0,field} => vec![field],
+                _ => return Err(bad()),
+            };
+            let mut arms = Vec::new();
+            for arm in &m.arms {
+                if !arm.attrs.is_empty() || arm.guard.is_some() { return Err(bad()); }
+                let mut binders = Vec::new();
+                let path = match &arm.pat {
+                    syn::Pat::Path(p) if p.attrs.is_empty() && p.qself.is_none() => &p.path,
+                    syn::Pat::TupleStruct(p) if p.attrs.is_empty() && p.qself.is_none() && !p.elems.is_empty() => {
+                        for pat in &p.elems {
+                            let syn::Pat::Ident(id) = pat else { return Err(bad()) };
+                            let name = id.ident.to_string();
+                            if id.by_ref.is_some() || id.mutability.is_some() || id.subpat.is_some()
+                                || !id.attrs.is_empty() || name.starts_with("r#") || binders.contains(&name) {
+                                return Err(bad());
+                            }
+                            binders.push(name);
+                        }
+                        &p.path
+                    }
+                    _ => return Err(bad()),
+                };
+                let Read::Variant {constant_hash,name} = read(&syn::Expr::Path(syn::ExprPath {
+                    attrs:vec![],qself:None,path:path.clone()
+                }),&[])? else { return Err(bad()) };
+                let result = read(&arm.body,&binders)?;
+                if !fixed_literal(&result) && !matches!(result,Read::Slot(_)) { return Err(bad()); }
+                arms.push(EnumArm {constant_hash,name,arity:binders.len(),result});
+            }
+            Ok(Read::Select {path,arms})
+        }
+        Expr::Call(call) if call.attrs.is_empty() && !call.args.is_empty()
+            && matches!(call.func.as_ref(), Expr::Path(p) if p.path.segments.len()==2) => {
+            let Read::Variant {constant_hash,name} = read(&call.func,names)? else { return Err(bad()) };
+            let values = call.args.iter().map(|arg|read(arg,names)).collect::<Result<Vec<_>>>()?;
+            if !values.iter().all(fixed_literal) { return Err(bad()); }
+            Ok(Read::Payload {constant_hash,name,values})
+        }
+        Expr::Cast(c) if c.attrs.is_empty() => {
             let syn::Type::Path(ty) = c.ty.as_ref() else { return Err(bad()) };
             if ty.qself.is_some() { return Err(bad()); }
             let target = ty.path.get_ident().ok_or_else(bad)?.to_string();
-            Ok(Read::WordCast {value:Box::new(read(&c.expr,names)?),target})
+            if matches!(target.as_str(),"IWord"|"UWord") && matches!(*c.expr,Expr::Lit(_) | Expr::Unary(_)) {
+                if let Ok(super::parent_record::Initializer::Pod(n)) = super::parent_record::Initializer::parse(e) {
+                    return Ok(Read::Pod(n));
+                }
+            }
+            let value = Box::new(read(&c.expr,names)?);
+            if matches!(target.as_str(),"IWord"|"UWord"|"I64"|"U64") {
+                Ok(Read::WordCast {value,target})
+            } else {
+                Ok(Read::FixedCast {value,target,annotated:false})
+            }
         }
         Expr::Path(p) if p.path.segments.len() == 2 => {
             let super::parent_record::Initializer::Variant {constant_hash,name} =
@@ -286,11 +365,18 @@ pub fn candidate(sig: &Value, source: &str) -> bool {
         .as_array()
         .is_some_and(|args| args.iter().any(|a| receiver_type(&a["type"]).is_some()))
         && compound::parse(source).is_ok_and(|b| {
+            // Arithmetic and enum extraction use one record and at most a
+            // Boolean exit guard. A cast in a syscall or buffer body must
+            // still reach that operation's independent admission checks.
+            let qualified = sig["parameters"].as_array().is_some_and(|args| {
+                receiver_type(&args[0]["type"]).is_some()
+                    && (args.len() == 1 || (args.len() == 2 && args[1]["type"] == "Bool"))
+            });
             let word = matches!(sig["result"].as_str(), Some("IWord" | "UWord"));
             let nested = |expr: &Expr| matches!(expr, Expr::Field(f) if word || matches!(*f.base, Expr::Field(_)))
-                || matches!(expr, Expr::Binary(_) | Expr::Cast(_) | Expr::Paren(_));
+                || (qualified && matches!(expr, Expr::Binary(_) | Expr::Cast(_) | Expr::Paren(_) | Expr::Match(_)));
             b.stmts.iter().any(|stmt| match stmt {
-                Stmt::Local(l) => l.init.as_ref().is_some_and(|init| nested(&init.expr)),
+                Stmt::Local(l) => (qualified && matches!(l.pat,syn::Pat::Type(_))) || l.init.as_ref().is_some_and(|init| nested(&init.expr)),
                 Stmt::Expr(Expr::Return(ret),_) => ret.expr.as_deref().is_some_and(nested),
                 Stmt::Expr(e,None) => nested(e),
                 _ => false,
@@ -336,7 +422,17 @@ pub fn project(sig: &Value, source: &str) -> Result<(NamedFunctionText, Body)> {
     for stmt in prefix {
         steps.push(match stmt {
             Stmt::Local(l) if l.attrs.is_empty() => {
-                let syn::Pat::Ident(id) = &l.pat else {
+                let (pat,annotation) = match &l.pat {
+                    syn::Pat::Type(t) if t.attrs.is_empty() => {
+                        let syn::Type::Path(ty) = t.ty.as_ref() else { return Err(bad()) };
+                        if ty.qself.is_some() { return Err(bad()); }
+                        let target = ty.path.get_ident().ok_or_else(bad)?.to_string();
+                        if crate::scalar_integer_kind(&target).is_none() { return Err(bad()); }
+                        (t.pat.as_ref(),Some(target))
+                    }
+                    pat => (pat,None),
+                };
+                let syn::Pat::Ident(id) = pat else {
                     return Err(bad());
                 };
                 let init = l.init.as_ref().ok_or_else(bad)?;
@@ -350,7 +446,9 @@ pub fn project(sig: &Value, source: &str) -> Result<(NamedFunctionText, Body)> {
                 }
                 let value = read(&init.expr, &names)?;
                 push(&mut names, id.ident.to_string())?;
-                Step::Bind(value)
+                Step::Bind(if let Some(target) = annotation {
+                    Read::FixedCast {value:Box::new(value),target,annotated:true}
+                } else { value })
             }
             Stmt::Expr(Expr::If(branch), None) if branch.attrs.is_empty() && branch.else_branch.is_none() => {
                 let Read::Slot(condition) = read(&branch.cond, &names)? else { return Err(bad()) };
@@ -447,6 +545,28 @@ mod tests {
         let pin = json!({"struct_impl_hash":"a".repeat(64)});
         json!({"parameters":[{"name":"a","type":{"borrow":"shared","type":pin}},
                              {"name":"b","type":{"borrow":"exclusive","type":pin}}],"result":"I64"})
+    }
+
+    #[test]
+    fn payload_slots_and_checked_operators_survive_replay() -> Result<()> {
+        let sig = json!({"parameters":[signature()["parameters"][1]],"result":"I16"});
+        let pin = "c".repeat(64);
+        let source = format!("{{ let value: I16 = match b.base.sample {{ Constant_{pin}::Pair(a, m) => a, Constant_{pin}::Empty => 0i16 }}; return value / -3i16; }}");
+        let (named,body) = project(&sig,&source)?;
+        let ast = body.ast()?;
+        assert_eq!(named.project(&"d".repeat(64))?,ast);
+        assert_eq!(decode_body(&encode_body(&ast)?)?,ast);
+        let rename = source.replace("Pair(a,", "Pair(other,").replace("=> a,", "=> other,");
+        assert_eq!(project(&sig,&rename)?.1.ast()?,ast);
+        for changed in [source.replace("=> a,", "=> m,"), source.replace(" / ", " % "),
+            source.replace(&pin,&"b".repeat(64)),source.replace(": I16",": I32")] {
+            assert_ne!(body_hash(&project(&sig,&changed)?.1.ast()?)?,body_hash(&ast)?);
+        }
+        for invalid in [source.replace("Pair(a, m)", "Pair(a, a)"),source.replace("=> a,","=> m2,"),
+            source.replace("Pair(a, m)", "Pair(ref a, m)")] {
+            assert!(project(&sig,&invalid).is_err());
+        }
+        Ok(())
     }
 
     #[test]

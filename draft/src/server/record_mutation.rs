@@ -159,7 +159,7 @@ pub(super) fn plan(
     let mut types = body.parameters.clone();
     let input = |read: &Read, types: &[Value]| -> Result<(Value, Value, Value)> {
         let (kind, value) = match read {
-            Read::Path(_) | Read::OkOwner(_) | Read::Error(_) | Read::Binary {..} | Read::WordCast {..} | Read::Variant {..} => return Err(validation("unexpected nested scalar read")),
+            Read::Path(_) | Read::OkOwner(_) | Read::Error(_) | Read::Binary {..} | Read::Select {..} | Read::Payload {..} | Read::FixedCast {..} | Read::WordCast {..} | Read::Variant {..} => return Err(validation("unexpected nested scalar read")),
             Read::Field { slot, field } => {
                 let name = place(*slot, field);
                 return Ok((field_type(&name)?, json!({"field":name}), json!([[name]])));
