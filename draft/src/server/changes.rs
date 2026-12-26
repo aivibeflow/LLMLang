@@ -2578,13 +2578,20 @@ fn put_scalar_function(
         &parameters, body_result, &ir, &catalog, requirements, &BTreeMap::new(),
     ).map_err(|error| invalid(error.to_string()))?;
     let envelope = llmlang_spg::canonical_ast::AstEnvelope { encoding_version: 1, body };
+    if parsed.callable_kind() != llmlang_spg::CallableKind::Synchronous
+        && super::unified_source::choices::contains(&envelope.body.statements)
+    {
+        return Err(invalid("ordinary value choices require a synchronous scalar body"));
+    }
     if super::unified_source::counted::contains(&envelope.body.statements) {
         if parsed.callable_kind() != llmlang_spg::CallableKind::Synchronous {
             return Err(invalid("ordinary counted loops require a synchronous scalar body"));
         }
         envelope.validate().map_err(crate::validation)?;
         let names = parameters.iter().map(|(name, _)| name.clone()).collect::<Vec<_>>();
-        super::unified_source::counted::expand(&envelope.body.statements, &names, envelope.body.callable_kind)?;
+        let mut projected = envelope.body.statements.clone();
+        super::unified_source::choices::lower(&mut projected)?;
+        super::unified_source::counted::expand(&projected, &names, envelope.body.callable_kind)?;
     }
     if parsed.callable_kind() == llmlang_spg::CallableKind::Suspending && !envelope.scalar_package_tail() {
         return Err(invalid("stackful suspension requires an admitted fiber boundary"));

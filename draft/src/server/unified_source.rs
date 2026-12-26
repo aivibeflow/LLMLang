@@ -30,6 +30,7 @@
 //! are checked and lowered directly against their typed registration.
 
 pub(super) mod counted;
+pub(super) mod choices;
 use super::{validation, Package, Result, ServerError};
 #[cfg(test)]
 use super::scalar_source;
@@ -1216,6 +1217,9 @@ pub(super) fn lower_scalar_ir(package: &Package, row: &Value, native: bool) -> R
         && super::scalar_source::has_array_initializer(&row["canonical_body"]["body"])
     {
         return Err(unsupported("local arrays in a suspending or async body"));
+    }
+    if envelope.body.callable_kind == llmlang_spg::canonical_ast::ScalarCallableKind::Synchronous {
+        choices::lower(&mut envelope.body.statements)?;
     }
     let mut steps = if counted::contains(&envelope.body.statements) {
         counted::expand(&envelope.body.statements, &parameters, envelope.body.callable_kind)?

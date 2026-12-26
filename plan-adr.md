@@ -11962,3 +11962,9 @@ zero-trip While and fixed extent guards. Proof and native paths expand
 the validated finite iteration count while the stored AST retains one
 source call site. Dynamic invariant and general iterator authority remain
 separate. The report supersedes the earlier expansion budgets.
+
+U147 [ordinary fixed value choices](draft/reports/implementation-074-fixed-values.md)
+covers scalar and equal-shape array expression joins, checked local
+updates and snapshots, and pinned calls through named replay, verification
+and Linux observations. General aggregate aliases, statement-bearing
+arms and suspension remain outside this projection.

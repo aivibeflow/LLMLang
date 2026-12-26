@@ -14,6 +14,24 @@ use std::collections::{BTreeMap, BTreeSet};
 
 pub(crate) mod ordinary_syscall;
 mod ordinary_scalar;
+
+/// Expression-only branches for ordinary scalar admission and named replay.
+/// Statement-bearing blocks require their own scope and exit analysis.
+pub fn scalar_choice(branch: &syn::ExprIf) -> Option<(&syn::Expr, &syn::Expr)> {
+    fn tail(block: &syn::Block) -> Option<&syn::Expr> {
+        match block.stmts.as_slice() {
+            [syn::Stmt::Expr(value, None)] => Some(value),
+            _ => None,
+        }
+    }
+    if !branch.attrs.is_empty() { return None; }
+    let other = match branch.else_branch.as_ref()?.1.as_ref() {
+        syn::Expr::Block(block) if block.attrs.is_empty() && block.label.is_none() => tail(&block.block)?,
+        nested @ syn::Expr::If(_) => nested,
+        _ => return None,
+    };
+    Some((tail(&branch.then_branch)?, other))
+}
 mod computation;
 pub mod floating;
 pub mod ordinary_validator;

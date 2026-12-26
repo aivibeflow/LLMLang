@@ -60,7 +60,7 @@ pub(super) fn lower_unified(source: &str, language_version: &str) -> Result<Valu
 }
 
 pub(super) fn lower_typed(source: &str, language_version: &str, parameters: &[(String, String)]) -> Result<Value> {
-    lower_source(source, language_version, SourceContext { scalar_loops: false, active_size: true, calls: None }, parameters)
+    lower_source(source, language_version, SourceContext { ordinary_control: false, active_size: true, calls: None }, parameters)
 }
 
 // A block used directly as a return value has no continuation other
@@ -270,7 +270,7 @@ pub(super) fn project_canonical_source_with_references(
         let block = if form == ScalarCallableForm::Total { total_body(&syntax).unwrap() } else { &syntax };
         let references = packages.keys().cloned().collect::<Vec<_>>();
         let context = SourceContext {
-            scalar_loops: false, active_size: false, calls: Some(QualifiedCalls { imports, references: &references }),
+            ordinary_control: false, active_size: false, calls: Some(QualifiedCalls { imports, references: &references }),
         };
         (form, signature.into_scalar().map_err(validation)?, json!(statements_with_calls(block, context)?))
     };
@@ -634,7 +634,7 @@ pub(super) fn render(value: &Value) -> Result<String> {
 
 #[derive(Clone, Copy, Default)]
 struct SourceContext<'a> {
-    scalar_loops: bool,
+    ordinary_control: bool,
     active_size: bool,
     calls: Option<QualifiedCalls<'a>>,
 }
@@ -758,7 +758,7 @@ pub(super) fn lower_unified_scalar(
     let (qualified, local_length) = qualified_calls(source);
     let version = &package.manifest.language_version;
     if qualified.is_empty() {
-        let context = SourceContext { scalar_loops: true, active_size: true, calls: None };
+        let context = SourceContext { ordinary_control: true, active_size: true, calls: None };
         return Ok((lower_source(source, version, context, parameters)?, None));
     }
     let (imports, references) = retained_requirements(package)?;
@@ -768,7 +768,7 @@ pub(super) fn lower_unified_scalar(
         ));
     }
     let calls = Some(QualifiedCalls { imports: &imports, references: &references });
-    let ir = lower_source(source, version, SourceContext { scalar_loops: true, active_size: true, calls }, parameters)?;
+    let ir = lower_source(source, version, SourceContext { ordinary_control: true, active_size: true, calls }, parameters)?;
     let mut used = BTreeSet::new();
     super::obligations::collect_package_calls(&ir, &mut used)?;
     if used.is_empty() {
@@ -789,7 +789,7 @@ pub(super) fn lower_with_requirements(
 ) -> Result<Value> {
     let references = context.packages.keys().cloned().collect::<Vec<_>>();
     let calls = Some(QualifiedCalls { imports: &context.imports, references: &references });
-    let ir = lower_source(source, language_version, SourceContext { scalar_loops: false, active_size, calls }, parameters)?;
+    let ir = lower_source(source, language_version, SourceContext { ordinary_control: false, active_size, calls }, parameters)?;
     check_package_call_arguments(&ir, parameters, context)?;
     Ok(ir)
 }
@@ -807,6 +807,10 @@ fn ir_type(
         }
         Some([tag, name]) if tag == "var" => types.get(name.as_str()?).cloned(),
         Some([tag, _]) if tag == "len" => Some("usize".into()),
+        Some([tag, _, yes, no]) if tag == "value_if" => {
+            let kind = ir_type(yes, types, context)?;
+            (kind == ir_type(no, types, context)?).then_some(kind)
+        }
         Some([tag, entries]) if tag == "array" =>
             Some(format!("array:{}", ir_type(entries.as_array()?.first()?, types, context)?)),
         Some([tag, name, _]) if tag == "index" =>
@@ -933,13 +937,19 @@ fn scoped_statements(block: &Block, context: SourceContext<'_>, mut widths: Loca
         let ir = statement(stmt, context, &widths)?;
         if context.active_size && matches!(stmt, Stmt::Local(_)) {
             let name = ir[1].as_str().ok_or_else(|| validation("missing scalar binding"))?;
-            let init = if ir[2][0] == "array" { &ir[2][1][0] } else { &ir[2] };
-            let kind = if init[0] == "var" || init[0] == "index" {
-                init[1].as_str().and_then(|name| widths.get(name)).cloned()
-            } else {
+            fn width(init: &Value, widths: &LocalWidths) -> Option<String> {
+                if init[0] == "value_if" {
+                    let kind = width(&init[2], widths)?;
+                    return (kind == width(&init[3], widths)?).then_some(kind);
+                }
+                if init[0] == "array" { return width(&init[1][0], widths); }
+                if init[0] == "var" || init[0] == "index" {
+                    return widths.get(init[1].as_str()?).cloned();
+                }
                 let tag = if init[0] == "integer_conversion" { &init[1] } else { &init[0] };
                 tag.as_str().filter(|kind| rust_integer(kind).is_some()).map(str::to_owned)
-            };
+            }
+            let kind = width(&ir[2], &widths);
             widths.remove(name);
             if let Some(kind) = kind { widths.insert(name.to_owned(), kind); }
         }
@@ -1096,7 +1106,7 @@ fn statement(stmt: &Stmt, context: SourceContext<'_>, widths: &LocalWidths) -> R
             }
             Ok(json!(["return", expression_with_calls(value, context)?]))
         }
-        Stmt::Expr(Expr::ForLoop(f), None) if context.scalar_loops && f.attrs.is_empty() && f.label.is_none() => {
+        Stmt::Expr(Expr::ForLoop(f), None) if context.ordinary_control && f.attrs.is_empty() && f.label.is_none() => {
             let name = match f.pat.as_ref() {
                 Pat::Ident(p) if p.attrs.is_empty() && p.by_ref.is_none() && p.mutability.is_none()
                     && p.subpat.is_none() => p.ident.to_string(),
@@ -1108,12 +1118,12 @@ fn statement(stmt: &Stmt, context: SourceContext<'_>, widths: &LocalWidths) -> R
             Ok(json!(["for", name, expression_with_calls(&f.expr, context)?,
                 scoped_statements(&f.body, context, inner)?]))
         }
-        Stmt::Expr(Expr::While(w), None) if context.scalar_loops && w.attrs.is_empty() && w.label.is_none() =>
+        Stmt::Expr(Expr::While(w), None) if context.ordinary_control && w.attrs.is_empty() && w.label.is_none() =>
             Ok(json!(["while", expression_with_calls(&w.cond, context)?,
                 scoped_statements(&w.body, context, widths.clone())?])),
-        Stmt::Expr(Expr::Break(b), Some(_)) if context.scalar_loops && b.attrs.is_empty()
+        Stmt::Expr(Expr::Break(b), Some(_)) if context.ordinary_control && b.attrs.is_empty()
             && b.label.is_none() && b.expr.is_none() => Ok(json!(["break"])),
-        Stmt::Expr(Expr::Continue(c), Some(_)) if context.scalar_loops && c.attrs.is_empty()
+        Stmt::Expr(Expr::Continue(c), Some(_)) if context.ordinary_control && c.attrs.is_empty()
             && c.label.is_none() => Ok(json!(["continue"])),
         Stmt::Expr(Expr::If(branch), None) => branch_statement(branch, context, widths),
         // The ordinary stdlib predicates use a tail expression. Keep the
@@ -1399,6 +1409,12 @@ fn byte_repeat(value: &LitInt, count: &LitInt) -> Result<(llmlang_spg::canonical
 
 fn expression_with_calls(expr: &Expr, context: SourceContext<'_>) -> Result<Value> {
     match expr {
+        Expr::If(branch) if context.ordinary_control => {
+            let (yes, no) = llmlang_spg::named_function_text::scalar_choice(branch)
+                .ok_or_else(|| diagnostic(expr.span(), "expected two value branches"))?;
+            Ok(json!(["value_if", expression_with_calls(&branch.cond, context)?,
+                expression_with_calls(yes, context)?, expression_with_calls(no, context)?]))
+        }
         Expr::Array(array) if context.active_size && array.attrs.is_empty() => {
             let items = array.elems.iter().map(|entry| expression_with_calls(entry, context))
                 .collect::<Result<Vec<_>>>()?;

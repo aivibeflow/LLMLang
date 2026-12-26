@@ -8921,6 +8921,15 @@ pub(crate) fn project_named_scalar(
             }, signature.result));
         }
         match value.as_array().map(Vec::as_slice) {
+            Some([tag, condition, yes, no]) if tag == "value_if" => {
+                let (condition, test) = expr(condition, types, calls, packages, layouts)?;
+                let (yes, kind) = expr(yes, types, calls, packages, layouts)?;
+                let (no, other) = expr(no, types, calls, packages, layouts)?;
+                if test != ScalarType::Bool || kind != other || matches!(kind, ScalarType::IWord | ScalarType::UWord) {
+                    return Err(invalid("expected boolean test and matching fixed scalar branches"));
+                }
+                Ok((choice(BodyType::Scalar(kind), condition, yes, no), kind))
+            }
             Some([tag, name]) if tag == "len" => {
                 let name = name.as_str().filter(|name| types.arrays.contains_key(*name))
                     .ok_or_else(|| invalid("expected a fixed array binding"))?;
@@ -9035,6 +9044,40 @@ pub(crate) fn project_named_scalar(
         let element = kind.ok_or_else(|| invalid("empty scalar array"))?;
         Ok((elements, element))
     }
+    fn choice(ty: BodyType, condition: AuthoredExpression, yes: AuthoredExpression, no: AuthoredExpression)
+        -> AuthoredExpression
+    {
+        AuthoredExpression::ValueIf {
+            ty, condition: Box::new(condition),
+            then_statements: vec![], then_value: Box::new(yes),
+            else_statements: vec![], else_value: Box::new(no),
+        }
+    }
+    fn array_form(value: &Value) -> bool {
+        value[0] == "array" || (value[0] == "value_if" && array_form(&value[2]))
+    }
+    fn array_value(
+        value: &Value, types: &Types, calls: &ScalarCallCatalog,
+        packages: &ScalarPackageCallCatalog, layouts: &ScalarLayoutQueryCatalog,
+    ) -> Result<(AuthoredExpression, ScalarType, u64)> {
+        if value[0] == "array" {
+            let (elements, kind) = array(value, types, calls, packages, layouts)?;
+            let length = elements.len() as u64;
+            return Ok((AuthoredExpression::ArrayLiteral { elements }, kind, length));
+        }
+        let Some([tag, condition, yes, no]) = value.as_array().map(Vec::as_slice) else {
+            return Err(invalid("expected a fixed array literal or choice"));
+        };
+        if tag != "value_if" { return Err(invalid("expected an array choice")); }
+        let (condition, test) = expr(condition, types, calls, packages, layouts)?;
+        let (yes, kind, length) = array_value(yes, types, calls, packages, layouts)?;
+        let (no, other, size) = array_value(no, types, calls, packages, layouts)?;
+        if test != ScalarType::Bool || kind != other || length != size {
+            return Err(invalid("expected boolean test and matching fixed array branches"));
+        }
+        let ty = BodyType::Array { element: Box::new(BodyType::Scalar(kind)), length };
+        Ok((choice(ty, condition, yes, no), kind, length))
+    }
     fn block(
         ir: &Value,
         counted: bool,
@@ -9089,16 +9132,16 @@ pub(crate) fn project_named_scalar(
                 },
                 Some([tag]) if tag == "break" => AuthoredStatement::Break,
                 Some([tag]) if tag == "continue" => AuthoredStatement::Continue,
-                Some([tag, name, value]) if (tag == "let" || tag == "let_mut") && value[0] == "array" => {
+                Some([tag, name, value]) if (tag == "let" || tag == "let_mut") && array_form(value) => {
                     let name = name.as_str().ok_or_else(|| invalid("expected an array binding"))?;
-                    let (elements, element) = array(value, &types, calls, packages, layouts)?;
+                    let (initializer, element, length) = array_value(value, &types, calls, packages, layouts)?;
                     types.scalars.remove(name);
                     types.arrays.insert(name.into(), element);
                     if tag == "let_mut" { writable.insert(name.into()); } else { writable.remove(name); }
                     AuthoredStatement::Let {
                         name: name.into(),
-                        ty: BodyType::Array { element: Box::new(BodyType::Scalar(element)), length: elements.len() as u64 },
-                        initializer: AuthoredExpression::ArrayLiteral { elements },
+                        ty: BodyType::Array { element: Box::new(BodyType::Scalar(element)), length },
+                        initializer,
                     }
                 }
                 Some([tag, name, index, value]) if tag == "store" => {

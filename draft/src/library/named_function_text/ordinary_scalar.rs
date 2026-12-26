@@ -16,6 +16,9 @@ pub(super) fn render_named(value: &Value, ast: &Value) -> Result<String> {
 fn render_body(value: &Value, packages: bool, words: bool) -> Result<String> {
     fn expr(value: &Value, packages: bool) -> Result<String> {
         match value.as_array().map(Vec::as_slice) {
+            Some([tag, condition, yes, no]) if packages && tag == "value_if" =>
+                Ok(format!("(if {} {{ {} }} else {{ {} }})",
+                    expr(condition, packages)?, expr(yes, packages)?, expr(no, packages)?)),
             Some([tag, elements]) if packages && tag == "array" => {
                 let elements = elements.as_array().ok_or_else(|| invalid("expected array elements"))?;
                 let values = elements.iter().map(|value| expr(value, packages)).collect::<Result<Vec<_>>>()?;
@@ -435,6 +438,10 @@ fn conversion(target: &str, mode: &str, operand: Value) -> Value {
 
 fn expression(value: &Expr, paths: &PackagePaths<'_>) -> Result<Value> {
     match value {
+        Expr::If(branch) => {
+            let (yes, no) = super::scalar_choice(branch).ok_or_else(|| invalid("expected two value branches"))?;
+            Ok(json!(["value_if", expression(&branch.cond, paths)?, expression(yes, paths)?, expression(no, paths)?]))
+        }
         Expr::Array(array) => Ok(json!(["array",
             array.elems.iter().map(|item| expression(item, paths)).collect::<Result<Vec<_>>>()?])),
         Expr::Index(index) => {
