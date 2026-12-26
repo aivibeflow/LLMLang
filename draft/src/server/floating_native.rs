@@ -503,6 +503,28 @@ impl LocalUnsat {
     }
 }
 
+/// Input-only SMT scripts have no binders except top-level declarations.
+/// Rename complete v<digits> tokens bijectively in first occurrence order.
+/// Keep constants, operators, sorts, fixed-bit fragments and all assertions.
+/// Never use this key for a summary, provider result or model.
+fn input_lemma_key(query: &str) -> (String, String) {
+    let mut names = BTreeMap::new();
+    let mut key = String::with_capacity(query.len());
+    let boundary = |c: char| c == '(' || c == ')' || c.is_ascii_whitespace();
+    for part in query.split_inclusive(boundary) {
+        let token = part.trim_end_matches(boundary);
+        if token.strip_prefix('v').is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit())) {
+            let next = names.len();
+            let index = names.entry(token).or_insert(next);
+            key.push_str(&format!("v{index}"));
+            key.push_str(&part[token.len()..]);
+        } else {
+            key.push_str(part);
+        }
+    }
+    ("floating-input-only/v1".to_owned(), key)
+}
+
 struct Prover<'a, 'b> {
     unsat: &'a mut LocalUnsat,
     formula: &'a mut Formula,
@@ -597,6 +619,39 @@ impl<'a, 'b> Prover<'a, 'b> {
             .formula
             .guarded_conjuncts(guarantee)
             .unwrap_or_else(|| vec![guarantee]);
+        // The caller must establish the full clause from its bound public
+        // relation, even when the provider promises the same private clause.
+        // First prove the input-only normalization identity without any body
+        // or summary. Then check the whole implication under the current
+        // public constraints, abstracting the now-related square roots.
+        if self.dense_cases && !self.body.bound_premises.is_empty()
+            && self.body.direct_summaries.is_empty() && self.body.primitive_assumptions.is_empty()
+            && values.get("result").is_some_and(|v| v.kind == Kind("F64"))
+            && self.formula.has_fixed_case(guarantee)
+            && rule["predicate"].as_str().is_some_and(|p| p.contains("canonical_bits(sqrt("))
+        {
+            let mut terms = self.body.constraints.clone();
+            terms.push(domain);
+            for &clause in &guarantees {
+                if self.formula.uses_only_inputs(clause, &inputs)
+                    && self.prove_without_body(domain, clause)?
+                {
+                    terms.push(clause);
+                }
+            }
+            terms.push(self.formula.not(guarantee));
+            let query = self.formula.abstract_sqrt_query(&terms);
+            let deadline = self.deadline.min(Instant::now() + Duration::from_secs(2));
+            let outcome = self.solver.check(&query, &[], false, deadline)?;
+            if self.solver.stopped() && Instant::now() < self.deadline {
+                resume_solver(self.solver, self.deadline)?;
+            }
+            if matches!(outcome, Outcome::Unsat(_)) {
+                return run_timing::measure("backend-detail", "public sqrt implication UNSAT", || Ok(None));
+            }
+            // An abstract SAT witness can be spurious. Keep the concrete
+            // proof and counterexample route on either SAT or UNKNOWN.
+        }
         let mut established = vec![domain];
         for guarantee in guarantees {
             // Keep assertion identities stable whether the faster query succeeds
@@ -628,12 +683,25 @@ impl<'a, 'b> Prover<'a, 'b> {
     fn prove_without_body(&mut self, domain: Symbol, guarantee: Symbol) -> Result<bool> {
         let negated = self.formula.not(guarantee);
         let query = self.formula.specialize_input_assertions([domain, negated]);
+        let key = (self.dense_cases && self.solver.fingerprint.is_some()
+            && self.body.primitive_assumptions.is_empty() && query.contains("(fp.sqrt "))
+            .then(|| input_lemma_key(&query));
+        if let Some(key) = &key {
+            if Instant::now() < self.deadline && self.unsat.queries.contains(key) {
+                return run_timing::measure("backend-detail", "input sqrt lemma UNSAT", || Ok(true));
+            }
+        }
         let deadline = self.deadline.min(Instant::now() + Duration::from_secs(2));
         // With fewer assertions, UNSAT still proves the original goal.
         // SAT and UNKNOWN must proceed to the full proof, which can report a model.
         let outcome = self.solver.check(&query, &[], false, deadline)?;
         if self.solver.stopped() && Instant::now() < self.deadline {
             resume_solver(self.solver, self.deadline)?;
+        }
+        if matches!(outcome, Outcome::Unsat(_)) {
+            if let Some((context, query)) = key {
+                self.unsat.remember(context, query);
+            }
         }
         Ok(matches!(outcome, Outcome::Unsat(_)))
     }
@@ -1150,6 +1218,48 @@ pub(super) fn run(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn input_lemma_keys_preserve_equalities_domains_and_constants() {
+        let first = "(declare-const v1 Bool)\n(declare-const v21 Bool)\n(assert (and v1 (not v21)))";
+        let renamed = first.replace("v1", "v77").replace("v21", "v3");
+        assert_eq!(input_lemma_key(first), input_lemma_key(&renamed));
+        for difference in [
+            first.replace("(not v21)", "(not v1)"),
+            first.replace("and", "or"),
+            first.replace("Bool", "(_ BitVec 1)"),
+            format!("{first}\n(assert v1)"),
+        ] {
+            assert_ne!(input_lemma_key(first), input_lemma_key(&difference));
+        }
+        assert_ne!(input_lemma_key("(_ bv1 64)"), input_lemma_key("(_ bv2 64)"));
+        assert_ne!(input_lemma_key("v0_free_1"), input_lemma_key("v0_free_2"));
+    }
+
+    #[test]
+    #[ignore = "requires Z3"]
+    fn abstract_sqrt_only_proves_implications() {
+        let mut solver = Solver::spawn().unwrap();
+        let mut f = Formula::default();
+        let x = f.input(Kind("F64")).unwrap();
+        let y = f.input(Kind("F64")).unwrap();
+        let root = f.predicate("sqrt", &[x]).unwrap();
+        let four = f.bv(64, 0x4010_0000_0000_0000);
+        let two = f.bv(64, 0x4000_0000_0000_0000);
+        let given = f.equal(x.bits, four);
+        let correct = f.equal(root.bits, two);
+        let bad = f.not(correct);
+        let public = f.predicate("exact", &[y, root]).unwrap().bits;
+        let matches_root = f.equal(y.bits, root.bits);
+        let differs = f.not(matches_root);
+        let mut check = |q: String| solver.check(&q, &[], false, Instant::now() + Duration::from_secs(2)).unwrap();
+        assert!(matches!(check(f.specialize_assertions([given, bad])), Outcome::Unsat(_)));
+        // Without the exact semantics the root is arbitrary, so a model
+        // here cannot be returned as a counterexample for sqrt(4).
+        assert!(matches!(check(f.abstract_sqrt_query(&[given, bad])), Outcome::Sat(_)));
+        assert!(matches!(check(f.abstract_sqrt_query(&[given, public, differs])), Outcome::Unsat(_)));
+        assert!(matches!(check(f.abstract_sqrt_query(&[given, differs])), Outcome::Sat(_)));
+    }
 
     #[test]
     fn f64_local_unsat_is_exact_and_bounded() {

@@ -524,6 +524,25 @@ impl Formula {
         terms: impl IntoIterator<Item = Symbol>,
         needed: Option<&BTreeSet<usize>>,
     ) -> String {
+        self.render_query(fixed, terms, needed, false)
+    }
+
+    /// Overapproximate every binary64 square root by an arbitrary FP value.
+    /// A concrete model extends by choosing the evaluated roots. Only UNSAT
+    /// can discharge a goal. Never use these models as counterexamples.
+    pub(super) fn abstract_sqrt_query(&self, terms: &[Symbol]) -> String {
+        let needed = self.declaration_cone(terms.iter().copied());
+        let fixed = self.fixed_assertion_bits(terms).unwrap_or_default();
+        self.render_query(&fixed, terms.iter().copied(), Some(&needed), true)
+    }
+
+    fn render_query(
+        &self,
+        fixed: &BTreeMap<Symbol, (u128, u128)>,
+        terms: impl IntoIterator<Item = Symbol>,
+        needed: Option<&BTreeSet<usize>>,
+        abstract_roots: bool,
+    ) -> String {
         let mut result = String::new();
         for (symbol, declaration) in &self.declarations {
             if needed.is_some_and(|ids| !ids.contains(&symbol.id)) {
@@ -531,6 +550,10 @@ impl Formula {
             }
             let sort = symbol.sort;
             if let Some(expression) = declaration {
+                if abstract_roots && sort == Sort::Float(11, 53) && expression.starts_with("(fp.sqrt ") {
+                    writeln!(result, "(declare-const {symbol} {sort})").unwrap();
+                    continue;
+                }
                 writeln!(result, "(define-fun {symbol} () {sort} {expression})").unwrap();
             } else if let Some(&(mask, value)) = fixed.get(symbol).filter(|(mask, _)| *mask != 0) {
                 let Sort::Word(width) = sort else {
