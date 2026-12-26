@@ -309,6 +309,34 @@ fn join(sig: &FunctionSignature, source: &str, ast: &Value) -> Result<(NamedFunc
         .map_err(validation)
 }
 
+// Only an exact public mapping on an ordinary copyable flat record
+// admits scalar arguments alongside the single whole record.
+fn result_contract(package: &Package, sig: &FunctionSignature, provided: &str) -> Result<bool> {
+    let rules = package.tables["contract_rules"].values()
+        .filter(|r| r["contract_hash"] == provided).collect::<Vec<_>>();
+    let args = sig.typed["parameters"].as_array().ok_or_else(|| validation("missing parameters"))?;
+    let unsigned = |v: &Value| matches!(v.as_str(), Some("U8" | "U16" | "U32" | "U64"));
+    if rules.is_empty() && !args.iter().any(|a| unsigned(&a["type"])) {
+        return Ok(false);
+    }
+    let result = &sig.typed["result"];
+    if !matches!(rules.as_slice(), [r] if super::record_result::is_record_result(r))
+        || args.len() < 2 || args.iter().filter(|a| a["type"] == *result).count() != 1
+        || args.iter().any(|a| a["type"] != *result && !unsigned(&a["type"]))
+    {
+        return Err(validation("expected one exact record_result contract and unsigned inputs"));
+    }
+    let pin = result["struct_impl_hash"].as_str().ok_or_else(|| validation("missing record result"))?;
+    let (d, _, _) = super::structural_result::record_layout(package, pin, "result call", true)?;
+    if d.copy_policy != llmlang_spg::structure::CopyPolicy::Copyable
+        || d.contract_hash.is_none()
+        || d.fields.iter().any(|f| !matches!(&f.kind, llmlang_spg::structure::MemberType::Scalar(k) if unsigned(&json!(k))))
+    {
+        return Err(validation("record_result call requires copyable unsigned static record"));
+    }
+    Ok(true)
+}
+
 pub(super) fn author(
     package: &Package,
     owner: &str,
@@ -318,6 +346,9 @@ pub(super) fn author(
     target: native::Target<'_>,
 ) -> Result<(NamedFunctionText, Value)> {
     if let Some(arms) = record_call::arms(&sig.typed, source).map_err(validation)? {
+        if result_contract(package, &arms.signature, provided)? {
+            return Err(validation("record_result requires one unconditional call"));
+        }
         let (_, yes) = author(package, owner, &arms.signature, provided, &arms.yes, target)?;
         let (_, no) = author(package, owner, &arms.signature, provided, &arms.no, target)?;
         if yes["body"]["call"]["reference"] != no["body"]["call"]["reference"]
@@ -336,6 +367,7 @@ pub(super) fn author(
         let (text, ast, _) = project(package, sig, provided, source, target, None)?;
         return Ok((text, ast));
     }
+    result_contract(package, sig, provided)?;
     let reference = changes::pinned_package_requirement(package, slot, &name)?;
     let required = package
         .function_signature(&json!({"function_signature_hash":reference.function_signature_hash}))
@@ -354,6 +386,9 @@ pub(super) fn author(
         ));
     }
     let record = |v: &Value| -> Result<BodyType> {
+        if let Some(t) = v.as_str() {
+            return parse_body_type_annotation(t).map_err(validation);
+        }
         let (pin, _) = receiver_type(v).ok_or_else(|| validation("expected record argument"))?;
         Ok(BodyType::Record(exact_type(package, pin)?))
     };
@@ -387,6 +422,9 @@ fn project(
     linked: Option<(PackageCall, &str)>,
 ) -> Result<(NamedFunctionText, Value, Checked)> {
     if let Some(arms) = record_call::arms(&sig.typed, source).map_err(validation)? {
+        if result_contract(package, &arms.signature, provided)? {
+            return Err(validation("record_result requires one unconditional call"));
+        }
         let (_, _, mut yes) = project(
             package,
             &arms.signature,
@@ -415,15 +453,10 @@ fn project(
         return Ok((text, body, no));
     }
     changes::check_exact_function_contract(package, provided)?;
-    if target != native::LINUX_X86_64
-        || package.tables["contract_rules"]
-            .values()
-            .any(|r| r["contract_hash"] == provided)
-    {
-        return Err(validation(
-            "record forward requires Linux x86-64 and an empty function contract",
-        ));
+    if target != native::LINUX_X86_64 {
+        return Err(validation("record forward requires Linux x86-64"));
     }
+    let functional = result_contract(package, sig, provided)?;
     let (name, slots, paths, types) = arguments(package, sig, source)?;
     let provider = if let Some((r, id)) = &linked {
         let p = package.tables["functions"]
@@ -461,7 +494,10 @@ fn project(
             && d.contract_hash.is_some_and(|h| !package.tables["contract_rules"].values()
                 .any(|r| r["contract_hash"] == h && r["kind"] != "invariant"))
     } else { false };
-    let (callee, mut body) = if whole {
+    if functional && (!paths.is_empty() || !result_contract(package, &required, provided)?) {
+        return Err(validation("expected an exact whole record provider"));
+    }
+    let (callee, mut body) = if functional || whole {
         let shape = Body::whole(ty).map_err(validation)?;
         let (layout, _) = record_mutation::plan(package, &shape, syn::parse_quote!({}), false)?;
         (layout, shape)
@@ -475,15 +511,24 @@ fn project(
     let parameters = sig.typed["parameters"]
         .as_array()
         .ok_or_else(|| validation("missing record arguments"))?;
+    let formal_types = if functional {
+        required.typed["parameters"].as_array().ok_or_else(|| validation("missing required inputs"))?
+            .iter().map(|p| p["type"].clone()).collect()
+    } else {
+        body.parameters.clone()
+    };
     if body.result != sig.typed["result"]
-        || slots.len() != body.parameters.len()
-        || types != body.parameters
+        || slots.len() != formal_types.len()
+        || types != formal_types
     {
         return Err(validation(
             "wrong record declaration, result or loan mode at call",
         ));
     }
     let record = |ty: &Value| -> Result<BodyType> {
+        if let Some(t) = ty.as_str() {
+            return parse_body_type_annotation(t).map_err(validation);
+        }
         let (pin, _) =
             receiver_type(ty).ok_or_else(|| validation("expected exact record parameter"))?;
         let layout = callee
@@ -500,7 +545,7 @@ fn project(
         record(&body.result)?
     };
     let signature = RecordCallSignature {
-        parameters: body.parameters.iter().map(record).collect::<Result<_>>()?,
+        parameters: formal_types.iter().map(record).collect::<Result<_>>()?,
         result,
     };
     let pin = provider["impl_hash"]
@@ -522,10 +567,13 @@ fn project(
         Read::Field { slot, .. } => *slot = slots[*slot],
         _ => {}
     };
-    body.parameters = parameters.iter().map(|p| p["type"].clone()).collect();
+    let caller_types = parameters.iter().map(|p| p["type"].clone()).collect::<Vec<_>>();
     // A projected call retains callee slots until each field has been
     // qualified by its caller path. Whole arguments use a slot permutation.
-    if paths.is_empty() {
+    if !functional {
+        body.parameters.clone_from(&caller_types);
+    }
+    if paths.is_empty() && !functional {
         for step in &mut body.steps {
             match step {
                 Step::ParentWrite { .. } => {}
@@ -551,7 +599,9 @@ fn project(
     };
     let function = native::source_symbol(pin);
     call.func = Box::new(syn::parse_quote!(#function));
-    let (outcome, mut job) = if paths.is_empty() {
+    let (outcome, mut job) = if functional {
+        record_mutation::result_call_plan(package, &caller_types, ty, syntax)?
+    } else if paths.is_empty() {
         record_mutation::plan(package, &body, syntax, false)?
     } else {
         super::parent_record::mutation(package, &body, syntax, &paths, false)?

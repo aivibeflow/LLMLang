@@ -1105,7 +1105,10 @@ impl Gate<'_> {
                                 super::record_call::checked(&self.server.combined_package(owner)?, row)?
                             };
                             check["obligation"] = json!("dependency_compatibility");
-                            check["refinement_proof"] = json!("identical_empty_contract");
+                            check["refinement_proof"] = if owner.tables["contract_rules"].values()
+                                .any(|r| r["contract_hash"] == call.required_contract_hash) {
+                                json!("identical_record_result_contract")
+                            } else { json!("identical_empty_contract") };
                             check["verification_context_hash"] = if plan.generic_sum {
                                 let args = &row["canonical_body"]["body"]["call"]["type_arguments"];
                                 check["implementation_proof"] = json!({"backend":"parametric_sum",

@@ -126,6 +126,16 @@ impl Body {
             .iter()
             .zip(&self.call.signature.parameters)
         {
+            if !projected && self.parameters.get(slot).is_some_and(unsigned) {
+                if !slots.insert(slot) || !self.result["struct_impl_hash"].is_string()
+                    || self.parameters.iter().any(|p| !unsigned(p) && *p != self.result)
+                    || !self.parameters.contains(&self.result)
+                    || crate::canonical_ast::parse_body_type_annotation(self.parameters[slot].as_str().unwrap())? != *ty
+                {
+                    return Err(invalid("wrong record result scalar slot or width"));
+                }
+                continue;
+            }
             let (pin, mode) = self
                 .parameters
                 .get(slot)
@@ -325,9 +335,16 @@ fn split_arms(sig: &Value, syntax: &syn::Block) -> Result<Option<Arms>> {
     }))
 }
 
+fn unsigned(ty: &Value) -> bool {
+    matches!(ty.as_str(), Some("U8" | "U16" | "U32" | "U64"))
+}
+
 pub fn candidate(sig: &Value, source: &str) -> bool {
     sig["parameters"].as_array().is_some_and(|args| {
-        !args.is_empty() && receiver_type(&args[0]["type"]).is_some() &&
+        (sig["result"]["struct_impl_hash"].is_string()
+            && args.iter().any(|a| a["type"] == sig["result"])
+            && args.iter().all(|a| a["type"] == sig["result"] || unsigned(&a["type"])))
+        || !args.is_empty() && receiver_type(&args[0]["type"]).is_some() &&
             args.iter().enumerate().all(|(i,a)|receiver_type(&a["type"]).is_some() || (i+1==args.len() && a["type"]=="Bool"))
     }) && compound::parse(source).is_ok_and(|block| block.stmts.iter().any(|stmt| {
         let expr = match stmt {
@@ -434,7 +451,8 @@ pub fn arguments(
         } else {
             mode
         };
-        if receiver_type(&params[i]["type"]).map(|(_, m)| m) != Some(required) {
+        if receiver_type(&params[i]["type"]).map(|(_, m)| m) != Some(required)
+            && !(unsigned(&params[i]["type"]) && required == ReceiverMode::Owned) {
             return Err(invalid("record argument passing mode mismatch"));
         }
         paths.push(path);
@@ -557,6 +575,32 @@ pub(super) fn replay(named: &NamedFunctionText) -> Result<Option<Value>> {
 mod tests {
     use super::*;
     use crate::canonical_ast::{decode_body, encode_body};
+
+    #[test]
+    fn record_result_preserves_exact_scalar_slots() -> Result<()> {
+        let pin = json!({"struct_impl_hash":"a".repeat(64)});
+        let ty = BodyType::Record("b".repeat(64));
+        let sig = json!({"parameters":[{"name":"x","type":"U64"},{"name":"p","type":pin},
+            {"name":"t","type":"U8"}],"result":pin});
+        let signature = RecordCallSignature {
+            parameters: vec![ty.clone(), crate::canonical_ast::parse_body_type_annotation("U8")?,
+                crate::canonical_ast::parse_body_type_annotation("U64")?],
+            result: ty,
+        };
+        let reference = Reference::Direct(DirectCall {
+            impl_hash: "c".repeat(64),
+            required_contract_hash: "d".repeat(64),
+        });
+        let (named, ast) = project(&sig, "{ return records::update(p,t,x); }", reference, signature)?;
+        assert_eq!(named.project(&"d".repeat(64))?, ast);
+        assert_eq!(decode_body(&encode_body(&ast)?)?, ast);
+        for slots in [json!([1,0,2]), json!([1,2,2]), json!([1,2,3])] {
+            let mut forged = ast.clone();
+            forged["body"]["call"]["arguments"] = slots;
+            assert!(encode_body(&forged).is_err());
+        }
+        Ok(())
+    }
 
     #[test]
     fn exact_call_slots_and_contract_survive_wire_replay() -> Result<()> {

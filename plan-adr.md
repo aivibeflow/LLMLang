@@ -11996,3 +11996,11 @@ state invariants are checked at both boundaries, with provider proof
 required separately. The function contract is empty. Signed and nested
 field relations, implicit parent conversion and ownership extensions
 remain outside this subset.
+
+U147 [public record field mappings](draft/reports/implementation-074-record-relations.md)
+adds a nonempty contract case for direct and imported whole-record
+tails. The adopted flat unsigned `record_result` fragment requires one
+complete mapping, exact contract identity and independent provider
+proof. Signed and nested state invariants continue to work separately.
+Signed or nested function mappings and additional requires clauses
+are outside the specified contract fragment.

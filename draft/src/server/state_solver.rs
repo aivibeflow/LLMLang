@@ -312,7 +312,7 @@ fn prove(
     result: &mut Value,
     deadline: Instant,
 ) -> Result<()> {
-    prove_with_certificate(solver, script, guarantee, models, result, deadline, None, None)
+    prove_with_certificate(solver, script, guarantee, models, result, deadline, None, None, false)
 }
 
 fn prove_with_certificate(
@@ -324,6 +324,7 @@ fn prove_with_certificate(
     deadline: Instant,
     certificates: Option<&super::proof_certificates::Certificates>,
     history: Option<&super::verification_runs::History<'_>>,
+    record_result: bool,
 ) -> Result<()> {
     let query = format!("{script}(assert (not {guarantee}))\n");
     let values = models
@@ -353,7 +354,12 @@ fn prove_with_certificate(
     if candidate.is_some() {
         result["solver_check"] = json!(true);
     }
-    match solver.check(&query, &values, false, deadline)? {
+    let outcome = if record_result {
+        solver.check_record_result(&query, &values, deadline)?
+    } else {
+        solver.check(&query, &values, false, deadline)?
+    };
+    match outcome {
         Outcome::Unsat(_) => {
             result["status"] = json!("VERIFIED");
             if let Some(candidate) = candidate {
@@ -856,7 +862,7 @@ fn evaluate_construction(
         };
         let certificate_route = certificates.filter(|_| can_certify_construction(job));
         prove_with_certificate(solver, &query, predicate, &models, &mut result, deadline,
-            certificate_route, history.filter(|_| job.get("static_revision").is_none()))?;
+            certificate_route, history.filter(|_| job.get("static_revision").is_none()), false)?;
         reports.push(result);
     }
     Ok(reports)
@@ -1675,6 +1681,11 @@ impl Cache {
                 return None;
             }
         }
+        if job.get("record_result").is_some()
+            && !matches!(rows.as_slice(), [row] if super::record_result::verified(job, row))
+        {
+            return None;
+        }
         verified_rows(&rows).then_some(rows)
     }
 
@@ -1693,9 +1704,9 @@ fn evaluate_record_result(job: &Value, solver: &mut Solver, deadline: Instant) -
         serde_json::from_value::<BTreeMap<String, String>>(inputs[key].clone()).map_err(|error| invalid(error.to_string()))
     });
     let [arguments, fields, expected] = models;
-    prove(solver, text(&inputs["script"])?, text(&inputs["guarantee"])?.into(),
+    prove_with_certificate(solver, text(&inputs["script"])?, text(&inputs["guarantee"])?.into(),
           &[("arguments", &arguments?), ("result", &fields?), ("expected", &expected?)],
-          &mut result, deadline)?;
+          &mut result, deadline, None, None, true)?;
     Ok(vec![result])
 }
 

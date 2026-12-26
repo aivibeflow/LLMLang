@@ -93,13 +93,38 @@ pub(super) fn plan(
     if composed_layout || body.qualified() {
         return super::parent_record::mutation(package, body, syntax, &[], cleanup);
     }
+    flat_plan(package, &body.parameters, &body.steps, &body.returned, &body.result, syntax, cleanup)
+}
+
+/// Project just the caller's immutable public input and output. Scalar
+/// positions are retained even though only one argument contributes state.
+pub(super) fn result_call_plan(
+    package: &Package,
+    inputs: &[Value],
+    result: &Value,
+    syntax: syn::Block,
+) -> Result<(CheckedRow, Value)> {
+    let slot = inputs.iter().position(|ty| ty == result)
+        .ok_or_else(|| validation("missing whole record result slot"))?;
+    flat_plan(package, inputs, &[], &Read::Slot(slot), result, syntax, false)
+}
+
+fn flat_plan(
+    package: &Package,
+    inputs: &[Value],
+    updates: &[Step],
+    returned: &Read,
+    result: &Value,
+    syntax: syn::Block,
+    cleanup: bool,
+) -> Result<(CheckedRow, Value)> {
     let contracts = &package.tables["contract_rules"];
     let mut layouts = BTreeMap::new();
     let mut fields = BTreeMap::new();
     let mut rules = Vec::new();
     let mut roles = Vec::new();
     let mut parameters = json!({});
-    for (i, ty) in body.parameters.iter().enumerate() {
+    for (i, ty) in inputs.iter().enumerate() {
         let Some((pin, _)) = receiver_type(ty) else {
             parameters[format!("a{i}")] = ty.clone();
             continue;
@@ -109,7 +134,7 @@ pub(super) fn plan(
         } else {
             record_layout(package, pin, "mutation", true)?
         };
-        if body.steps.is_empty() && decl.copy_policy != llmlang_spg::structure::CopyPolicy::Copyable {
+        if updates.is_empty() && decl.copy_policy != llmlang_spg::structure::CopyPolicy::Copyable {
             return Err(validation("whole value requires a copyable record"));
         }
         layouts.insert(pin.into(), layout);
@@ -145,7 +170,7 @@ pub(super) fn plan(
                 "expected static write or operation_exit invariants and transitions",
             ));
         }
-        if body.steps.is_empty() && selected.iter().any(|r| r["kind"] != "invariant") {
+        if updates.is_empty() && selected.iter().any(|r| r["kind"] != "invariant") {
             return Err(validation("whole value requires invariant-only state"));
         }
         roles.push(json!({"name":format!("p{i}"),"shape":{"struct_impl_hash":pin},"signature":row["state_signature"]}));
@@ -164,7 +189,7 @@ pub(super) fn plan(
             .cloned()
             .ok_or_else(|| validation(format!("unknown record field {field}")))
     };
-    let mut types = body.parameters.clone();
+    let mut types = inputs.to_vec();
     let input = |read: &Read, types: &[Value]| -> Result<(Value, Value, Value)> {
         let (kind, value) = match read {
             Read::Path(_) | Read::OkOwner(_) | Read::Error(_) | Read::Binary {..} | Read::Select {..} | Read::Payload {..} | Read::FixedCast {..} | Read::WordCast {..} | Read::Variant {..} => return Err(validation("unexpected nested scalar read")),
@@ -174,7 +199,7 @@ pub(super) fn plan(
             }
             Read::Slot(i) => (
                 types[*i].clone(),
-                if *i < body.parameters.len() {
+                if *i < inputs.len() {
                     json!({"parameter":format!("a{i}")})
                 } else {
                     json!({"local":format!("v{i}")})
@@ -193,7 +218,7 @@ pub(super) fn plan(
         Ok((kind, value, json!([])))
     };
     let mut steps = Vec::new();
-    for step in &body.steps {
+    for step in updates {
         steps.push(match step {
             Step::ParentWrite { .. } | Step::WritePath { .. } | Step::ReturnIf { .. } => return Err(validation("mixed parent and flat mutation")),
             Step::Bind(read) => {
@@ -212,7 +237,7 @@ pub(super) fn plan(
             }
         });
     }
-    if input(&body.returned, &types)?.0 != body.result {
+    if input(returned, &types)?.0 != *result {
         return Err(validation("incorrect record mutation result type"));
     }
     let checked = CheckedRow {
@@ -225,7 +250,7 @@ pub(super) fn plan(
         .collect::<Vec<_>>();
     let mut job = json!({"signature":{"roles":roles,"compatibility":"static"},"rules":rules,
         "mutation":{"record_fields":record_fields,"parameters":parameters,"steps":steps}});
-    if body.steps.is_empty() {
+    if updates.is_empty() {
         job["mutation"]["whole_value"] = json!(true);
     }
     Ok((checked, job))
