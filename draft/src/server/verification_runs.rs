@@ -225,9 +225,29 @@ pub(super) struct History<'a> {
 
 impl<'a> History<'a> {
     pub fn open(server: &Server, program: &'a Program) -> Result<Self> {
-        let input = projection_input(program, &server.dependency_packages(program)?)?;
+        Self::from_inputs(server, program, &server.dependency_packages(program)?, false)
+    }
+
+    /// Only the current owner's independently checkable sequence certificates
+    /// can enter a scoped Linux check. Use exactly its selected providers. A
+    /// different projection cannot match the stored obligation. Never reopen
+    /// other slots or offer plain verdict rows to a scoped check.
+    pub fn selected_certificates(
+        server: &Server, program: &'a Program, dependencies: &BTreeMap<String, &Program>,
+    ) -> Result<Self> {
+        Self::from_inputs(server, program, dependencies, true)
+    }
+
+    fn from_inputs(
+        server: &Server, program: &'a Program, dependencies: &BTreeMap<String, &Program>,
+        certificates_only: bool,
+    ) -> Result<Self> {
+        let input = projection_input(program, dependencies)?;
         let mut runs = BTreeMap::<_, Vec<_>>::new();
         for row in program.tables["verification_runs"].values() {
+            if certificates_only && row.get("certificate").is_none() {
+                continue;
+            }
             if row["status"] == "VERIFIED" {
                 if let Some(id) = row["obligation_hash"].as_str() {
                     runs.entry(id).or_default().push(row);
@@ -839,6 +859,41 @@ fn toolchain(server: &Server, report: &Value) -> Result<Value> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn scoped_copy_history_requires_the_selected_projection_and_the_actual_rule() -> Result<()> {
+        let state = crate::tests::private_state_directory();
+        let mut server = Server::open(state.path())?;
+        let roots = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/profiles/linux-framing");
+        for name in ["builtin", "syscalls"] {
+            server.call("import_package", json!({"path": roots.join(name)}))?;
+        }
+        let (program, _) = Server::load_snapshot(&roots.join("stdlib"))?;
+        let dependencies = server.dependency_packages(&program)?;
+        let package = server.combine_selected(&program, &dependencies)?;
+        let plan = server.prepare_selected_backend("verify", &program, &package, None, &dependencies, false)?;
+        let history = History::selected_certificates(&server, &program, &dependencies)?;
+        let incomplete = History::selected_certificates(&server, &program, &BTreeMap::new())?;
+        assert_ne!(history.input, incomplete.input);
+        assert!(history.runs.values().flatten().all(|r| r.get("certificate").is_some()));
+        let mut matches = 0;
+        for check in &plan.sequence_checks {
+            if check["kind"] != "body_conformance" { continue; }
+            let Some(wire) = check["conditions"].as_str() else { continue };
+            let key = crate::boolean_certificates::key(&plan.request["package"]["manifest"], wire).unwrap();
+            if history.sequence(check, &key).next().is_none() { continue; }
+            matches += 1;
+            assert!(incomplete.sequence(check, &key).next().is_none());
+            assert!(history.sequence(check, "altered wire").next().is_none());
+            for field in ["rule_hash", "contract_hash", "implementation_hash"] {
+                let mut changed = check.clone();
+                changed[field] = json!("other");
+                assert!(history.sequence(&changed, &key).next().is_none());
+            }
+        }
+        assert_eq!(matches, 3);
+        Ok(())
+    }
 
     #[test]
     fn exact_observation_receipt_identity_includes_each_forwarded_edge() {

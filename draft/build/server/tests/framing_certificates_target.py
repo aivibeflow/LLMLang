@@ -16,6 +16,8 @@ EXPECTED = {"ordering_trit(result)", "selected_record_writes()"}
 # sourced_text_json() and trap_action_json() share one wire. Both
 # checks publish a certificate, but only one consumes a history lookup.
 TOTAL = FRAMING_PACKAGE_HITS
+PRIOR = 28
+FRAGMENTS = "llmlang-sequence-fragments/v1"
 SEQUENCE = "llmlang-sequence-valuation/v1"
 INVENTORY = json.loads(CATALOG.read_bytes())["packages"]
 
@@ -33,20 +35,25 @@ def inspect(client, name):
 def validate(records, mode):
     imports = records[:4]
     assert [r["package"] for r in imports] == [*PROVIDERS, FRAMING]
-    assert [r["direct"] for r in imports] == [0, 0, 10, 0]
-    assert [r["certificates"] for r in imports] == [0, 0, 0, 2 if mode == "publish" else TOTAL + 1]
+    # BASE predates both fragment proofs and selected Linux output replay.
+    assert [r["direct"] for r in imports] == [0, 0, 10 if mode == "baseline" else 8, 0]
+    assert [r["certificates"] for r in imports] == [0, 0, 3, PRIOR + 1 if mode == "publish" else TOTAL + 2]
     assert not any(r["batches"] for r in records)
     phases = {"publish": ["commit"], "damaged": ["cold"]}.get(
         mode, ["cold", "warm", "commit", "restart"])
     assert [r["phase"] for r in records[4:]] == phases
-    package = {"consume": TOTAL, "damaged": TOTAL - 3}.get(mode, 2)
-    generated = {"publish": TOTAL - 1, "damaged": 4, "consume": 1}.get(mode, 0)
+    package = {"consume": TOTAL, "damaged": TOTAL - 3}.get(mode, PRIOR)
+    generated = {"publish": TOTAL - PRIOR + 1, "damaged": 4}.get(mode, 1)
     for i, row in enumerate(records[4:]):
         stats = row["cache"]
         history = stats["verification_runs"]
         avoided = 52 if i else package
         assert row["direct"] == 52 - avoided
-        assert history["lookups"] == {"hits": avoided, "misses": 54 - avoided}
+        # Selected output checks also replay the two stdlib copy proofs.
+        # These are nested lookups, outside the framing report itself.
+        nested_hits, nested_misses = (0, 0) if mode == "baseline" else (2, 12)
+        assert history["lookups"] == {
+            "hits": avoided + nested_hits, "misses": 54 - avoided + nested_misses}
         assert history["solver_checks_avoided"] == avoided
         assert history["local_rows"] == avoided - package
         assert history["package_rows"] == history["package_solver_checks_avoided"] == package
@@ -83,7 +90,7 @@ def compare(directory):
         if mode == "baseline":
             original = solves
         elif mode == "consume":
-            assert original - solves == {k for k, p in cold["proofs"].items() if p["format"] == SEQUENCE}
+            assert original - solves == {k for k, p in cold["proofs"].items() if p["format"] == FRAGMENTS}
             intact = solves
             refused = {k for k, p in cold["proofs"].items() if p["run"] in changed}
             assert len(refused) == 3
@@ -145,8 +152,9 @@ def run(binary, root, source, mode, store):
                         proofs[key] = dict(predicate=c["predicate"], format=cert["format"],
                                            size=len(payload), run=evidence["run_id"])
                     assert all(c["history_query_digest"] in proofs for c in selected)
-                    assert sum(p["format"] == SEQUENCE for p in proofs.values()) == (
-                        {"consume": TOTAL - 2, "damaged": TOTAL - 5}.get(mode, 0))
+                    assert sum(p["format"] == SEQUENCE for p in proofs.values()) == PRIOR - 2
+                    assert sum(p["format"] == FRAGMENTS for p in proofs.values()) == (
+                        {"consume": TOTAL - PRIOR, "damaged": TOTAL - PRIOR - 3}.get(mode, 0))
                     row["proofs"] = proofs
                     row["queries"] = sorted(c["history_query_digest"] for c in checks
                                             if c.get("history_query_digest"))
@@ -180,8 +188,11 @@ def run(binary, root, source, mode, store):
         assert archived.items() <= current.items()
         if mode == "publish":
             issued = [r for k, r in current.items() if k not in archived and "certificate" in r]
-            assert len(issued) == TOTAL - 1 and all(
-                r["status"] == "VERIFIED" and r["certificate"]["format"] == SEQUENCE for r in issued)
+            assert all(r["status"] == "VERIFIED" for r in issued)
+            # A duplicate wire gets a new checked row on each commit.
+            assert Counter(r["certificate"]["format"] for r in issued) == {
+                FRAGMENTS: TOTAL - PRIOR, SEQUENCE: 1,
+            }
             output = Path(pub["package_path"])
             for f in source.iterdir():
                 if f.suffix in (".dump", ".pb") and not f.name.startswith("verification_runs."):
@@ -201,12 +212,12 @@ if __name__ == "__main__":
     parser.add_argument("mode", choices=("publish", "baseline", "consume", "damaged"))
     parser.add_argument("server", type=Path)
     parser.add_argument("work", type=Path)
-    parser.add_argument("source", type=Path, nargs="?", help="previous two-certificate publication required for publish, otherwise defaults to current framing")
+    parser.add_argument("source", type=Path, nargs="?", help="previous 29-certificate publication required for publish, otherwise defaults to current framing")
     parser.add_argument("--store", choices=("sqlite", "file"), default="sqlite")
     opts = parser.parse_args()
     if not __debug__:
         parser.error("assertions required")
     if opts.mode == "publish" and not opts.source:
-        parser.error("publish requires the previous two-certificate framing package")
+        parser.error("publish requires the previous 29-certificate framing package")
     source = opts.source or PACKAGES / FRAMING
     run(opts.server.resolve(), opts.work.resolve(), source.resolve(), opts.mode, opts.store)

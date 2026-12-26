@@ -12,24 +12,28 @@ fn main() {
     let runs = package.tables.get_mut("verification_runs").unwrap();
     let ids: Vec<_> = runs
         .iter()
-        .filter(|(_, r)| r["certificate"]["format"] == "llmlang-sequence-valuation/v1")
+        .filter(|(_, r)| r["certificate"]["format"] == "llmlang-sequence-fragments/v1")
         .map(|(id, _)| id.clone())
         .collect();
-    assert_eq!(ids.len(), 27);
-    // One exact wire has two run rows. Damage only singletons so all
-    // three changed rows must independently fall back to proof search.
-    let ids: Vec<_> = ids
-        .iter()
-        .filter(|a| {
-            ids.iter()
-                .filter(|b| runs[*a]["certificate"] == runs[*b]["certificate"])
-                .count()
-                == 1
-        })
-        .cloned()
-        .collect();
-    assert_eq!(ids.len(), 25);
-    // Exchange two complete proofs and invalidate the first witness of
+    let ids = if ids.len() == 3 {
+        // Linux stdlib. Two append obligations share the same wire.
+        // Exchange distinct witnesses and damage the other copy.
+        let mut ids = ids;
+        if runs[&ids[0]]["certificate"] == runs[&ids[1]]["certificate"] {
+            ids.swap(1, 2);
+        }
+        ids
+    } else {
+        assert_eq!(ids.len(), 18);
+        // Framing. Choose three cut traces with a first derivation.
+        let ids: Vec<_> = ids
+            .into_iter()
+            .filter(|id| runs[id]["certificate"]["payload"].as_str().unwrap().len() > 240)
+            .collect();
+        assert!(ids.len() >= 3);
+        ids
+    };
+    // Exchange two complete proofs and invalidate the first branch size of
     // a third while retaining its exact query prefix.
     let a = runs[&ids[0]]["certificate"].clone();
     let b = runs[&ids[1]]["certificate"].clone();
@@ -38,7 +42,7 @@ fn main() {
     runs.get_mut(&ids[1]).unwrap()["certificate"] = a;
     let payload = &mut runs.get_mut(&ids[2]).unwrap()["certificate"]["payload"];
     let mut encoded = payload.as_str().unwrap().to_owned();
-    // The first witness starts at byte 65. Base64 positions 87 and 88
+    // The first branch starts at byte 65. Base64 positions 87 and 88
     // cover its low 6 and high 6 bits, leaving the prefix intact.
     encoded.replace_range(87..89, "//");
     *payload = encoded.into();
