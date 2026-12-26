@@ -214,6 +214,45 @@ ordinary preview behavior.
 Run the [development target](tests/required_boolean_replay_target.py)
 with the server executable as its argument, using the tools listed above.
 
+#### Negotiated sequence replay
+
+A caller can add a `query` object inside `required_boolean_replay`. Inspect
+the `verify_workspace` input schema through `tools/list` first. Require
+the certificate format above and the query profile `sequence-bool/v1`.
+All three query fields are mandatory when the object is present.
+
+| Field | Meaning |
+| --- | --- |
+| `profile` | `sequence-bool/v1` |
+| `wire` | Exact ASCII declarations and assertions from the sequence verifier, including original whitespace |
+| `rows` | Maximum valuations for this certificate, from 0 through 256 |
+
+The daemon parses the original stream with the certificate decoder. It
+checks that the complete domain fits the budget and recomputes the key
+from the workspace language version, component registry digest and exact
+wire before starting verification. A short or excessive budget returns
+`BooleanReplayLimit`. A different wire key returns `RequiredEvidenceMissing`.
+The existing post-verification gate still requires the matching checked run.
+Other obligations, solver time and total workspace cost remain unbounded by
+this option. The separate `boolean_session` clause dialect cannot express
+all sequence terms.
+
+Use [verify_replay](boolean_replay.py) with an MCP client, workspace ID,
+revision, reviewed [Subject](boolean_evidence.py) and original wire. Pass
+`query=` with an independently constructed typed `Query` to require structural
+agreement as well. The client reconstructs the body obligation hash and
+checks the returned witness bytes independently. Only `status == "unsat"`
+indicates a locally checked refutation. Treat exceptions and every other
+status as inconclusive. The cancellation callback runs before dispatch
+and during local checking. It cannot interrupt a server call or undo a
+recorded preview. The returned pin and base64 payload support offline
+inspection with the original inputs. This diagnostic does not change
+commit policy, establish correct source lowering or certify a whole package.
+
+Run the [live adapter development target](tests/boolean_replay_target.py)
+with the server path to exercise the two imported stdlib obligations using
+the [preserved streams](../../../research/formal-verification/RT-33/BOOL-WIRE-REFINEMENT-01/service.json).
+
 ### Exact obligation review
 
 Pass `review_obligations` to `verify_workspace` for a stricter optional

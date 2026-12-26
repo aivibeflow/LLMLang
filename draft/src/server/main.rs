@@ -937,8 +937,13 @@ fn tools() -> Vec<Value> {
                         ("obligation_hash", digest()),
                         ("run_id", digest()),
                         ("query_digest", digest()),
+                        ("query", record(&[
+                            ("profile", json!({"enum":["sequence-bool/v1"]})),
+                            ("wire", json!({"type":"string","maxLength":8192})),
+                            ("rows", json!({"type":"integer","minimum":0,"maximum":256})),
+                        ], &[], false)),
                     ],
-                    &[],
+                    &["query"],
                     false,
                 );
                 schema

@@ -1,7 +1,7 @@
 //! Require a named rechecked history entry on a workspace preview.
 //! This filter cannot grant verification or change the ordinary solver path.
 use super::{boolean_certificates::FORMAT, invalid, Result, ServerError};
-use serde::Deserialize;
+use serde::{Deserialize, Deserializer};
 use serde_json::Value;
 
 #[derive(Deserialize)]
@@ -12,6 +12,21 @@ pub(super) struct Requirement {
     obligation_hash: String,
     run_id: String,
     query_digest: String,
+    #[serde(default, deserialize_with = "explicit_query")]
+    query: Option<ReplayQuery>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ReplayQuery {
+    profile: String,
+    wire: String,
+    rows: usize,
+}
+
+// An explicitly null query must never silently drop the caller's budget.
+fn explicit_query<'de, D: Deserializer<'de>>(d: D) -> std::result::Result<Option<ReplayQuery>, D::Error> {
+    ReplayQuery::deserialize(d).map(Some)
 }
 
 impl Requirement {
@@ -31,6 +46,24 @@ impl Requirement {
             }
         }
         Ok(Some(pin))
+    }
+
+    // Only the selected replay is bounded. Other obligations still use normal verification.
+    pub(super) fn preflight(&self, manifest: &Value) -> Result<()> {
+        use super::boolean_certificates::{key, replay_rows};
+        let Some(query) = &self.query else { return Ok(()) };
+        if query.profile != "sequence-bool/v1" {
+            return Err(ServerError::new("UnsupportedProfile", "unsupported Boolean query profile"));
+        }
+        let rows = replay_rows(&query.wire)
+            .ok_or_else(|| invalid("unsupported Boolean assertion stream"))?;
+        if query.rows > 256 || rows > query.rows {
+            return Err(ServerError::new("BooleanReplayLimit", "invalid or insufficient replay row budget"));
+        }
+        if key(manifest, &query.wire).as_deref() != Some(self.query_digest.as_str()) {
+            return Err(ServerError::new("RequiredEvidenceMissing", "Boolean query digest mismatch"));
+        }
+        Ok(())
     }
 
     pub(super) fn check(&self, response: &Value) -> Result<()> {
