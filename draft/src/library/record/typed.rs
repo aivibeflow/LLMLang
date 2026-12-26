@@ -696,6 +696,10 @@ impl Column for wire::RulePredicate {
         let kind = match value {
             Value::Bool(value) => Kind::Boolean(*value),
             Value::String(value) => Kind::Expression(value.clone()),
+            Value::Object(fields) if fields.contains_key("scheduling_effects") => {
+                let fields = object(Some(value), &["scheduling_effects"])?;
+                Kind::SchedulingEffects(wire::SchedulingEffectBound::read(fields.get("scheduling_effects"))?)
+            }
             Value::Object(fields) if fields.contains_key("syscall_boundary") => {
                 let fields = object(Some(value), &["syscall_boundary"])?;
                 Kind::SyscallBoundary(wire::SyscallBoundary::read(fields.get("syscall_boundary"))?)
@@ -730,8 +734,7 @@ impl Column for wire::RulePredicate {
                 "syscall_boundary": boundary.logical()?,
             }))),
             Some(Kind::SchedulingEffects(bound)) => {
-                bound.checked_mask()?;
-                Err(invalid(super::SCHEDULING_EFFECTS_PROFILE_REQUIRED))
+                Ok(Some(json!({"scheduling_effects": bound.logical()?})))
             }
             None => Err(invalid("missing typed contract predicate")),
         }

@@ -104,14 +104,14 @@ def check(binary, root, store):
         witness(rows, "coroutine_switch", path, "disallowed", 8)
         witness(rows, "thread_switch", path, "disallowed", 8)
         witness(rows, "thread_block", path, "unresolved", 16)
-        # The repository still denies rule publication, even for well-formed
-        # empty and permissive masks. Neither can authorize an execution path.
+        # This historical syscall fixture cannot acquire a callable rule
+        # by injecting a storage object into an MCP change.
         for mask in (0, 4, 6, 31, 32):
             rule = {"kind": "scheduling_effects", "predicate": {"scheduling_effects": {"allowed_mask": mask}}}
             op = {"op": "put_contract", "id": "forged", "rules": [rule]}
             error = client.call("apply_change_set", apply_request(
                 workspace, edit["revision"], f"forged-{mask}", [op]), succeeds=False)
-            assert "unknown variant `scheduling_effects`" in error["message"], error
+            assert "scheduling_effects requires a unified contract" in error["message"], error
 
         def rebind(name):
             return {"op": "bind", "interface": ids["selected_api"], "implementation": ids[name],

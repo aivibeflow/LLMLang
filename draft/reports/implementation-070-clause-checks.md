@@ -5,7 +5,10 @@ Parent revision `7af72d6fe6909096f1a7d8d69c44b98ddc75fa10`.
 clause and typed checks. [T07b](../../plan-threads.md#t07b-check-scheduling-effects-at-coroutine-boundaries)
 separates typed checking from repository adoption.
 
-## Current boundary
+## Historical boundary
+
+[Current callable rule adoption](implementation-070-current-contracts.md)
+supersedes this checkpoint’s pending transport and activation decision.
 
 The current callable repository does **not** admit a persisted
 `scheduling_effects` rule. The protobuf reservation exists. The rule

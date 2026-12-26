@@ -950,7 +950,7 @@ impl Graph {
                 return Err(invalid(format!("multiple scheduling effect rules for {}", rule.contract_hash)));
             }
         }
-        if !contracts.is_empty() {
+        if !self.unified && !contracts.is_empty() {
             return Err(invalid(SCHEDULING_EFFECTS_PROFILE_REQUIRED));
         }
         Ok(())

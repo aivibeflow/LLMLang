@@ -121,14 +121,14 @@ def author(client):
         refusal = apply(client, w, key, definitions(key, signature, source, same), succeeds=False)
         assert refusal["code"] in ("ValidationFailed", "InvalidArguments"), refusal
         refusals[key] = refusal["message"]
-    # This edition checks intrinsic coroutine restrictions. It does not
-    # adopt the staged ADR-070 public mask encoding.
+    # Current MCP clauses require source text. A storage object cannot
+    # inject a scheduling claim into a coroutine contract.
     rule = {"kind": "scheduling_effects", "predicate": {"scheduling_effects": {"allowed_mask": 0}}}
     inactive = apply(client, w, "inactive_mask", [
         {"op": "put_contract", "id": "mask", "rules": [rule]},
     ], succeeds=False)
     refusals["inactive_mask"] = inactive["message"]
-    assert "scheduling_effects" in inactive["message"], inactive
+    assert "expected scheduling clause string" in inactive["message"], inactive
     assert "await kind" in refusals["mixed"] and "await kind" in refusals["cold_escape"]
     for key, role in [("parameter", "parameter"), ("factory", "result"),
                       ("abi_param", "parameter"), ("abi_factory", "result")]:
