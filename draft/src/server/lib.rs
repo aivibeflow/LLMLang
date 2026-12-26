@@ -478,6 +478,35 @@ struct FileResourceChecks {
     stdio_forwards: BTreeMap<String, Value>,
 }
 
+impl Workspace {
+    // The live writer and recovery of a switched publication must agree
+    // on the exact selection checked for this revision. Recovery compares
+    // durable reports, without probing a later artifact environment.
+    fn check_verified_selection(&self, current: &Value) -> Result<()> {
+        if self.program.unified {
+            if let Some(previous) = self.reports.get(&self.revision) {
+                if previous.get("native_candidate").is_some() && previous["native_candidate"] != current["native_candidate"] {
+                    return Err(ServerError::new("VerificationFailed",
+                        "native candidate inputs changed after verification; verify the workspace again"));
+                }
+                if previous["report"]["ok"] == true && current["report"]["ok"] == true
+                    && foreign_tail::selections(previous) != foreign_tail::selections(current)
+                {
+                    return Err(ServerError::new("VerificationFailed",
+                        "native provider selection changed after verification; verify the workspace again"));
+                }
+                if previous["report"]["ok"] == true
+                    && previous["dependency_upgrade"]["providers"]
+                        != current["dependency_upgrade"]["providers"]
+                {
+                    return Err(dependency_upgrade::changed_selection(&self.program, previous, current));
+                }
+            }
+        }
+        Ok(())
+    }
+}
+
 struct RevisionVerification {
     response: Value,
     portable: Option<provider_admission::PortableAttempt>,
@@ -4662,26 +4691,7 @@ impl Server {
                     "scheduling inputs changed after verification; verify the workspace again"));
             }
         }
-        if program.unified {
-            if let Some(previous) = workspace.reports.get(&args.expected_revision) {
-                if previous.get("native_candidate").is_some() && previous["native_candidate"] != verification.response["native_candidate"] {
-                    return Err(ServerError::new("VerificationFailed",
-                        "native candidate inputs changed after verification; verify the workspace again"));
-                }
-                if previous["report"]["ok"] == true && verification.response["report"]["ok"] == true
-                    && foreign_tail::selections(previous) != foreign_tail::selections(&verification.response)
-                {
-                    return Err(ServerError::new("VerificationFailed",
-                        "native provider selection changed after verification; verify the workspace again"));
-                }
-                if previous["report"]["ok"] == true
-                    && previous["dependency_upgrade"]["providers"]
-                        != verification.response["dependency_upgrade"]["providers"]
-                {
-                    return Err(dependency_upgrade::changed_selection(program, previous, &verification.response));
-                }
-            }
-        }
+        workspace.check_verified_selection(&verification.response)?;
         cache_stats::journal("commit_workspace", &verification.response["cache_stats"]);
         let verification = run_timing::measure("mcp-stage", "commit_workspace/record verification history", || {
             verification.record(self, &mut workspace)

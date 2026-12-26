@@ -205,3 +205,49 @@ foreign assumptions and do not execute Darwin code.
 ```sh
 python3 -B draft/build/server/tests/unified_native_transaction.py draft/build/server/target/debug/llmlang-server
 ```
+
+## Independent workspaces and switched publications (U031, U090)
+
+A commit can exit after switching the package directory and before
+saving the winning workspace into the catalog. In that interval the
+predecessor and journal both carry reports for the committing revision.
+Recovery used to check the journal's status and proof-run references
+without comparing its native candidate against that earlier verification.
+A changed artifact identity could therefore survive journal replay.
+[Recovery](../src/server/live_publication.rs) and commit now share
+the [same selection comparison](../src/server/lib.rs) for a previously
+verified revision. It checks native candidate inputs, foreign resolutions
+and selected package providers. Recovery compares the durable observations
+from the transaction. Subsequent builds still discover and check their own
+provider environment.
+
+The [process-exit regression](../src/server/native_dependency_tests.rs)
+interrupts a commit after the directory switch with a second verified
+workspace open. On each store it independently changes the candidate
+artifact digest, the foreign proof's resolution and the selected provider
+map. Recovery must refuse each changed journal and retain the predecessor.
+The original journal recovers, closes the competing workspace to commit,
+and supplies the exact inputs for an ordinary build.
+
+The [MCP interleaving](../build/server/tests/unified_native_workspaces.py)
+opens two workspaces on one publication. The writer removes the C export
+taking a shared reference. The other workspace retains the original
+selection. Both verify before the provider artifact and metadata change.
+Neither can commit against those stale inputs. The test compares the live
+tables, obligations, package files and uncommitted workspace before and
+after the refusals. After re-verification the writer publishes a two-caller
+selection. The other workspace remains superseded across restart and
+after a fresh workspace restores the original export and VersionHash.
+
+The Linux archive case starts on File and imports into SQLite. The shared
+case starts on SQLite and imports into File. The O0 consumer observes
+(30, 17) and the O3 consumer observes (30, 21) after replacement. Both
+use the original copy and callback plans and preserve the input. The
+test compares every package file digest across the clean import, including
+the feature index, then replays the selected build inputs. This exercises
+interleaved workspaces under the existing single-writer rules. No native
+Apple execution or new foreign assumptions are involved.
+
+```sh
+python3 -B draft/build/server/tests/unified_native_workspaces.py draft/build/server/target/debug/llmlang-server
+```
