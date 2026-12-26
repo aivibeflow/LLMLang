@@ -4586,6 +4586,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
 - **os-namespace-routing** (partial) — Can applications customize resource lookup without changing the authority or identity of existing open objects?
   - [RT-38 OS-05 · os-namespace-routing/c1 · protocol 1](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C1/protocol.md)
   - [RT-38 OS-05 · Two client roots and translator launches](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C1/REPORT.md)
+  - [RT-38 OS-05 · Retained descriptor rights across rebinding](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C2/protocol.md)
 - **ffi-toolchain-coverage** (completed) — Identify the strongest import and export evidence available for each target and linkage mode.
   - [Hosted FFI replay and SDK dependency boundaries](research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-CLOSURE-RECHECK.md)
   - [RT-13 Bidirectional hosted FFI build and conformance boundaries](research/compiler-and-translation/RT-13/RT-13-FFI-BIDIRECTIONAL-HOSTED-CONFORMANCE-2026-11-25.md)
