@@ -24,6 +24,8 @@ The [required Boolean replay study](formal-verification/RT-33/REQUIRED-BOOL-01/R
 
 The [RT-11 fixed-toolchain trial](toolchain-and-collaboration/RT-11/FIXED-TOOLCHAIN-REUSE-01/REPORT.md) observed rollback and redo hits after a consumed contract edit. All 14 successful warm and fresh pairs matched ELF and header bytes.
 
+The [sequence replay study](formal-verification/RT-33/SEQUENCE-REPLAY-01/REPORT.md) distinguishes a successful server preview from cancellation during local certificate checking.
+
 The [live Boolean daemon study](formal-verification/RT-33/DAEMON-BOOL-01/REPORT.md) checks command sessions with a separate truth table and fresh Z3 processes.
 
 The [offline Boolean client study](formal-verification/RT-33/CLIENT-BOOL-01/REPORT.md) checks certificate identity, evidence selection and interruption through the typed client and command line.

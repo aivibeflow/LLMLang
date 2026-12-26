@@ -4325,6 +4325,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 — Typed Boolean sessions and stale evidence at publication](research/formal-verification/RT-33/TYPED-INTEGRATION-01/REPORT.md)
   - [RT-33 — Offline Boolean evidence and CLI reply ordering](research/formal-verification/RT-33/CLIENT-BOOL-01/REPORT.md)
   - [RT-33 — Scoped Boolean evidence in a live daemon](research/formal-verification/RT-33/DAEMON-BOOL-01/REPORT.md)
+  - [SEQUENCE-REPLAY-01 · A cancelled client can follow a successful preview](research/formal-verification/RT-33/SEQUENCE-REPLAY-01/REPORT.md)
 - **smt-38-40-bootstrap** (partial) — Qualify exact solver and checker artifacts and establish independent trust in the self-hosted bootstrap.
   - [RT-33 independent kernel replay for an affine checker artifact](research/formal-verification/RT-33/RT-33-SMT-KERNEL-EXPORT-RECHECK.md)
   - [RT-33 — Native artifact replay of the affine certificate checker](research/formal-verification/RT-33/RT-33-SMT-AFFINE-NATIVE.md)

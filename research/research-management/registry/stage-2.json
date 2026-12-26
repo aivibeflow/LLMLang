@@ -1115,7 +1115,8 @@
         "r8": "research/formal-verification/RT-33/RT-33-SMT-FLOAT-BOUNDARY.md",
         "r9": "research/formal-verification/RT-33/TYPED-INTEGRATION-01/REPORT.md",
         "r10": "research/formal-verification/RT-33/CLIENT-BOOL-01/REPORT.md",
-        "r11": "research/formal-verification/RT-33/DAEMON-BOOL-01/REPORT.md"
+        "r11": "research/formal-verification/RT-33/DAEMON-BOOL-01/REPORT.md",
+        "r12": "research/formal-verification/RT-33/SEQUENCE-REPLAY-01/REPORT.md"
       },
       "criteria": [
         {
@@ -1147,7 +1148,8 @@
             "r8",
             "r9",
             "r10",
-            "r11"
+            "r11",
+            "r12"
           ]
         },
         {
