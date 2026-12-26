@@ -311,12 +311,12 @@ def selection(n):
     )
 
 
-def release():
+def release(lengths=(2, 4)):
     # Correspondence to the ordered strip_prefix checks, under a successful
     # parse, process collection and UTF-8 conversion. A mismatching byte is
     # observed by exactly one member test. Unconsumed suffixes also fail.
     cases = []
-    for n in (2, 4):
+    for n in lengths:
         q = """(set-logic QF_LIA)
 (declare-const mismatch Int)
 (declare-const received Int)

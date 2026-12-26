@@ -825,3 +825,89 @@ subset, the trusted adapter, the host and the runtime. General lexer and
 renderer equivalence on arbitrary inputs, allocator ownership and eventual
 I/O progress remain open. The installed compiler's own proof ledger and
 the unchecked status of native execution are unchanged.
+
+### Scalar grammar and conditional rule checks
+
+The [rule checker](../../build/server/tests/current_scalar_rules_e2e.py)
+reuses the same frozen pair and Cargo artifacts. Use a fresh output directory.
+
+```sh
+python3 -B draft/build/server/tests/current_scalar_rules_e2e.py \
+  draft/build/server/target/debug/llmlang-server "$work/verified" \
+  "$work/host-build.jsonl" "$work/scalar-rules"
+```
+
+**Domain.** Under the host checks above, the named source has just these
+productions. Spaces and parentheses in the templates are literal. A pin
+is exactly 64 lower-case hexadecimal digits. Each signature uses one type
+throughout. The two branch operands are chosen independently.
+
+```text
+T          = U8 | U64 | I32
+signature  = (left: T, right: T) -> T
+yes        = left | right | (right - left)
+no         = left | right | (left - right)
+leaf       = { if (left < right) { return yes; } return no; }
+caller     = { return call("implementation", "contract", right, left); }
+```
+
+The single caller needs a matching selected leaf, contract and ABI. The
+remaining members are leaves. Neither the wire grammar nor the probe
+authorizes any package. In particular, the ordinary MCP checks still have
+to prove the actual submitted body and contract. Signed subtraction can
+overflow on this syntactic domain.
+
+**Rule argument.** The tokenizer starts on byte zero with no tokens.
+The partition checker covers each production with maximal words, single
+punctuation, skipped spaces and complete quoted pins. It checks the next
+byte where a compound operator could start, including the two distinct
+tokens in `->`. A symbolic step consumes one byte, stays within the current
+interval and decreases the remaining length. Within a quoted pin, every
+interior byte is printable and cannot escape or terminate the literal.
+The closing delimiter occurs at offset 65. At a token boundary the count
+is bounded by the consumed length. Induction over the checked intervals
+gives complete coverage without exceeding the 512-byte body bound or the
+24,576-token limit. This argument uses the admitted templates only.
+
+The independent emission specification maps each parameter to its
+`v_` binding, selects the branch by the original typed comparison and
+lowers subtraction to `checked_sub` with `ArithmeticOverflow`. For every
+type and branch pair, bit-vector queries compare the machine result and
+overflow flag with a subtraction widened by one bit and narrowed only
+when representable. Both operands range over the full declared type.
+The direct call reverses the arguments and propagates either result.
+The existing ticket, four-field cursor and host output checks now cover
+all roster lengths 2 through 4. The solver finds counterexamples for
+changed steps, arithmetic, lost errors, selection and output guards.
+
+**Source correspondence.** The [isolated probe](../../build/server/tests/fixtures/compiler_scalar_rules.rs)
+runs the pinned launcher branch and Rust guards on all 27 typed leaf
+productions paired with the three corresponding typed call forms, in both
+orders. Each of the 54 traces records the token positions and checks
+the source address of each 64-byte emitted symbol. It represents those
+slices by distinct frame-indexed implementation and target slots. Literal
+bytes and slots must match the independent template in order. Equal
+templates remain equal under every consistent substitution of the slots.
+The probe also checks all 15,192 strict signature and body prefixes for
+failure before any write. It separately recomputes the named checksum on
+body truncation and checks adapter refusal. Six source mutations per
+pair include two arithmetic edits which must leave subtraction-free
+productions unchanged.
+
+The symbolic steps and template equality are conditional on the pinned
+code following these same rules for other pin values and roster contexts.
+The probe uses two pin assignments and checks the actual slice origins.
+It does not prove arbitrary Rust control-flow independence from pin bytes,
+the full launcher translation, or a general lexer outside the grammar.
+Allocation, successful delivery and host trust remain as above. No new
+production proof status arises from these checks.
+
+**Fresh publication.** After freeze, `scalar_choices` adds an I32 caller
+sorting before its callee and a U8 minimum. Version
+`27ae1c2c751287bbc23fe25212bb9e9ad18a0d800ce744a34f9035f90441f7c7`
+has seven verified obligations. File and SQLite check Stage1 cold and
+Stage2 on reopen with the exact receipt. All four outputs are identical
+at 683 bytes. One native run of those bytes compares both signed symbols
+on 25 pairs including the extrema and the minimum on every U8 pair.
+The run writes query digests, template evidence, exact pins, invocation
+unit and emitted digest to `proof.json`.
