@@ -9623,7 +9623,7 @@ pub(crate) fn f80_conversion_spelling(name: &str) -> Option<(ScalarType, F80Conv
 }
 
 /// The `libm::from_<int>_f80` exact-widening spelling.
-fn f80_widening_spelling(name: &str) -> Option<ScalarType> {
+pub(crate) fn f80_widening_spelling(name: &str) -> Option<ScalarType> {
     let kind = name.strip_prefix("libm::from_")?.strip_suffix("_f80")?;
     integer_kind(&kind.to_ascii_uppercase())
 }

@@ -19,11 +19,15 @@ def wrapper(name, signature, rule):
     return [dict(fn, provided_contract=rule), dict(api, public_contract=rule), bind]
 
 
-def catalog(c):
+def catalog(c, root):
+    from inventory_float_selection import inventory
+
     pub = c.call("import_package", dict(path=str(lib.CORE / "libm")))
     lib.check_publication(pub)
     t = lib.package_tables(c, "libm")
     assert len(t["functions"]) == 121 and len(t["bindings"]) == 143
+    roster = inventory(lib.io.ROOT, t, PINS)
+    (root / "roster.json").write_text(json.dumps(roster, indent=2, sort_keys=True))
     pins = {}
     layers = []
     for b in t["bindings"].values():
@@ -50,7 +54,7 @@ def catalog(c):
         print("admitted", len(group), edited["revision"], flush=True)
 
 
-def stage(c, names):
+def stage(c, names, expected=PINS):
     ops, ids, _, _, _, functions, providers, _ = lib.active.numerical_plan()
     keep = {providers[n] for n in names}
     while True:
@@ -73,7 +77,7 @@ def stage(c, names):
     ws, current = lib.active.floating.stage(c, create(c, "libm"), plan)
     callers = []
     for name in names:
-        assert current[providers[name]] == PINS[name][0]
+        assert current[providers[name]] == expected[name][0]
         f = functions[providers[name]]
         callers.extend(wrapper(name, f["signature"], f["provided_contract"]))
     return ws, callers, current
@@ -365,7 +369,7 @@ if __name__ == "__main__":
         if args.arm == "historical":
             lib.active.families.refusals(c)
         elif args.arm == "catalog":
-            catalog(c)
+            catalog(c, args.root)
         else:
             built = exercise(c, GROUPS[args.arm])
             (args.root / "build.json").write_text(json.dumps(built))

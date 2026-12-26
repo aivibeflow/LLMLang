@@ -5,19 +5,27 @@ import os
 from pathlib import Path
 
 from check_modular_sqrt import request
-from check_portable_float_calls import PINS, apply, lib, scope, session, stage
+from check_portable_float_calls import PINS as PORTABLE, apply, lib, scope, session, stage
+
+WIDEN = json.loads((lib.io.ROOT / "draft/src/server/f80_widening_pins.json").read_bytes())
+EXACT = "76ba9d7f8fcc983d2a8cd4123bcc9c97376ac48f6c4edcaab5a26cf1c0b73279"
+PINS = PORTABLE | {n: [h, EXACT] for n, h in WIDEN.items()}
 
 FAMILIES = {
     "root": ("sqrt",),
     "words": ("from_bits", "to_bits", "abs", "copysign"),
     "convert": ("to_f64", "from_f64", "from_f32", "to_f32"),
     "round": ("ceil", "floor", "trunc"),
+    "ceil": ("ceil",),
+    "floor": ("floor",),
+    "trunc": ("trunc",),
     "ties": ("round_ties_even",),
 }
 FORMATS = ("e4m3fn", "e5m2")
 GROUPS = {family: [op + "_" + fmt for op in ops for fmt in FORMATS]
           for family, ops in FAMILIES.items()}
 GROUPS.update(
+    integers=sorted(WIDEN),
     widen=["from_" + fmt + "_f80" for fmt in (*FORMATS, "f16", "f32", "f64")],
     narrow=["to_" + fmt + "_f80" for fmt in (*FORMATS, "f16", "f32", "f64")],
     extended=["abs_f80", "copysign_f80", "ceil_f80", "floor_f80", "round_ties_even_f80"],
@@ -34,6 +42,37 @@ def controls(c, ws, root, family, callers):
         stale = apply(c, ws, "stale_" + name, [bind], succeeds=False)
         assert stale["code"] == "Conflict" and caller in stale["message"] and provider in stale["message"]
         assert c.call("inspect_workspace", {"workspace_id": ws["workspace_id"]})["revision"] == ws["revision"]
+    if family == "integers":
+        name = "from_u64_f80"
+        provider, public = PINS[name]
+        api, = [k for k, row in tables["interfaces"].items() if row["name"] == "libm." + name]
+        fn = dict(op="put_function", id="wrong", provided_contract=public,
+                  signature="(value: U64) -> F80", canonical_body="{ libm::from_i64_f80(value) }")
+        for tag, ops in {
+            "signed": [fn],
+            "wrong_width": [dict(fn, canonical_body="{ libm::from_u32_f80(value) }")],
+            "override": [dict(op="bind", interface=api, implementation=provider,
+                              expected_implementation=None, arch="x86_64", os="linux")],
+        }.items():
+            error = apply(c, ws, tag, ops, succeeds=False)
+            assert error["code"] == "ValidationFailed", error
+            assert c.call("inspect_workspace", {"workspace_id": ws["workspace_id"]})["revision"] == ws["revision"]
+        # The full 64-bit significand retains the low bit of U64::MAX.
+        bad = apply(c, ws, "wrong_lsb", [
+            dict(op="put_contract", id="incorrect", rules=[dict(kind="ensures", predicate=(
+                "not (value == 0xffffffffffffffff) or (significand(result) == 0xfffffffffffffffe)"
+            ))]),
+            dict(fn, provided_contract={"local": "incorrect"}, canonical_body="{ libm::from_u64_f80(value) }"),
+        ])
+        result = request(c, root, "negative", bad)
+        assert result["status"] == "REJECTED"
+        row, = [r for r in result["checks"] if r["kind"] == "body_conformance"
+                and r["implementation_hash"] == bad["identities"]["wrong"]]
+        assert row["status"] == "REJECTED" and row["failed"] == "body-postcondition", row
+        assert row["counterexample"]["value"]["bits"] == "0xffffffffffffffff"
+        assert row["counterexample"]["result"]["bits"] == "0x403effffffffffffffff"
+        assert c.call("commit_workspace", scope(bad), succeeds=False)["code"] == "VerificationFailed"
+        return
     if family not in ("root", "widen"):
         return
     if family == "root":
@@ -101,7 +140,7 @@ def exercise(binary, root, store, family):
     os.environ["LLMLANG_TIMING_JOURNAL"] = str(journal)
     names = GROUPS[family]
     with session(binary, root / "state", store) as (c, _):
-        ws, ops, providers = stage(c, names)
+        ws, ops, providers = stage(c, names, PINS)
         edited = apply(c, ws, "named", ops)
         callers = {n: edited["identities"]["observe_" + n] for n in names}
         (root / "pins.json").write_text(json.dumps(callers))
@@ -134,6 +173,12 @@ def exercise(binary, root, store, family):
             edge, = [r for r in obligations.values() if r["kind"] == "call_compatibility"
                      and r["callerImplHash"] == caller]
             assert [edge["calleeImplHash"], edge["callerRequiredContractHash"]] == PINS[name]
+            if name in WIDEN:
+                ast = tables["functions"][caller]["semanticBody"]
+                assert ast["body"]["statements"][0]["value"] == {
+                    "kind": "f80_from_integer", "ty": name.split("_")[1],
+                    "operand": {"kind": "binding", "id": 0},
+                }
         (root / "obligations.json").write_text(json.dumps(obligations, sort_keys=True))
         built = c.call("build_package", dict(package_name="libm", target="linux-x86_64"))
         assert built["verification_status"] == "unchecked"
