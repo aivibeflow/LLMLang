@@ -270,7 +270,7 @@ where
                     for arg in list(arguments)? {
                         let [tag, binding] = list(arg)? else { return Err(invalid("expected forwarded slot")); };
                         if tag != "var" { return Err(invalid("expected forwarded slot")); }
-                        let (value, ty) = locals.get(name(binding)?).ok_or_else(|| invalid("missing forwarded slot"))?;
+                        let (value, ty) = locals.scalars.get(name(binding)?).ok_or_else(|| invalid("missing forwarded slot"))?;
                         inputs.push((value.as_json(), ty.to_string()));
                     }
                     return Err(ReplayError::PublicCall(inputs));
