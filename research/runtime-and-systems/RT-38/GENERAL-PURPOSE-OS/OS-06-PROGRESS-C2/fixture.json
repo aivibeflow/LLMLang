@@ -1,0 +1,6 @@
+{
+  "cases": ["complete", "exit", "stall"],
+  "operation": "07:K",
+  "window_ms": 50,
+  "retry_limit": 1
+}
