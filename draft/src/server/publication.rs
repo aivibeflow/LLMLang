@@ -24,6 +24,7 @@
 //! caller's membership and excludes obligations and runs from VersionHash.
 
 mod semantic;
+mod static_image;
 #[cfg(test)]
 mod cleanup_tests;
 #[cfg(test)]
@@ -343,7 +344,10 @@ impl ClosureMembers {
                 .ok_or_else(|| validation(format!("missing or repeated static {owner}/{hash}")))?;
             slots.push((llmlang_spg::semantic_identity::static_revision(hash).map_err(validation)?.1.content_hash, parts));
         }
-        Ok(super::native_static::Plan(slots))
+        if images.values().any(|image| !image.is_empty()) {
+            return Err(validation("selected owner has omitted static declarations"));
+        }
+        Ok(super::native_static::Plan(slots, Default::default()))
     }
 
     pub(super) fn selects_function(&self, owner: &str, id: &str) -> bool {
@@ -459,7 +463,8 @@ impl ClosureMembers {
             .copied()
             .map(str::to_owned)
             .collect::<BTreeSet<_>>();
-        for (_, parts) in &self.static_plan()?.0 {
+        let static_plan = self.static_plan_for(target)?;
+        for (_, parts) in &static_plan.0 {
             known.extend(super::dependency_upgrade::effects::static_features(parts)?.into_iter().map(str::to_owned));
         }
         for (key, owner) in owners {
@@ -493,12 +498,15 @@ impl ClosureMembers {
                 json!({"inputs":owner.publication_inputs()?, "functions":summaries}),
             );
         }
-        let graph = json!({
+        let mut graph = json!({
             "registry_digest":hash(&("adr-076/v1", llmlang_spg::capabilities::NAMES))?,
             "target":target, "owners":selected, "declarations":self.semantic.rows,
             "bindings":self.bindings, "requirements":self.requirements, "links":self.links.iter().collect::<Vec<_>>(),
             "initialization":self.initialization, "known_features":known
         });
+        if !static_plan.1.is_empty() {
+            graph["static_startup"] = self.static_evidence(&static_plan, &graph["owners"])?;
+        }
         Ok(json!({"digest":hash(&("adr-076/selected-graph/v1",&graph))?, "inventory":graph}))
     }
 
@@ -1786,6 +1794,21 @@ mod tests {
         members.initialization.clear();
         assert!(members.static_plan().err().unwrap().message.contains("initialization order"));
         let key = members.semantic.rows.keys().next().unwrap().clone();
+        let omitted = members.semantic.rows.get_mut(&key).unwrap()
+            .get_mut("static_variables").unwrap().pop_first().unwrap();
+        members.initialization = members.semantic.finish()?;
+        assert!(members.static_plan().err().unwrap().message.contains("omitted static"));
+        members.semantic.rows.get_mut(&key).unwrap()
+            .get_mut("static_variables").unwrap().insert(omitted);
+        members.initialization = members.semantic.finish()?;
+        let other = "other[unified:other]".to_owned();
+        members.semantic.rows.insert(other.clone(), Default::default());
+        members.semantic.dependencies.entry(key.clone()).or_default().insert(other.clone());
+        members.semantic.dependencies.entry(other.clone()).or_default().insert(key.clone());
+        let cycle = members.static_plan().err().unwrap();
+        assert!(cycle.message.contains("initialization dependency cycle")
+            && cycle.message.contains(&key) && cycle.message.contains(&other), "{cycle}");
+        members.semantic.dependencies.clear();
         members.semantic.dependencies.entry(key.clone()).or_default().insert(key.clone());
         let error = members.static_plan().err().unwrap();
         assert!(error.message.contains("initialization dependency cycle") && error.message.contains(&key), "{error}");

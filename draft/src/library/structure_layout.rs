@@ -13,6 +13,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
 mod abi_profile;
+mod static_image;
 pub use abi_profile::{AbiWordLayout, AbiWordWidth};
 
 #[derive(Clone, Debug, Deserialize, Eq, Ord, PartialEq, PartialOrd, Serialize)]

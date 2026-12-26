@@ -688,8 +688,9 @@ fn evaluate_construction(
             job["struct_impl_hash"], job["contract_hash"], job["layout_hash"],
             job["root_layout_hash"], construction["component_path"]]))
     } else {
-        job.get("static_revision").map(|slot| json!(["static-construction/v1", slot,
-            job["struct_impl_hash"], job["contract_hash"]]))
+        job.get("static_revision").map(|slot| json!(["static-construction/v2", slot,
+            job["struct_impl_hash"], job["contract_hash"], construction["component_path"],
+            construction["root_struct_impl_hash"]]))
     };
     if let Some(premise) = premise {
         let subject = digest(premise)?;
@@ -1386,6 +1387,8 @@ impl Cache {
             if rows.len() != rules.len() || !rows.iter().zip(rules).all(|(row, rule)| {
                 row["kind"] == "structure_construction" && row.get("implementation_hash").is_none()
                     && row["static_revision"] == *slot && row["state"] == job["construction"]["fields"]
+                    && row["component_path"] == job["construction"]["component_path"]
+                    && row["root_struct_impl_hash"] == job["construction"]["root_struct_impl_hash"]
                     && row["struct_impl_hash"] == job["struct_impl_hash"]
                     && row["contract_hash"] == job["contract_hash"]
                     && row["rule_hash"] == rule["rule_hash"]

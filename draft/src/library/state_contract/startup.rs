@@ -9,6 +9,8 @@ pub struct StaticConstruction {
     pub key: String,
     pub ordinal: usize,
     pub structure: String,
+    pub root_structure: String,
+    pub path: Vec<String>,
     pub contract: String,
     pub fields: BTreeMap<String, Value>,
 }
@@ -26,8 +28,8 @@ fn evaluate(predicate: &Predicate, fields: &BTreeMap<String, Value>) -> Result<L
     Ok(match predicate {
         Predicate::Bool { value } => Bool(*value),
         Predicate::Int { value } => Int((*value).into()),
-        Predicate::Field { role, state: State::Current, path } if role == "self" && path.len() == 1 => {
-            let v = fields.get(&path[0]).ok_or_else(unsupported)?;
+        Predicate::Field { role, state: State::Current, path } if role == "self" && !path.is_empty() => {
+            let v = fields.get(&path.join(".")).ok_or_else(unsupported)?;
             if let Some(b) = v.as_bool() { Bool(b) }
             else if let Some(n) = v.as_i64() { Int(n.into()) }
             else { Int(v.as_u64().ok_or_else(unsupported)?.into()) }
@@ -56,8 +58,9 @@ fn evaluate(predicate: &Predicate, fields: &BTreeMap<String, Value>) -> Result<L
 }
 
 impl Graph {
-    /// Only scalar, copyable contracted subobjects. The postorder ordinal
-    /// distinguishes repeated occurrences of the same declaration.
+    /// Project each contracted occurrence separately. Paths are relative
+    /// to its own view. A second occurrence of a parent or field has a
+    /// distinct root path and postorder ordinal even for identical values.
     pub fn static_constructions(&self) -> Result<Vec<StaticConstruction>> {
         let mut checks = Vec::new();
         if self.objects_in_tables(&["static_variables"]).next().is_none() {
@@ -70,6 +73,27 @@ impl Graph {
             }
         }
         for (key, parts) in self.static_literals()? {
+            let mut stack = Vec::new();
+            let mut children = vec![Vec::new(); parts.len()];
+            let mut parent = vec![None; parts.len()];
+            for (index, part) in parts.iter().enumerate() {
+                if let StaticPart::Record { declaration: pin, members } = part {
+                    let record = declaration(self, pin)?;
+                    let names = record.parents.iter().map(|p| &p.name)
+                        .chain(record.fields.iter().map(|f| &f.name));
+                    let base = stack.len().checked_sub(*members)
+                        .ok_or_else(|| invalid("incomplete static component"))?;
+                    for (name, child) in names.zip(stack.drain(base..)) {
+                        parent[child] = Some((index, name.clone()));
+                        children[index].push((child, name.clone()));
+                    }
+                }
+                stack.push(index);
+            }
+            let [root] = stack.as_slice() else {return Err(invalid("invalid static root"))};
+            let StaticPart::Record { declaration: root_structure, .. } = &parts[*root] else {
+                return Err(invalid("expected static record"));
+            };
             for (ordinal, part) in parts.iter().enumerate() {
                 let StaticPart::Record { declaration: pin, members } = part else { continue };
                 let record = declaration(self, pin)?;
@@ -80,23 +104,33 @@ impl Graph {
                     || row.contract_kind != "structure"
                     || !row.state_signature.as_ref().is_some_and(|s| s["compatibility"] == "static")
                     || !matches!(record.copy_policy, structure::CopyPolicy::Copyable)
-                    || !record.parents.is_empty() || *members == 0 || *members != record.fields.len()
-                    || !record.fields.iter().all(|f| matches!(&f.kind, MemberType::Scalar(kind)
-                        if matches!(kind.as_str(), "Bool" | "I8" | "I16" | "I32" | "I64" | "U8" | "U16" | "U32" | "U64")))
-                    || ordinal < *members || !rules.contains_key(contract.as_str())
+                    || *members == 0 || !rules.contains_key(contract.as_str())
                 {
                     return Err(invalid("unsupported static construction contract"));
                 }
+                let mut path = Vec::new();
+                let mut cursor = ordinal;
+                while let Some((outer, name)) = &parent[cursor] {
+                    path.push(name.clone());
+                    cursor = *outer;
+                }
+                path.reverse();
                 let mut fields = BTreeMap::new();
-                for (field, value) in record.fields.iter().zip(&parts[ordinal - members..ordinal]) {
-                    let StaticPart::Scalar { literal, .. } = value else {
-                        return Err(invalid("static invariant needs scalar fields"));
-                    };
-                    let value: Value = serde_json::from_str(literal)?;
-                    if !value.is_boolean() && !value.is_i64() && !value.is_u64() {
-                        return Err(invalid("unsupported static invariant integer width"));
+                let mut pending = children[ordinal].clone();
+                while let Some((index, name)) = pending.pop() {
+                    match &parts[index] {
+                        StaticPart::Scalar { literal, .. } => {
+                            let value: Value = serde_json::from_str(literal)?;
+                            if !value.is_boolean() && !value.is_i64() && !value.is_u64() {
+                                return Err(invalid("unsupported static invariant integer width"));
+                            }
+                            fields.insert(name, value);
+                        }
+                        StaticPart::Record { .. } => {
+                            pending.extend(children[index].iter().map(|(child, field)|
+                                (*child, format!("{name}.{field}"))));
+                        }
                     }
-                    fields.insert(field.name.clone(), value);
                 }
                 for rule in &rules[contract.as_str()] {
                     if rule.kind != "invariant" || !matches!(rule.check_boundary.as_ref().and_then(Value::as_str), Some("write" | "operation_exit")) {
@@ -106,7 +140,7 @@ impl Graph {
                         return Err(invalid(format!("static initializer violates invariant {}", rule.rule_hash)));
                     }
                 }
-                checks.push(StaticConstruction { key: key.clone(), ordinal, structure: pin.clone(), contract, fields });
+                checks.push(StaticConstruction { key: key.clone(), ordinal, structure: pin.clone(), root_structure: root_structure.clone(), path, contract, fields });
             }
         }
         Ok(checks)
