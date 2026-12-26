@@ -1,0 +1,28 @@
+; Local induction step for any initialized destination prefix, one request
+; and any committed subprefix. Bytes above used are not read.
+(declare-const capacity Int)
+(declare-const base Int)
+(declare-const used Int)
+(declare-const width Int)
+(declare-const copied Int)
+(declare-const i Int)
+(declare-fun previous (Int) Int)
+(declare-fun expected (Int) Int)
+(declare-fun chunk (Int) Int)
+(assert (and (<= 0 base used capacity 18446744073709551615)
+             (<= 0 copied width (- capacity used))))
+(define-fun next () Int (+ used copied))
+(define-fun source () Int (- i used))
+(define-fun written () Bool (and (<= used i) (< i next)))
+(define-fun updated () Int (ite written (chunk source) (previous i)))
+; Pointwise hypotheses instantiated from the previous step and the witness.
+(assert (=> (and (<= base i) (< i used)) (= (previous i) (expected (- i base)))))
+(assert (=> (and (<= 0 source) (< source width)) (= (chunk source) (expected (+ (- used base) source)))))
+(assert (not (and
+    (<= used next capacity)
+    (= (- capacity next) (- (- capacity used) copied))
+    (=> (= copied width) (= next (+ used width)))
+    (=> (= copied 0) (= next used))
+    (=> written (and (<= 0 source) (< source width)))
+    (=> (and (<= base i) (< i next)) (= updated (expected (- i base))))
+    (=> (or (< i base) (>= i next)) (= updated (previous i))))))

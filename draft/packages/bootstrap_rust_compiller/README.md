@@ -178,6 +178,110 @@ test vector using `USize` checks the four ordered symbols and mutation
 of each of the 512 link bytes. No archived function or returned text is
 compiled by that test. These finite observations remain unchecked.
 
+### Conditional byte composition for the selected helpers
+
+Run the [composition check](../../build/server/tests/current_compiler_composition_e2e.py)
+against the existing Linux File O0 self-build and a new output directory.
+
+```sh
+python3 -B "$tests/current_compiler_composition_e2e.py" "$server" \
+  "$work/check/selfbuild" "$work/composition"
+```
+
+**Claim.** For the exact rows below, under the premises below, the sequence
+requested at the launcher output is byte-for-byte equal to the reference
+Rust definition. On a successful conforming transfer this is also the
+sequence sent by that invocation. The proof covers the following finite
+inputs, with no quantification over other source programs.
+
+| Input to the selected compiler | Projected bytes | Renderer appends | Final bytes |
+|---|---:|---:|---:|
+| Current `capacity` | 39 | 49 | 401 |
+| Current `stride` | 79 | 115 | 701 |
+| Current `signed_read` | 24 | 35 | 399 |
+| Current `layout` with selected stride and reader | 949 | direct join | 1,075 |
+| Verified `held_guard.spare`, submitted spelling | 39 | 49 | 401 |
+| Same binding, restored named spelling | 39 | 49 | 401 |
+
+The test imports the exact compiler and provider graph on File and SQLite
+and checks the ledger above, including the named ASTs, selected bindings,
+caller requirements, scoped verdicts and linked Rust evidence. It also
+authors, verifies, publishes and restores the [independent guard](../../build/server/tests/fixtures/compiler_independent.json)
+on each store. It pins the source, contract, public refinement, query and
+both wire encodings. A matching key supplied alongside arbitrary text
+cannot substitute for this host check.
+
+The commands use the existing eight-field row encoding, including two
+signature fields, portable scope and the selected source signature.
+`project-helper` uses mode 3 with no callee (255).
+`project-span-helper` uses mode 5 and exactly two implementation/contract
+pairs in stride then signed-read order. The outputs name those exact
+symbols with the selected Option-returning Rust signatures. These paths
+do not use the separate scalar adapter's 242-byte callable tickets.
+That adapter enters the launcher's internal callable branch. Its tokenizer,
+ticket lookup, ordered member concatenation and checked-error Rust emission
+would require a separate correspondence proof.
+
+**How the check composes the evidence.**
+
+1. The [finite checker](../../build/server/tests/current_compiler_trace.py)
+   interprets the selected typed statements, including nested calls, bounds,
+   checked values, conditionals and loops, on the exact input bytes.
+   Each visited call uses its selected edge and required contract. It
+   independently checks little-endian cursor boundaries and exact exhaustion.
+   The launcher and project-helper have compact semantic records. Their
+   checked linked receipts, command guards, selected operands, capacities
+   and ordered writes supply the outer composition. This is an extracted
+   model at those boundaries. The rest of the launcher remains outside it.
+2. Compare the constructed records with independent LSX and LSR layouts.
+   Evaluate validation, layout and rendering on that actual result.
+   Compare every requested span with its corresponding interval in the
+   [independent renderer](../../build/server/tests/bootstrap_renderer_reference.py)
+   or the join template. Check concatenation in Z3 using two hex digits
+   per byte. Reordering adjacent noncommuting chunks or shortening the
+   final chunk gives a counterexample. The preflight query checks the
+   capacity subtractions for any valid initialized prefix and nonempty
+   suffix fitting the 164,931-byte scratch owner.
+3. The [append step](../../build/server/tests/fixtures/compiler_append_step.smt2)
+   preserves the initialized prefix and correct byte at an arbitrary
+   position for any copied subprefix. Complete appends instantiate the
+   checked concatenation. Each of 297 renderer requests and 25 helper
+   writes is also tested with failure before that request copies bytes.
+   A fault after partial progress may leave private bytes initialized.
+   The failure branch never offers that private result to stdout.
+4. The [transfer step](../../build/server/tests/fixtures/compiler_transfer_step.smt2)
+   uses the selected `write_all` suffix, zero initial count, ordinary
+   writer and interrupted-error mapping. A positive count bounded by the
+   remaining length extends the sent prefix by exactly that count. EINTR
+   without transfer leaves the offset unchanged. Other errors preserve
+   prior progress and report the transferred count. Successful loop exit
+   implies the full length. Nothing here ensures eventual progress.
+
+A separate `project-emitter` control uses the historical renderer row
+as inert bytes, with the two current provider pins. The typed rewrite
+loop's 236 requests agree with independent quote-aware substitutions
+over all 10,698 output bytes. This control confers no current behavioral
+contract on the historical renderer. Its text is never compiled.
+
+The two stores reproduce the same sorted JSON evidence digest
+`55f34642ea041b0a3b6b9275a84b090faa281862ae1081717a850b8d3e2c8ba9`.
+The harness rejects changed proof identities, body indices, literal tables
+and write order. Each frozen generation independently checks seven
+positive cases and 34 refusals. A Linux driver links only the five distinct
+selected Stage 2 helper definitions and checks 1,386 results. These native
+observations remain unchecked.
+
+**Premises and gaps.** The checker, solver, retained semantic projections,
+linked boundaries and host selection are trusted for this comparison.
+Assume exact successful input delivery through EOF, live disjoint storage,
+successful reservation and ownership conversion, conforming vector copies,
+appends and stdout transfers without interleaving. No allocator, kernel,
+ownership, retry or termination contract is added. The checker does not
+establish semantic preservation of arbitrary emitted Rust, equivalence
+of the native toolchain, or a general source-to-output theorem. Its
+evidence is external to the MCP ledger and does not promote the compiler
+above `PARTIALLY_VERIFIED`.
+
 ### Parser source checks
 
 The [parser jobs](../../src/server/parser_proof.rs) admit exactly eight
