@@ -48,9 +48,9 @@ def validate(records, mode):
     imports = records[:4]
     assert [r["package"] for r in imports] == [*PROVIDERS, FRAMING]
     # The previous reader solved the provider while importing stdlib.
-    # Publication 337 retains the earlier CString certificates alongside
+    # Publication 341 retains the earlier CString certificates alongside
     # the one bound to the current runtime. Only one can satisfy this job.
-    certificate_counts = {331: 21, 332: 22, 333: 23, 337: 27}
+    certificate_counts = {331: 21, 332: 22, 333: 23, 337: 27, 341: 31}
     repinned = imports[2]["runs"] in certificate_counts
     records_present = repinned or imports[2]["certificates"] == 19
     cstring = records_present or imports[2]["certificates"] == 15
@@ -289,8 +289,17 @@ def run(binary, root, source, mode, store, *, stdlib_path=None):
                 path = stdlib_path
             call(name, "import", "import_package", {"path": str(path)})
             runs = inspect(client, name)
-            if name == "stdlib" and len(runs) in (331, 332, 333, 337):
-                if len(runs) == 337:
+            if name == "stdlib" and len(runs) in (331, 332, 333, 337, 341):
+                if len(runs) == 341:
+                    assert runs["52a5288cc4697522a92d8abd27b9fa7dabea91f2b37599d423d3b8707c1a49dc"]["obligationHash"] == (
+                        "0af75fb35de38cbb0a8b4a27e12f42a67a0bc7a4d460d5bcdd1ff664925fcc73")
+                    assert runs["df077014d42e5ec351c7d58689cedd7d2fc22f9d358fab4f0c956de7190ec31b"]["obligationHash"] == (
+                        "2b77fe49c69db589450d96abbd30b0057786fc6e7812b4f406c2f3b8e789eb2c")
+                    assert runs["62712f715447b80f9fa925cd131b706109a42e36d82ead3f6af863dd7d4b5261"]["obligationHash"] == (
+                        "bc9956729d226ef88bc93a34c0539ba74da34d78abc59f2d29f2ce1a6d330dce")
+                    assert runs["5db3cf68a37b29971add9e3fdd756f8247cf5606137fd807f5712cb44e9c7aad"]["obligationHash"] == (
+                        "c94d6c428c9cdde194b1662afac01be7f5dd6f5009a179192795c40b14e61be5")
+                if len(runs) in (337, 341):
                     assert runs["dd8bcc65cb2a14d06b356a45cb6ae4b3720a7349c78f0fbdc3e4bf005f4255a8"]["obligationHash"] == (
                         "339898de7a7c5ed805da27f23172295c45c8bad9acb2a359b9cf3faf7ea331f9")
                     assert runs["d22195fa46705f2290e5454b1342d21c3b196b0e2480ca4293a4bd3c9985543f"]["obligationHash"] == (
@@ -299,10 +308,10 @@ def run(binary, root, source, mode, store, *, stdlib_path=None):
                         "1816c56901038a52a2ea1695528c83b863aa772dfe9b17fc61308f4498308211")
                     assert runs["fd96c26828a16438c4bcdf92122faa1875dcac695662977fda40a503896855a2"]["obligationHash"] == (
                         "116646f37bfc90b5e835475c653bc154691765bebde43b0f8b8ed96ca90531e7")
-                if len(runs) in (333, 337):
+                if len(runs) in (333, 337, 341):
                     assert runs["cb8c5f7632166d710c92edab32af3ac2becf5dbe52371904aa919ba55977b0ac"]["obligationHash"] == (
                         "3c62006c689c767e0b9feb9c4bc033a67fc3357d4d4654b1a270756407253dfa")
-                if len(runs) in (332, 333, 337):
+                if len(runs) in (332, 333, 337, 341):
                     assert runs["bb74533bf06fed7958d5dadc7c9ec3dd8dd6b395b5337174de602ab02b2f35e4"]["obligationHash"] == (
                         "f44c0373e79080a9f2571baeca6f4b7daab7b826d2b4fc0c1b0985370830fa44")
                 assert runs["f74523adcae8095a860091d5617136619ca272a6e39cad0f9ad3396e11b5cfc8"]["obligationHash"] == (

@@ -30,7 +30,7 @@
         "kind": "body_conformance",
         "predicate": "owns_c_string(input)",
         "primitive_assumptions": [
-          "sha256:756ac137d8cba75bbdae78dd56693aa5c165dfdea794e06bef58a81dd2fb7750"
+          "sha256:6d680ce2c345205ce299adefc40c444be0e464c1df346738eabc62981aae7bb9"
         ],
         "rule_hash": "b9617a0f9b47dd38dbd6e1de8e4c2b7143ee31c401ca820c86aa1844d7a94640",
         "solver": {
@@ -69,7 +69,7 @@
         "kind": "public_refinement",
         "predicate": "owns_c_string(input)",
         "primitive_assumptions": [
-          "sha256:756ac137d8cba75bbdae78dd56693aa5c165dfdea794e06bef58a81dd2fb7750"
+          "sha256:6d680ce2c345205ce299adefc40c444be0e464c1df346738eabc62981aae7bb9"
         ],
         "rule_hash": "b9617a0f9b47dd38dbd6e1de8e4c2b7143ee31c401ca820c86aa1844d7a94640",
         "solver": {
@@ -108,7 +108,7 @@
         "kind": "call_refinement",
         "predicate": "owns_c_string(input)",
         "primitive_assumptions": [
-          "sha256:756ac137d8cba75bbdae78dd56693aa5c165dfdea794e06bef58a81dd2fb7750"
+          "sha256:6d680ce2c345205ce299adefc40c444be0e464c1df346738eabc62981aae7bb9"
         ],
         "rule_hash": "b9617a0f9b47dd38dbd6e1de8e4c2b7143ee31c401ca820c86aa1844d7a94640",
         "solver": {
@@ -398,7 +398,7 @@
         "ee30be7192c42af4629e78a1e56f32b68c6d21f1df37be1d25039d0746b91627"
       ]
     ],
-    "query_hash": "adfced5fcb7b7f39236ed37dc0e79b7f3f89e54a070630d2f312ac94dba19800",
+    "query_hash": "53a872a7159804cdc024686c65089c51d8c763f25f387ab2f917f8db1793807d",
     "resolved_calls": {
       "8d01f5be72af70da45add457374920e9bc83fc386063e8dd868c7f010112855f": [
         {
@@ -712,7 +712,7 @@
           "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
         }
       },
-      "interval": "8b533d1321c3705c9187c3614aa97dbca550aeb5131fbeff96319dd32bfcb97b",
+      "interval": "cd7f7c9fa34ffc97221f479fc842221dded39c34bcd6a9bfd8a055fb9d0461fc",
       "owner": "scoped_reader",
       "requirements": [
         {
@@ -734,7 +734,7 @@
         "x86_64",
         "linux"
       ],
-      "typed_site": "8f73f911cf4fac3e9812551fc80dfa476ce04b678fc3278bc1aa605acc5f1de6"
+      "typed_site": "e018d1a9aa0e4d2cb06f099477c8118b8d7377d3ca20b48870ed672011e12b20"
     },
     "site": "8d01f5be72af70da45add457374920e9bc83fc386063e8dd868c7f010112855f",
     "startup": {
@@ -878,9 +878,9 @@
           "item": "c3f46a8ba1d3d0bf5d80aef9f95993c68735c301afb89a174676375757c3b77e",
           "open": "99e3f573bb183f80757195eaa38eb2b2124b478e11eddf346f2988926e51c57e",
           "openat": "16ed5b5bd490177652aaecbef79ed4815a697e760cc999b8caf381ecff601d06",
-          "original_query": "1956065e0ecf71462e26979d171e2ff616821ffb3de459302af4397652774762",
+          "original_query": "11e1e2238b4ae292132d398a9204c34a1b672b0caeae63a531981a2b258d6bdc",
           "prepared": "{ let reserved : [u8 ; 6] = * b\"input\\0\" ; let native_path = { let owned = match llmlang_source_7b18c96da9b46d827de4ef40b31042a5843dae91f000d484b95583c597901c0b (path) ? { Ok (value) => value , Err (_) => return Ok (Err (Constant_1388b92c579697fab97647513904002f7b4e2e13f70940381f8bf22e67f228c7 :: InvalidInput)) , } ; if owned . as_bytes_with_nul () != & reserved { return Ok (Err (Constant_1388b92c579697fab97647513904002f7b4e2e13f70940381f8bf22e67f228c7 :: InvalidInput)) ; } match core :: ffi :: CStr :: from_bytes_with_nul (& reserved) { Ok (view) => view , Err (_) => return Ok (Err (Constant_1388b92c579697fab97647513904002f7b4e2e13f70940381f8bf22e67f228c7 :: InvalidInput)) , } } ; }",
-          "query_hash": "b025398f74adc40cb9140c0900f549f1ab38d52666956d9ee060aab66955dc0b",
+          "query_hash": "adab07a5d0094d90fca10c748545eefc0416770c3fc4f51bca91bf1960be6a8d",
           "stat": "c34b83bd8c36d3c5d07e0a045714fb7510eff7fcfaa5fa97a0d8e31a37616c8c",
           "status": "PRIVATE_SOURCE_ONLY"
         },
@@ -1084,7 +1084,7 @@
           "source_digest": "8ce2cc5b5e6dcc439680b86d30f9943ef8b48e963367589e2b7f926ca66f0791"
         }
       },
-      "runtime_digest": "sha256:87c4afbace7910459ea81f0f4c0a70e7404bb4c2d59ea777b213bf80df1e5099",
+      "runtime_digest": "sha256:6d9b6d85b6f31ce2e420ed613d47f14eb353611726fbb12b4a709bff844091c7",
       "runtime_participants_checked": false,
       "static_initializers": 0,
       "wrapper_source_digest": "d22baa9323630874c01f955b2f65146b6b631e1e5e494394514efec93cebed54"
@@ -1144,7 +1144,7 @@
     "wrong_scope": "scalar body line 1, column 3: unsupported scalar expression",
     "wrong_suffix": "changed scoped Result operand, branch or loan"
   },
-  "renamed": "8e88701bd7a095c9e72c26c5bc0aea4e13fd22915b8b93cddd76224904707d04",
+  "renamed": "3bb43b364cc8d79ab4701e4560d07b8e22ac449e33af36105db6eb638e4a6c04",
   "separate_control": {
     "graph": "ec90d8863f6f85e197136babd4436df16ff9917c355fbe958382e855fbad1149",
     "status": "unchecked",

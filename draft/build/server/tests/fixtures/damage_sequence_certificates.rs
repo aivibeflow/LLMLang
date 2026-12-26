@@ -60,6 +60,12 @@ fn main() {
          "1816c56901038a52a2ea1695528c83b863aa772dfe9b17fc61308f4498308211"),
         ("f5480599b118edf8a2ab7de24cdba13beb5373e013bf5621fc50941234b54615",
          "116646f37bfc90b5e835475c653bc154691765bebde43b0f8b8ed96ca90531e7"),
+        ("339898de7a7c5ed805da27f23172295c45c8bad9acb2a359b9cf3faf7ea331f9",
+         "c94d6c428c9cdde194b1662afac01be7f5dd6f5009a179192795c40b14e61be5"),
+        ("1816c56901038a52a2ea1695528c83b863aa772dfe9b17fc61308f4498308211",
+         "2b77fe49c69db589450d96abbd30b0057786fc6e7812b4f406c2f3b8e789eb2c"),
+        ("116646f37bfc90b5e835475c653bc154691765bebde43b0f8b8ed96ca90531e7",
+         "bc9956729d226ef88bc93a34c0539ba74da34d78abc59f2d29f2ce1a6d330dce"),
     ] {
         if ids.iter().any(|id| runs[id]["obligation_hash"] == current) {
             assert!(ids.iter().any(|id| runs[id]["obligation_hash"] == prior));
@@ -67,7 +73,7 @@ fn main() {
         }
     }
     // Retain the historical trap context as a negative control.
-    let ids = if cstring && ids.len() == 6 {
+    let ids = if cstring && matches!(ids.len(), 6 | 7) {
         let old = "2bb7afbaa41d165258ddcec41985b7aa72380b5a3d63340091fb6db450d5e5d2";
         let previous = "73269a7aed6c84b6213c937137c136178afd0c3824504baa64908efcfc0868b7";
         assert!(ids.iter().any(|k| runs[k]["obligation_hash"] == old));
@@ -76,6 +82,10 @@ fn main() {
         assert!(ids.iter().any(|k| runs[k]["obligation_hash"] == "f44c0373e79080a9f2571baeca6f4b7daab7b826d2b4fc0c1b0985370830fa44"));
         assert!(ids.iter().any(|k| runs[k]["obligation_hash"] == "3c62006c689c767e0b9feb9c4bc033a67fc3357d4d4654b1a270756407253dfa"));
         let current = "cc1bac2ad92a53bc313b3803fecc06cadfcfff788ac6ac64c5f84003c34c0bd2";
+        let current = if ids.len() == 7 {
+            assert!(ids.iter().any(|k| runs[k]["obligation_hash"] == current));
+            "0af75fb35de38cbb0a8b4a27e12f42a67a0bc7a4d460d5bcdd1ff664925fcc73"
+        } else { current };
         let now: Vec<_> = ids.into_iter().filter(|k| runs[k]["obligation_hash"] == current).collect();
         assert_eq!(now.len(), 1);
         now
