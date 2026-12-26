@@ -4312,6 +4312,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 ordinary shared Boolean and integer state composition](research/formal-verification/RT-33/RT-33-SMT-SHARED-STATE-COMBINATION.md)
   - [RT-33 Exact joins of theory models](research/formal-verification/RT-33/RT-33-SMT-EXACT-JOIN.md)
   - [RT-33 — Deriving a complete finite interface from repeated state components](research/formal-verification/RT-33/RT-33-SMT-GRAPH-COVER.md)
+  - [RT-33 — Replay of joint state witnesses at workspace preview](research/formal-verification/RT-33/SMT-COMPOSITION-REPLAY-01/REPORT.md)
 - **smt-32-37-integration** (partial) — Integrate typed and SMT-LIB interfaces with incremental, cached and parallel solving and compare the results independently.
   - [RT-33 incremental SMT contexts for frozen typed scalar obligations](research/formal-verification/RT-33/RT-33-NATIVE-VCG-INCREMENTAL.md)
   - [RT-33 typed witness binding across parallel SMT jobs](research/formal-verification/RT-33/RT-33-SMT-PARALLEL-TYPED-PROJECTION.md)

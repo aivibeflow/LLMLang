@@ -1045,7 +1045,8 @@
         "r8": "research/formal-verification/RT-33/RT-33-SMT-SHARED-FUNCTION-LIA.md",
         "r9": "research/formal-verification/RT-33/RT-33-SMT-SHARED-STATE-COMBINATION.md",
         "r10": "research/formal-verification/RT-33/RT-33-SMT-EXACT-JOIN.md",
-        "r11": "research/formal-verification/RT-33/RT-33-SMT-GRAPH-COVER.md"
+        "r11": "research/formal-verification/RT-33/RT-33-SMT-GRAPH-COVER.md",
+        "r12": "research/formal-verification/RT-33/SMT-COMPOSITION-REPLAY-01/REPORT.md"
       },
       "criteria": [
         {
@@ -1093,7 +1094,8 @@
             "r8",
             "r9",
             "r10",
-            "r11"
+            "r11",
+            "r12"
           ]
         }
       ]
