@@ -3173,7 +3173,16 @@ pub(super) fn solve(
             cache.key(&input).map(|key| (cache, key))
         });
         let mut solver_checked = false;
-        let (status, reason) = if let Some(result) = queries.get(wire) {
+        // A checked wire can occur under different owners or rules. A
+        // second published witness still needs its own scoped lookup and
+        // checker pass, otherwise record() issues another copy on every
+        // verify. Keep embedded dependency reports byte-stable.
+        let prior = queries.get(wire);
+        let scoped_recheck = prior.is_some() && report_history
+            && history_candidate.is_some_and(|(history, key)| {
+                history.sequence(check, key).any(|run| run.get("certificate").is_some())
+            });
+        let (status, reason) = if let Some(result) = prior.filter(|_| !scoped_recheck) {
             Clone::clone(result)
         } else {
             let cache_hit = history_candidate.is_some_and(|(history, key)| {
@@ -3207,6 +3216,10 @@ pub(super) fn solve(
                     !c_string && receipt.as_ref().is_some_and(|(_, proof_key)| history.verdict_hit(check, run, proof_key))
                 })
             });
+            if scoped_recheck && cache_hit {
+                // The first occurrence already accounted for this wire.
+                check["verification_run_reuse"]["solver_check_avoided"] = json!(false);
+            }
             if history_candidate.is_some() {
                 super::cache_stats::history_lookup(cache_hit);
             }

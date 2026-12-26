@@ -105,7 +105,7 @@ def compare(root):
             checked = hits + (decimal if c is first["cache"] else 0)
             history = c["verification_runs"]
             assert history["local_rows"] == 0
-            assert history["package_rows"] == history["certificates_rechecked"] == checked
+            assert history["package_rows"] == history["certificates_rechecked"] == checked + int(bool(decimal))
             assert history["package_solver_checks_avoided"] == checked
         assert len(first["queries"]) == 10 - hits
         assert first["cache"]["direct_z3_checks_started"] == 3 - decimal

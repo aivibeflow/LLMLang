@@ -179,7 +179,7 @@ def compare(root):
                 cold = row["phase"] == "cold"
                 assert row["passed"] == 3 - misses * cold
                 assert misses * cold <= row["refused"] <= misses
-                assert row["history"]["package_rows"] == 13 - misses
+                assert row["history"]["package_rows"] == 14 - misses
                 assert row["history"]["local_rows"] == misses * (not cold)
                 if row["phase"] == "commit":
                     continue

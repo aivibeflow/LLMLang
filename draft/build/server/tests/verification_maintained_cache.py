@@ -68,6 +68,8 @@ def check_reuse(row, framing_certificates=0, *, cstring=True):
     # Keep root-only coverage distinct from the two independently replayed
     # provider obligations reported in the linked workspace.
     linked = 2 + int(cstring) if framing_certificates == FRAMING_PACKAGE_HITS else 0
+    # The current reader also checks the second owner of the same wire.
+    scoped = int(bool(linked) and cstring)
     if framing_certificates and row["package"] == "bootstrap_spg_framing" and row["phase"] == "cold":
         runs = stats["verification_runs"]
         assert stats["direct_z3_checks_started"] == 52 - framing_certificates, row
@@ -75,8 +77,8 @@ def check_reuse(row, framing_certificates=0, *, cstring=True):
         nested = 2 if framing_certificates == PREVIOUS_HITS else 17 + 2 * int(cstring)
         hits = framing_certificates + linked + nested
         assert runs["local_rows"] == 0, row
-        assert runs["lookups"] == {"hits": hits, "misses": (71 + 3 * int(cstring) if linked else 68) - hits}, row
-        assert runs["package_rows"] == runs["certificates_rechecked"] == framing_certificates + linked, row
+        assert runs["lookups"] == {"hits": hits + 2 * scoped, "misses": (71 + 3 * int(cstring) if linked else 68) - hits}, row
+        assert runs["package_rows"] == runs["certificates_rechecked"] == framing_certificates + linked + scoped, row
         assert runs["package_solver_checks_avoided"] == framing_certificates + linked, row
     if row["phase"] in ("warm", "commit", "restart"):
         assert stats["direct_z3_checks_started"] == stats["boogie_batches_started"] == 0, row
@@ -84,7 +86,7 @@ def check_reuse(row, framing_certificates=0, *, cstring=True):
             runs = stats["verification_runs"]
             assert runs["solver_checks_avoided"] == 52 + linked, row
             assert runs["local_rows"] == 52 - framing_certificates, row
-            assert runs["package_rows"] == runs["certificates_rechecked"] == framing_certificates + linked, row
+            assert runs["package_rows"] == runs["certificates_rechecked"] == framing_certificates + linked + scoped, row
             if row["phase"] == "restart":
                 assert stats["generation_disk"]["hits"] > 0, row
 
