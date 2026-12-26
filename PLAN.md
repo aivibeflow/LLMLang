@@ -6,6 +6,14 @@ criteria and reports by stable ID. Each checklist row links to its record.
 The archived CLI delivery checklist and the synthesis deliverables have their
 own records. Counts include work of different sizes and scopes.
 
+The [practical execution plan](research/research-management/registry/PRACTICAL-EXECUTION.md)
+reviews every registered study and the specialized implementation plans. It governs
+research selection and spending: prioritize reusable implementation, real
+integration, independently checked proofs tied to actual semantics and decisions
+that materially advance delivery. An open criterion does not require another
+toy model or synthetic comparison when a necessary production capability is
+missing. Record the blocker and implement the prerequisite when feasible or defer.
+
 ## 1. Plan scope
 
 Agents can complete the research programme through the final compatibility audit and recommendations without recruiting participants, requesting decisions or waiting for approval. Start with the [research index](research/README.md), check the [research register](RESEARCH.md) and current [architecture decisions](draft/ARCHITECTURE-DECISIONS.md), then pick the remaining question in the relevant stage. An open issue can describe work already covered by an accepted decision or an experiment.
@@ -38,6 +46,7 @@ Track the investigation, strength of its evidence and decision status separately
 ### Autonomous research
 
 Start with the linked study ID and agree on its tests before running the study.
+First apply the [practical execution admission and stopping rule](research/research-management/registry/PRACTICAL-EXECUTION.md#research-admission-and-stopping-rule): name the real consumer, novel value, correspondence, prerequisite and bounded cost. Do not run a prepared protocol merely because quota remains. Reuse small models only when tied to a real implementation, a needed checked abstraction or a discriminating regression. Stop or defer when no materially useful next test is available.
 Record separate evidence for every completed criterion. Retain unmet tests in
 the registry and keep the item open. Use the [registry instructions](research/research-management/registry/README.md)
 to publish new evidence without overwriting concurrent work. Publish the
@@ -51,9 +60,9 @@ independent checks or required measurements cannot be established.
 For each question, use the [report template](research/templates/REPORT-TEMPLATE.md) or an equivalent section in the relevant study. A research task is complete when an agent can check every item below.
 
 1. **Define the test.** Pin the source revision, RT or LL identifier, applicable decisions, scope, alternatives, comparison criteria and a result that could disprove the hypothesis. State what earlier work already establishes.
-2. **Do the work.** Run the feasible comparisons and negative controls. Preserve commands, inputs, versions, raw results, failures, bounds and assumptions. For source or proof studies supply the exact references and checkable reasoning. Fix recoverable setup problems and retry.
+2. **Do the work.** Run the feasible comparisons and negative controls. Preserve commands, inputs, versions, raw results, failures, bounds and assumptions. For source or proof studies supply the exact references and checkable reasoning. Fix recoverable setup problems only when the resulting test remains materially useful; publish any required protocol amendment before retrying. Do not repeat known resource-bound or non-discriminating runs.
 3. **Check the result.** Have a separate agent reconstruct the claim from the pinned inputs, or use an independently derived oracle, proof or counterexample. Record the method, shared dependencies, disagreements and resolution. A repeat with the same code checks reproducibility only. If a disagreement survives a targeted check, report both outcomes and narrow the conclusion.
-4. **Account for every criterion.** Link evidence for each finding. Where an external input is unavailable, perform the alternative in [§8.3](#external-evidence-and-approval-dependencies), record the failed or unavailable check, and supply a runnable follow-up with expected observations. Leave the unsupported claim explicitly unmeasured or conditional. Missing data alone cannot close an investigation while a relevant technical check is feasible.
+4. **Account for every criterion.** Link evidence for each finding. Where an external input is unavailable, perform the alternative in [§8.3](#external-evidence-and-approval-dependencies), record the failed or unavailable check, and supply a runnable follow-up with expected observations. Leave the unsupported claim explicitly unmeasured or conditional. Missing data alone cannot close an investigation. When the next material technical check needs a missing prerequisite, leave the investigation open and defer it rather than substitute a weaker proxy.
 5. **Publish the result in the repository.** Report the strongest supported conclusion, alternatives, costs, risks, confidence and what would change the recommendation. Link the report from the relevant index and [RESEARCH.md](RESEARCH.md). Update affected dependencies and leave any architecture questions in [§9.1](#open-design-questions). Continue to the next task.
 
 Use all stage criteria to test the relevant claims. Record each result as met, failed, conditional or unmeasured with a reason and evidence. A negative finding can finish the study while the corresponding implementation fails its acceptance test. A participant study without observations supplies no human outcome. Keep product approval, operational authorization, physical conformance and release qualification separate even after every study is complete.
@@ -1513,7 +1522,7 @@ The archived provider completed all eight milestones. The strict catalog check a
 
 ## 8.3 External evidence and approval dependencies
 
-Use the best available evidence in each row. When a stronger check is feasible, run it. Otherwise document what was tried, carry out the bounded investigation and record what the missing input could change. This lets the agent finish the report while leaving the broader claim open. Treat approval as a subject of study or a separate project action. Do not recruit people, grant authority or initiate a deployment to finish research.
+Use the best available evidence in each row. When a stronger, materially useful check is feasible, run it. Otherwise document what was tried and what the missing input could change. Carry out a bounded alternative only if it yields a reusable artifact, a checked abstraction or a concrete discriminating result for the downstream decision; defer otherwise. An already-qualified runner or synthetic fixture is not a substitute for missing real measurements. This lets the agent finish the report while leaving the broader claim open. Treat approval as a subject of study or a separate project action. Do not recruit people, grant authority or initiate a deployment to finish research.
 
 | Input or question | Work the agent can complete | Limit to record |
 | --- | --- | --- |

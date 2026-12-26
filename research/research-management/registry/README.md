@@ -16,6 +16,15 @@ records are kept separate so they can be excluded from research counts.
 
 ## From question to evidence
 
+Apply the [practical execution plan](PRACTICAL-EXECUTION.md) to each open
+criterion before choosing or resuming its next experiment. Preserve original
+criteria and historical evidence, but defer work when required artifacts,
+hardware, evaluator or proof prerequisites are missing. Record why each study
+will produce a reusable implementation, checked proof or materially different
+decision on a real pipeline. Do not extend stand-alone toy models or repeat
+qualified fixtures just to accumulate results. A deferred criterion remains
+open; a preparation protocol does not authorize its execution after a stop.
+
 Before measuring, give the study a stable ID, a goal, testable criteria and
 falsifiers. Record the scope and the planned independent check in the
 [report template](../../templates/REPORT-TEMPLATE.md). Use a new criterion
