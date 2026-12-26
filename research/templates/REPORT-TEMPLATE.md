@@ -29,6 +29,10 @@ unconfirmed criterion open with the next discriminating test in the plan.
 
 State the answerable question and scope. H1/H2: falsifiable claims, not conclusions.
 
+## Practical research admission and stopping rule
+
+Before registration, name the [practical execution gate](../research-management/registry/PRACTICAL-EXECUTION.md), downstream consumer, real code/data or proof artifact, unresolved material question, expected reusable result and decision that changes on each outcome. State the maximum budget, missing prerequisites, exact integration point, novelty relative to prior reports and stop condition. If a model is needed, bind it to actual source semantics, a concrete regression or an independently checked abstraction and identify the next real acceptance gate. If no meaningful result can be produced, record the blocker and defer without measuring or changing criterion status.
+
 ## Completion criteria and evidence
 
 Copy the study ID and the agreed criteria before running the experiment.
