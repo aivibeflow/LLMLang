@@ -1,5 +1,7 @@
 # OS-02 VKA development integration
 
+[Registered result](REPORT.md) — one PC99 boot completed the sibling lookup and both tracked releases. The following notes describe the earlier development stage.
+
 [OS-02](../README.md#os-02-components-and-resources) · os-resource-domains/c1,c2 · both open.
 Base 3ea0cc1181545f2a4d770d5d7ec8cc3eccb81a89. Development only. No registered
 collection, policy selection, guest observations or changes to ADR-084.
