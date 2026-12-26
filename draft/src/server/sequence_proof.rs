@@ -3417,6 +3417,33 @@ fn checked_iterator_observation() {
         let source = source.replace(before, after);
         assert!(matches!(verify(&source, true), Outcome::Sat(_)), "{source}");
     }
+
+    // A finite native witness cannot walk 2^64 events. Give the solver a
+    // concrete identity prefix with every earlier predicate false, leaving
+    // the last observation and the checked increment to the generated VCs.
+    let mut boundary = |body: &str, cursor: &str, hit: bool| {
+        let script = iterator_observation_conditions(body, "value", "predicate").unwrap()
+            .replace("(declare-const indices (Array Int Int))",
+                     "(define-fun indices () (Array Int Int) (lambda ((i Int)) i))")
+            .replace("(declare-const yielded (Array Int Bool))",
+                     "(define-fun yielded () (Array Int Bool) ((as const (Array Int Bool)) true))")
+            .replace("(declare-const outcomes (Array Int Bool))",
+                     &format!("(define-fun outcomes () (Array Int Bool)
+                         (store ((as const (Array Int Bool)) false) cursor {hit}))"));
+        let query = format!("{script}\n(assert (= cursor {cursor}))(assert (= calls cursor))");
+        solver.check(&query, &[], false, Instant::now() + Duration::from_secs(5)).unwrap()
+    };
+    // sequence_source has already checked the public USize spelling and
+    // projected the cursor to the internal Usize spelling at this point.
+    for hit in [false, true] {
+        assert!(matches!(boundary(source, "max_usize", hit), Outcome::Unsat(_)));
+    }
+    let premature = source.replace("index = index + 1;", "return None;");
+    assert!(matches!(boundary(&premature, "max_usize", false), Outcome::Sat(_)));
+    let skipped = source.replace("index + 1", "index + 2");
+    assert!(matches!(boundary(&skipped, "(- max_usize 1)", false), Outcome::Sat(_)));
+    let shifted = source.replace("Some(index)", "Some(index + 1)");
+    assert!(matches!(boundary(&shifted, "max_usize", true), Outcome::Sat(_)));
 }
 
 #[test]
