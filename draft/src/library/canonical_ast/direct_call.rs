@@ -112,6 +112,10 @@ impl DirectCallSignature {
     pub fn borrowed(parameters: Vec<BodyType>, result: BodyType) -> Result<Self> {
         use ArgumentRole::{Exclusive, Shared, Value};
         let roles = match parameters.as_slice() {
+            [BodyType::Sequence { element, role: BorrowRole::Exclusive },
+                BodyType::Scalar(ScalarType::Usize), BodyType::Scalar(ScalarType::U8)]
+                if **element == BodyType::Scalar(ScalarType::U8) && result == BodyType::Scalar(ScalarType::Usize)
+                => vec![Exclusive, Value, Value],
             [a, b, c, d, e] if [a, b, c, d, e].into_iter().all(shared_bytes) && byte_vector(&result)
                 => vec![Shared; 5],
             [a, b, c, d, e, BodyType::Scalar(ScalarType::Bool)]
@@ -192,6 +196,19 @@ impl DirectCallSignature {
         };
         if *self != Self::borrowed(parameters.clone(), result.clone())? || parameters.len() != arguments.len() {
             return Err(invalid("invalid direct argument roles or arity"));
+        }
+        if argument_roles == &[ArgumentRole::Exclusive, ArgumentRole::Value, ArgumentRole::Value] {
+            // A complete synchronous reborrow. Neither scalar argument can
+            // retain or alias the storage. The owning package resolves the
+            // pins and restricts the provider to the checked update leaf.
+            if !matches!(arguments, [Expression::Binding { id: 0 }, Expression::Binding { id: 1 },
+                    Expression::Integer { ty: ScalarType::U8, value }] if value == "0")
+                || active.get(&0) != Some(&parameters[0]) || active.get(&1) != Some(&parameters[1])
+                || active.get(&2) != Some(&parameters[2]) || ids.rebound_sequences.contains(&0)
+            {
+                return Err(invalid("append requires the complete exclusive byte parameter and exact scalar arguments"));
+            }
+            return Ok(result.clone());
         }
         let call_projector_loan = matches!(argument_roles.as_slice(), [
             ArgumentRole::Shared, ArgumentRole::Shared, ArgumentRole::Shared, ArgumentRole::Exclusive
@@ -516,6 +533,32 @@ mod tests {
     use super::*;
     use crate::semantic_identity::{body_hash, SemanticFunction};
     use serde_json::json;
+
+    #[test]
+    fn append_reborrow_commits_the_role_and_both_provider_pins() {
+        let body = crate::named_function_text::borrowed_update_body(DirectCall {
+            impl_hash: "ab".repeat(32), required_contract_hash: "cd".repeat(32),
+        });
+        let ast = json!({"encoding_version":1, "body":body});
+        let hash = body_hash(&ast).unwrap();
+        for (field, value) in [
+            ("/signature/argument_roles/0", json!("shared")),
+            ("/signature/argument_roles/2", json!("exclusive")),
+            ("/signature/parameters/0", json!("Sequence<U8>")),
+            ("/arguments/0/id", json!(2)),
+            ("/arguments/2/value", json!("1")),
+            ("/reference/impl_hash", Value::Null),
+        ] {
+            let mut changed = ast.clone();
+            *changed["body"]["statements"][0]["initializer"].pointer_mut(field).unwrap() = value;
+            assert!(body_hash(&changed).is_err(), "{field}");
+        }
+        for pin in ["impl_hash", "required_contract_hash"] {
+            let mut changed = ast.clone();
+            changed["body"]["statements"][0]["initializer"]["reference"][pin] = json!("ef".repeat(32));
+            assert_ne!(body_hash(&changed).unwrap(), hash);
+        }
+    }
 
     // No specialized package call is present. The direct call itself
     // must be sufficient to stop both candidate and published admission.

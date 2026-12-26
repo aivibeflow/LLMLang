@@ -4037,8 +4037,10 @@ fn lower_body_inner(
                 super::byte_search::check_row(package, row, &signature)?;
                 super::byte_search::lower(&signature)?
             } else {
-                super::byte_update::check_row(package, row, &signature)?;
-                super::byte_update::lower(&signature)?
+                let provider = super::byte_update::check_row(package, row, &signature)?;
+                pending.extend(provider.iter().map(|call| call.callee_impl_hash.clone()));
+                let body = super::byte_update::lower(&signature, provider.as_ref())?;
+                return Ok((body, provider.into_iter().collect()));
             };
             return Ok((body, BTreeSet::new()));
         }

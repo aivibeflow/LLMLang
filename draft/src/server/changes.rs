@@ -2081,7 +2081,13 @@ pub(super) fn put_unified_function(
     let byte_search = super::byte_search::covers(&parsed.typed);
     if byte_search || super::byte_update::covers(&parsed.typed) {
         let named: syn::Block = syn::parse_str(source).map_err(crate::validation)?;
-        let body = super::callable_source::project_named_byte_body(package, parsed.clone(), &named)?;
+        let text = llmlang_spg::named_function_text::NamedFunctionText::from_source_tokens(
+            named.to_token_stream(),
+        ).map_err(crate::validation)?;
+        let body = match text.borrowed_update(&parsed).map_err(crate::validation)? {
+            Some(body) => body,
+            None => super::callable_source::project_named_byte_body(package, parsed.clone(), &named)?,
+        };
         if byte_search {
             super::byte_search::check(package, &parsed.typed, &body, provided)?;
         } else {
@@ -2090,9 +2096,6 @@ pub(super) fn put_unified_function(
         let ast = serde_json::to_value(llmlang_spg::canonical_ast::AstEnvelope {
             encoding_version: 1, body,
         })?;
-        let text = llmlang_spg::named_function_text::NamedFunctionText::from_source_tokens(
-            named.to_token_stream(),
-        ).map_err(crate::validation)?;
         return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
     }
     // Only Linux-targeted byte record programs can select local

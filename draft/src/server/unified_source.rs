@@ -652,7 +652,10 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
         return Ok(row["canonical_body"].clone());
     }
     if super::byte_update::covers(&signature) {
-        super::byte_update::check_row(package, row, &signature)?;
+        if let Some(call) = super::byte_update::check_row(package, row, &signature)? {
+            return Ok(json!([{"callee_impl_hash": call.callee_impl_hash,
+                              "required_contract_hash": call.required_contract_hash}]));
+        }
         return Ok(row["canonical_body"].clone());
     }
     if super::bounded_byte_append::covers(&signature) {

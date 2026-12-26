@@ -2232,12 +2232,13 @@ impl Server {
                 }))
             });
             let missing_layout_evidence = bindings.layout_sizes.values().any(|plan| !plan.verified(&report["report"]));
-            let missing_buffer_evidence = buffer_requirements.iter().any(|(implementation, rule)| {
-                !report["report"]["sequence_checks"].as_array().is_some_and(|checks| checks.iter().any(|check| {
-                    check["kind"] == "body_conformance" && check["status"] == "VERIFIED"
-                        && check["implementation_hash"] == *implementation && check["rule_hash"] == *rule
-                }))
-            });
+            let missing_buffer_evidence = byte_update::missing_proof(package, emitted.iter().copied(), &report["report"])?
+                || buffer_requirements.iter().any(|(implementation, rule)| {
+                    !report["report"]["sequence_checks"].as_array().is_some_and(|checks| checks.iter().any(|check| {
+                        check["kind"] == "body_conformance" && check["status"] == "VERIFIED"
+                            && check["implementation_hash"] == *implementation && check["rule_hash"] == *rule
+                    }))
+                });
             let missing_float_evidence = guarded_floats.iter().any(|id| {
                 !report["report"]["floating_checks"].as_array().is_some_and(|checks| checks.iter().any(|check| {
                     check["kind"] == "body_conformance" && check["status"] == "VERIFIED"
@@ -4398,6 +4399,13 @@ impl Server {
                     report["message"] = json!("File release publication requires its checked associated binding");
                 }
             }
+        }
+        if report["ok"] == true
+            && byte_update::missing_proof(&package, program.tables["functions"].keys().map(String::as_str), &report["report"])?
+        {
+            report["ok"] = json!(false);
+            report["report"]["status"] = json!("REJECTED");
+            report["message"] = json!("byte update requires its exact body and local provider proofs");
         }
         if report["ok"] == true
             && sequence_proof::missing_record_suffix_evidence(&package, &program.tables["functions"], &report["report"])?
