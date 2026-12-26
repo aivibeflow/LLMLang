@@ -241,12 +241,29 @@ def check_task_errno_callback(root, client, packages, library, target, environme
             *export(interface, "safe (value: I32) -> I32", f"{{ {name}::{native}(value) }}"),
         ])
 
+    # The task-side test has one fixed synchronous C target. An arbitrary
+    # CFunction has no inline effect bound. Exercise that refusal separately
+    # and keep actual indirect invocation on the delegated worker below.
+    direct = declaration("update_task", "update_task_errno", archive)
+    direct["signature"] = "(slot: CMutPtr<I32>, expected: I32, replacement: I32) -> I32"
+    direct["c_import"].pop("signature")
+    imports.extend([direct, *binding("update_task", target=True)])
+
     program = publish_package(client.call, name, {
         "builtin": packages["builtin"], "libc": packages["libc"],
     }, [
         *imports,
         *export("slot_address", "safe () -> U64", "{ unsafe { libc::errno_location() as U64 } }"),
         *export("invoke", "safe (seed: I32, replacement: I32) -> Bool", """{
+            unsafe {
+                let slot = libc::errno_location();
+                let worker = task_errno_callback::worker_id(0i32);
+                let observed = task_errno_callback::update_task(slot, seed, replacement);
+                observed == worker && task_errno_callback::worker_id(0i32) == worker
+                    && libc::errno_location() == slot && libc::errno_get() == replacement
+            }
+        }""".replace("task_errno_callback::", f"{name}::")),
+        *export("invoke_unclassified", "safe (seed: I32, replacement: I32) -> Bool", """{
             unsafe {
                 let slot = libc::errno_location();
                 let worker = task_errno_callback::worker_id(0i32);
@@ -395,6 +412,16 @@ def check_task_errno_callback(root, client, packages, library, target, environme
     restored = client.call("import_package", {"path": program["package_path"]})
     assert restored["snapshot_id"] == program["snapshot_id"], restored
     workspace = client.call("open_workspace", {"snapshot_id": program["snapshot_id"]})
+    for label, signature in (("async", "async () -> Bool"), ("fiber", "() -> Bool effects(suspends)")):
+        rejected = client.call("apply_change_set", apply_request(
+            workspace["workspace_id"], workspace["revision"], f"opaque-callback-{label}", [
+                {"op": "put_contract", "id": "plain", "rules": []},
+                *export("opaque_callback", signature, f"{{ {name}::invoke_unclassified(61i32, 137i32) }}"),
+            ],
+        ), succeeds=False)
+        assert rejected["code"] == "ValidationFailed", rejected
+        assert "inline coroutine invocation requires a no-thread-block guarantee" in rejected["message"], rejected
+        assert f"{name}::invoke_unclassified -> c_invoke" in rejected["message"], rejected
     invoke = f"if !{name}::invoke(61i32, 137i32) {{ return -1i64; }}"
     switch = "if !builtin::task_fiber_switch_worker() { return -2i64; }"
     for label, first, second in (("before", invoke, switch), ("after", switch, invoke)):
