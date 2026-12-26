@@ -1,0 +1,13 @@
+{"clean": "accepted", "records": 12}
+{"control": "omit", "result": "length", "required": "length"}
+{"control": "duplicate", "result": "length", "required": "length"}
+{"control": "order", "result": "record 1", "required": "record 1"}
+{"control": "revision", "result": "record 1", "required": "record 1"}
+{"control": "subject", "result": "record 2", "required": "record 2"}
+{"control": "unsealed", "result": "record 3", "required": "record 3"}
+{"control": "silently-completed", "result": "record 4", "required": "record 4"}
+{"control": "lost-refusal", "result": "record 6", "required": "record 6"}
+{"control": "order-insensitive", "result": "record 7", "required": "record 7"}
+{"control": "false-success", "result": "record 8", "required": "record 8"}
+{"control": "append", "result": "record 10", "required": "record 10"}
+{"control": "wrong-reason", "result": "record 12", "required": "record 12"}
