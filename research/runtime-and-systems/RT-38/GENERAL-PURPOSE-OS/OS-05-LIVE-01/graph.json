@@ -1,0 +1,89 @@
+{
+  "objects": {
+    "A0": "ABC",
+    "A1": "DEF",
+    "B0": "XYZ"
+  },
+  "nodes": {
+    "root": {
+      "data": "dir:store",
+      "sub": "dir:sub",
+      "other": "dir:left",
+      "alias": "link:alias",
+      "absolute": "link:absolute",
+      "loop": "link:loop",
+      "denied": "deny",
+      "over": "grant:rw"
+    },
+    "sub": {
+      "up": "link:up",
+      "outside": "link:outside"
+    },
+    "store": {
+      "report": "file"
+    },
+    "left": {
+      "go": "redirect:right/go"
+    },
+    "right": {
+      "go": "redirect:left/go"
+    }
+  },
+  "links": {
+    "alias": "data/report",
+    "absolute": "/data/report",
+    "loop": "loop",
+    "up": "../data/report",
+    "outside": "../../data/report"
+  },
+  "roots": {
+    "A": [
+      [
+        "A0",
+        "rw"
+      ],
+      [
+        "A1",
+        "r"
+      ]
+    ],
+    "B": [
+      [
+        "B0",
+        "r"
+      ],
+      [
+        "B0",
+        "r"
+      ]
+    ]
+  },
+  "schedule": [
+    ["A", "/data/report", "rw"],
+    ["B", "/data/report", "r"],
+    ["B", "/data/report", "rw"],
+    ["A", "/sub/../data/report", "r"],
+    ["A", "/../data/report", "r"],
+    ["B", "/alias", "r"],
+    ["A", "/sub/up", "rw"],
+    ["B", "/sub/outside", "r"],
+    ["A", "/other/go", "r"],
+    ["B", "/loop", "r"],
+    ["A", "/missing", "r"],
+    ["A", "/denied", "r"],
+    ["B", "/over", "r"],
+    ["A", "/absolute", "r"],
+    ["A", "@rebind", "-"],
+    ["A", "/data/report", "rw"],
+    ["A", "/data/report", "r"],
+    ["B", "/data/report", "r"],
+    ["A", "/alias", "r"],
+    ["B", "/absolute", "r"],
+    ["A", "/sub/up", "r"],
+    ["A", "/other/go", "r"],
+    ["A", "/over", "r"],
+    ["A", "/sub/outside", "r"],
+    ["B", "/denied", "r"],
+    ["A", "/data/report", "r"]
+  ]
+}
