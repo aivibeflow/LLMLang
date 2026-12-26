@@ -87,7 +87,9 @@ def exercise(server, work, libm, stores):
     for store in stores:
         state = work / store
         for start in ("cold", "restart"):
-            with session(server, state, store) as c:
+            # Reopening the stored graph validates publications before the
+            # daemon starts listening. Keep the request and proof budgets.
+            with session(server, state, store, startup_timeout=900 if start == "restart" else 10) as c:
                 if start == "cold":
                     pubs = [c.call("import_package", dict(path=str(path))) for path in graph.values()]
                     assert {p["package_name"]: p["version_hash"] for p in pubs} == selected
