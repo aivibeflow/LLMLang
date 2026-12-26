@@ -316,3 +316,47 @@ fn bounded_c_str_rejects_changed_extent_and_nul_tests() {
     body["statements"][1]["value"]["binding"] = json!(1);
     assert!(bounded_c_str(&body, RULE).is_err());
 }
+
+#[test]
+fn bounded_c_str_certificate_boundary() {
+    use super::super::{boolean_certificates as boolean, sequence_certificates as sequence};
+    use llmlang_spg::{named_function_text::bounded_c_str::{rule, shape}, VerificationCertificate};
+    let dir = tempfile::tempdir().unwrap();
+    let manifest = json!({
+        "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+        "language_component_registry_digest": llmlang_spg::language_component_registry_digest(),
+    });
+    // A genuine, independently checkable valuation from a supported query.
+    let donor = "(declare-const x Int)(declare-const y Int)
+        (assert (and (or (< x y) (> x y)) (not (< x y)) (not (> x y))))";
+    let key = boolean::key(&manifest, donor).unwrap();
+    let mut report = json!({});
+    sequence::record(donor, &key, &mut report, true);
+    let cert: VerificationCertificate =
+        serde_json::from_value(report["checked_certificate"].clone()).unwrap();
+    fn accepts(wire: &str, digest: &str, certificate: &VerificationCertificate) -> bool {
+        sequence::replay(wire, digest, certificate, false, &mut json!({}))
+    }
+    assert!(accepts(donor, &key, &cert));
+    let wrap = |bytes: &[u8]| VerificationCertificate::for_local_run(sequence::FORMAT, bytes)
+        .unwrap().unwrap();
+    let mut damaged = cert.payload().to_vec();
+    *damaged.last_mut().unwrap() = 255;
+    assert!(!accepts(donor, &key, &wrap(&damaged)));
+
+    let mut keys = std::collections::BTreeSet::new();
+    for width in [1, 8, 16, 64] {
+        let wire = bounded_c_str(&json!(shape(width)), rule(width).unwrap()).unwrap();
+        let digest = boolean::key(&manifest, &wire).unwrap();
+        assert!(keys.insert(digest.clone()));
+        let mut probe = json!({});
+        boolean::record(dir.path(), &manifest, &wire, &mut probe);
+        sequence::record(&wire, &digest, &mut probe, true);
+        assert_eq!(probe, json!({}));
+        assert!(!accepts(&wire, &digest, &cert));
+        // Even replacing the query prefix cannot make the donor witness valid.
+        let mut swapped = cert.payload().to_vec();
+        swapped[..64].copy_from_slice(digest.as_bytes());
+        assert!(!accepts(&wire, &digest, &wrap(&swapped)));
+    }
+}

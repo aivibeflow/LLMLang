@@ -62,3 +62,26 @@ cmp /tmp/new-finite/finite.json draft/reports/implementation-074-finite-c-str.js
 cmp /tmp/new-finite/bounded.json draft/reports/implementation-074-bounded-c-str.json
 CARGO_PROFILE_TEST_DEBUG=0 cargo test --offline --locked --manifest-path draft/build/server/Cargo.toml --features unified-conformance --lib -- --include-ignored bounded_c_str_rejects_changed_extent_and_nul_tests unified_source::tests scoped_path
 ```
+
+## Certificate boundary at ac60e2d0
+
+[Measured counters](implementation-074-finite-certificates.json) agree on File
+and SQLite. For each guard, direct Z3 checks were 1 cold, 0 warm, 0 commit,
+1 on first verification after unchecked Git import, 0 after daemon restart
+with local state, and 1 with a changed environment. Changing 1 to 8 under
+the same range rule also required one fresh check. The restart hit the
+local verdict cache. No package solver checks were avoided. All seven
+run rows per package lacked certificates and survived import unchanged
+including their toolchain digests. The previous identities, obligations
+and query digests above still apply.
+
+Neither current producer issues a witness for these integer first-zero
+scans with XOR. The checker test uses an actual supported valuation as
+a positive control, corrupts its witness, and tries it against each scan
+both unchanged and with a substituted query prefix. No CStr certificate
+exists to swap. No trust rule changes.
+
+```sh
+PYTHONPATH=draft/build/server/tests:tools/bootstrap python3 -B tools/bootstrap/check_finite_certificates.py draft/build/server/target/debug/llmlang-server /tmp/new-finite-check
+cargo test --offline --locked --manifest-path draft/build/server/Cargo.toml --features unified-conformance --lib -- --include-ignored bounded_c_str_certificate bounded_c_str_rejects_changed_extent
+```

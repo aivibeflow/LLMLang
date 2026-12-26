@@ -1,0 +1,214 @@
+{
+  "1": {
+    "after_import": {
+      "runs": {
+        "certificates_rechecked": 0,
+        "local_rows": 0,
+        "lookups": {
+          "hits": 0,
+          "misses": 1
+        },
+        "package_rows": 0,
+        "package_solver_checks_avoided": 0,
+        "solver_checks_avoided": 0
+      },
+      "verdict_hits": 0,
+      "z3": 1
+    },
+    "certificates": 0,
+    "changed_environment": {
+      "runs": {
+        "certificates_rechecked": 0,
+        "local_rows": 0,
+        "lookups": {
+          "hits": 0,
+          "misses": 1
+        },
+        "package_rows": 0,
+        "package_solver_checks_avoided": 0,
+        "solver_checks_avoided": 0
+      },
+      "verdict_hits": 0,
+      "z3": 1
+    },
+    "changed_guard": {
+      "runs": {
+        "certificates_rechecked": 0,
+        "local_rows": 0,
+        "lookups": {
+          "hits": 0,
+          "misses": 2
+        },
+        "package_rows": 0,
+        "package_solver_checks_avoided": 0,
+        "solver_checks_avoided": 0
+      },
+      "verdict_hits": 1,
+      "z3": 1
+    },
+    "cold": {
+      "runs": {
+        "certificates_rechecked": 0,
+        "local_rows": 0,
+        "lookups": {
+          "hits": 0,
+          "misses": 1
+        },
+        "package_rows": 0,
+        "package_solver_checks_avoided": 0,
+        "solver_checks_avoided": 0
+      },
+      "verdict_hits": 0,
+      "z3": 1
+    },
+    "commit": {
+      "runs": {
+        "certificates_rechecked": 0,
+        "local_rows": 1,
+        "lookups": {
+          "hits": 1,
+          "misses": 0
+        },
+        "package_rows": 0,
+        "package_solver_checks_avoided": 0,
+        "solver_checks_avoided": 1
+      },
+      "verdict_hits": 1,
+      "z3": 0
+    },
+    "import_status": "unchecked",
+    "restart": {
+      "runs": {
+        "certificates_rechecked": 0,
+        "local_rows": 0,
+        "lookups": {
+          "hits": 0,
+          "misses": 1
+        },
+        "package_rows": 0,
+        "package_solver_checks_avoided": 0,
+        "solver_checks_avoided": 0
+      },
+      "verdict_hits": 1,
+      "z3": 0
+    },
+    "solver": [
+      "4.13.3",
+      "1cc0766515f49af2b79d2243685f496814b0feb9ceab28744cfecdbf7c5f5d9c"
+    ],
+    "warm": {
+      "runs": {
+        "certificates_rechecked": 0,
+        "local_rows": 1,
+        "lookups": {
+          "hits": 1,
+          "misses": 0
+        },
+        "package_rows": 0,
+        "package_solver_checks_avoided": 0,
+        "solver_checks_avoided": 1
+      },
+      "verdict_hits": 1,
+      "z3": 0
+    }
+  },
+  "8,16,64": {
+    "after_import": {
+      "runs": {
+        "certificates_rechecked": 0,
+        "local_rows": 0,
+        "lookups": {
+          "hits": 0,
+          "misses": 1
+        },
+        "package_rows": 0,
+        "package_solver_checks_avoided": 0,
+        "solver_checks_avoided": 0
+      },
+      "verdict_hits": 0,
+      "z3": 1
+    },
+    "certificates": 0,
+    "changed_environment": {
+      "runs": {
+        "certificates_rechecked": 0,
+        "local_rows": 0,
+        "lookups": {
+          "hits": 0,
+          "misses": 1
+        },
+        "package_rows": 0,
+        "package_solver_checks_avoided": 0,
+        "solver_checks_avoided": 0
+      },
+      "verdict_hits": 0,
+      "z3": 1
+    },
+    "changed_guard": null,
+    "cold": {
+      "runs": {
+        "certificates_rechecked": 0,
+        "local_rows": 0,
+        "lookups": {
+          "hits": 0,
+          "misses": 1
+        },
+        "package_rows": 0,
+        "package_solver_checks_avoided": 0,
+        "solver_checks_avoided": 0
+      },
+      "verdict_hits": 0,
+      "z3": 1
+    },
+    "commit": {
+      "runs": {
+        "certificates_rechecked": 0,
+        "local_rows": 1,
+        "lookups": {
+          "hits": 1,
+          "misses": 0
+        },
+        "package_rows": 0,
+        "package_solver_checks_avoided": 0,
+        "solver_checks_avoided": 1
+      },
+      "verdict_hits": 1,
+      "z3": 0
+    },
+    "import_status": "unchecked",
+    "restart": {
+      "runs": {
+        "certificates_rechecked": 0,
+        "local_rows": 0,
+        "lookups": {
+          "hits": 0,
+          "misses": 1
+        },
+        "package_rows": 0,
+        "package_solver_checks_avoided": 0,
+        "solver_checks_avoided": 0
+      },
+      "verdict_hits": 1,
+      "z3": 0
+    },
+    "solver": [
+      "4.13.3",
+      "1cc0766515f49af2b79d2243685f496814b0feb9ceab28744cfecdbf7c5f5d9c"
+    ],
+    "warm": {
+      "runs": {
+        "certificates_rechecked": 0,
+        "local_rows": 1,
+        "lookups": {
+          "hits": 1,
+          "misses": 0
+        },
+        "package_rows": 0,
+        "package_solver_checks_avoided": 0,
+        "solver_checks_avoided": 1
+      },
+      "verdict_hits": 1,
+      "z3": 0
+    }
+  }
+}
