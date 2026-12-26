@@ -1,4 +1,5 @@
 """ADR-054 exact concrete multiset lookup through ordinary HTTP MCP."""
+from itertools import product
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
@@ -139,6 +140,23 @@ def check(c,selection,ids,local_rows):
                         ([a,exclusive],["take","swap","replace"]),([dict(a,passing="value"),a],["take"])):
         found = query(c,selection,params)["matches"]
         assert {r["impl_hash"] for r in found} == {ids[k] for k in keys},found
+    # Enumerate both possible assignments independently of the server's
+    # counter algorithm. Mix a named and an exact selector of the same pin.
+    pairs = {"replace": ("shared", "exclusive"), "swap": ("exclusive", "exclusive"),
+             "take": ("value", "exclusive")}
+    for left, right in product(("any", "shared", "exclusive", "value"), repeat=2):
+        wanted = {ids[key] for key, modes in pairs.items() if any(
+            left in ("any", first) and right in ("any", second)
+            for first, second in (modes, modes[::-1]))}
+        params = [dict(a, passing=left), dict(x, passing=right)]
+        found = query(c, selection, params)["matches"]
+        assert {r["impl_hash"] for r in found} == wanted, (params, found)
+        assert len(found) == len(wanted) * (2 if local_rows else 1)
+    # A different mode invalidates a cursor even if it would yield the same rows.
+    restricted = [shared, dict(b, passing="exclusive")]
+    assert query(c, selection, restricted)["matches"] == matches
+    error = c.call(TOOL, dict(scope=selection, parameters=restricted, target=LINUX, cursor=cursor), succeeds=False)
+    assert error["code"] == "InvalidArguments" and "cursor" in error["message"], error
     for params,opts in (([x,x],dict(cursor=cursor)),([x,y],dict(target="linux-i686",cursor=cursor)),
                         ([a,b],dict(target="host")),([a,b],dict(target="linux-i686")),
                         ([named("points.Unknown")],{}),([exact({"borrow":"shared","type":{"struct_impl_hash":ids["range"]}})],{}),
@@ -210,6 +228,13 @@ def check_sums(c,ids):
         eligible, = query(c,selection,[exact(name)]*2,runtime_profile="auto",only_features=[])["matches"]
         assert eligible["eligibility"]["required_features"] == []
         assert dict(public,eligibility=eligible["eligibility"]) == eligible
+    for malformed in ("Option<>", "Option<Bool,Bool>", "Result<I32>", "Result<Bool,,I32>",
+                      "Option<Bool>junk", "Result<Bool,>", "Option<Result<I32>>", "Option<Bool><I32>",
+                      {"option": "Option<>"}, {"result": ["Bool", "Result<>"]}):
+        error = c.call(TOOL, dict(scope=selection, parameters=[exact(malformed)]), succeeds=False)
+        assert error["code"] == "InvalidArguments", (malformed, error)
+    for absent in ("Option<Result<Bool,I32>>", "Result<Option<Bool>,Result<U8,I32>>"):
+        assert not query(c, selection, [exact(absent)], target=None)["matches"]
     for generic in ("Option<T>","Result<T,E>"):
         assert query(c,selection,[exact(generic)]*2,target=None)["matches"] == []
 
