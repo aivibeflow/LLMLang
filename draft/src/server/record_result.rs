@@ -1,4 +1,6 @@
-//! Model closed unsigned-integer expressions in functional postconditions for C records.
+//! Functional integer postconditions for C records.
+mod typed;
+pub(crate) use typed::validate as validate_projection;
 
 use super::{native_record, validation, Package, Result};
 use llmlang_spg::structure::MemberType;
@@ -156,14 +158,8 @@ fn fields(predicate: &Value) -> Result<Option<BTreeMap<String, Expr>>> {
                 "record_result requires field = value expressions",
             ));
         };
-        let Expr::Path(path) = field.left.as_ref() else {
-            return Err(validation("record_result requires a field name"));
-        };
-        let name = path
-            .path
-            .get_ident()
-            .filter(|_| path.qself.is_none() && path.attrs.is_empty() && field.attrs.is_empty())
-            .ok_or_else(|| validation("record_result requires a field name"))?;
+        let name = typed::path(&field.left).filter(|_| field.attrs.is_empty())
+            .ok_or_else(|| validation("record_result requires a named result path"))?;
         if fields.insert(name.to_string(), *field.right).is_some() {
             return Err(validation("record_result repeats a field name"));
         }
@@ -214,6 +210,12 @@ pub(super) fn job(
     let forward = super::record_call::covers(function);
     let named = forward || mutation || function["named_text"]["record_constructor_type_hash"].is_string();
     let declaration = native_record::declaration(package, record)?;
+    let projected = function["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::parent_record::KIND;
+    let signed = declaration.fields.iter().any(|f| matches!(&f.kind,MemberType::Scalar(k) if matches!(k.as_str(),"I8"|"I16"|"I32"|"I64")));
+    if projected || (forward && typed["parameters"].as_array().is_some_and(|p| p.len()==1))
+        || (named && signed) {
+        return typed::job(package,implementation,obligation,rule,&typed,&claim).map(Some);
+    }
     if !declaration.parents.is_empty()
         || declaration.variants.is_some()
         || declaration.cleanup.is_some()
@@ -432,6 +434,19 @@ fn result_receipts_bind_selection_and_permutation() {
         stale["public_result_call"][key] = json!("wrong");
         assert!(!verified(&job, &stale));
     }
+    let mut typed = job.clone();
+    typed["typed_paths"] = json!({"result":{"left.x":"I32"},"selected_call":{"obligation_hash":"current"}});
+    typed["context_hash"] = json!("context");
+    let mut receipt = row.clone();
+    receipt["typed_paths"] = typed["typed_paths"].clone();
+    receipt["context_hash"] = typed["context_hash"].clone();
+    assert!(verified(&typed,&receipt));
+    for path in ["/typed_paths/result/left.x","/typed_paths/selected_call/obligation_hash","/context_hash"] {
+        let mut stale = receipt.clone();
+        *stale.pointer_mut(path).unwrap() = json!("stale");
+        assert!(!verified(&typed, &stale));
+    }
     assert!(fields(&json!("record_result(a = x)(a = y)")).is_err());
-    assert!(fields(&json!("record_result(a.b = x)")).is_err());
+    assert!(fields(&json!("record_result(a.b = x)")).unwrap().unwrap().contains_key("a.b"));
+    assert!(fields(&json!("record_result(a.b = x, a.b = y)")).is_err());
 }

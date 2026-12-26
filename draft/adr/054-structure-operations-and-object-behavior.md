@@ -146,6 +146,32 @@ The required copy policy is either `copyable` or `forbidden`. A `copyable` decla
 
 Release of non-memory resources belongs to their owned types. Use explicit consuming operations such as `close(file)` for fallible or suspending teardown. An owning field can supply automatic cleanup. A structure can also declare a synchronous [cleanup operation](063-structure-cleanup.md). Structural drop completes before thread or task completion where their lifecycle specifies cleanup.
 
+### Typed component paths in record postconditions
+
+Accepted 2026-12-26. Extend the complete `record_result` mapping to signed
+fixed-width integer fields and qualified input and result leaves. A target
+names the physical path relative to the returned value. An operand names
+a parameter followed by its complete path. Resolve each segment from the
+logical declaration, checking the selected type and layout independently.
+Keep every occurrence, even when two parents share a revision. Reject
+unknown, ambiguous, duplicate, missing, noninteger or ill-typed leaves.
+
+For two I32 components, the sole ensures predicate
+`record_result(left.x = input.left.x + 1, right.x = input.right.x)`
+promises both increment and preservation. The provider must separately
+establish its body, all intermediate program arithmetic and each required
+invariant at its declared boundary. An input invariant can constrain
+the initial value. A result invariant is a goal at construction. With
+input `(7,7)`, the equations permit `(8,7)` while the result invariant
+`left.x <= right.x` forbids it. Reversing an overflowing intermediate
+does not discharge its check.
+
+A caller substitutes ordered actuals into the exact required mapping.
+No equality follows from a hidden write or a coincident component type.
+Require independent selected body and refinement evidence. This decision
+adds no statement, implicit conversion, borrowing, disposal or transaction
+semantics.
+
 ### Invariants, operation effects, and publication
 
 The checker computes the write footprint through direct access, checked aliases, nested projections, ordinary calls, and imported effects. A change to a field can affect the instance's contract, a component or parent contract, and a relation owned by an enclosing structure or registered domain. For a managed domain, the owner establishes a finite, typed mapping of contract roles to live instances at admission. The runtime tracks the active domain rules associated with each participating place, and the checker consults that relationship before it authorizes a write. A write into a managed instance must use the domain's verified update operation. An unknown effect that might access managed state conservatively includes all reachable affected places or is rejected when the obligations cannot be established. Unknown foreign code may observe any place its declared effects allow.

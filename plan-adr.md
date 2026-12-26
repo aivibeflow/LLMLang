@@ -12075,3 +12075,11 @@ replay five logical 0010 reads, a consuming scalar projection and a shared
 snapshot on selected Linux layouts. The checks are structural. Static
 guarded publication retains its I64 limits. The complete fallible local
 transaction and its business guarantees remain separate gates.
+
+U147 [typed integer record results](draft/reports/implementation-074-typed-result-paths.md)
+extends the earlier flat unsigned mapping under the 2026-12-26 decision.
+Signed leaves and complete explicit physical paths now participate in
+separate mapping, checked arithmetic, state and public refinement checks.
+The fixture covers repeated parents, embedded values and exact replacement
+of a selected provider. The language signature remains logical. This
+work grants no transaction or ownership authority.

@@ -356,14 +356,11 @@ pub(super) fn project(
     target: native::Target<'_>,
 ) -> Result<(NamedFunctionText, Value, CheckedRow, Vec<Value>)> {
     changes::check_exact_function_contract(package, provided)?;
-    if target != native::LINUX_X86_64
-        || package.tables["contract_rules"]
-            .values()
-            .any(|r| r["contract_hash"] == provided)
-    {
-        return Err(validation(
-            "parent record requires Linux x86-64 and an empty function contract",
-        ));
+    let rules = package.tables["contract_rules"].values()
+        .filter(|r| r["contract_hash"] == provided).collect::<Vec<_>>();
+    let relation = matches!(rules.as_slice(), [r] if super::record_result::is_record_result(r));
+    if target != native::LINUX_X86_64 || (!rules.is_empty() && !relation) {
+        return Err(validation("parent record requires Linux x86-64 and an empty or record_result contract"));
     }
     let mut plan = Plan {
         package,
@@ -582,8 +579,14 @@ pub(super) fn project(
     } else {
         &node
     };
+    if relation && !matches!(&node, Initializer::Projected {guard:false,..}) {
+        return Err(validation("typed record_result needs a direct projected constructor"));
+    }
+    if relation {
+        super::record_result::validate_projection(package,&sig.typed,rules[0])?;
+    }
     if let Initializer::Projected { struct_impl_hash, guard, value } = complete {
-        plan.projected(sig, root, &layout, struct_impl_hash, *guard, value, &mut syntax)?;
+        plan.projected(sig, root, &layout, struct_impl_hash, *guard, value, &mut syntax, relation)?;
     } else if let Initializer::Conditional { parameters, value } = complete {
         let args = sig.typed["parameters"].as_array().ok_or_else(|| validation("missing constructor parameters"))?;
         let names = args.iter().map(|a| a["name"].as_str().ok_or_else(|| validation("missing constructor name")))

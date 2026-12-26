@@ -72,6 +72,7 @@ pub(super) fn projection(block: &syn::Block) -> Option<&Expr> {
             Expr::If(i) => super::super::scalar_choice(i)
                 .is_some_and(|(a, b)| reads(&i.cond) || reads(a) || reads(b)),
             Expr::Field(_) => true,
+            Expr::Binary(b) => reads(&b.left) || reads(&b.right),
             Expr::Call(c) => c.args.iter().any(reads),
             _ => false,
         }
@@ -205,6 +206,16 @@ fn parse(e: &Expr, args: &[Value], refs: &[ScalarReference]) -> Result<Init> {
                 arguments,
             }
         }
+        Expr::Binary(b) if b.attrs.is_empty() => {
+            let op = match b.op {
+                syn::BinOp::Add(_) => "+",
+                syn::BinOp::Sub(_) => "-",
+                syn::BinOp::Mul(_) => "*",
+                _ => return Err(bad()),
+            };
+            Init::Arithmetic { op: op.into(), left: Box::new(parse(&b.left,args,refs)?),
+                               right: Box::new(parse(&b.right,args,refs)?) }
+        }
         Expr::Field(_) => {
             let mut path = Vec::new();
             let mut base = strip(e);
@@ -222,7 +233,10 @@ fn parse(e: &Expr, args: &[Value], refs: &[ScalarReference]) -> Result<Init> {
                 return Err(bad());
             }
             path.reverse();
-            Init::Physical(path)
+            match path.as_slice() {
+                [field] => Init::DirectField(field.clone()),
+                _ => Init::Physical(path),
+            }
         }
         Expr::Path(_) => Init::Input(slot(e, args).ok_or_else(bad)?),
         Expr::Lit(_) | Expr::Unary(_) => Init::parse(strip(e))?,
@@ -373,6 +387,15 @@ pub(super) fn validate_projection<'a>(pin: &str, guard: bool, value: &'a Init) -
                 }
                 pending.extend(arguments);
             }
+            Init::Arithmetic { op, left, right } if matches!(op.as_str(), "+"|"-"|"*") => {
+                for child in [left.as_ref(), right.as_ref()] {
+                    if !matches!(child, Init::Physical(_) | Init::DirectField(_) | Init::Arithmetic { .. } | Init::Pod(_) | Init::I64(_)) {
+                        return Err(bad());
+                    }
+                    pending.push(child);
+                }
+            }
+            Init::DirectField(field) if crate::structure::identifier(field) => physical = true,
             Init::Physical(path)
                 if path.len() >= 2 && path.iter().all(|n| crate::structure::identifier(n)) =>
             {
@@ -538,6 +561,26 @@ mod tests {
                 .unwrap() = value;
             assert!(encode_body(&changed).is_err());
         }
+        Ok(())
+    }
+
+    #[test]
+    fn typed_arithmetic_keeps_each_ordered_path_and_operation() -> Result<()> {
+        let root = "a".repeat(64);
+        let ty = "b".repeat(64);
+        let sig = json!({"parameters":[{"name":"p","type":{"struct_impl_hash":root}}],
+                         "result":{"struct_impl_hash":root}});
+        let source = format!("{{ Record_{root} {{ n: (p.left.x + 1i32) - p.extra }} }}");
+        let (named, node) = super::super::project(&sig, &source, &ty)?;
+        let ast = node.ast(&ty)?;
+        assert_eq!(named.project(&"c".repeat(64))?, ast);
+        assert_eq!(decode_body(&encode_body(&ast)?)?, ast);
+        let mut bad = ast.clone();
+        let term = &mut bad["body"]["initializer"]["projected"]["value"]["record"]["members"][0][1]["arithmetic"];
+        assert_eq!(term["right"]["direct_field"], "extra");
+        assert_eq!(term["left"]["arithmetic"]["left"]["physical"], json!(["left","x"]));
+        term["op"] = json!("%");
+        assert!(encode_body(&bad).is_err());
         Ok(())
     }
 

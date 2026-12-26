@@ -44,11 +44,23 @@ impl Inputs<'_> {
             }
         }
     }
-    fn leaf(&self, v: &Value) -> Result<(String, bool)> {
+    fn leaf(&self, v: &Value, safety: &mut Vec<String>) -> Result<(String, bool)> {
+        if let Some(kind) = v.get("integer") {
+            let op = match text(&v["op"])? {
+                op @ ("+" | "-" | "*") => op,
+                _ => return Err(invalid("invalid component arithmetic")),
+            };
+            let (a,false) = self.leaf(&v["left"], safety)? else { return Err(invalid("integer expected")); };
+            let (b,false) = self.leaf(&v["right"], safety)? else { return Err(invalid("integer expected")); };
+            let term = format!("({op} {a} {b})");
+            let (low,high) = integer_bounds(text(kind)?)?;
+            safety.push(format!("(<= {low} {term} {high})"));
+            return Ok((term,false));
+        }
         if let Some([test, a, b]) = v.as_array().map(Vec::as_slice) {
             let test = self.guard(serde_json::from_value(test.clone())?)?;
-            let (yes, sort) = self.leaf(a)?;
-            let (no, other) = self.leaf(b)?;
+            let (yes, sort) = self.leaf(a, safety)?;
+            let (no, other) = self.leaf(b, safety)?;
             if sort != other {
                 return Err(invalid("inconsistent conditional field types"));
             }
@@ -61,9 +73,10 @@ impl Inputs<'_> {
     }
 }
 
-pub(super) fn values(
+pub(crate) fn values(
     script: &mut String,
     job: &Value,
+    safety: &mut Vec<String>,
     arguments: &BTreeMap<String, String>,
 ) -> Result<BTreeMap<String, String>> {
     let c = &job["construction"];
@@ -90,7 +103,7 @@ pub(super) fn values(
         .iter()
         .enumerate()
         .map(|(i, (name, leaf))| {
-            let (term, boolean) = inputs.leaf(leaf)?;
+            let (term, boolean) = inputs.leaf(leaf, safety)?;
             let symbol = format!("component_{premise}_{i}");
             let sort = if boolean { "Bool" } else { "Int" };
             writeln!(script, "(define-fun {symbol} () {sort} {term})").unwrap();

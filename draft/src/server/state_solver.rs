@@ -1,6 +1,7 @@
 //! Lower checked state obligations to SMT-LIB and record exact successful receipts.
 
 mod components;
+pub(super) use components::values as component_values;
 use super::{
     z3_solver::{Outcome, Solver},
     Result, ServerError,
@@ -55,7 +56,7 @@ pub(super) fn constant(value: &Value) -> Result<String> {
         .ok_or_else(|| invalid("state rule has an invalid literal"))
 }
 
-fn integer_bounds(kind: &str) -> Result<(String,u128)> {
+pub(super) fn integer_bounds(kind: &str) -> Result<(String,u128)> {
     let signed = kind.starts_with('I');
     let width = match kind {
         "I8" | "U8" => 8,
@@ -83,7 +84,7 @@ fn variable(script: &mut String, name: String, kind: &str) -> Result<String> {
     Ok(name)
 }
 
-fn arguments(script: &mut String, parameters: &Value) -> Result<BTreeMap<String, String>> {
+pub(super) fn arguments(script: &mut String, parameters: &Value) -> Result<BTreeMap<String, String>> {
     obj(parameters)?
         .iter()
         .enumerate()
@@ -96,7 +97,7 @@ fn arguments(script: &mut String, parameters: &Value) -> Result<BTreeMap<String,
         .collect()
 }
 
-fn term(
+pub(super) fn term(
     predicate: &Value,
     read_field: &mut impl FnMut(&Value) -> Result<String>,
 ) -> Result<String> {
@@ -739,8 +740,9 @@ fn evaluate_construction(
     let fields = &construction["fields"];
     let field_arguments = obj(&construction["field_arguments"])?;
     let joined = construction.get("component_inputs").is_some();
+    let mut arithmetic = Vec::new();
     let mut values = if joined {
-        components::values(&mut script, job, &arguments)?
+        components::values(&mut script, job, &mut arithmetic, &arguments)?
     } else {
         obj(fields)?.iter().map(|(field, value)| Ok((field.clone(), constant(value)?)))
             .collect::<Result<BTreeMap<_, _>>>()?
@@ -749,7 +751,6 @@ fn evaluate_construction(
         values.insert(field.clone(), value_at(&arguments, text(argument)?)?);
     }
     let mut sites = Vec::new();
-    let mut arithmetic = Vec::new();
     let mut boolean_fields = BTreeSet::new();
     if let Some(body) = construction.get("record_expression") {
         let inputs = list(&construction["ordered_inputs"])?.iter()

@@ -143,8 +143,8 @@ fn composed_values(
         composed |= !d.parents.is_empty() || d.fields.iter().any(|f|
             matches!(f.kind, llmlang_spg::structure::MemberType::Structure { .. }));
     }
-    if !composed { return Ok(None); }
-    if !inputs.contains(result) || returned.is_some_and(|i| inputs.get(i) != Some(result)) {
+    if !composed && inputs.len() != 1 { return Ok(None); }
+    if (returned.is_some() && !inputs.contains(result)) || returned.is_some_and(|i| inputs.get(i) != Some(result)) {
         return Err(validation("expected an exact whole composed result"));
     }
     let mut layouts = BTreeMap::new();
@@ -220,6 +220,10 @@ pub(super) fn result_call_plan(
     result: &Value,
     syntax: syn::Block,
 ) -> Result<(CheckedRow, Value)> {
+    if inputs.len() == 1 && inputs[0]["struct_impl_hash"].is_string() {
+        return composed_values(package, inputs, result, None, syntax)?
+            .ok_or_else(|| validation("missing typed result components"));
+    }
     if inputs.iter().filter(|p| p["struct_impl_hash"].is_string()).count() > 1 {
         if let Some(plan) = composed_values(package, inputs, result, None, syntax.clone())? {
             return Ok(plan);
@@ -424,7 +428,7 @@ pub(super) fn checked(package: &Package, row: &Value) -> Result<(CheckedRow, Val
     Ok((checked, job))
 }
 
-// An unsigned result mapping is closed when the last assignment of each
+// An integer result mapping is closed when the last assignment of each
 // returned field reads a direct scalar argument. Never use an entry value
 // or an earlier overwritten assignment to discharge this postcondition.
 pub(super) fn result_fields(
@@ -456,8 +460,8 @@ pub(super) fn result_fields(
                 ));
             };
             let arg = &sig["parameters"][*i];
-            if !matches!(arg["type"].as_str(), Some("U8" | "U16" | "U32" | "U64")) {
-                return Err(validation("record_result requires unsigned scalar inputs"));
+            if !matches!(arg["type"].as_str(), Some("U8" | "U16" | "U32" | "U64" | "I8" | "I16" | "I32" | "I64")) {
+                return Err(validation("record_result requires integer scalar inputs"));
             }
             let name: syn::Ident = syn::parse_str(
                 arg["name"]

@@ -51,6 +51,8 @@ impl Pod {
 pub enum Initializer {
     Projected { struct_impl_hash: String, guard: bool, value: Box<Initializer> },
     Physical(Vec<String>),
+    DirectField(String),
+    Arithmetic { op: String, left: Box<Initializer>, right: Box<Initializer> },
     Guarded { condition: Box<Initializer>, yes: Box<Initializer>, no: Box<Initializer> },
     Apply {
         kind: String,
@@ -179,7 +181,7 @@ impl Initializer {
         }
     }
     fn validate(&self, prefix: usize) -> Result<()> {
-        if matches!(self, Self::Projected {..} | Self::Guarded {..} | Self::Apply {..} | Self::Physical(_) | Self::Conditional {..} | Self::Choice {..} | Self::Input(_)) {
+        if matches!(self, Self::Projected {..} | Self::Arithmetic {..} | Self::Guarded {..} | Self::Apply {..} | Self::Physical(_) | Self::DirectField(_) | Self::Conditional {..} | Self::Choice {..} | Self::Input(_)) {
             return Err(invalid("unscoped conditional initializer"));
         }
         if let Self::Payload {values,..} = self {

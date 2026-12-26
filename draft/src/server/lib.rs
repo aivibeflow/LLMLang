@@ -3800,7 +3800,8 @@ impl Server {
                         catalogs.interfaces.get(hash).map(std::sync::Arc::as_ref),
                     )? {
                         sequence_checks.push(job);
-                    } else if let Some(job) = (dependencies.is_none() || record_call::covers(row))
+                    } else if let Some(job) = (dependencies.is_none() || record_call::covers(row)
+                        || row["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::parent_record::KIND)
                         .then(|| record_result::job(package, hash, &check, rules)).transpose()?.flatten()
                     {
                         record_result_jobs.push(job);
