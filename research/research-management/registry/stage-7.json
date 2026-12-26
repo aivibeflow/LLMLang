@@ -489,7 +489,8 @@
         "r83": "research/language-design/RT-01/DEV-DISCRIMINATION-01/REPORT.md",
         "r84": "research/language-design/RT-01/STARTER-TRANSFER-01/PROTOCOL.md",
         "r85": "research/language-design/RT-01/STARTER-TRANSFER-01/REPORT.md",
-        "r86": "research/language-design/RT-01/T06-DURABLE-HANDOFF-01/PROTOCOL.md"
+        "r86": "research/language-design/RT-01/T06-DURABLE-HANDOFF-01/PROTOCOL.md",
+        "r87": "research/language-design/RT-01/T06-DURABLE-HANDOFF-01/REPORT.md"
       },
       "criteria": [
         {
@@ -617,7 +618,8 @@
             "r83",
             "r84",
             "r85",
-            "r86"
+            "r86",
+            "r87"
           ]
         }
       ]
