@@ -130,7 +130,8 @@
         "r10": "research/toolchain-and-collaboration/RT-11/RT-11-UNOPTIMIZED-SHARED-ELF.md",
         "r11": "research/toolchain-and-collaboration/RT-11/RT-11-THIN-ARCHIVE-ACTION.md",
         "r12": "research/toolchain-and-collaboration/RT-11/RT-11-CURRENT-BUILD-ROUTE-BOUNDARY.md",
-        "r13": "research/toolchain-and-collaboration/RT-11/LOCAL-ACTION-REGISTER-01/REPORT.md"
+        "r13": "research/toolchain-and-collaboration/RT-11/LOCAL-ACTION-REGISTER-01/REPORT.md",
+        "r14": "research/toolchain-and-collaboration/RT-11/STATIC-SEARCH-ORDER-01/REPORT.md"
       },
       "criteria": [
         {
@@ -157,7 +158,8 @@
             "r10",
             "r11",
             "r12",
-            "r13"
+            "r13",
+            "r14"
           ]
         }
       ]

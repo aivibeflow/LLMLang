@@ -4353,6 +4353,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-11 thin archive closure and ordinary native admission](research/toolchain-and-collaboration/RT-11/RT-11-THIN-ARCHIVE-ACTION.md)
   - [RT-11 — Current ordinary native build authority boundary](research/toolchain-and-collaboration/RT-11/RT-11-CURRENT-BUILD-ROUTE-BOUNDARY.md)
   - [RT-11 — Local action register against fresh native delivery](research/toolchain-and-collaboration/RT-11/LOCAL-ACTION-REGISTER-01/REPORT.md)
+  - [Static archive search order changes the delivered code](research/toolchain-and-collaboration/RT-11/STATIC-SEARCH-ORDER-01/REPORT.md)
 - **native-build-workloads** (completed) — Exercise the LLMLang pipeline on cold builds, warm rebuilds and controlled edits.
   - [RT-11 — Native rebuilds after editing a shipped package](research/toolchain-and-collaboration/RT-11/RT-11-SHIPPED-EDIT-REPLAY.md)
   - [Measure verification reuse and native rebuilding in the LLMLang server](research/toolchain-and-collaboration/RT-11/RT-11-NATIVE-REBUILD-REPLAY.md)
