@@ -179,6 +179,17 @@ where
             }
             [tag, symbol, left, right] if tag == "bin" => {
                 let left = self.expression(left, locals, caller, depth + 1)?;
+                if symbol == "&&" || symbol == "||" {
+                    let (Scalar::Boolean(value), "bool") = left else {
+                        return Err(invalid("expected Bool guard"));
+                    };
+                    if value == (symbol == "||") { return Ok(left); }
+                    let result = self.expression(right, locals, caller, depth + 1)?;
+                    if !matches!(result, (Scalar::Boolean(_), "bool")) {
+                        return Err(invalid("expected Bool operand"));
+                    }
+                    return Ok(result);
+                }
                 let right = self.expression(right, locals, caller, depth + 1)?;
                 self.binary(name(symbol)?, left, right)
             }
@@ -366,5 +377,32 @@ pub(super) fn evaluate(
         Ok((value, _)) => Ok(json!({"value": value.as_json(), "error": null})),
         Err(ReplayError::Semantic(error)) => Ok(json!({"value": null, "error":error})),
         Err(error) => Err(error),
+    }
+}
+
+#[test]
+fn logical_witnesses_observe_only_evaluated_calls_in_order() {
+    let call = |name: &str, value: bool| json!(["call", name, [["bool", value]], name]);
+    let identity = |name: &str| json!({
+        "impl_hash": name, "params": [["x", "bool"]], "result": "bool",
+        "body": [["return", ["var", "x"]]],
+    });
+    for (a, b, expected) in [
+        (false, false, vec!["a", "c"]),
+        (true, false, vec!["a", "b", "c"]),
+        (true, true, vec!["a", "b"]),
+    ] {
+        let program = json!({"schema": "llmlang-spg/v1", "functions": {
+            "a": identity("a"), "b": identity("b"), "c": identity("c"),
+            "root": {"params": [], "result": "bool", "body": [["return",
+                ["bin", "||", ["bin", "&&", call("a", a), call("b", b)], call("c", false)]]]},
+        }});
+        let mut observed = Vec::new();
+        let result = evaluate(&program, "root", &Map::new(), |_, callee, _| {
+            observed.push(callee.to_owned());
+            Ok(())
+        }).unwrap_or_else(|error| panic!("{}", error.diagnostic()));
+        assert_eq!(observed, expected);
+        assert_eq!(result, json!({"error": null, "value": a && b}));
     }
 }

@@ -318,6 +318,21 @@ impl Procedure<'_> {
             [_, operator, left, right] if kind == "bin" => {
                 let operator = text(operator)?;
                 let (left, kind) = self.emit(left, names, out)?;
+                // Keep every RHS operation (including calls, proof narrowing,
+                // and semantic errors) on its evaluating edge. The left
+                // value already supplies the result on the skipping edge.
+                if matches!(operator, "&&" | "||") {
+                    if kind != "bool" { return Err(unsupported("expected Bool guard")); }
+                    let result = self.local("bool");
+                    out.push(format!("{result} := {left};"));
+                    let negate = if operator == "||" { "!" } else { "" };
+                    out.push(format!("if ({negate}{result}) {{"));
+                    let (right, right_type) = self.emit(right, names, out)?;
+                    if right_type != "bool" { return Err(unsupported("expected Bool operand")); }
+                    out.push(format!("{result} := {right};"));
+                    out.push("}".into());
+                    return Ok((result, kind));
+                }
                 let (right, right_type) = self.emit(right, names, out)?;
                 if kind != right_type {
                     return Err(unsupported("inconsistent operand types"));

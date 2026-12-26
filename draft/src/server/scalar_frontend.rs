@@ -268,6 +268,7 @@ impl<'a> Lowerer<'a, '_> {
                 let (left, lhs) = self.expression(left, bindings)?;
                 let (right, rhs) = self.expression(right, bindings)?;
                 let kind = match operator {
+                    "&&" | "||" if lhs == "bool" && rhs == "bool" => "bool".into(),
                     "+" | "-" | "*" | "/" => {
                         if lhs != rhs || integer_type(&lhs).is_none() {
                             return Err(invalid(

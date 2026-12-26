@@ -85,6 +85,10 @@ fn render_body(value: &Value, packages: bool, words: bool) -> Result<String> {
         let mut statements = Vec::new();
         for item in items {
             let statement = match item.as_array().map(Vec::as_slice) {
+                Some([tag, name, value]) if packages && tag == "let_bool" => {
+                    let name = expr(&json!(["var", name]), packages)?;
+                    format!("let {name}: Bool = {};", expr(value, packages)?)
+                }
                 Some([tag, name, value]) if tag == "let" => {
                     let name = expr(&json!(["var", name]), packages)?;
                     if let Some([tag, target, mode, _, _, operand]) =
@@ -276,7 +280,7 @@ pub(super) fn statements(block: &Block, paths: &PackagePaths<'_>) -> Result<Vec<
                         let name = ty.path.get_ident().filter(|_| ty.qself.is_none())
                             .ok_or_else(|| invalid("expected a named scalar conversion type"))?;
                         let name = name.to_string();
-                        let target = crate::target_word::conversion_tag(&name)
+                        let target = if name == "Bool" { Some("bool") } else { crate::target_word::conversion_tag(&name) }
                             .ok_or_else(|| invalid("unsupported named scalar conversion type"))?;
                         (pat.pat.as_ref(), Some(target))
                     }
@@ -287,6 +291,7 @@ pub(super) fn statements(block: &Block, paths: &PackagePaths<'_>) -> Result<Vec<
                 };
                 let init = &local.init.as_ref().ok_or_else(|| invalid("missing scalar initializer"))?.expr;
                 let value = match target {
+                    Some("bool") => return Ok(json!(["let_bool", pattern.ident.to_string(), expression(init, paths)?])),
                     Some(target) => initializer(init, target, paths)?,
                     None => expression(init, paths)?,
                 };

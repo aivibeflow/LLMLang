@@ -8913,9 +8913,26 @@ pub fn project_scalar_ir_with_references(
                     source, target, mode, operand: Box::new(operand),
                 }, target))
             }
+            Some([tag, inner]) if tag == "not" => {
+                let (operand, ty) = expr(inner, types, calls, packages, layouts)?;
+                if ty != ScalarType::Bool { return Err(invalid("logical negation requires Bool")); }
+                Ok((AuthoredExpression::LogicalNot { operand: Box::new(operand) }, ScalarType::Bool))
+            }
             Some([tag, operator, left, right]) if tag == "bin" => {
                 let (left, left_type) = expr(left, types, calls, packages, layouts)?;
                 let (right, right_type) = expr(right, types, calls, packages, layouts)?;
+                if operator == "&&" || operator == "||" {
+                    if left_type != ScalarType::Bool || right_type != ScalarType::Bool {
+                        return Err(invalid("logical operands must both be Bool"));
+                    }
+                    let (left, right) = (Box::new(left), Box::new(right));
+                    let logical = if operator == "&&" {
+                        AuthoredExpression::LogicalAnd { left, right }
+                    } else {
+                        AuthoredExpression::LogicalOr { left, right }
+                    };
+                    return Ok((logical, ScalarType::Bool));
+                }
                 if let Some(operator) = CheckedArithmetic::from_ir(operator) {
                     let result = operator.result_type(left_type, right_type)?;
                     return Ok((AuthoredExpression::CheckedArithmetic {
@@ -8933,22 +8950,6 @@ pub fn project_scalar_ir_with_references(
             _ => Err(invalid("unsupported scalar IR expression for experimental AST")),
         }
     }
-    // Return predicates retain their own AST nodes. They are not
-    // arithmetic operators, nor are their operands eagerly evaluated.
-    fn returned(value: &Value, types: &BTreeMap<String, ScalarType>, calls: &ScalarCallCatalog,
-        packages: &ScalarPackageCallCatalog, layouts: &ScalarLayoutQueryCatalog,
-    ) -> Result<AuthoredExpression> {
-        let operand = |value| returned(value, types, calls, packages, layouts).map(Box::new);
-        Ok(match value.as_array().map(Vec::as_slice) {
-            Some([tag, inner]) if tag == "not" =>
-                AuthoredExpression::LogicalNot { operand: operand(inner)? },
-            Some([tag, op, left, right]) if tag == "bin" && op == "&&" =>
-                AuthoredExpression::LogicalAnd { left: operand(left)?, right: operand(right)? },
-            Some([tag, op, left, right]) if tag == "bin" && op == "||" =>
-                AuthoredExpression::LogicalOr { left: operand(left)?, right: operand(right)? },
-            _ => expr(value, types, calls, packages, layouts)?.0,
-        })
-    }
     fn block(
         ir: &Value,
         mut types: BTreeMap<String, ScalarType>,
@@ -8960,14 +8961,17 @@ pub fn project_scalar_ir_with_references(
         let mut authored = Vec::with_capacity(items.len());
         for item in items {
             authored.push(match item.as_array().map(Vec::as_slice) {
-                Some([tag, name, value]) if tag == "let" => {
+                Some([tag, name, value]) if tag == "let" || tag == "let_bool" => {
                     let name = name.as_str().ok_or_else(|| invalid("invalid local name"))?;
                     let (initializer, ty) = expr(value, &types, calls, packages, layouts)?;
+                    if tag == "let_bool" && ty != ScalarType::Bool {
+                        return Err(invalid("expected a Bool initializer"));
+                    }
                     types.insert(name.into(), ty);
                     AuthoredStatement::Let { name: name.into(), ty: BodyType::Scalar(ty), initializer }
                 }
                 Some([tag, value]) if tag == "return" => {
-                    AuthoredStatement::Return(returned(value, &types, calls, packages, layouts)?)
+                    AuthoredStatement::Return(expr(value, &types, calls, packages, layouts)?.0)
                 }
                 Some([tag, error]) if tag == "fail" => AuthoredStatement::Fail(ScalarError::from_ir(error)?),
                 Some([tag, condition, then_branch, else_branch]) if tag == "if" => {

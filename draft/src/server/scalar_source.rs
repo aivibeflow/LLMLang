@@ -620,14 +620,14 @@ fn ir_type(
     value: &Value, types: &BTreeMap<String, String>, context: &RequirementContext,
 ) -> Option<String> {
     match value.as_array().map(Vec::as_slice) {
-        Some([tag, _]) if tag == "bool" => Some("bool".into()),
+        Some([tag, _]) if tag == "bool" || tag == "not" => Some("bool".into()),
         Some([tag, _]) if tag == "i64" => Some("i64".into()),
         Some([tag, _]) if tag.as_str().and_then(rust_integer).is_some() => {
             Some(tag.as_str().unwrap_or_default().to_owned())
         }
         Some([tag, name]) if tag == "var" => types.get(name.as_str()?).cloned(),
         Some([tag, operator, left, _]) if tag == "bin" => {
-            if matches!(operator.as_str(), Some("==" | "!=" | "<" | "<=" | ">" | ">=")) {
+            if matches!(operator.as_str(), Some("&&" | "||" | "==" | "!=" | "<" | "<=" | ">" | ">=")) {
                 Some("bool".into())
             } else {
                 ir_type(left, types, context)
@@ -652,7 +652,7 @@ fn check_package_call_arguments(
 ) -> Result<()> {
     fn walk(value: &Value, types: &mut BTreeMap<String, String>, context: &RequirementContext) -> Result<()> {
         match value.as_array().map(Vec::as_slice) {
-            Some([tag, name, initializer]) if tag == "let" => {
+            Some([tag, name, initializer]) if tag == "let" || tag == "let_bool" => {
                 walk(initializer, types, context)?;
                 if let Some(kind) = ir_type(initializer, types, context) {
                     let name = name.as_str().ok_or_else(|| validation("missing scalar binding"))?;
@@ -732,7 +732,9 @@ fn statement(stmt: &Stmt, context: SourceContext<'_>) -> Result<Value> {
                         .path
                         .get_ident()
                         .and_then(|name| {
-                            if context.active_size {
+                            if context.active_size && name == "Bool" {
+                                Some("bool")
+                            } else if context.active_size {
                                 llmlang_spg::target_word::conversion_tag(&name.to_string())
                             } else {
                                 llmlang_spg::scalar_integer_kind(&name.to_string())
@@ -768,6 +770,10 @@ fn statement(stmt: &Stmt, context: SourceContext<'_>) -> Result<Value> {
                 .as_ref()
                 .filter(|init| init.diverge.is_none())
                 .ok_or_else(|| diagnostic(local.span(), "expected one local initializer"))?;
+            if target == Some("bool") {
+                let value = expression_with_calls(&init.expr, context)?;
+                return Ok(json!(["let_bool", name.ident.to_string(), value]));
+            }
             let value = if let Some(target) = target {
                 if context.active_size && matches!(init.expr.as_ref(), Expr::Cast(_)) {
                     let cast = expression_with_calls(&init.expr, context)?;
@@ -910,6 +916,11 @@ fn integer_conversion(
 }
 
 pub(super) fn requires_narrowing_proof(body: &Value) -> bool {
+    // Exact direct and package calls store arguments in an object. A proof
+    // conversion beneath a short-circuit argument still needs its own VC.
+    if let Some(arguments) = body.get("arguments") {
+        return requires_narrowing_proof(arguments);
+    }
     body.as_array().is_some_and(|items| {
         (items.first().and_then(Value::as_str) == Some("integer_conversion")
             && items.get(2).and_then(Value::as_str) == Some("proof"))
@@ -1246,7 +1257,7 @@ pub(super) fn compile_with_polls(body: &Value, mut polls: super::unified_computa
                             dividend.checked_div(divisor).ok_or(LlmlangError::ArithmeticOverflow)?
                         }));
                     }
-                    Some("==" | "!=" | "<" | "<=" | ">" | ">=") => {
+                    Some("&&" | "||" | "==" | "!=" | "<" | "<=" | ">" | ">=") => {
                         let op: TokenStream = op.as_str().unwrap().parse().map_err(validation)?;
                         return Ok(quote!((#left) #op (#right)));
                     }
