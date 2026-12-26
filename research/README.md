@@ -6,6 +6,8 @@ The [current-main inventory reconciliation](research-management/RT-00/RT-00-A-CU
 
 # LLMLang Research Index
 
+The [RT-11 private action exchange](toolchain-and-collaboration/RT-11/PRIVATE-ACTION-EXCHANGE-01/REPORT.md) saved ten compiler launches on one trusted host. All 26 delivered pairs matched, but total RPC time increased in both series.
+
 The [RT-11 fixed-toolchain trial](toolchain-and-collaboration/RT-11/FIXED-TOOLCHAIN-REUSE-01/REPORT.md) observed rollback and redo hits after a consumed contract edit. All 14 successful warm and fresh pairs matched ELF and header bytes.
 
 The [live Boolean daemon study](formal-verification/RT-33/DAEMON-BOOL-01/REPORT.md) checks command sessions with a separate truth table and fresh Z3 processes.

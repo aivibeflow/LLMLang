@@ -4349,7 +4349,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Primed archive withdrawal after a consumed contract edit](research/toolchain-and-collaboration/RT-11/PRIMED-ARCHIVE-WITHDRAWAL-01/REPORT.md)
   - [Withdrawal refuses a new build while the previous ELF remains callable](research/toolchain-and-collaboration/RT-11/PRIMED-ARCHIVE-WITHDRAWAL-01/QUALIFIED-REPLAY.md)
   - [Native reuse across rollback and redo of a consumed contract](research/toolchain-and-collaboration/RT-11/FIXED-TOOLCHAIN-REUSE-01/REPORT.md)
-- **build-action-authority** (partial) — Establish which build inputs and authorities allow an action result to be shared remotely.
+- **build-action-authority** (completed) — Establish which build inputs and authorities allow an action result to be shared remotely.
   - [RT-11 — Registry, edition and proof reuse boundaries](research/toolchain-and-collaboration/RT-11/RT-11-REGISTRY-ACTION-BOUNDARIES.md)
   - [RT-11 — Native rebuild after a consumed dependency contract edit](research/toolchain-and-collaboration/RT-11/RT-11-CONSUMED-CONTRACT-NATIVE-ACTION.md)
   - [RT-11 — Authorized transport of an exact native build result](research/toolchain-and-collaboration/RT-11/RT-11-AUTHORIZED-ACTION-TRANSPORT.md)
@@ -4364,6 +4364,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-11 — Current ordinary native build authority boundary](research/toolchain-and-collaboration/RT-11/RT-11-CURRENT-BUILD-ROUTE-BOUNDARY.md)
   - [RT-11 — Local action register against fresh native delivery](research/toolchain-and-collaboration/RT-11/LOCAL-ACTION-REGISTER-01/REPORT.md)
   - [Static archive search order changes the delivered code](research/toolchain-and-collaboration/RT-11/STATIC-SEARCH-ORDER-01/REPORT.md)
+  - [Private build exchange saved ten compiler launches without reducing total RPC time](research/toolchain-and-collaboration/RT-11/PRIVATE-ACTION-EXCHANGE-01/REPORT.md)
 - **native-build-workloads** (completed) — Exercise the LLMLang pipeline on cold builds, warm rebuilds and controlled edits.
   - [RT-11 — Native rebuilds after editing a shipped package](research/toolchain-and-collaboration/RT-11/RT-11-SHIPPED-EDIT-REPLAY.md)
   - [Measure verification reuse and native rebuilding in the LLMLang server](research/toolchain-and-collaboration/RT-11/RT-11-NATIVE-REBUILD-REPLAY.md)
