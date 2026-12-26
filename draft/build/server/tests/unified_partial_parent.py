@@ -36,7 +36,7 @@ def drop_paths(assembly, symbol):
         while address not in visited:
             visited.add(address)
             line = instructions[address]
-            drops.extend(re.findall(r"drop_in_place<.*?::Record_([a-f0-9]{64})>", line))
+            drops.extend(re.findall(r"core::ptr::(?:drop_in_place|drop_glue)(?:::)?<.*?::Record_([a-f0-9]{64})>", line))
             jump = re.search(r"\b(j\w+)\s+([0-9a-f]+)\s", line)
             if re.search(r"\bretq?\b", line):
                 break
