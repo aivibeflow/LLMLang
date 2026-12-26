@@ -311,6 +311,7 @@ The [Boolean wire study](formal-verification/RT-33/BOOL-WIRE-REFINEMENT-01/REPOR
 - [RT-38 general-purpose OS research plan](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/README.md) — compare a seL4-compatible LLMLang kernel with upstream seL4 and test replaceable services, asynchronous IPC, recovery, namespaces and Linux compatibility.
 - [OS-05 Linux descriptor results](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C2/REPORT.md) — old and new descriptors retained distinct access modes through permission changes and replacement.
 - [OS-05 retained descriptor protocol](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C2/protocol.md) — test old and new descriptor rights across permission changes and rebinding on Linux.
+- [OS-05 activation amendment](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-V2/protocol.md) — separate the archived trace check from a fresh run and validate receipt shape.
 - [OS-05 interrupted activation check](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-C1/REPORT.md) — both children exited, but a checker exception left ten controls untested.
 - [OS-05 concurrent activation protocol](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-C1/protocol.md) — force two outstanding opens through failure, cleanup and fresh activation.
 - [OS-05 two-root model](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C1/REPORT.md) — both policies agreed on 48 pairs. Relaying the reply added one message per open.

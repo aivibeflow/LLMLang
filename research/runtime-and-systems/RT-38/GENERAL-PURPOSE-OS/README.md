@@ -113,6 +113,8 @@ Sweep 16 B, 4 KiB and 1 MiB at depths 1, 8 and 64. Match useful work and offered
 
 The [single-slot model](CQ-ARM-01/REPORT.md) used three conditional signals versus six unconditional signals across six schedules. Both policies directly woke the client twice. The stock seL4 comparison remains open. In the [two-generation model](CQ-ARM-02/REPORT.md), four of six histories required another wait cycle after an empty inspection. Omitting the recheck left a blocked client with a ready reply in the rearm-gap control.
 
+The [Linux eventfd protocol](CQ-EVENTFD-01/protocol.md) compares one signal per batch with one per reply across wrap, full reservations and reversed publication. It also specifies a 100-record burst in 128 slots.
+
 ## OS-04 CPU policy and scaling
 
 **`os-scheduling` · KRN-05, 09, 13, 14.** Mix periodic audio, interactive input and a background build sharing a server. Compare fixed priorities with round robin among equals, a user-level weighted policy and a separate mixed-criticality scheduling (MCS) build. Test a deadline policy with explicit admission control. Include an overloaded run, priority inversion and a blocked high-priority client using a passive server. Track scheduling-context donation and return across reply, timeout and failure.
@@ -123,7 +125,7 @@ On symmetric multiprocessing (SMP) hardware compare one server with per-core wor
 
 ## OS-05 Namespaces and translators
 
-[Registered model protocol](OS-05-C1/protocol.md) for c1. [Two-root results](OS-05-C1/REPORT.md) cover serial model traces. The [retained descriptor protocol](OS-05-C2/protocol.md) covers c2 on Linux. The [Linux trace](OS-05-C2/REPORT.md) separates retained access from new opens. The [activation protocol](OS-05-ACT-C1/protocol.md) tests paired opens during startup. The [activation trace](OS-05-ACT-C1/REPORT.md) records an interrupted checker run. Both criteria remain open.
+[Registered model protocol](OS-05-C1/protocol.md) for c1. [Two-root results](OS-05-C1/REPORT.md) cover serial model traces. The [retained descriptor protocol](OS-05-C2/protocol.md) covers c2 on Linux. The [Linux trace](OS-05-C2/REPORT.md) separates retained access from new opens. The [activation protocol](OS-05-ACT-C1/protocol.md) tests paired opens during startup. The [activation trace](OS-05-ACT-C1/REPORT.md) records an interrupted checker run. The [prospective amendment](OS-05-ACT-V2/protocol.md) separates archive and fresh checks. Both criteria remain open.
 
 **`os-namespace-routing` · KRN-08, 10.** Compare one VFS with [Hurd-style distributed lookup](https://www.gnu.org/software/hurd/hurd/virtual_file_system.html). A translator is a user process that serves a node or subtree. An active binding names a live server. A passive binding stores a launch description. Test concurrent first access, failed activation and cleanup. Constrain the launcher to the binding owner's delegated resources.
 
