@@ -12688,7 +12688,33 @@ Base `45ff9813ba7be9f33e2f2629e03c65199066619c`. The
 checks proposed pipe2 and poll operands with selected read, write, close
 and raw primitive emission inside a refused caller. No package selects
 these two proposed providers. The [dispatch decision](draft/reports/implementation-074-pipe-dispatch-proposal.md)
-remains pending. A closed comparison cannot certify a deployed process.
+was pending at that checkpoint. A closed comparison cannot certify a deployed process.
+
+### U123–127 Conditional kernel decision for 0006
+
+On 2026-12-26 at 21:39:27 MSK the owner selected option 0
+«Принять эти два контракта» (`Sentinel_b052530c19308191a3f727448c1f4383`
+for `Sentinel_c1b40a8cc4388191b6c91bd47d228b3c`). The
+[exact 50287e7c proposal](draft/reports/implementation-074-pipe-dispatch-proposal.md)
+is accepted as two [conditional ADR-059 assumptions](draft/adr/059-linux-syscall-result-domains.md#conditional-dispatch-for-0006).
+Only the stated noninterposed native Linux v6.12 pipe2 and poll operations
+are covered. The private lowering now binds the assumption set to the
+whole-pair caller, selected transfer and cleanup edges and exact primitive.
+The private root records both missing typed providers. Keep 0006 refused
+until exact provider implementations, contract rows, whole-place address
+adaptation, protected issuance and cleanup, process restart exclusion
+and deployment conditions are checked. No production catalog row exists
+to approve by implementation hash. No new pointer syntax or authority
+for other calls follows.
+
+The File and SQLite MCP scripts `tools/bootstrap/check_pipe_lowering.py`
+and `tools/bootstrap/check_pipe_root.py` take a unified server binary and
+separate fresh directories. Preserve the historical pre-decision JSON.
+The current conditional lowering query is
+`024f79839f0a536c99705c203550fd11bfb91b5d90f46781de68e57bd6f10a09`
+and the private root query is
+`62cfec1a68fb13a0b7e5e951b49733bbf261fbace4ad95703a6bfbec866034be`.
+Neither is a production receipt. Native code remains unchecked.
 
 ### U123–127 File transfer progress and pre-transfer interruption
 

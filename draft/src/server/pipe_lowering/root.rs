@@ -167,7 +167,7 @@ pub(super) fn review(
         "private_entry":"_start","explicit_syscalls":[0,1,3,7,13,231,293],
         "explicit_restart_excluded_in_private_source":true,
         "process_environment_checked":false,"deployed_process_checked":false,
-        "selected_issuers":[],"pending_dispatch":["pipe2","poll"],
+        "selected_issuers":[],"missing_typed_providers":["pipe2","poll"],
         "kernel_issuance_checked":false,"application_admitted":false,"native_binary_verified":false});
     Ok(json!({"query_hash":hash(&("llmlang-pipe-root/v1",&query))?,"query":query}))
 }

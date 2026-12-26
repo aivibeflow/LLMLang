@@ -6,13 +6,14 @@ from pathlib import Path
 import sys
 
 import check_application_abi as abi
+from check_pipe_lowering import approved_lowering
 from check_application_abi import ex, guard, io
 
 DOMAIN = "llmlang-pipe-root/v1"
 
 
 def replay(server, work, graph, store):
-    prior = guard.packet("074-pipe-lowering")["lowering"]
+    prior = approved_lowering()
     record = {}
     pending = []
     with ex.session(server, work / store, store, request_timeout=600) as c:
@@ -38,7 +39,7 @@ def replay(server, work, graph, store):
             assert q["startup"] == abi.digest(["llmlang-pipe-start/v1", start.read_text()])
             assert q["private_entry"] == "_start" and q["explicit_syscalls"] == [0, 1, 3, 7, 13, 231, 293]
             assert q["explicit_restart_excluded_in_private_source"] and not q["selected_issuers"]
-            assert q["pending_dispatch"] == ["pipe2", "poll"]
+            assert q["missing_typed_providers"] == ["pipe2", "poll"]
             assert not any(q[k] for k in ("deployed_process_checked", "process_environment_checked",
                                           "application_admitted", "native_binary_verified", "kernel_issuance_checked"))
             assert set(q["selected"]) == set(prior["query"]["selected"])
@@ -49,7 +50,7 @@ def replay(server, work, graph, store):
                 assert row["calleeImplHash"] == edge["primitive"] == abi.PIN
                 assert row["callerImplHash"] == edge["implementation"] == prior["query"]["selected"][role]["implementation"]
                 assert len(edge["conditional_query"]) == 64
-            for field in ("entry", "lowering", "selected", "unit", "startup", "explicit_syscalls", "pending_dispatch"):
+            for field in ("entry", "lowering", "selected", "unit", "startup", "explicit_syscalls", "missing_typed_providers"):
                 damaged = deepcopy(root)
                 damaged["query"][field] = None
                 damaged["query_hash"] = abi.digest([DOMAIN, damaged["query"]])

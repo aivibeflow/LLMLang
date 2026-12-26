@@ -1050,6 +1050,17 @@ premises are `ASSUMED`. They imply no other foreign permission, offset
 isolation, preservation on error, future readiness, read success,
 progress or termination. Wrapper correspondence remains independent.
 
+ADR-059
+also classifies two dispatch, result and effect contracts as `ASSUMED`
+for noninterposed final returns on its pinned Linux v6.12 native x86-64
+LP64 profile. Only pipe2 (293) with 524288 may issue the ordered blocking
+close-on-exec pair on zero. Errno installs neither. Only poll (7) of
+that live reader with POLLIN, reset revents, count one and the respective
+10 and 1000 ms timeouts uses the zero/one event relation. Require exact
+typed providers, the whole-place ABI, cleanup and process-wide restart
+exclusion independently. Neither a numeric result nor this assumption
+authorizes a wrapper.
+
 A synchronous destructor is not necessarily non-blocking. In every
 coroutine, check the selected destructor and recursive member
 cleanup on each reachable exit; do not insert an implicit offload.
