@@ -70,7 +70,8 @@ pub(super) fn author(
         // source for catalog selection, proof expansion and native emission.
         // An explicit direct call still needs the exact provided contract.
         let named = match items.as_slice() {
-            [tag, name, _, _] if tag == "call" => name.as_str()
+            [tag, name, _, _] if tag == "call" => name
+                .as_str()
                 .and_then(|s| s.strip_prefix("libm::"))
                 .and_then(floating::portable_call),
             _ => None,
@@ -172,7 +173,9 @@ pub(super) fn references(package: &Package, row: &Value) -> Result<Value> {
 // The current portable libm selection is checked against numerical_plan in
 // the MCP test. A pin never substitutes for the provider's proof.
 pub(super) fn uses_conversion(row: &Value) -> bool {
-    row["named_text"]["text"].as_str().is_some_and(|s| s.contains("libm::"))
+    row["named_text"]["text"]
+        .as_str()
+        .is_some_and(|s| s.contains("libm::"))
         && source(row).is_some()
 }
 
@@ -200,7 +203,9 @@ fn conversion_names(source: &str) -> Result<std::collections::BTreeSet<String>> 
 }
 
 fn reviewed() -> Result<Value> {
-    Ok(serde_json::from_str(include_str!("f80_conversion_pins.json"))?)
+    Ok(serde_json::from_str(include_str!(
+        "f80_conversion_pins.json"
+    ))?)
 }
 
 // The native and proof readers share this catalog. A platform override
@@ -214,10 +219,12 @@ pub(super) fn check_catalog(
     let text = source(row).ok_or_else(|| validation("missing conversion source"))?;
     for name in conversion_names(text)? {
         let portable = floating::portable_call(&name);
-        let bad = || if portable.is_some() {
-            validation(format!("wrong portable float binding for libm::{name}"))
-        } else {
-            validation(format!("wrong portable F80 binding for libm::{name}"))
+        let bad = || {
+            if portable.is_some() {
+                validation(format!("wrong portable float binding for libm::{name}"))
+            } else {
+                validation(format!("wrong portable F80 binding for libm::{name}"))
+            }
         };
         let pin = match portable {
             Some([implementation, _]) => implementation.as_str(),
@@ -227,9 +234,9 @@ pub(super) fn check_catalog(
         let binding = catalog.get(&format!("libm.{name}")).ok_or_else(bad)?;
         let targets = &binding.implementations;
         if targets.len() != 1
-            || targets.get("").is_none_or(|os| {
-                os.len() != 1 || os.get("").map(String::as_str) != Some(pin)
-            })
+            || targets
+                .get("")
+                .is_none_or(|os| os.len() != 1 || os.get("").map(String::as_str) != Some(pin))
             || match portable {
                 Some([_, required]) => *required != binding.pin.required_contract_hash,
                 None => provider["provided_contract_hash"] != binding.pin.required_contract_hash,
@@ -245,19 +252,25 @@ pub(super) fn check_catalog(
 fn conversion_pins(package: &Package, source: &str) -> Result<Vec<Value>> {
     let reviewed = reviewed()?;
     // Portable calls are already present as typed exact references.
-    conversion_names(source)?.into_iter().filter(|n| floating::portable_call(n).is_none()).map(|name| {
-        let bad = || validation(format!("missing exact portable libm::{name} provider"));
-        let pin = reviewed[&name].as_str().ok_or_else(bad)?;
-        let provider = package.tables["functions"].get(pin).ok_or_else(bad)?;
-        let required = provider["provided_contract_hash"].as_str().ok_or_else(bad)?;
-        if self::source(provider).is_none()
-            || llmlang_spg::target_scope(provider).map_err(validation)? != ("", "")
-        {
-            return Err(bad());
-        }
-        super::changes::check_exact_function_contract(package, required)?;
-        Ok(json!({"callee_impl_hash":pin, "required_contract_hash":required}))
-    }).collect()
+    conversion_names(source)?
+        .into_iter()
+        .filter(|n| floating::portable_call(n).is_none())
+        .map(|name| {
+            let bad = || validation(format!("missing exact portable libm::{name} provider"));
+            let pin = reviewed[&name].as_str().ok_or_else(bad)?;
+            let provider = package.tables["functions"].get(pin).ok_or_else(bad)?;
+            let required = provider["provided_contract_hash"]
+                .as_str()
+                .ok_or_else(bad)?;
+            if self::source(provider).is_none()
+                || llmlang_spg::target_scope(provider).map_err(validation)? != ("", "")
+            {
+                return Err(bad());
+            }
+            super::changes::check_exact_function_contract(package, required)?;
+            Ok(json!({"callee_impl_hash":pin, "required_contract_hash":required}))
+        })
+        .collect()
 }
 
 pub(super) fn selected(

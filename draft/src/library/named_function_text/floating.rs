@@ -542,7 +542,10 @@ mod tests {
             NamedFunctionText::from_floating(&sig, &syn::parse_str(src).unwrap(), &calls)
         };
         let (mut text, ast) = project("{ libm::abs_f32(x) }").unwrap();
-        assert_eq!(text.project(public).unwrap(), serde_json::to_value(&ast).unwrap());
+        assert_eq!(
+            text.project(public).unwrap(),
+            serde_json::to_value(&ast).unwrap()
+        );
         assert_eq!(project("{ libm::fabsf(x) }").unwrap().1, ast);
         for bad in [
             "{ libm::abs_f32(x,x) }",
@@ -553,8 +556,7 @@ mod tests {
         ] {
             assert!(project(bad).is_err(), "{bad}");
         }
-        let ScalarReference::FloatDirect { reference, .. } = &mut text.scalar_references[0]
-        else {
+        let ScalarReference::FloatDirect { reference, .. } = &mut text.scalar_references[0] else {
             panic!("missing exact float reference");
         };
         assert_eq!(&reference.impl_hash, id);

@@ -3,6 +3,7 @@ import argparse
 import json
 from pathlib import Path
 import re
+import subprocess
 
 import current_libm_provider as lib
 from unified_cycle_e2e import publish, scope
@@ -78,15 +79,25 @@ def stage(c, names):
 
 def exercise(c, names):
     ws, ops, pins = stage(c, names)
+    if "round_ties_even_f64" in names or any(n.startswith("sqrt_") for n in names):
+        result = c.call("verify_workspace", scope(ws))["report"]
+        checks = result["report"]["floating_checks"]
+        pending = [(r["kind"], r.get("implementation_hash"), r.get("diagnostic"))
+                   for r in checks if r["status"] != "VERIFIED"]
+        print("providers", result["report"]["status"], len(checks), len(pending), pending[:1], flush=True)
+        assert result["ok"] and not pending
     edited = apply(c, ws, "named", ops)
     print("applied", len(pins), len(names), flush=True)
     result = c.call("verify_workspace", scope(edited))["report"]
     report = result["report"]
     checks = report["floating_checks"]
     pending = [r for r in checks if r["status"] != "VERIFIED"]
-    print(report["status"], len(checks), len(pending), str(pending[:1])[:320], flush=True)
+    failures = [(r["kind"], r.get("implementation_hash"), r.get("diagnostic")) for r in pending]
+    print(report["status"], len(checks), len(pending), failures[:1], flush=True)
     assert result["ok"] and report["status"] == "VERIFIED" and not report["primitive_boundaries"]
     assert not pending
+    bodies = {row["implementation_hash"] for row in checks if row["kind"] == "body_conformance"}
+    assert bodies == set(pins.values()) | {edited["identities"]["observe_" + n] for n in names}
     pub = publish(c, edited)
     print("published", pub["version_hash"], flush=True)
     t = lib.package_tables(c, "libm")
@@ -96,6 +107,7 @@ def exercise(c, names):
                  if e["kind"] == "call_compatibility" and e["callerImplHash"] == key)
         assert [edge["calleeImplHash"], edge["callerRequiredContractHash"]] == PINS[name]
     built = c.call("build_package", dict(package_name="libm", target="linux-x86_64"))
+    assert built["verification_status"] == "unchecked"
     return built
 
 
@@ -138,10 +150,10 @@ def controls(c):
 
 
 def native(build, root, arm):
-    import subprocess
     imports = [f"use llmlang_native::{symbol} as {name.split('.')[1]};"
                for name, symbol in build["exports"].items() if name.startswith("libm.observe_")]
-    source = r"""
+    if arm == "bits":
+        source = r"""
 use llmlang_native::F16;
 fn main() {
     for raw in 0..=u16::MAX {
@@ -164,7 +176,9 @@ fn main() {
         }
     }
 }
-""" if arm == "bits" else r"""
+"""
+    elif arm == "half":
+        source = r"""
 use llmlang_native::F16;
 // Positive finite half values in units of 2^-24. Extend one step to
 // 65536 so that the last midpoint tests the overflow boundary.
@@ -204,6 +218,113 @@ fn main() {
     }
 }
 """
+    elif arm == "words":
+        source = r"""
+use llmlang_native::F16;
+fn main() {
+    for h in 0..=u16::MAX {
+        assert_eq!(observe_to_bits_f16(F16::from_bits(h)), h);
+        assert_eq!(observe_from_bits_f16(h).to_bits(), h);
+        for low in [0, 1, 65535] {
+            let a = (u32::from(h) << 16) | low;
+            let b = (u64::from(h) << 48) | u64::from(low);
+            assert_eq!(observe_to_bits_f32(f32::from_bits(a)), a);
+            assert_eq!(observe_from_bits_f32(a).to_bits(), a);
+            assert_eq!(observe_to_bits_f64(f64::from_bits(b)), b);
+            assert_eq!(observe_from_bits_f64(b).to_bits(), b);
+        }
+    }
+}
+"""
+    elif arm.startswith("round"):
+        source = r"""
+// Rounding oracle over the encoded sign, exponent and significand.
+// Zero and nonfinite values pass through, including NaN payloads.
+fn expected(raw: u64, width: u32, frac: u32, bias: u64) -> [u64; 4] {
+    let sign = raw & (1 << (width-1));
+    let abs = raw ^ sign;
+    let exp = abs >> frac;
+    let one = bias << frac;
+    if abs == 0 || exp >= bias + u64::from(frac) { return [raw; 4]; }
+    let (down,up,nearest) = if exp < bias {
+        (0, one, if abs > ((bias-1) << frac) { one } else { 0 })
+    } else {
+        let step = 1u64 << (bias + u64::from(frac) - exp);
+        let rest = abs & (step-1);
+        let lo = abs - rest;
+        let hi = if rest == 0 { lo } else { lo+step };
+        let odd = (lo | (1<<frac)) & step != 0;
+        let tie_up = rest*2 == step && odd;
+        (lo, hi, if rest*2 > step || tie_up { hi } else { lo })
+    };
+    [sign|down, sign|if sign == 0 { down } else { up },
+     sign|if sign == 0 { up } else { down }, sign|nearest]
+}
+fn check(raw: u64) {
+    let v = TYPE::from_bits(raw as WORD);
+    let want = expected(raw, WIDTH, FRAC, BIAS);
+    let got = [observe_trunc_fWIDTH(v), observe_floor_fWIDTH(v),
+               observe_ceil_fWIDTH(v), observe_round_ties_even_fWIDTH(v)];
+    assert_eq!(got.map(|n| n.to_bits() as u64), want, "{raw:x}");
+}
+fn main() {
+    for high in 0..=65535u64 {
+        let top = high << (WIDTH-16);
+        let mask = (1u64 << (WIDTH-16))-1;
+        for low in [0, 1, mask, mask/2] {
+            check(top|(low&mask));
+        }
+    }
+}
+"""
+    elif arm.startswith("sqrt"):
+        source = r"""
+fn check(raw: u64) {
+    let sign = 1u64 << (WIDTH-1);
+    let abs = raw & (sign-1);
+    let inf = (2*BIAS+1) << FRAC;
+    let got = observe_sqrt_fWIDTH(TYPE::from_bits(raw as WORD)).to_bits() as u64;
+    if abs == 0 || raw == inf {
+        assert_eq!(got, raw);
+    } else if raw & sign != 0 || abs > inf {
+        if WIDTH == 16 { assert_eq!(got, 0x7e00); }
+        else { assert!(got & (sign-1) > inf); }
+    } else {
+        // Integer square root in units of one output ulp. The midpoint
+        // squared lies strictly between consecutive integers.
+        let mut e = (abs >> FRAC) as i32 - BIAS;
+        let mut m = abs & ((1u64 << FRAC)-1);
+        if abs >> FRAC == 0 {
+            e += 1;
+            while m < (1u64 << FRAC) { m <<= 1; e -= 1; }
+        } else {
+            m |= 1u64 << FRAC;
+        }
+        let n = u128::from(m) << (FRAC + (e & 1));
+        let r = n.isqrt();
+        let rounded = r + u128::from(n-r*r > r);
+        let expected = (((e.div_euclid(2)+BIAS-1) as u64) << FRAC) + rounded as u64;
+        assert_eq!(got, expected, "{raw:x}");
+    }
+}
+fn main() {
+    for high in 0..=65535u64 {
+        let top = high << (WIDTH-16);
+        let mask = (1u64 << (WIDTH-16))-1;
+        for low in [0, 1, mask, mask/2] { check(top|(low&mask)); }
+    }
+}
+"""
+    if arm.startswith(("round", "sqrt")):
+        width = int(arm[-2:])
+        fraction, bias = {16: (10, 15), 32: (23, 127), 64: (52, 1023)}[width]
+        ty = "F16" if width == 16 else f"f{width}"
+        source = source.replace("TYPE", ty).replace("WORD", f"u{width}").replace("WIDTH", str(width))
+        source = source.replace("FRAC", str(fraction)).replace("BIAS", str(bias))
+        if width == 16:
+            source = "use llmlang_native::F16;\n" + source
+    if arm == "round_basic64":
+        source = source.replace(", observe_round_ties_even_f64(v)", "").replace("want,", "want[..3],")
     path = root / "oracle.rs"
     path.write_text("\n".join(imports) + "\n" + source)
     subprocess.run(["rustc", "--edition=2021", "--extern", "llmlang_native=" + build["artifact"],
@@ -212,28 +333,38 @@ fn main() {
     print("native passed", arm, flush=True)
 
 
+WIDTHS = ("16", "32", "64")
+GROUPS = {
+    "bits": [op + "_f" + w for op in ("abs", "copysign") for w in WIDTHS] +
+            ["is_nan_f32", "is_nan_f64", "is_finite_f32", "is_finite_f64"],
+    "half": ["from_f32_f16", "from_f64_f16", "to_f32_f16", "to_f64_f16"],
+    "words": [op + "_bits_f" + w for w in WIDTHS for op in ("to", "from")],
+    "round_basic64": ["trunc_f64", "floor_f64", "ceil_f64"],
+    **{"round" + w: [op + "_f" + w for op in ("trunc", "floor", "ceil", "round_ties_even")] for w in WIDTHS},
+    **{"sqrt" + w: ["sqrt_f" + w] for w in WIDTHS},
+}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binary", type=Path)
     parser.add_argument("root", type=Path)
     parser.add_argument("store", choices=("file", "sqlite"))
-    parser.add_argument("arm", choices=("catalog", "bits", "half"))
+    parser.add_argument("arm", choices=("catalog", "historical", *GROUPS))
     args = parser.parse_args()
     if not __debug__:
         parser.error("assertions required")
     args.root.mkdir(parents=True)
     with session(args.binary.resolve(), args.root.resolve() / "state", args.store) as (c, _):
-        if args.arm == "catalog":
+        if args.arm == "historical":
+            lib.active.families.refusals(c)
+        elif args.arm == "catalog":
             catalog(c)
         else:
-            names = (["abs_" + ty for ty in ("f16", "f32", "f64")] +
-                     ["copysign_" + ty for ty in ("f16", "f32", "f64")] +
-                     ["is_nan_f32", "is_nan_f64", "is_finite_f32", "is_finite_f64"]) if args.arm == "bits" else [
-                         "from_f32_f16", "from_f64_f16", "to_f32_f16", "to_f64_f16"]
-            built = exercise(c, names)
+            built = exercise(c, GROUPS[args.arm])
             (args.root / "build.json").write_text(json.dumps(built))
             native(built, args.root, args.arm)
-    if args.arm != "catalog":
+    if args.arm in GROUPS:
         with session(args.binary.resolve(), args.root.resolve() / "state", args.store) as (c, _):
             fresh = c.call("open_workspace", dict(package_name="libm"))
             replay = c.call("verify_workspace", scope(fresh))["report"]
