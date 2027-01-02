@@ -54,7 +54,7 @@ All previously hash-relevant semantic dependencies must remain represented by th
 | --- | --- |
 | implHash | Primary key, immutable implementation identity |
 | functionSignatureHash | Exact canonical signature |
-| canonicalBody | Versioned canonical LLMLang text generated from the name-preserving AST and carried in a Protobuf string or message |
+| canonicalBody | Versioned canonical LLMLang text generated from the name-preserving AST |
 | bodyHash | Hash of canonical semantic AST |
 | providedContractHash | Exact provided contract |
 | arch | Registered architecture or empty wildcard (ADR-035) |
@@ -66,8 +66,7 @@ canonical semantic AST for BodyHash. The text covers local implementations and a
 declarations. The foreign form preserves the exact library policy, symbol and
 calling convention used by the semantic AST. The selected native library
 version, target-derived ABI and artifact address do not enter the declaration.
-Structured package records use Protobuf. The canonical text is the value of
-the body's Protobuf field. The logical AST encoding remains the BodyHash
+The package encoding is specified by [ADR-024](024-package-directory-and-protobuf-dumps.md#unified-storage-format). The logical AST encoding remains the BodyHash
 preimage and is reconstructed from the text on read.
 
 The renderer generates deterministic formatting and preserves variable and

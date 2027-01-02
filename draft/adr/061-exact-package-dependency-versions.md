@@ -287,7 +287,7 @@ Hash the versioned, domain-separated canonical projection of the selected manife
         sorted tagged semantic roots
     )
 
-The `SelectedManifest.profile` field commits directly to the package’s language edition.
+The canonical projection includes the package’s language edition. The historical preimage key `profile` is derived from `manifest.pb` and is not a stored selection field under [ADR-024](024-package-directory-and-protobuf-dumps.md).
 The registry digest has no separate field in this projection. It enters
 `FunctionSignatureHash` together with the edition and signature text.
 Consequently a change to the registry can affect `VersionHash` through
@@ -347,15 +347,14 @@ history and descriptive metadata can also change independently of it.
 
 #### Profile identification and reconstruction
 
-The unified [package manifest](014-git-semantic-merge.md#unified-storage-format)
+The unified [package manifest](024-package-directory-and-protobuf-dumps.md#unified-storage-format)
 identifies the profile by `language_version` alone. Require a supported
 edition and a recognized registry digest before reading the tables.
 Recognition alone does not enable execution.
 
-Derive `SelectedManifest.profile` from the package’s `language_version`
-and reject a stored selection that disagrees. The canonical projection
-keeps this value. Removing the duplicate from the package manifest
-preserves `VersionHash` for an identical selection.
+Derive the edition input to the VersionHash projection from the package’s
+`language_version`. A reader uses the stored selection and the validated
+manifest to reconstruct the same preimage for identical logical inputs.
 
 A published unified package has one `VERSIONS` row for the current
 selection. Recompute its `VersionHash` and resolve each selected local
@@ -367,11 +366,7 @@ Reject any mismatch before publishing.
 
 #### Publication storage and selection
 
-Store the manifest, indexes and table records as Protobuf, including
-nested objects such as canonical bodies and selected manifests. Rebuild
-each prescribed hash preimage from the validated values. MCP messages
-and optional human-readable projections can use JSON. A reader must
-be able to reconstruct every stored object without those projections.
+Persist publications using [ADR-024](024-package-directory-and-protobuf-dumps.md).
 
 A workspace candidate is isolated from ordinary resolution. Compare
 canonical version inputs on hash reuse and reject different inputs under

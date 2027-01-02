@@ -5,7 +5,7 @@
 - **Date** — 2026-11-28
 - **Scope** — Language version representation, component registry, package interpretation, and version provenance
 - **Design sources** — [RT-18 language versioning](../../research/packages-and-ecosystem/RT-18/LANGUAGE-VERSIONING.md) · [Package Identity prototype](../../research/packages-and-ecosystem/PROTOTYPES/PACKAGE-IDENTITY-01/README.md)
-- **Related decisions** — [Source dialects](022-syntax-dialects-and-shared-semantics.md) · [Toolchain compatibility](023-immutable-components-and-toolchain-compatibility.md) · [Package manifests](014-git-semantic-merge.md#unified-storage-format)
+- **Related decisions** — [Source dialects](022-syntax-dialects-and-shared-semantics.md) · [Toolchain compatibility](023-immutable-components-and-toolchain-compatibility.md) · [Package manifests](024-package-directory-and-protobuf-dumps.md#unified-storage-format)
 
 ## Context
 
@@ -72,7 +72,7 @@ evidence compatibility.
 
 ### Package manifest and resolution
 
-A repository profile adopting this decision requires these two manifest fields.
+[ADR-024](024-package-directory-and-protobuf-dumps.md) defines the manifest encoding. Its two values carry the language definition and registry identity.
 
 | Field | Type | Requirement |
 | --- | --- | --- |

@@ -63,35 +63,7 @@ participates in the record's structural identity and derived layout.
 
 ### Persistence
 
-Repository profile `llmlang.spg.tables.v15` writes constants to
-`constants.dump` and `constants.index.json` using the existing record and
-index framing. The typed Protobuf representation stores one declaration
-arm per row. Scalar type identifiers use stable numbers, and integer
-literal values use Protobuf integer encodings.
-
-| Message | Protobuf fields |
-| --- | --- |
-| `ConstantRecord` | `2 constant_hash: string`, `3 name: string`, and `5 canonical_declaration: ConstantDeclaration` are required logically. Fields 1 and 4 and the name `key` are reserved. |
-| `ConstantDeclaration` | Required oneof with `1 literal: ConstantLiteral` or `2 enumeration: ConstantEnum`. |
-| `ConstantLiteral` | `1 type: ConstantScalar` is required. The value oneof contains `2 bool_value: bool` for `Bool`, `3 signed_value: sint64` for signed integers, or `4 unsigned_value: uint64` for unsigned integers. An explicit zero or false still selects an arm. |
-| `ConstantEnum` | `1 copy_forbidden: bool`, where omitted or false means `copyable` and true means `forbidden`. `2 variants: repeated ConstantVariant` preserves declaration order and must contain at least one entry. |
-| `ConstantVariant` | Required `1 name: string` and packed `2 payload: repeated ConstantScalar`. An empty payload denotes a unit variant. |
-
-Scalar type IDs are `BOOL=1`, `I8=2`, `I16=3`, `I32=4`, `I64=5`,
-`U8=6`, `U16=7`, `U32=8`, and `U64=9`. Type ID 0 is
-`CONSTANT_SCALAR_UNSPECIFIED`. A declaration must use an assigned
-nonzero ID. Decode to the canonical logical row before
-validating the declaration and checking the record Content Hash.
-Reject a missing value arm, a value arm incompatible with the scalar type,
-or a numeric value outside its declared type. The textual digest encoding
-remains 64 lowercase hexadecimal digits.
-
-MCP and graph operations expose the logical `kind`, `type`, `value`,
-`copy_policy`, and `variants` form described above.
-
-Profile v15 includes both the constants and exports dump and index files,
-including an empty pair for a table with no rows. Repository profile
-selection is independent of the language edition.
+Use [ADR-024](024-package-directory-and-protobuf-dumps.md#constant-records) for the package encoding of literals and enums. MCP and graph operations expose the logical `kind`, `type`, `value`, `copy_policy`, and `variants` values.
 
 ### Native representation
 
@@ -207,22 +179,9 @@ Changing a name or its typed value changes the exact reference. Existing
 constants retain their hash preimages, and load recomputes the identity
 from the decoded declaration.
 
-#### Version-gated repository encoding
+#### Repository encoding
 
-In a future repository profile, extend the typed constant record with
-`ConstantScalar.UTF8 = 10` and the literal value oneof arm
-`5 utf8_value: string` in `ConstantLiteral`. A UTF-8 literal uses type
-`UTF8` and a present `utf8_value`, including for empty text. The UTF-8
-identifier is valid for this literal arm. Enum payload types retain
-their existing scalar set. All existing field numbers, hash encodings,
-and framing rules carry forward. The logical row and its hashes stay
-independent of the wire representation.
-
-Assign the new repository profile before enabling the writer. Existing profiles, including v14 and
-v15, retain their current meanings and accepted scalar sets. A reader selects the schema from the
-repository profile and validates text and literal-arm agreement before
-admitting the logical row. This decision does not register an adopting profile. Current writers
-continue to use their existing profiles.
+Use the edition-gated UTF-8 encoding in [ADR-024](024-package-directory-and-protobuf-dumps.md#utf-8-constant-encoding).
 
 #### Edition compatibility and migration
 

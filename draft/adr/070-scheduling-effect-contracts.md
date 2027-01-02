@@ -93,12 +93,7 @@ available if their actual invocation paths do not wait.
 
 Use the existing function `contracts` and `contract_rules` records.
 Add one rule kind `scheduling_effects`, with exactly one such rule per
-function contract, no error label or dynamic check boundary, and
-`RulePredicate.scheduling_effects = 7`. Its message
-`SchedulingEffectBound` has one required logical member, Protobuf
-`optional uint32 allowed_mask = 1`. The enclosing oneof and presence of
-`allowed_mask` distinguish an explicit zero from malformed data and
-the absence of a rule. The rule uses the existing rule primary key,
+function contract, no error label or dynamic check boundary, and the wire encoding specified by [ADR-024](024-package-directory-and-protobuf-dumps.md#scheduling-effect-rule-records). The rule uses the existing rule primary key,
 contract reference, and graph relationships; the normal rule and
 contract hashing consumes the normalized rule, never the source
 spelling. The current unified repository admits this arm.
@@ -113,8 +108,7 @@ one element of `put_contract.rules`, for example
 The ChangeSet parser accepts the grammar above, normalizes before hashing
 and stores `{"scheduling_effects":{"allowed_mask":0}}` as the logical
 predicate for this example. The canonical clause printer uses an explicit
-`allows` list in level order. Raw protobuf JSON uses
-`schedulingEffects.allowedMask`. A stored predicate object is invalid as
+`allows` list in level order. A stored predicate object is invalid as
 MCP clause input. Omit the entire rule to leave a bound undeclared.
 
 Current publication checks closed synchronous scalar control, comparisons,

@@ -93,13 +93,7 @@ types for execution.
 | `LayoutDescriptor` | No new columns. The array occupies one entry in `field_offsets`. Use the target C scalar alignment and stride, with total member size given by checked multiplication of length and element stride. The containing layout still derives size, alignment, padding, and array stride by the target's record layout rules. Reject a nested `layout_hash` or any explicit `byte_order` on the array field. |
 | `structure_types` and `structure_bindings` | No new columns or key changes. A staged `type_hash` identifies exactly one `layout_hash`. Reject a structure binding whose selected declaration or transitive inline member or parent declaration contains a fixed scalar array in this increment. |
 
-Persist the new member as Protobuf `MemberType.fixed_array` oneof tag
-6, whose `FixedScalarArray` message has `optional string element = 1`
-and `optional uint64 length = 2`. Both fields must be present.
-ProtoJSON uses `fixedArray` and writes `length` as a decimal string.
-Existing oneof tags 1–5 and their encodings are unchanged. Non-array
-records keep their canonical bytes and hash preimages. The full
-array member kind, including the element and length, appears in
+Use [ADR-024](024-package-directory-and-protobuf-dumps.md#fixed-scalar-array-records) for the wire encoding. The full array member kind, including the element and length, appears in
 the appropriate shape and declaration preimages. Use
 `llmlang-structure-shape/v2`, `llmlang-structure-declaration/v2`,
 `llmlang-structure-layout/v2`, and `llmlang-structure-type/v3` for

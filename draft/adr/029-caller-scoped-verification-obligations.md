@@ -159,13 +159,9 @@ The object contains exactly two required fields:
 | Field | Type | Constraint |
 | --- | --- | --- |
 | `format` | ASCII string | Nonempty, versioned proof-format identifier defined by the verifier route. |
-| `payload` | Bytes | Complete format-specific certificate for this run's obligation; Base64 in ProtoJSON. |
+| `payload` | Bytes | Complete format-specific certificate for this run's obligation. |
 
-In an adopting repository profile, add the optional message
-`VerificationRunRecord.certificate = 8`, with `string format = 1` and
-`bytes payload = 2` inside the certificate message. Use optional string
-fields 9, 10 and 11 for `certificate_size_bytes`, `solver_cpu_ns` and
-`certificate_cpu_ns`, respectively. Field 6 remains reserved. Existing runs
+Use [ADR-024](024-package-directory-and-protobuf-dumps.md#verification-run-records) for the wire tags. Field presence distinguishes absent measurements from recorded zero. Existing runs
 need no backfill. Import checks the field's shape without requiring a
 proof checker for that format. Apply the size and CPU test only to new
 runs. Preserve well-formed certificates on import and re-export regardless

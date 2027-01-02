@@ -11,9 +11,7 @@
 
 The `syscalls` package stores the Linux system-call contracts in its SPG
 `contracts` and `contract_rules` tables. Each syscall boundary contract is
-a `function` contract with one `syscall_boundary` rule. Its Protobuf
-`RulePredicate.syscall_boundary` message contains the exact
-`implementation_hash`, ABI and kernel provenance, and the syscall entry.
+a `function` contract with one `syscall_boundary` rule. Its package encoding is specified by [ADR-024](024-package-directory-and-protobuf-dumps.md#syscall-boundary-rule-records).
 The rule has a graph edge to that wrapper. It describes the operating-system
 boundary reached by the wrapper. Calls still use the wrapper's SPG
 provided and required contract identities.

@@ -32,33 +32,7 @@ dispatch. This proposal leaves current package profiles unchanged.
 
 Extend the existing contracts table in a future profile. Keep its dump,
 index and separate contract rules table.
-The following is the complete proposed record and its new nested types.
-StateSignature and ContractReview retain their existing wire definitions.
-
-```protobuf
-message ContractRecord {
-  reserved 1, 4, 5, 9;
-  reserved "key", "profile", "typed_signature";
-  optional string contract_hash = 2;
-  optional string contract_kind = 3;
-  StateSignature state_signature = 6;
-  repeated string user_request_texts = 7;
-  repeated ContractReview review_records = 8;
-  ContractComposition composition = 10;
-}
-
-message ContractComposition {
-  oneof expression {
-    string ref = 1;
-    ContractOperands all_of = 2;
-    ContractOperands any_of = 3;
-  }
-}
-
-message ContractOperands {
-  repeated ContractComposition items = 1;
-}
-```
+The proposed record and nested types are specified by [ADR-024](024-package-directory-and-protobuf-dumps.md#proposed-contract-composition-records).
 
 - Require contract_hash as the primary key and contract_kind as the kind
   discriminator. Composition is optional and allowed only for kind
