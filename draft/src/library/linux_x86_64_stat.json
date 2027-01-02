@@ -1,0 +1,27 @@
+{
+  "profile": {"abi": "linux-x86_64-sysv", "version": 1},
+  "declaration": {
+    "parents": [],
+    "copy_policy": "copyable",
+    "fields": [
+      {"name": "st_dev", "type": "U64"},
+      {"name": "st_ino", "type": "U64"},
+      {"name": "st_nlink", "type": "U64"},
+      {"name": "st_mode", "type": "U32"},
+      {"name": "st_uid", "type": "U32"},
+      {"name": "st_gid", "type": "U32"},
+      {"name": "__pad0", "type": "U32"},
+      {"name": "st_rdev", "type": "U64"},
+      {"name": "st_size", "type": "I64"},
+      {"name": "st_blksize", "type": "I64"},
+      {"name": "st_blocks", "type": "I64"},
+      {"name": "st_atime", "type": "U64"},
+      {"name": "st_atime_nsec", "type": "U64"},
+      {"name": "st_mtime", "type": "U64"},
+      {"name": "st_mtime_nsec", "type": "U64"},
+      {"name": "st_ctime", "type": "U64"},
+      {"name": "st_ctime_nsec", "type": "U64"},
+      {"name": "__unused", "type": {"fixed_array": {"element": "I64", "length": 3}}}
+    ]
+  }
+}

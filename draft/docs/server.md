@@ -2036,10 +2036,8 @@ The supported entry signatures are `main() -> ExitStatus` and
 name and preserves each Unix argument's bytes.
 
 [Syscall echo](../examples/0004-syscall-echo/README.md) has no package
-imports. Build it with `artifact_kind: "c_shared"`. The
-[syscall example driver](../../tools/bootstrap/check_syscall_examples.py)
-compiles the package's `linux_main.c` with the returned `header`, links the
-shared library and tests the executable at O0 and O3.
+imports. Build it with `artifact_kind: "c_shared"`. Compile the package's
+`linux_main.c` with the returned `header` and link the shared library.
 
 Build and import without a policy return `verification_status: "unchecked"`. Open a
 workspace by package name and call `verify_workspace` for a fresh report.

@@ -1,0 +1,56 @@
+//! Check the first-match contract against a complete immutable traversal.
+use super::{changes, unified_source, validation, Package, Result};
+use llmlang_spg::canonical_ast::ScalarBody;
+use serde_json::Value;
+
+pub(super) fn covers(signature: &Value) -> bool {
+    signature["result"] == "Option<USize>"
+        && signature["parameters"]
+            .as_array()
+            .is_some_and(|parameters| {
+                matches!(parameters.as_slice(), [bytes, needle]
+                if bytes["type"] == "ByteSlice" && needle["type"] == "U8")
+            })
+}
+
+pub(super) fn matches_rule(signature: &Value, rule: &Value) -> bool {
+    let bytes = signature["parameters"][0]["name"].as_str();
+    let needle = signature["parameters"][1]["name"].as_str();
+    matches!((bytes, needle), (Some(bytes), Some(needle))
+        if rule["kind"] == "ensures" && rule["check_boundary"].is_null()
+            && rule["predicate"] == format!("first_byte({bytes}, {needle})"))
+}
+
+pub(super) fn check(
+    package: &Package,
+    signature: &Value,
+    body: &ScalarBody,
+    provided: &str,
+) -> Result<()> {
+    changes::check_exact_function_contract(package, provided)?;
+    let mut rules = package.tables["contract_rules"]
+        .values()
+        .filter(|rule| rule["contract_hash"] == provided);
+    if !matches!((rules.next(), rules.next()), (Some(rule), None) if matches_rule(signature, rule))
+    {
+        return Err(validation("byte search requires the exact first_byte rule"));
+    }
+
+    let scan = llmlang_spg::canonical_ast::byte_scan::traversal(body).map_err(validation)?;
+    if !covers(signature) || scan.start != 0 || scan.stride != 1 || !scan.equal || scan.offset.is_some()
+    {
+        return Err(validation(
+            "byte search requires the exact unit-step scan and first-match exit",
+        ));
+    }
+    Ok(())
+}
+
+pub(super) fn check_row(package: &Package, row: &Value, signature: &Value) -> Result<ScalarBody> {
+    let provided = row["provided_contract_hash"]
+        .as_str()
+        .ok_or_else(|| validation("missing byte search contract"))?;
+    let body = unified_source::decode_row(package, row)?.body;
+    check(package, signature, &body, provided)?;
+    Ok(body)
+}

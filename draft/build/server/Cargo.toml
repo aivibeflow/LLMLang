@@ -1,0 +1,39 @@
+[package]
+name = "llmlang-server"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+default-run = "llmlang-server"
+
+[lib]
+# Upstream inline suites use formats and fixture catalogs outside this port.
+test = false
+path = "../../src/server/lib.rs"
+
+[[bin]]
+name = "llmlang-server"
+path = "../../src/server/main.rs"
+
+[dependencies]
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio"] }
+fs2 = "0.4"
+libc = "0.2"
+getrandom = "0.2"
+num-bigint = "0.4"
+regex = "1"
+rustix = { version = "0.38", features = ["fs", "pipe", "process", "time"] }
+rusqlite = { version = "0.32", features = ["bundled"] }
+llmlang-spg = { path = "../library" }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
+sha2 = "0.10"
+subtle = "2"
+tokio = { version = "1", features = ["macros", "net", "rt", "signal", "sync", "time"] }
+tempfile = "=3.15.0"
+proc-macro2 = { version = "1", features = ["span-locations"] }
+quote = "1"
+syn = { version = "2", features = ["full", "visit-mut"] }
+
+# Solver fingerprints hash the full executable and its loaded libraries.
+[profile.dev.package.sha2]
+opt-level = 3

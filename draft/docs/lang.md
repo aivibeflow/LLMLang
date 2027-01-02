@@ -176,14 +176,19 @@ pinned callee and the conditions that hold on the path to the binding.
 An unavailable or unsuccessful proof blocks both commit and native
 compilation. The proven conversion emits a cast without a range check.
 
-Use `narrow_<type>(value, mode)` for an explicit conversion, with the lowercase target type matching the binding. The mode selects one of two behaviors.
+Use `let b: U8 = narrow_u8(a);` to check that the value lies in `0..=255`.
+An out-of-range value returns `ArithmeticOverflow`, which the provided
+contract must declare. This conversion takes one argument and always checks
+the range.
+
+Other explicit conversions use `narrow_<type>(value, mode)`, with the lowercase target type matching the binding. The mode selects one of two behaviors.
 
 | Body | Behavior |
 | --- | --- |
 | `let b: I32 = narrow_i32(a, runtime);` | Check the range and return `ArithmeticOverflow` if the initializer is outside it. Declare this error in the provided contract. |
 | `let b: I32 = narrow_i32(a, disable);` | Retain the low bits of the target width. Interpret them using the target's signedness. |
 
-Each explicit conversion requires a matching rule in the function's
+Each explicit conversion with a mode requires a matching rule in the function's
 provided contract. Its binding name identifies exactly one explicit
 conversion in that body.
 
@@ -356,14 +361,13 @@ the fixed 64-bit unsigned size type in signatures, annotations and casts.
 In the non-unified source profile, the
 [sequence provider](../build/server/atomic_builtins.py) exposes
 `builtin::len(value)` through a pinned interface. Its implementation
-calls the provider-only primitive `builtin__len` on a shared
-`Sequence<T>` and returns `Usize`. The direct syntax below uses the same
-length operation without requiring that package.
+calls `builtin__len` on a shared `Sequence<T>` and returns `Usize`.
+In a unified scalar body, `builtin__len(array)` returns the element
+count of a local array as `USize` and requires no package import.
 
-`slice::len(value)` returns the element count of an array, slice, vector,
-or launch argument list as `USize`. It evaluates the operand once and
-borrows it for the call. An explicitly bound
-`slice.len` interface retains call resolution priority.
+The native source path supports `slice::len(value)` for supported arrays,
+slices, vectors and launch argument lists. An explicitly bound `slice.len`
+interface retains call resolution priority.
 `slice::split_at_mut(view, index)` takes an exclusive slice view and a
 `USize` index. It returns `Some((left, right))` with the elements before
 and from the index, or `None` if the index exceeds the length.
