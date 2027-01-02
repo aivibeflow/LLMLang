@@ -5,7 +5,7 @@
 **Status** Additional partial evidence for c4
 **Historical baseline** `e279317eaba866ceb51f742d388fceec832a7ef7`
 **Current applicability reviewed** `b0ae39a1fa128ba60835521341728a0e5a5d2086`, with no changes to the measured sources or generator and archive inputs
-**Decision status** Exploratory under [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md) and [ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md)
+**Decision status** Exploratory under [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md) and [ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md)
 **Evidence type** Fixed paired measurements, machine-checked proof or witness, and a bounded local reuse control
 
 ## Question and profile

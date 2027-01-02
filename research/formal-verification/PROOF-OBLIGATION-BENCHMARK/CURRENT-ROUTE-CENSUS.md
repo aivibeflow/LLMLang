@@ -98,7 +98,7 @@ Some seeds without an exact ordinary anchor have nearby artifacts, abstract chec
 
 The protocol uses the security-related group for accounting only. For the largest eligible group, start with [POB-001](cases/POB-001.json). Compare the ordinary typed sequence request with independent mathematical sums for all 40 lists of length zero through three over {-1, 0, 1} and preserve the drop-last control. Capture which obligations reach the backend and which gate permits or refuses publication. If a scalar projection verifies and the typed route is unsupported, archive both and keep typed traversal open. A confirmed sequence route can guide separate POB-002 first-match ordering, POB-003 sorted permutation, POB-004 reversal frame, and POB-005 tree-order experiments. This ranking uses the count of exact missing cases. It does not estimate effort.
 
-A fresh proof experiment needs exact source, generated obligations, backend inputs and admission correspondence under [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md) and, for native solver evidence, [ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
+A fresh proof experiment needs exact source, generated obligations, backend inputs and admission correspondence under [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md) and, for native solver evidence, [ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
 
 ## Reproduction and traceability
 

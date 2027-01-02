@@ -4,7 +4,7 @@
 - **Accepted** — 2026-11-30
 - **Date** — 2026-11-30
 - **Scope** — Linux x86-64 syscall wrapper assumptions and interval checks
-- **Related decisions** — [Builtin visibility](034-built-in-function-prefix.md) · [Native primitive contracts](040-native-primitive-contracts.md) · [Function target scopes](050-function-target-scopes.md)
+- **Related decisions** — [Builtin visibility](034-built-in-function-prefix.md) · [Native primitive contracts](040-native-primitive-contracts.md) · [Function target scopes](035-platform-specific-bindings.md#function-implementation-scopes)
 - **Design source** — [RT-10 evidence ladder and I/O modeling](../../research/runtime-and-systems/RT-10/POSIX-RUNTIME-ARCHITECTURE.md)
 
 ## Decision
@@ -130,7 +130,7 @@ a comparison representation. [Exact review packet](https://github.com/aivibeflow
 On December 26 at 08:57 MSK the owner approved the five comparison
 entries in catalog
 `071720bd75682603180532986d6b461091e6d4dacec9c92f474b62e5635e5843`
-for correspondence with the [exact ordinary wrappers and builtin](../spec/linux-x86_64/linux_scalars.json).
+for correspondence with the [exact ordinary wrappers and builtin](https://github.com/aivibeflow/LLMLang-neuroslope/blob/fa48200a20f0bf6462a2052d66670275467b5ea9/draft/spec/linux-x86_64/linux_scalars.json).
 This assumes native Linux v6.12 x86-64 LP64 standard dispatch without
 argument or result interposition, ordinary returns after restart
 processing and conforming kernel, security and filesystem implementations.

@@ -1,8 +1,8 @@
 # RT-33 — Native Verification IR and certified VCG research
 
-> [ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) adds [self-hosted solver and checker research](SELF-HOSTED-SMT-RESEARCH.md), reusing the typed query and VCG interfaces. Native VCG migration does not require completing the native SMT solver; preserve direct external routes and the same evidence gate.
+> [ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) adds [self-hosted solver and checker research](SELF-HOSTED-SMT-RESEARCH.md), reusing the typed query and VCG interfaces. Native VCG migration does not require completing the native SMT solver; preserve direct external routes and the same evidence gate.
 
-**Status:** Architecture accepted in [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md). The [plan](../../../PLAN.md#27-native-verification-ir-and-certified-vcg) records scoped results for the initial VCG-01 through VCG-09 research items. VCG-04 and VCG-08 retain open criteria in the [verification registry](../../research-management/registry/stage-2.json). VCG-10 migration acceptance remains open.
+**Status:** Architecture accepted in [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md). The [plan](../../../PLAN.md#27-native-verification-ir-and-certified-vcg) records scoped results for the initial VCG-01 through VCG-09 research items. VCG-04 and VCG-08 retain open criteria in the [verification registry](../../research-management/registry/stage-2.json). VCG-10 migration acceptance remains open.
 **Tracking:** [#1091](https://github.com/aivibeflow/LLMLang/issues/1091) (architecture documentation), [PLAN §2.7](../../../PLAN.md#27-native-verification-ir-and-certified-vcg) (implementation).
 **Related:** RT-07 semantics and correspondence, RT-32 Lean, RT-33 orchestration and cache, RT-36 assumptions.
 

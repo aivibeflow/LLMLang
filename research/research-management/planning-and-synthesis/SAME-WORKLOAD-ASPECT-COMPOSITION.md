@@ -312,8 +312,8 @@ leaves unevaluated interactions unresolved by default.
 All five exact tests remain open. The scope ledger supplies no new scores
 or architecture choice. Current [ownership](../../../draft/adr/052-ownership-and-memory-model.md),
 [target capability](../../../draft/adr/076-target-profile-capability-bitset.md),
-[native verification](../../../draft/adr/082-native-verification-ir-and-vcg.md),
-and [independent proof checking](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md)
+[native verification](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md),
+and [independent proof checking](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md)
 decisions apply to implementation work. The verified native evidence with
 foreign assumptions remains scoped to those assumptions.
 

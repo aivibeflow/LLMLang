@@ -4,7 +4,7 @@
 - **Experiment** SYNTHESIS-OWNED-EFFECT-ROLLBACK-01.
 - **Baseline** `d398b421bec056fb77623fd530581dceac4bc60f`.
 - **Evidence** Native and local-handler replay, independent finite oracle and exact scope comparison.
-- **Decision status** Exploratory under [ADR-052](../../../draft/adr/052-ownership-and-memory-model.md) and [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md).
+- **Decision status** Exploratory under [ADR-052](../../../draft/adr/052-ownership-and-memory-model.md) and [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md).
 
 ## Question and scope
 

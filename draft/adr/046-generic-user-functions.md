@@ -3,7 +3,7 @@
 - **Status** — Accepted on 2026-12-08
 - **Date** — 2026-11-29
 - **Scope** — User-defined generic functions, explicit type arguments, static specialization, and contracts
-- **Related decisions** — [Exact implementation calls](020-immutable-objects-and-implhash-calls.md) · [Caller-scoped obligations](029-caller-scoped-verification-obligations.md) · [Signature storage](033-function-signature-storage.md) · [Language versions](038-composite-language-version.md) · [Generic builtin interfaces](045-generic-builtin-interfaces.md)
+- **Related decisions** — [Exact implementation calls](020-immutable-objects-and-implhash-calls.md) · [Caller-scoped obligations](029-caller-scoped-verification-obligations.md) · [Signature storage](027-scalar-spg-relational-projection.md#function-signature-records) · [Language versions](038-composite-language-version.md) · [Generic builtin interfaces](045-generic-builtin-interfaces.md)
 - **Design sources** — [RT-04 generics and dispatch](../../research/language-design/RT-04/RESEARCH-SCENARIO-42-GENERICS-CONSTRAINTS-AND-DISPATCH.md) · [RT-04 inference scope](../../research/language-design/RT-04/RESEARCH-SCENARIO-60-TYPE-INFERENCE-SCOPE-AND-ANNOTATIONS.md) · [RT-04 coherence](../../research/language-design/RT-04/RESEARCH-SCENARIO-71-INTERFACE-IMPLEMENTATION-OWNERSHIP-AND-COHERENCE.md) · [RT-05 provider binding](../../research/semantic-representation/RT-05/RT-05-GENERIC-PROVIDER-BINDING-2026-11-25.md) · [RT-18 language versioning](../../research/packages-and-ecosystem/RT-18/LANGUAGE-VERSIONING.md)
 
 ## Context

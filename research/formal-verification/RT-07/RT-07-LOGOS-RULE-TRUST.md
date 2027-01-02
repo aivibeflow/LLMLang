@@ -6,7 +6,7 @@
 
 ## Question and scope
 
-Can the exact upstream rule proof establish the source claim under just `propext`, `Classical.choice` and `Quot.sound`? Can the binding reject a correct proof of the wrong problem? The [SCW checklist](RESEARCH-SCENARIO-34-SOURCE-TO-QUERY-SEMANTIC-CORRESPONDENCE.md) requires the actual rule closure and a pinned CI run. A single unexpected premise, a mismatched proof accepted for the source, or disagreement with independently evaluated expressions defeats the corresponding check. This is the experimental three-axiom comparison under [ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md). No broader trust decision was requested.
+Can the exact upstream rule proof establish the source claim under just `propext`, `Classical.choice` and `Quot.sound`? Can the binding reject a correct proof of the wrong problem? The [SCW checklist](RESEARCH-SCENARIO-34-SOURCE-TO-QUERY-SEMANTIC-CORRESPONDENCE.md) requires the actual rule closure and a pinned CI run. A single unexpected premise, a mismatched proof accepted for the source, or disagreement with independently evaluated expressions defeats the corresponding check. This is the experimental three-axiom comparison under [ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md). No broader trust decision was requested.
 
 Baseline `5d2fe19c1433871d7af561740d404745362a355d` on `work-1098-certificate-source-dec25`. Remote branch heads were checked after publication before the corresponding observations. The source inventory informed the selection of the two projections. These are targeted diagnostics with no held-out population or statistical extrapolation.
 

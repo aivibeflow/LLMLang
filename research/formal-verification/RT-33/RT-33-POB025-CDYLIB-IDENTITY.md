@@ -4,7 +4,7 @@
 - **Experiment** POB025-CDYLIB-IDENTITY-01.
 - **Baseline** `a8a5e16bb199a7408dc5252f22c5bfe46f695157`.
 - **Evidence** Ordinary C-shared compilation and ABI execution, ELF inspection, and controlled compiler replays.
-- **Decision status** Research evidence under [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md).
+- **Decision status** Research evidence under [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md).
 
 ## Question and experiment
 

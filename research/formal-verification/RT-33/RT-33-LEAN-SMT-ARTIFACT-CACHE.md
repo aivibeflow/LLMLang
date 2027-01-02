@@ -5,7 +5,7 @@
 - **Baseline:** `6855a0a2b6f65a743541d377dd8e5e19d8ca4232` · isolated detached worktree
 - **Status:** Both bounded replay routes executed; production Lean admission remains open
 - **Outcome:** Supported for the exact state construction and declared cache scopes
-- **Decision status:** Existing [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md) and [ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md)
+- **Decision status:** Existing [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md) and [ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md)
 - **Evidence type:** Production observations, independent fixture theorems and timed research replay
 - **Updated:** 2026-12-19
 

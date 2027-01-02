@@ -5,7 +5,7 @@
 **Outcome** The executable reference preserves the answer and termination
 under the measured scheduling and deletion policies. Its measured cost
 increased on the small-input roster. The study remains partial.
-[ADR-083](../../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md)
+[ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md)
 and production admission remain unchanged.
 
 ## Question, scope and publication

@@ -19,9 +19,9 @@ signature while holding the same exclusive server borrow as commit.
 describes the request and receipt.
 
 [ADR-020](../../../../draft/adr/020-immutable-objects-and-implhash-calls.md)
-requires immutable pins. [ADR-036](../../../../draft/adr/036-canonical-platform-identifiers.md)
+requires immutable pins. [ADR-036](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/036-canonical-platform-identifiers.md)
 gives priority to exact bindings, then one-axis bindings, then fallback.
-[ADR-031](../../../../draft/adr/031-llmlang-server-mcp-package-authoring.md)
+[ADR-031](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/031-llmlang-server-mcp-package-authoring.md)
 requires explicit authored changes and verification of that revision.
 The guard restricts publication. It cannot insert or rewrite a binding.
 Candidate-only promotion of a lower row therefore needs explicit author

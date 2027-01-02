@@ -4,7 +4,7 @@
 - **Accepted** — 2026-11-29
 - **Date** — 2026-11-29
 - **Scope** — Scalar integer types, binding initializers, proof and explicit conversion policies
-- **Related decisions** — [Scalar contracts](037-scalar-contract-language.md) · [Unified compilation and verification](039-unified-compilation-and-contract-verification.md)
+- **Related decisions** — [Scalar contracts](037-scalar-contract-language.md) · [Unified compilation and verification](037-scalar-contract-language.md#unified-compilation-and-verification)
 - **Design source** — [Numeric literal typing and conversions](../../research/language-design/RT-03/RESEARCH-SCENARIO-73-NUMERIC-LITERAL-TYPING-AND-CONVERSIONS.md)
 
 ## Decision

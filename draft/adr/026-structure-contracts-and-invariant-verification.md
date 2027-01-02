@@ -6,7 +6,7 @@
 - **Decision owners** — LLMLang project
 - **Scope** — Behavioral contracts for managed structures and their runtime state
 - **Related architecture** — [ADR-021 — Structures and target data layout](021-structures-and-data-layout.md)
-- **Related features** — [F-REQ-003–006 and F-LANG-006–012](../../FEATURE-REGISTRY.md)
+- **Related features** — [F-REQ-003–006 and F-LANG-006–012](https://github.com/aivibeflow/LLMLang-neuroslope/blob/fa48200a20f0bf6462a2052d66670275467b5ea9/FEATURE-REGISTRY.md)
 
 ## Context
 

@@ -20,14 +20,14 @@ JSON null, Boolean, negative and out-of-u32 values are invalid. Python
 None omits the field. The existing selected rows cap remains in force.
 
 [ADR-015](../../../../draft/adr/015-toolchain-server-semantic-api.md) keeps
-policy with the server. [ADR-031](../../../../draft/adr/031-llmlang-server-mcp-package-authoring.md)
+policy with the server. [ADR-031](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/031-llmlang-server-mcp-package-authoring.md)
 distinguishes preview from mandatory commit verification. The change is
 consistent with both because the optional schema field is preview-only,
 the ordinary commit invokes verify_revision again and its policy is
 unchanged. BooleanHistoryLimit is a request refusal before report storage,
 with no SAT/UNSAT conclusion. It is distinct from inconclusive solver
 results under [ADR-018](../../../../draft/adr/018-formal-verification-backends.md)
-and [ADR-083](../../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
+and [ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
 These ADRs do not prescribe this extension or establish full API compliance.
 
 The [candidate loop](../../../../draft/src/server/sequence_proof.rs)

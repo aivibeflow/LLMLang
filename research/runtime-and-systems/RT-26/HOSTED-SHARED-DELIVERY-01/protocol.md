@@ -4,7 +4,7 @@ Prospective HOSTED-SHARED-DELIVERY-01, base
 `1971804039d9f3e81dbcfeb78aa61e2a79f63a50`.
 [Stage 5 runtime-budget-settlement/c2](../../../research-management/registry/stage-5.json)
 remains open. The accepted [scheduler](../../../../draft/adr/053-threads-coroutines-and-local-storage.md)
-and [resource policy](../../../../draft/adr/057-resource-limits-and-policy.md)
+and [resource policy](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/057-resource-limits-and-policy.md)
 decisions govern the host profile. No normative change.
 
 > Run the five-byte shared-budget case through the executor. Refuse the competing three-byte request, retain credit on cancellation acknowledgment and settle the matching two-byte result only once.

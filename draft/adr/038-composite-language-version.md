@@ -5,7 +5,7 @@
 - **Date** — 2026-11-28
 - **Scope** — Language version representation, component registry, package interpretation, and version provenance
 - **Design sources** — [RT-18 language versioning](../../research/packages-and-ecosystem/RT-18/LANGUAGE-VERSIONING.md) · [Package Identity prototype](../../research/packages-and-ecosystem/PROTOTYPES/PACKAGE-IDENTITY-01/README.md)
-- **Related decisions** — [Source dialects](022-syntax-dialects-and-shared-semantics.md) · [Toolchain compatibility](023-immutable-components-and-toolchain-compatibility.md) · [Package manifests](030-per-table-package-dumps.md)
+- **Related decisions** — [Source dialects](022-syntax-dialects-and-shared-semantics.md) · [Toolchain compatibility](023-immutable-components-and-toolchain-compatibility.md) · [Package manifests](014-git-semantic-merge.md#unified-storage-format)
 
 ## Context
 
@@ -24,7 +24,7 @@ LLMLang has one current language. Component versions and registry digests identi
 
 ### Component registry
 
-The repository root contains [`language-components.toml`](../../language-components.toml).
+The repository root contains [`language-components.toml`](https://github.com/aivibeflow/LLMLang-neuroslope/blob/fa48200a20f0bf6462a2052d66670275467b5ea9/language-components.toml).
 Its sole key is `components`, a nonempty array of unique identifiers matching
 `[a-z][a-z0-9_]*`. The initial order is as follows.
 
@@ -141,16 +141,7 @@ descriptor could carry the registry digest indirectly. Storing the digest
 directly in the manifest lets the loader resolve the coordinate system
 before interpreting package records.
 
-Previously published v6 and v7 draft packages declared `0.1.0`. The
-v8 migration maps that exact historical context to `0.1.0.0.0` under the
-initial registry. It verifies the old snapshot and signature identities,
-rebuilds canonical signatures and their references, refreshes call
-obligations, and regenerates managed packages. The migrated catalog preserves
-binding versions, implementation identities, and interface bindings and
-returns a mapping for changed snapshot IDs. A profile adopting the new manifest fields rejects
-an old version string without its registry digest. Compatibility evidence
-format, the authority that admits it, and the initial normative component
-releases remain open.
+Compatibility evidence format, the authority that admits it, and the initial normative component releases remain open.
 
 ## Validation before claiming support
 
@@ -168,6 +159,3 @@ releases remain open.
 
 The [prototype tests](../../research/packages-and-ecosystem/PROTOTYPES/PACKAGE-IDENTITY-01/test_language_version_cache_index.py)
 exercise the registry encoding, coordinate parsing, and cache provenance.
-The v8 package and server migration implement the initial registry and the
-single supported combination `0.1.0.0.0`. Additional registry snapshots
-and combinations need their own supported definitions.

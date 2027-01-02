@@ -4,7 +4,7 @@
 - **Experiment** RT13-HOSTED-CANCEL-CLEANUP-PORTABILITY-01.
 - **Baseline** `5ea41b84eb935eda46ec55804948314c5e7487cc`.
 - **Evidence** Matched Linux x86-64 and Node-hosted wasm32 executions, linked artifact and import inspection.
-- **Decision status** Exploratory under [ADR-052](../../../draft/adr/052-ownership-and-memory-model.md), [ADR-063](../../../draft/adr/063-structure-cleanup.md), [ADR-070](../../../draft/adr/070-scheduling-effect-contracts.md) and [ADR-076](../../../draft/adr/076-target-profile-capability-bitset.md).
+- **Decision status** Exploratory under [ADR-052](../../../draft/adr/052-ownership-and-memory-model.md), [ADR-063](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/063-structure-cleanup.md), [ADR-070](../../../draft/adr/070-scheduling-effect-contracts.md) and [ADR-076](../../../draft/adr/076-target-profile-capability-bitset.md).
 
 ## Question and exact workload
 

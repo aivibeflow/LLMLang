@@ -107,8 +107,8 @@ Trust the local OS, MCP transport, observation wrappers, server instrumentation
 and the qualified legacy toolchain for what actually ran. The oracle checks
 the fixed source semantics and recorded identities. It cannot independently
 derive the opaque admission context, validate arbitrary VCG translations or
-prove execution on macOS. [ADR-039](../../../../draft/adr/039-unified-compilation-and-contract-verification.md)
-and [ADR-082](../../../../draft/adr/082-native-verification-ir-and-vcg.md)
+prove execution on macOS. [ADR-039](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/039-unified-compilation-and-contract-verification.md)
+and [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md)
 remain unchanged. Global c4 stays open even on success. This server embeds
 one generator and exposes no compatible second production renderer through
 MCP. The pre-forwarding revision `775a92b5bb64698f18b34af3d1c82f9dca1e7afa`

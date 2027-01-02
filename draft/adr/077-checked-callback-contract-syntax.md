@@ -3,7 +3,7 @@
 - **Status** — Accepted on 2026-12-10
 - **Date** — 2026-12-10
 - **Scope** — Source spelling and elaboration of checked LLMLang callable types
-- **Related** — [Exact direct calls](020-immutable-objects-and-implhash-calls.md), [caller evidence](029-caller-scoped-verification-obligations.md), [builtin callable families](045-generic-builtin-interfaces.md), [checked callables](064-callable-safety.md), [foreign calling conventions](073-unified-imports-and-foreign-calling-conventions.md), [target features](076-target-profile-capability-bitset.md)
+- **Related** — [Exact direct calls](020-immutable-objects-and-implhash-calls.md), [caller evidence](029-caller-scoped-verification-obligations.md), [builtin callable families](045-generic-builtin-interfaces.md), [checked callables](064-callable-safety.md), [foreign calling conventions](061-exact-package-dependency-versions.md#unified-imports-and-foreign-declarations), [target features](076-target-profile-capability-bitset.md)
 
 ## Context
 

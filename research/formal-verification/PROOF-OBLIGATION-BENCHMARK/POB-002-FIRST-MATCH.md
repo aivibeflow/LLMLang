@@ -71,7 +71,7 @@ The smallest observed last-match witness is list [−1, −1] with needle −1, 
 
 ## Limitations and decision boundary
 
-The selected typed route proves one byte-equality scanning shape and applies to POB-002 through the injective encoding. A different list predicate or traversal requires matching source and generated obligations. Independent proof certificates, observable reads, binary-level proof and broader generalization are open. The [Stage 1 criterion](../../research-management/registry/stage-1.json) continues under [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md) and [ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
+The selected typed route proves one byte-equality scanning shape and applies to POB-002 through the injective encoding. A different list predicate or traversal requires matching source and generated obligations. Independent proof certificates, observable reads, binary-level proof and broader generalization are open. The [Stage 1 criterion](../../research-management/registry/stage-1.json) continues under [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md) and [ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
 
 ### Remaining aggregate cases
 

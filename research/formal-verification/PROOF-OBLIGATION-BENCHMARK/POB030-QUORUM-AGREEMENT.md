@@ -4,7 +4,7 @@
 - **Experiment** POB030-QUORUM-AGREEMENT-01.
 - **Baseline** `4f0908b796ada99484305135f31e53498825a714`.
 - **Evidence** Captured ordinary Boogie inputs, ordinary publish decisions, bounded ABI observations and independent Lean checks.
-- **Decision status** Exploratory under [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md).
+- **Decision status** Exploratory under [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md).
 
 ## Question and scope
 

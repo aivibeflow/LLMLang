@@ -777,7 +777,7 @@ The verifier must prove that the result of truncation is in range.
 For an explicit runtime check, use
 `libm::try_to_i32_f80(libm::trunc_f80(x))`, which returns
 `Some(value)` when conversion succeeds and `None` otherwise.
-[F80 semantics](../adr/047-x87-extended-floating-point.md)
+[F80 semantics](../adr/043-versioned-binary-floating-point-formats.md#x87-extended-precision)
 
 ### Floating-point contracts
 

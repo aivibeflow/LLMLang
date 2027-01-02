@@ -4,7 +4,7 @@
 - **Experiment** T41-BINARY-ARITHMETIC-PATHS-01.
 - **Baseline** ee8451e2919dfa917ed6f3fb5e605456544cc9e3.
 - **Evidence** Exact archived production artifacts and loaded traces, independent raw-byte and source-prefix replay, and separate Lean checks of flags and selected instruction encodings.
-- **Decision status** Exploratory under [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md).
+- **Decision status** Exploratory under [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md).
 
 ## Source, artifact and question
 

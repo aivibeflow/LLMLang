@@ -16,10 +16,10 @@ and advanced their versions. That can demonstrate conformance after an edit
 that this assignment excludes. A good alternative provider that cannot be
 selected under the actual rule is a starter defect for this route.
 
-Use the package tools of [ADR-031](../../../../draft/adr/031-llmlang-server-mcp-package-authoring.md)
+Use the package tools of [ADR-031](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/031-llmlang-server-mcp-package-authoring.md)
 and scalar contracts of [ADR-037](../../../../draft/adr/037-scalar-contract-language.md).
 Treat verification reports as observations under
-[ADR-039](../../../../draft/adr/039-unified-compilation-and-contract-verification.md).
+[ADR-039](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/039-unified-compilation-and-contract-verification.md).
 No change to the language, publication policy or authority is proposed.
 
 ## Frozen public development input

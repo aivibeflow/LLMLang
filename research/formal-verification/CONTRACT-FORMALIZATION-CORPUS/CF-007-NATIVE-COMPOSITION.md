@@ -109,7 +109,7 @@ The execution is bounded to small synthetic inputs and one Linux x86-64 build ro
 
 ## Decision boundary and traceability
 
-The ordinary lowering follows the CF-007 reference on the archived cohort and demonstrates where observing exact call arguments refines the historical summary. This evidence complements the pipe part of the [fragment-composition registry entry](../../research-management/registry/stage-2.json). The native run keeps the assumed foreign boundary and complete verification obligations distinct, consistent with the [native verification architecture](../../../draft/adr/082-native-verification-ir-and-vcg.md) and [proof-checking design](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
+The ordinary lowering follows the CF-007 reference on the archived cohort and demonstrates where observing exact call arguments refines the historical summary. This evidence complements the pipe part of the [fragment-composition registry entry](../../research-management/registry/stage-2.json). The native run keeps the assumed foreign boundary and complete verification obligations distinct, consistent with the [native verification architecture](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md) and [proof-checking design](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
 
 ## Reproduction and quality-gate review
 

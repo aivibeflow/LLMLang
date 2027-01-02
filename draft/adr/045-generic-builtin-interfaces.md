@@ -4,7 +4,7 @@
 - **Accepted** — 2026-11-29
 - **Date** — 2026-11-29
 - **Scope** — Generic builtin signatures, call resolution, specialization, and proof evidence in the native MVP
-- **Related decisions** — [Canonical signatures](033-function-signature-storage.md) · [Builtin visibility](034-built-in-function-prefix.md) · [Binding targets](036-canonical-platform-identifiers.md) · [Primitive contracts](040-native-primitive-contracts.md)
+- **Related decisions** — [Canonical signatures](027-scalar-spg-relational-projection.md#function-signature-records) · [Builtin visibility](034-built-in-function-prefix.md) · [Binding targets](035-platform-specific-bindings.md#binding-selection) · [Primitive contracts](040-native-primitive-contracts.md)
 - **Design sources** — [RT-04 generics and dispatch](../../research/language-design/RT-04/RESEARCH-SCENARIO-42-GENERICS-CONSTRAINTS-AND-DISPATCH.md) · [RT-05 generic provider binding](../../research/semantic-representation/RT-05/RT-05-GENERIC-PROVIDER-BINDING-2026-11-25.md)
 
 ## Context

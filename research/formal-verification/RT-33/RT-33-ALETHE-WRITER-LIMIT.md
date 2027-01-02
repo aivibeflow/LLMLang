@@ -4,7 +4,7 @@
 - **Experiment** ALETHE-WRITER-LIMIT-01.
 - **Baseline** `cb892961ffb18600f0ce3cfc7f08d733d96b3e1b`.
 - **Evidence** Ordinary Toolchain publication and cold import, exact proof and query identities, independent checker and arithmetic observations.
-- **Decision status** Exploratory under [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md) and [ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
+- **Decision status** Exploratory under [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md) and [ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
 
 ## Question and method
 

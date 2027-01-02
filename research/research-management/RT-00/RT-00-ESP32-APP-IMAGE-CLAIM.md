@@ -45,4 +45,4 @@ for seed in 37 91; do
 done
 ```
 
-The relevant architectural decisions retain their existing scope. Accepted [ADR-036](../../../draft/adr/036-canonical-platform-identifiers.md) supplies stable target naming. [ADR-076](../../../draft/adr/076-target-profile-capability-bitset.md) supplies target capability identifiers. This audit checks what the archived original ESP32 build artifacts carry. DMA capability on other variants and new target decisions remain separate.
+The relevant architectural decisions retain their existing scope. Accepted [ADR-036](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/036-canonical-platform-identifiers.md) supplies stable target naming. [ADR-076](../../../draft/adr/076-target-profile-capability-bitset.md) supplies target capability identifiers. This audit checks what the archived original ESP32 build artifacts carry. DMA capability on other variants and new target decisions remain separate.

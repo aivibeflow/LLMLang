@@ -8,7 +8,7 @@
 
 **Evidence** Exact archived ELF identity, linked instructions, two ordinary emulator boots per replay and independent result-word interpretation.
 
-**Decision status** Exploratory under the existing [target identity rules](../../../draft/adr/036-canonical-platform-identifiers.md).
+**Decision status** Exploratory under the existing [target identity rules](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/036-canonical-platform-identifiers.md).
 
 ## Question and scope
 

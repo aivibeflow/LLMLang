@@ -3,7 +3,7 @@
 - **Status** — Proposed
 - **Date** — 2026-12-08
 - **Scope** — Cooperative regular-file transfers using native OS completion mechanisms
-- **Related decisions** — [Synchronous file I/O](060-stdlib-io-sync-files.md) · [Threads and coroutines](053-threads-coroutines-and-local-storage.md) · [Ownership and shared memory](052-ownership-and-memory-model.md) · [Native library interoperability](019-bidirectional-native-library-abi.md) · [Structure cleanup](063-structure-cleanup.md) · [Scheduling effects](070-scheduling-effect-contracts.md) · [Platform bindings](036-canonical-platform-identifiers.md)
+- **Related decisions** — [Synchronous file I/O](060-stdlib-io-sync-files.md) · [Threads and coroutines](053-threads-coroutines-and-local-storage.md) · [Ownership and shared memory](052-ownership-and-memory-model.md) · [Native library interoperability](019-bidirectional-native-library-abi.md) · [Structure cleanup](054-structure-operations-and-object-behavior.md#automatic-cleanup) · [Scheduling effects](070-scheduling-effect-contracts.md) · [Platform bindings](035-platform-specific-bindings.md#binding-selection)
 
 ## Context
 

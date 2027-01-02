@@ -4,7 +4,7 @@
 - **Research item** RT-35 / PLAN §6.4 / `c2` / `PROVIDER-AUTHORED-REBINDS-01`
 - **Status** Completed for retained-version and explicitly authored paths. Automatic candidate-only binding remains open.
 - **Outcome** Scoped refusals and checked publications observed
-- **Decision status** Existing [ADR-020](../../../draft/adr/020-immutable-objects-and-implhash-calls.md) and [ADR-036](../../../draft/adr/036-canonical-platform-identifiers.md)
+- **Decision status** Existing [ADR-020](../../../draft/adr/020-immutable-objects-and-implhash-calls.md) and [ADR-036](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/036-canonical-platform-identifiers.md)
 - **Baseline** `1f80e0fbeb075862c82a6f887099b363ade56b95` with server source `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1`
 - **Evidence type** Executable and finite exhaustive comparison
 - **Updated** 2026-12-20
@@ -26,7 +26,7 @@ A retained rebind should require a new version, preserving the old snapshot and 
 
 ## Prior art and alternatives
 
-[ADR-020](../../../draft/adr/020-immutable-objects-and-implhash-calls.md) preserves exact published identities and requires separate refinement when rebinding. [ADR-036](../../../draft/adr/036-canonical-platform-identifiers.md) orders exact target pairs before partially constrained rows and universal fallbacks. The [earlier experiment](RT-35-PROVIDER-REVISION-BINDING.md) supplies the native `AmbiguousBinding` and incompatible `VerificationFailed` cases. The present replay adds two authoring consequences. A separately versioned publication based on old requirements preserves that published contract lineage. Explicitly adding an exact target row to a draft based on the current version resolves the current tie while keeping its tightened contract.
+[ADR-020](../../../draft/adr/020-immutable-objects-and-implhash-calls.md) preserves exact published identities and requires separate refinement when rebinding. [ADR-036](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/036-canonical-platform-identifiers.md) orders exact target pairs before partially constrained rows and universal fallbacks. The [earlier experiment](RT-35-PROVIDER-REVISION-BINDING.md) supplies the native `AmbiguousBinding` and incompatible `VerificationFailed` cases. The present replay adds two authoring consequences. A separately versioned publication based on old requirements preserves that published contract lineage. Explicitly adding an exact target row to a draft based on the current version resolves the current tie while keeping its tightened contract.
 
 ## Formal model and assumptions
 

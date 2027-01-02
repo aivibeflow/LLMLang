@@ -6,7 +6,7 @@ The stock and instrumented Toolchain agree on the stored Tray constructor,
 proof and rejecting witness. Warm verification still encodes the claim.
 All three optional projections separated the same 16 valid and 20 faulty
 claims, with different diagnostic strengths. This supports a narrow
-construction result under [ADR-082](../../../../draft/adr/082-native-verification-ir-and-vcg.md)
+construction result under [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md)
 and ADR-083. No product or cutover decision follows.
 
 ## Protocol and independence

@@ -4,7 +4,7 @@
 - **Experiment** RT26-CANCELLED-OFFLOAD-DELIVERY-01.
 - **Baseline** `cb892961ffb18600f0ce3cfc7f08d733d96b3e1b`.
 - **Evidence** Ordinary hosted Toolchain and native task, provider and process observations.
-- **Decision status** Exploratory under [ADR-056](../../../draft/adr/056-resource-accounting-and-attribution.md), [ADR-057](../../../draft/adr/057-resource-limits-and-policy.md) and [ADR-070](../../../draft/adr/070-scheduling-effect-contracts.md).
+- **Decision status** Exploratory under [ADR-056](../../../draft/adr/056-resource-accounting-and-attribution.md), [ADR-057](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/057-resource-limits-and-policy.md) and [ADR-070](../../../draft/adr/070-scheduling-effect-contracts.md).
 
 ## Question and scope
 

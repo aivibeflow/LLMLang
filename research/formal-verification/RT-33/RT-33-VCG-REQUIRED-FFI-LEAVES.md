@@ -11,7 +11,7 @@
 
 The [migration review](RT-33-VCG-MIGRATION-EVIDENCE-REVIEW.md)
 identified gaps in the mandatory ABI group's remaining
-callbacks and ownership cases. [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md)
+callbacks and ownership cases. [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md)
 requires retaining admission and evidence strength while
 qualifying alternatives to the managed tools. The present
 experiment selects three exact calls already reached by

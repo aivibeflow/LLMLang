@@ -4,7 +4,7 @@
 - **Experiment** RT03-PARSED-CLEANUP-PANIC-01.
 - **Baseline** `15e18a3bab305f8783f38b7887ac3ced5658bc25`.
 - **Evidence** Ordinary parsed source, exact selected binding and bounded native Linux process observations.
-- **Decision status** Exploratory evidence under [ADR-052](../../../draft/adr/052-ownership-and-memory-model.md), [ADR-063](../../../draft/adr/063-structure-cleanup.md) and [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md).
+- **Decision status** Exploratory evidence under [ADR-052](../../../draft/adr/052-ownership-and-memory-model.md), [ADR-063](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/063-structure-cleanup.md) and [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md).
 
 ## Question
 

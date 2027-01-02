@@ -5,7 +5,7 @@
 - **Date** — 2026-12-15
 - **Decision owners** — LLMLang project
 - **Scope** — Target ABI word width, integer identity, and target-dependent evidence
-- **Related** — [Canonical body identity](074-bodyhash-and-duplicate-discovery.md), [target capabilities](076-target-profile-capability-bitset.md), [Linux syscall result domains](059-linux-syscall-result-domains.md)
+- **Related** — [Canonical body identity](020-immutable-objects-and-implhash-calls.md#canonical-bodies-and-duplicate-discovery), [target capabilities](076-target-profile-capability-bitset.md), [Linux syscall result domains](059-linux-syscall-result-domains.md)
 
 ## Context
 

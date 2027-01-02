@@ -50,7 +50,7 @@ The generator MUST construct the model from LLMLang's canonical semantic model r
 
 ### 4.2. Other Backends
 
-TLA+ must not be the only verification mechanism. Direct SMT adapters, Lean, Coq and optional frameworks such as Why3 may serve suitable classes of problems. The core architecture is governed by [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md).
+TLA+ must not be the only verification mechanism. Direct SMT adapters, Lean, Coq and optional frameworks such as Why3 may serve suitable classes of problems. The core architecture is governed by [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md).
 
 Backend selection is the responsibility of the LLMLang toolchain. The absence of a suitable backend must not prevent the execution of a correctly typed program, but it must limit the guarantees that can be claimed.
 
@@ -75,7 +75,7 @@ The native route is the target core and external VCG frameworks are optional. Pr
 
 ### 4.4. Self-hosted SAT/SMT solver and proof checking
 
-[ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) extends the native VCG with a strategic LLMLang-authored solver and independently certified checker, using canonical typed queries. The checker verifies exact models/refutations, independent of search; VCG correspondence and source-to-binary preservation remain separate. External Z3/cvc5 routes remain eligible and do not block independent checker or VCG rollout. [Research protocol](../RT-33/SELF-HOSTED-SMT-RESEARCH.md) defines theory, proof and migration scope.
+[ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) extends the native VCG with a strategic LLMLang-authored solver and independently certified checker, using canonical typed queries. The checker verifies exact models/refutations, independent of search; VCG correspondence and source-to-binary preservation remain separate. External Z3/cvc5 routes remain eligible and do not block independent checker or VCG rollout. [Research protocol](../RT-33/SELF-HOSTED-SMT-RESEARCH.md) defines theory, proof and migration scope.
 
 ## 5. Preventing Semantic Divergence
 

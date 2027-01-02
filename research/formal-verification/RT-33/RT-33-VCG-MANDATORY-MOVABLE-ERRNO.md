@@ -4,7 +4,7 @@
 - **Experiment** VCG-MANDATORY-MOVABLE-ERRNO-01.
 - **Baseline** `5ea41b84eb935eda46ec55804948314c5e7487cc`.
 - **Evidence** Maintained source, ordinary authoring and import, captured proof diagnostics, and bounded linked Linux observations.
-- **Decision status** Exploratory under [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md).
+- **Decision status** Exploratory under [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md).
 
 ## Question and scope
 

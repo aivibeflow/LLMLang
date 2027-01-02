@@ -4,7 +4,7 @@
 - **Experiment** VCG-SPLIT-LOOP-RANK-01.
 - **Baseline** 0bbb18f085bb698f70aa097c48a192b5d7f0ee54.
 - **Evidence** Ordinary Toolchain checks, exact solver inputs, independent bounded interpretation and Lean rank lemmas.
-- **Decision status** Exploratory under [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md) and [ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
+- **Decision status** Exploratory under [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md) and [ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
 
 Does the ordinary safe generic lazy split generator keep its scan, match, miss and exhaustion obligations distinguishable, and how does its exact-step condition relate to termination? The [preregistration](VCG-SPLIT-LOOP-RANK-01/protocol.json) was committed at 131f4aaa. The [maintained ordinary fixture](../../../draft/build/server/tests/native_build_e2e.py) establishes publication of the generic split and checks several wrong segment rules. The earlier [loop study](RT-33-NATIVE-VCG-LOOP.md) proves abstract guarded-loop rules outside the production generator. This experiment inspects the actual native VCG wire for the maintained split and tests the difference between strictly decreasing rank and the particular update needed for a correct split.
 

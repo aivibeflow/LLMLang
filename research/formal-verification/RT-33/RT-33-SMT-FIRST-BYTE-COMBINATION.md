@@ -4,7 +4,7 @@
 - **Experiment** SMT-FIRST-BYTE-COMBINATION-01.
 - **Baseline** `5ea41b84eb935eda46ec55804948314c5e7487cc`.
 - **Evidence** Ordinary Toolchain authoring, exact query observation, independent bounded typed interpretation and solver replay.
-- **Decision status** Exploratory under [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md) and [ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
+- **Decision status** Exploratory under [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md) and [ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
 
 ## Question and source profile
 

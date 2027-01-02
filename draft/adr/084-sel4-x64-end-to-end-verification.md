@@ -4,7 +4,7 @@
 - **Date** — 2026-12-18
 - **Scope** — RT-38 research target, profile and proof admission; not a language or implementation release
 - **Tracking** — [#1095](https://github.com/aivibeflow/LLMLang/issues/1095), [RT-38 #441](https://github.com/aivibeflow/LLMLang/issues/441)
-- **Related** — [ADR-039](039-unified-compilation-and-contract-verification.md), [ADR-076](076-target-profile-capability-bitset.md), [ADR-081](081-size-aware-llvm-optimization.md), [ADR-082](082-native-verification-ir-and-vcg.md), [ADR-083](083-self-hosted-sat-smt-and-certified-proof-checking.md)
+- **Related** — [ADR-037](037-scalar-contract-language.md#unified-compilation-and-verification), [ADR-076](076-target-profile-capability-bitset.md), [ADR-081](081-size-aware-llvm-optimization.md), [ADR-018](018-formal-verification-backends.md#native-verification-ir-and-condition-generation), [ADR-018](018-formal-verification-backends.md#self-hosted-solver-and-certified-checker)
 
 ## Context
 

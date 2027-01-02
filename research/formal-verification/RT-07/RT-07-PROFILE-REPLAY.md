@@ -2,7 +2,7 @@
 
 **Study** `certificate-source-correspondence/c2` · PROFILE-REPLAY-01 · 2026-12-25
 **Baseline** `fc466d203ee400e5f3d482fa11819860e5d53777`, branch `work-1098-certificate-source-dec25`
-**Outcome** Both ordinary certificate profiles traced for the pinned server. The study remains partial under [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md) and [ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md). No product or policy change.
+**Outcome** Both ordinary certificate profiles traced for the pinned server. The study remains partial under [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md) and [ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md). No product or policy change.
 
 ## Question and preregistration
 

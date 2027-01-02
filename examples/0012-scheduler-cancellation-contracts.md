@@ -166,7 +166,7 @@ mapping from implementation steps to these boundaries. No coroutine
 extension to structure contracts is assumed.
 
 [ADR-018](../draft/adr/018-formal-verification-backends.md) and
-[ADR-082](../draft/adr/082-native-verification-ir-and-vcg.md) leave temporal
+[ADR-082](../draft/adr/018-formal-verification-backends.md#native-verification-ir-and-condition-generation) leave temporal
 checking as a separate candidate route. The finite model, controls, trace
 validation and native correspondence remain later obligations under the
 [verification plan](../plan-tla.md). This specification leaves the example's

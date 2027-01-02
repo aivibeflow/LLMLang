@@ -29,7 +29,7 @@ valid switch or incorrect result would falsify the corresponding claim.
 Research base `ec5f665bd3f86b253d9b70ee72a31c0c381832dc`, isolated branch
 `work-1098-checked-replacement-dec25`. Follow plan-verification §4 at
 #1099 `778aaeb9bd0471940ac1dde7f6adcfb13404fcae` and
-[ADR-075](../../../../draft/adr/075-content-addressed-binding-versions.md).
+[ADR-075](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/075-content-addressed-binding-versions.md).
 The research branch's legacy server selects labels. To exercise real
 one-active publication we extracted the #1069 draft at
 `0fc8baf6988f36760b8086f334a5d7acd3333ed8`. No product files changed.

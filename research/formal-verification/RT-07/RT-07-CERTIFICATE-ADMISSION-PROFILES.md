@@ -3,7 +3,7 @@
 - **Registry study** `certificate-source-correspondence/c2`
 - **Experiment** `FIRST-EVENT-CERTIFICATE-01`
 - **Status** Inventory checked and first-event scope completed. The broader criterion remains open.
-- **Decision status** Exploratory under [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md) and [ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
+- **Decision status** Exploratory under [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md) and [ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
 - **Baseline** `489f4f227125481d5ae194185a82c8ef04a6b109`
 - **Evidence** Ordinary Toolchain and external solver replay, pinned package certificate checks, independent finite interpretation and separate native observations
 - **Updated** 2026-12-20

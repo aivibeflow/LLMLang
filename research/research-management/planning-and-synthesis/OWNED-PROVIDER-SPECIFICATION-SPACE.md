@@ -172,7 +172,7 @@ implementation identity and trace closure in the
 DEP-007, DEP-016 and the profile requirement in DEP-039. It leaves the
 scope and status of
 [ADR-052](../../../draft/adr/052-ownership-and-memory-model.md),
-[ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md)
+[ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md)
 and [PLAN §6.5](../../../PLAN.md) intact.
 
 ## Reproduction and quality-gate review

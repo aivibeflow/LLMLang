@@ -22,17 +22,17 @@ to **every certificate and proof checker**, including fresh checks and replay.
   following [ADR-056](../../../draft/adr/056-resource-accounting-and-attribution.md).
   Boolean valuations and proof steps can measure different work. Keep
   their units distinct without adding a permanent MCP field per checker.
-- [Reserve work before execution](../../../draft/adr/057-resource-limits-and-policy.md)
+- [Reserve work before execution](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/057-resource-limits-and-policy.md)
   against the request and its parent limits. Reserve a bounded increment
   before each step if the total is unknown. Account for failed attempts
   and settle outstanding reservations even on cancellation.
 - Budget admission conveys no logical validity. Only complete evidence
   checked for the exact obligation and profile can justify verification.
-  Report [resource exhaustion](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md)
+  Report [resource exhaustion](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md)
   separately from invalid evidence. Stop before unreserved work and never
   publish an incomplete proof as verified.
 - End the preview budget scope on every exit from `verify_workspace`.
-  Under [ADR-031](../../../draft/adr/031-llmlang-server-mcp-package-authoring.md),
+  Under [ADR-031](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/031-llmlang-server-mcp-package-authoring.md),
   `commit_workspace` must verify the exact revision again. Apply its own
   budget and publication checks without inheriting the preview limit.
 

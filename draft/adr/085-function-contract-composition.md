@@ -4,7 +4,7 @@
 - **Date** — 2026-12-25
 - **Scope** — Function contract identity, package storage and verification
 - **Tracking** — [#290](https://github.com/aivibeflow/LLMLang/issues/290)
-- **Related** — [ADR-082](082-native-verification-ir-and-vcg.md)
+- **Related** — [ADR-018](018-formal-verification-backends.md#native-verification-ir-and-condition-generation)
 
 ## Context
 

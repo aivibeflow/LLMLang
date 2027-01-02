@@ -1,6 +1,6 @@
 # RT-33 checked nonnegative combinations of bound rational inequalities
 
-**Tracking** [SMT-09 and SMT-12](../../../plan-smt.md#b-independently-certified-checker), [SMT-23](../../../plan-smt.md#d-theory-modules-and-combination), and [ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
+**Tracking** [SMT-09 and SMT-12](../../../plan-smt.md#b-independently-certified-checker), [SMT-23](../../../plan-smt.md#d-theory-modules-and-combination), and [ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
 
 This study asks whether a single supplied linear-inequality certificate can establish a contradiction for an exact typed query without relying on the solver that reported it. The existing [CPC checker study](RT-33-CPC-SCALAR-CLOSURE.md) validates a different certificate format with an audited upstream runtime boundary. This investigation checks one arithmetic inference directly in the Lean kernel. It exercises an independent checker component and leaves elaboration of solver proofs into that component open.
 

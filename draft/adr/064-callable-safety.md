@@ -5,7 +5,7 @@
 - **Date** — 2026-12-02
 - **Revised** — 2026-12-08
 - **Scope** — Call-site safety, lexical unsafe blocks, callable contracts, and edition compatibility
-- **Related decisions** — [Exact implementation calls](020-immutable-objects-and-implhash-calls.md) · [Caller-scoped obligations](029-caller-scoped-verification-obligations.md) · [Native library ABI](019-bidirectional-native-library-abi.md) · [Native primitive contracts](040-native-primitive-contracts.md) · [Ownership and memory](052-ownership-and-memory-model.md) · [Structure cleanup](063-structure-cleanup.md)
+- **Related decisions** — [Exact implementation calls](020-immutable-objects-and-implhash-calls.md) · [Caller-scoped obligations](029-caller-scoped-verification-obligations.md) · [Native library ABI](019-bidirectional-native-library-abi.md) · [Native primitive contracts](040-native-primitive-contracts.md) · [Ownership and memory](052-ownership-and-memory-model.md) · [Structure cleanup](054-structure-operations-and-object-behavior.md#automatic-cleanup)
 - **Design sources** — [Public interfaces and contract refinement](../../research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md) · [Scoped assumptions and trust boundaries](../../research/formal-verification/RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md)
 
 ## Context
@@ -32,7 +32,7 @@ An unsupported or undischarged required obligation blocks publication. If an app
 
 A wrapper may discharge a callee's requirements itself and publish a weaker requirement, including none. An entry point or automatic cleanup routine must be callable from its actual runtime or cleanup context; that context must establish any required conditions. A native boundary without machine-checkable provider evidence retains its explicit, policy-scoped trust boundary.
 
-The synchronous automatic cleanup profile has a narrower binding rule: its implicit caller supplies only the exclusive borrow of a fully initialized owner, and the cleanup provider's public and provided contracts cannot require additional caller premises. This is a restriction on eligible cleanup bindings, not a change to the general callable model. [Automatic cleanup](063-structure-cleanup.md)
+The synchronous automatic cleanup profile has a narrower binding rule: its implicit caller supplies only the exclusive borrow of a fully initialized owner, and the cleanup provider's public and provided contracts cannot require additional caller premises. This is a restriction on eligible cleanup bindings, not a change to the general callable model. [Automatic cleanup](054-structure-operations-and-object-behavior.md#automatic-cleanup)
 
 The exact contract remains part of existing call and implementation identity relationships. A change to a premise, applicable provider, or verifier context invalidates evidence that depended on it. Do not copy safety conditions into the signature as a second authority.
 
@@ -130,9 +130,9 @@ This decision fixes the semantic contract and canonical representation for an ad
 - Compare golden canonical rule and contract hashes under reordered object keys and guards. Reject duplicates, overflow, unknown schemas, out-of-range or ill-typed argument positions, and invalid callable pins. Check guarded zero-length null input against an unguarded access and reject a matching C pointer type with no target evidence.
 - Reimport legacy packages with the original canonical text, hashes, and diagnostics. Verify that the new edition rejects prefixes and cannot silently relax legacy pointer or kernel ABI restrictions.
 
-The [graph tests](../build/library/tests/graph.rs),
-[cleanup integration test](../build/server/tests/structure_cleanup_target.py)
+The [graph tests](https://github.com/aivibeflow/LLMLang-neuroslope/blob/fa48200a20f0bf6462a2052d66670275467b5ea9/draft/build/library/tests/graph.rs),
+[cleanup integration test](https://github.com/aivibeflow/LLMLang-neuroslope/blob/fa48200a20f0bf6462a2052d66670275467b5ea9/draft/build/server/tests/structure_cleanup_target.py)
 and [historical file ABI test](https://github.com/aivibeflow/LLMLang/blob/0d2596a2ee3d49086db4740da5824fc49e6e3e54/draft/build/server/tests/syscall_file_abi_target.py)
-cover legacy behavior. The [current file ABI test](../build/server/tests/syscall_file_abi_target.py)
+cover legacy behavior. The [current file ABI test](https://github.com/aivibeflow/LLMLang-neuroslope/blob/fa48200a20f0bf6462a2052d66670275467b5ea9/draft/build/server/tests/syscall_file_abi_target.py)
 checks metadata and bounded transfers through the restored Linux syscall
 exports. These observations do not establish callable-safety proofs.

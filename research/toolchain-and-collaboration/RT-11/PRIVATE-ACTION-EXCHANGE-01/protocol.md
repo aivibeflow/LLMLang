@@ -3,7 +3,7 @@
 Prospective [Stage 3 build-action-authority/c2](../../../research-management/registry/stage-3.json).
 Base `8f89c48f6cb05c7f2870756802946b8926f4fd6c`. No change to the
 [native ABI](../../../../draft/adr/019-bidirectional-native-library-abi.md)
-or [binding rules](../../../../draft/adr/039-unified-compilation-and-contract-verification.md).
+or [binding rules](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/039-unified-compilation-and-contract-verification.md).
 
 > Classify actions by determinism. Compare action encodings and dependency discovery against a clean rebuild and test remote reuse after changing an input, registry order, tool identity or authority.
 

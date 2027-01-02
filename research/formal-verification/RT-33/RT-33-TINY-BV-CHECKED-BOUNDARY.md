@@ -1,6 +1,6 @@
 # RT-33 checked four-bit addition and left shift
 
-**Tracking** [SMT-02](../../../plan-smt.md#a-research-and-formalization), [SMT-21](../../../plan-smt.md#d-theory-modules-and-combination), and [ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
+**Tracking** [SMT-02](../../../plan-smt.md#a-research-and-formalization), [SMT-21](../../../plan-smt.md#d-theory-modules-and-combination), and [ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
 
 The [numeric semantics comparison](../../language-design/RT-03/RESEARCH-SCENARIO-45-NUMERIC-SEMANTICS-AND-OVERFLOW.md) separates mathematical arithmetic, wrapping words and checked outcomes. The [signed scalar path model](RT-33-NATIVE-VCG-PATHS.md) checks arithmetic before committing a value in its I64 fragment. This study asks whether a separate, deliberately tiny bit-vector transport can retain the same distinction between a word and its checked interpretation. The objective is local evidence for encoding and model replay. It leaves production lowering and checker promotion open.
 

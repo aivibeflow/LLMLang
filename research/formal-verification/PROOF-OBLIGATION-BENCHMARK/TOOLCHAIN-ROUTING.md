@@ -6,7 +6,7 @@
 **Outcome** Supported within the selected finite case and authority boundaries
 **Historical baseline** `ab2087a6f6c99d8c67ec77f472aad56d7433a023`
 **Current applicability reviewed** `a2bdd53425e67d6108182174f5cc1df7461d1a8b`, with no changes to the selected cases, verifier, library, Toolchain or applicable ADR inputs
-**Decision status** Existing [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md) and [ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md)
+**Decision status** Existing [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md) and [ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md)
 **Evidence type** Executable and source review
 
 ## Question and scope
@@ -81,7 +81,7 @@ captures exact generated obligations for other functions.
 [The finite benchmark manifest](README.md) gives the reference scopes
 and wider planned routes. The current experiment compares selected
 benchmark case obligations with the ordinary verifier and its actual
-commit path. It preserves [ADR-082’s separation](../../../draft/adr/082-native-verification-ir-and-vcg.md)
+commit path. It preserves [ADR-082’s separation](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md)
 between the LLMLang-owned verification architecture and this legacy
 comparison backend.
 

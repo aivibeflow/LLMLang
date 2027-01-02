@@ -4,7 +4,7 @@
 - **Accepted** — 2026-12-08
 - **Date** — 2026-11-30
 - **Scope** — x86-64 AES-NI, Intel SHA Extensions for SHA-1 and SHA-256, PCLMULQDQ, native and fallback implementations, and functional and leakage verification
-- **Related decisions** — [Builtin visibility](034-built-in-function-prefix.md) · [Native primitive contracts](040-native-primitive-contracts.md) · [Portable SIMD](049-simd-through-builtin.md) · [Function target scopes](050-function-target-scopes.md) · [SSE and AVX verification](051-verify-sse-intrinsics.md) · [Extended SIMD verification](055-neon-sve-amx-sme-vnni.md)
+- **Related decisions** — [Builtin visibility](034-built-in-function-prefix.md) · [Native primitive contracts](040-native-primitive-contracts.md) · [Portable SIMD](049-simd-through-builtin.md) · [Function target scopes](035-platform-specific-bindings.md#function-implementation-scopes) · [SSE and AVX verification](049-simd-through-builtin.md#sse-and-avx-admission) · [Extended SIMD verification](049-simd-through-builtin.md#arm-and-matrix-intrinsics)
 - **Design sources** — [Translation validation](../../research/compiler-and-translation/RT-13/RT-13-ALIVE2-VELLVM-COVERAGE-2026-11-24.md) · [Defined behavior and poison](../../research/compiler-and-translation/RT-13/RESEARCH-SCENARIO-96-LLVM-UB-POISON-AND-SEMANTIC-PRESERVATION.md) · [Scoped verification assumptions](../../research/formal-verification/RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md)
 
 ## Context

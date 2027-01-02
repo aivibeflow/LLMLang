@@ -241,8 +241,8 @@ runtime-free deployment image. **c4 remains open.** No common full encoder,
 solver-only high water or product checker for split and scalar composition.
 Instrument exact serialization, solver and checker boundaries on those
 routes under balanced repeated schedules. This is exploratory evidence under
-[ADR-082](../../../../draft/adr/082-native-verification-ir-and-vcg.md)
-and [ADR-083](../../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
+[ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md)
+and [ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
 
 ## Reproduction
 

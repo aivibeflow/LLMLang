@@ -30,7 +30,7 @@ a budget grant, a delegated invocation or a surviving delivery owner.
 In particular, applying host discard after a direct write into caller
 memory would assume that no prefix was delivered. A cancellation
 acknowledgment cannot establish that fact under
-[ADR-057](../../../draft/adr/057-resource-limits-and-policy.md#L44-L51).
+[ADR-057](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/057-resource-limits-and-policy.md#L44-L51).
 
 Defer the service trial until an admitted package provider binds the live
 grant and task lifetime before starting the read, defines when a prefix
@@ -46,7 +46,7 @@ handoff. Neither policy is selected here.
 Under accepted [ADR-056](../../../draft/adr/056-resource-accounting-and-attribution.md#L38-L49),
 join worker and delegated intervals to that initiating task and scope
 once. Separate logical delivery from physical activity. Accepted
-[ADR-057](../../../draft/adr/057-resource-limits-and-policy.md#L17-L28)
+[ADR-057](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/057-resource-limits-and-policy.md#L17-L28)
 requires explicit provider coverage for strict admission. Keep raw syscall semantics intact. Once the
 route exists, independently compare descriptor consumption and visible
 prefix with its exact settlement across cancellation. Reject duplicate

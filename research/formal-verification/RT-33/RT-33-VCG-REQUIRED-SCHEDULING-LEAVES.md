@@ -5,7 +5,7 @@
 - **Baseline** `010724e976153ef454fc5ba687a252983eac7222`.
 - **Preregistration** `e8c3f7c9`. [Frozen protocol](VCG-REQUIRED-SCHEDULING-LEAVES-01/protocol.json)
 - **Evidence** Exact maintained Toolchain scenarios, native execution and matched managed-discovery controls.
-- **Decision status** Exploratory under [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md). The broader migration criterion stays open.
+- **Decision status** Exploratory under [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md). The broader migration criterion stays open.
 
 ## Question and prior evidence
 

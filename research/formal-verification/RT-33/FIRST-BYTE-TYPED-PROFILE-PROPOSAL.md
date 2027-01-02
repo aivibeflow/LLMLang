@@ -3,7 +3,7 @@
 **Owner review only.** This design extends the [prerequisite note](SMT-COMBINATION-PREREQUISITE.md)
 at `6583f284c2e4fc0fed8aea79c46b5c760682c4c2`. It has no normative force.
 No implementation, experiment, registration, trust change or criterion verdict
-is proposed here. [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md)
+is proposed here. [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md)
 leaves the internal representation open.
 
 ## Decision requested
@@ -115,7 +115,7 @@ duplicate identities, missing fields, unknown versions and ill-sorted terms.
    for SAT. A validated violation refutes the claim. Require identical checks
    for fresh and cached evidence. Unsupported rules, missing evidence and
    inconclusive outcomes cannot satisfy a required obligation under
-   [ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
+   [ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
 
 Defer other targets, mutable source slices, unrestricted quantification,
 proof formats, resource budgets, mechanized correspondence and any change

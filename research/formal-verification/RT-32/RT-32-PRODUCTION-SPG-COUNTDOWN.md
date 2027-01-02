@@ -69,7 +69,7 @@ The ordinary Toolchain result is a successful workspace authoring observation an
 
 ## Draft impact and traceability
 
-This exact stored-SPG case advances [spg-lean-translation c2](../../research-management/registry/stage-2.json) under the [RT-32 plan](../../../PLAN.md#24-verified-spg-to-lean-pipeline-rt-32). Keep c2 open for the missing implementation correspondence and admission. It does not exercise the issuer-rotation criterion. [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md) and [ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) continue to separate generated obligations, checked proof, artifact identity and policy. The experiment adopts no change to the callable profile, Toolchain or verification gate.
+This exact stored-SPG case advances [spg-lean-translation c2](../../research-management/registry/stage-2.json) under the [RT-32 plan](../../../PLAN.md#24-verified-spg-to-lean-pipeline-rt-32). Keep c2 open for the missing implementation correspondence and admission. It does not exercise the issuer-rotation criterion. [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md) and [ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) continue to separate generated obligations, checked proof, artifact identity and policy. The experiment adopts no change to the callable profile, Toolchain or verification gate.
 
 ## Reproduction and quality review
 

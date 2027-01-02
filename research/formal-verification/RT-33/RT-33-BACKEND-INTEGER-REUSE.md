@@ -4,7 +4,7 @@
 - **Experiment** `BACKEND-INTEGER-REUSE-01`
 - **Baseline** LLMLang Draft #1098 head `a8b17c5fa5732578d8f44e280ce654d1656a8831`
 - **Evidence** Stock MCP authoring, verification and publication, exact generated Boogie and solver requests, bounded integer and ABI oracles, and independent solver replay
-- **Decision status** Exploratory under [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md) and [ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md)
+- **Decision status** Exploratory under [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md) and [ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md)
 
 ## Question and prospective protocol
 

@@ -5,7 +5,7 @@
 - **Date** — 2026-12-15
 - **Decision owners** — LLMLang project
 - **Scope** — Package format changes, historical builds and agent responsibility
-- **Related** — [Language versions](038-composite-language-version.md), [exact dependency pins](061-exact-package-dependency-versions.md), [unified imports](073-unified-imports-and-foreign-calling-conventions.md), [publication identity](075-content-addressed-binding-versions.md)
+- **Related** — [Language versions](038-composite-language-version.md), [exact dependency pins](061-exact-package-dependency-versions.md), [unified imports](061-exact-package-dependency-versions.md#unified-imports-and-foreign-declarations), [publication identity](061-exact-package-dependency-versions.md#content-addressed-versions-and-replay)
 
 ## Context
 

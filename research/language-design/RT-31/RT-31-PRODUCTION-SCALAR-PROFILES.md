@@ -28,7 +28,7 @@ All twelve equivalent authoring subjects verify and agree with the independent a
 
 The observed authoring distinction matters for frontend conformance. The structured path produces the same identity as its exact rendered text. A source formatting or comment edit can have the same native behavior and rendered proof structure and still alter `ImplHash` in this profile. The result isolates the current source-form contribution to identity without changing ADR-022. Any proposal to reuse existing proof evidence across those identities needs a separately checked mapping from the exact relevant proof context to the canonical semantic subject. This study leaves a parser-to-SPG theorem, full dialect coverage and live model and human outcomes open. The [follow-up proof reuse experiment](../../formal-verification/RT-33/RT-33-SCALAR-SPELLING-PROOF-REUSE.md) measures the production cache separately through ordinary previews.
 
-The [corpus comparison](../../research-management/RT-00/RT-00-IDENTITY-CORPUS-BOUNDARY.md) traces the exact stored body input to the shipped identity routine and distinguishes the historical profile from the accepted [ADR-074](../../../draft/adr/074-bodyhash-and-duplicate-discovery.md) canonical AST codec.
+The [corpus comparison](../../research-management/RT-00/RT-00-IDENTITY-CORPUS-BOUNDARY.md) traces the exact stored body input to the shipped identity routine and distinguishes the historical profile from the accepted [ADR-074](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/074-bodyhash-and-duplicate-discovery.md) canonical AST codec.
 
 ## Reproduce
 

@@ -3,7 +3,7 @@
 - **Registry study:** `vcg-10-migration`, criterion c5.
 - **Experiment:** VCG-INDEPENDENT-IO-DISCOVERY-01.
 - **Baseline:** `392073a00dc38b816ed86e3ba59c2dc0d38447de`.
-- **Decision status:** Research under [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md).
+- **Decision status:** Research under [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md).
 
 The [exact managed replay](RT-33-VCG-MANDATORY-INDEPENDENT-IO.md)
 checks mandatory independent libc behavior and finds that the published

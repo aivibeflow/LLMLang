@@ -74,7 +74,7 @@ Both fixed-provider runs load ordinary O0 and O3 artifacts for the two correct p
 
 Independently reconstructed provider publications [seed 37](POB-020-SC-COUNTER/independent-publication-37.json) and [seed 91](POB-020-SC-COUNTER/independent-publication-91.json) gave equal primitive assumptions, ordinary extracted jobs and witnesses, with different published snapshot and saved obligation context identities. Re-importing the same archived SPG package into fresh catalogs reproduced all exact ordinary IDs. Repetition relies on exact provider scope, not the textual version alone.
 
-This comparison supports one finite ordinary route in the [Stage 1 criterion](../../research-management/registry/stage-1.json). Further profiles, general concurrency and proof-to-binary correspondence remain open under [ADR-052](../../../draft/adr/052-ownership-and-memory-model.md) and [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md).
+This comparison supports one finite ordinary route in the [Stage 1 criterion](../../research-management/registry/stage-1.json). Further profiles, general concurrency and proof-to-binary correspondence remain open under [ADR-052](../../../draft/adr/052-ownership-and-memory-model.md) and [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md).
 
 ## Reproduction and traceability
 

@@ -1,6 +1,6 @@
 # RT-33 initial checked capability and semantics profile
 
-This profile makes the [SMT-02/04 readiness findings](RT-33-SMT-INITIAL-RESEARCH-READINESS.md) actionable. The [capability manifest](SMT-INITIAL-CAPABILITIES-01/capabilities.json) identifies the exact initial fixture families, sorts, semantics and bounds eligible for research replay. Each entry states what its evidence establishes and names artifacts by digest. Language semantics and production admission remain governed by the [accepted verification architecture](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
+This profile makes the [SMT-02/04 readiness findings](RT-33-SMT-INITIAL-RESEARCH-READINESS.md) actionable. The [capability manifest](SMT-INITIAL-CAPABILITIES-01/capabilities.json) identifies the exact initial fixture families, sorts, semantics and bounds eligible for research replay. Each entry states what its evidence establishes and names artifacts by digest. Language semantics and production admission remain governed by the [accepted verification architecture](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
 
 ## Canonical input and evidence boundary
 

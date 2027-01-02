@@ -5,7 +5,7 @@
 - **Research item:** RT-35 / PLAN §6.4
 - **Status:** Completed for the controlled MCP schedules.
 - **Outcome:** Supported within the tested workspace, snapshot and Linux build policies.
-- **Decision status:** Existing [ADR-020](../../../draft/adr/020-immutable-objects-and-implhash-calls.md) and [ADR-036](../../../draft/adr/036-canonical-platform-identifiers.md) decisions.
+- **Decision status:** Existing [ADR-020](../../../draft/adr/020-immutable-objects-and-implhash-calls.md) and [ADR-036](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/036-canonical-platform-identifiers.md) decisions.
 - **Baseline:** LLMLang `bd7f6cf381af991ed3a581e63bd2b18b12bad3f0`. Prepared Toolchain source `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1`.
 - **Evidence type:** Executable and exhaustive reference over the active rows of one fixture.
 - **Updated:** 2026-12-19

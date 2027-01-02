@@ -59,6 +59,6 @@ Run IDs and timestamps are generated per invocation. The checker compares their 
 
 ## Decision boundary and draft impact
 
-This adds one managed proof route to Stage 1 `contract-corpus-routing/c3`. The multi-backend criterion remains open. The source and ordinary publication result can guide the next executable test of this family without changing the [verification architecture](../../../../draft/adr/082-native-verification-ir-and-vcg.md) or [solver/checker design](../../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
+This adds one managed proof route to Stage 1 `contract-corpus-routing/c3`. The multi-backend criterion remains open. The source and ordinary publication result can guide the next executable test of this family without changing the [verification architecture](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md) or [solver/checker design](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
 
 The table captures proof decisions and finite denominators directly. A chart would add no information for this experiment. Local checks cover provenance and the finite scope, source/test correspondence and the two preregistered falsifiers. The diagram was checked as text; graphical rendering and external review have not been performed.

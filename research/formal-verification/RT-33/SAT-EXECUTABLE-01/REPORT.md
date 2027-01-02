@@ -4,7 +4,7 @@
 
 **Outcome** The DPLL theorem covers the actual Lean function for every finite
 typed input. The learning theorem covers accepted resolution chains and
-proposed jumps. The study remains partial under [ADR-083](../../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
+proposed jumps. The study remains partial under [ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
 No production policy or language decision changes.
 
 ## Question and protocol

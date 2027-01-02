@@ -6,7 +6,7 @@ The [independent application image audit](../../research-management/RT-00/RT-00-
 - **Experiment** RT37-ESP32-DMA-SDK-LINK-01.
 - **Baseline** `cb892961ffb18600f0ce3cfc7f08d733d96b3e1b`.
 - **Evidence** Three clean SDK application builds, exact ELF and map archives, an independent layout comparison and a hash-locked environment replay.
-- **Decision status** Exploratory under [ADR-036](../../../draft/adr/036-canonical-platform-identifiers.md) and [ADR-076](../../../draft/adr/076-target-profile-capability-bitset.md).
+- **Decision status** Exploratory under [ADR-036](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/036-canonical-platform-identifiers.md) and [ADR-076](../../../draft/adr/076-target-profile-capability-bitset.md).
 
 ## Question and scope
 

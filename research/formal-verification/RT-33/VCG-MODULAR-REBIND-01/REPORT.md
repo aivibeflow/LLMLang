@@ -2,7 +2,7 @@
 
 **VCG-MODULAR-REBIND-01** contributes bounded evidence to
 `vcg-04-modular-generation`. Both c3 and c4 remain open under
-[ADR-082](../../../../draft/adr/082-native-verification-ir-and-vcg.md).
+[ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md).
 The [modular wave](../RT-33-VCG-MODULAR-WAVE.md) already tested bad writes.
 Can the ordinary generator and a separate consumer distinguish valid changes
 even when all three calls publish?

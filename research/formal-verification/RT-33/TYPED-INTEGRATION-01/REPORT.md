@@ -10,8 +10,8 @@ disagreed with the oracle in either matched matrix.
 **c4 meets the bounded comparison test. c3 remains open.** The research
 interface supports negotiation and real cancellation on its declared
 routes. An ordinary LLMLang caller still lacks this interface. No result
-changes [ADR-082](../../../../draft/adr/082-native-verification-ir-and-vcg.md),
-[ADR-083](../../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md),
+changes [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md),
+[ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md),
 production verification or proof admission.
 
 ## Question, scope and registration

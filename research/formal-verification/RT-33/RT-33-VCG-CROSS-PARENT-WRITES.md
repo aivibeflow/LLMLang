@@ -5,7 +5,7 @@
 - **Baseline** c884fbbabf09a6c7c5369a1b102600d2fe0a5e13
 - **Server source** a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1
 - **Evidence** Ordinary Toolchain, actual native state verification inputs, finite query interpretation, Lean kernel checks and published native execution
-- **Decision status** Exploratory under [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md) and [ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md)
+- **Decision status** Exploratory under [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md) and [ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md)
 
 ## Question and source profile
 

@@ -4,7 +4,7 @@
 [Stage 3 compiler-invalidation/c2](../../../research-management/registry/stage-3.json)
 remains open. Executable evidence on Linux x86-64, conditional on the
 pinned tools and fixture. No design decision requested. [ADR-019](../../../../draft/adr/019-bidirectional-native-library-abi.md)
-governs native identity and [ADR-039](../../../../draft/adr/039-unified-compilation-and-contract-verification.md)
+governs native identity and [ADR-039](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/039-unified-compilation-and-contract-verification.md)
 governs exact call binding.
 
 > Exercise compiler reuse after an edit to a consumed dependency contract. Compare artifacts, invalidated actions and cost with a fresh build and explain every false hit or avoidable miss.

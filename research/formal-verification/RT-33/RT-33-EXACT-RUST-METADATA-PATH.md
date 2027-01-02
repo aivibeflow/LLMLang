@@ -56,7 +56,7 @@ The comparison covers one fixed source, one Rust version and target, and the sel
 
 ## Draft impact and traceability
 
-The result advances the [production evidence gate](../../../PLAN.md#review-and-verification-gates) alongside the [dual-ABI comparison](RT-33-EXACT-LAYOUT-DUAL-ABI.md). It supports recording source and compiler path context when evaluating reproducible Rust backend output under [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md), with no change to gate status or archive policy.
+The result advances the [production evidence gate](../../../PLAN.md#review-and-verification-gates) alongside the [dual-ABI comparison](RT-33-EXACT-LAYOUT-DUAL-ABI.md). It supports recording source and compiler path context when evaluating reproducible Rust backend output under [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md), with no change to gate status or archive policy.
 
 ## Reproduction
 

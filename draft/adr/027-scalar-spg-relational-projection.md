@@ -1,17 +1,7 @@
-# ADR-027 — Relational projection for the scalar SPG
+# ADR-027 — Relational SPG projection and canonical function signatures
 
-- **Status** — Accepted
-- **Accepted** — 2026-11-26
-- **Date** — 2026-11-26
-- **Decision owners** — LLMLang project
-- **Scope** — Logical database schema, data resolution, and evidence for the scalar MVP
-- **Design sources** — [ER diagram](../../research/semantic-representation/RT-35/MVP-RELATIONAL-SCHEMA-DIAGRAM.md) · [Earlier relational candidate](../../research/semantic-representation/RT-35/PREFERRED-FUNCTION-RELATIONAL-SCHEMA.json) · [ADR-020 on immutable objects and exact calls](https://github.com/aivibeflow/LLMLang/blob/090a89668a669c2bf8f676855ac1df1701bf65b7/draft/adr/020-immutable-objects-and-implhash-calls.md) · [ADR-024 on repository packages](https://github.com/aivibeflow/LLMLang/blob/090a89668a669c2bf8f676855ac1df1701bf65b7/draft/adr/024-package-directory-and-protobuf-dumps.md)
-
-## Context and scope
-
-The Toolchain needs to find the implementation behind an exported name, identify every caller of a pinned implementation, verify the precise behavioral guarantees consumed by each caller, and reproduce an approval. The scalar MVP already supplies a typed Semantic Program Graph (SPG), Contract IR, a binding manifest, verifier reports, and signed review receipts. The earlier relational candidate groups dependencies by caller and contract and records one current verification state. The proposed projection indexes the exact callee as well, retains separate proof runs, and stores user requests and review records with contracts. The repository package and canonical SPG remain the authoritative build inputs. [Scalar Contract IR](https://github.com/aivibeflow/LLMLang/blob/090a89668a669c2bf8f676855ac1df1701bf65b7/tools/llmlang_mvp/CONTRACT-IR.md) · [MVP release evidence](https://github.com/aivibeflow/LLMLang/blob/090a89668a669c2bf8f676855ac1df1701bf65b7/tools/llmlang_mvp/RELEASE.md)
-
-A **pin** is an exact hash reference. The **public contract** belongs to an interface. The **provided contract** belongs to an implementation. The **required contract** records what the caller expects from a dependency. These roles can point to the same contract value. The initial profile covers scalar, acyclic direct calls. Separate inner functions without public interfaces are supported by the proposed schema. The current MVP verifier expects a public and provided contract pair for every function. [Current verifier](https://github.com/aivibeflow/LLMLang/blob/090a89668a669c2bf8f676855ac1df1701bf65b7/tools/llmlang_mvp/verify.py#L246-L269)
+- **Status** — Accepted design
+- **Source decisions** — [ADR-027](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/027-scalar-spg-relational-projection.md) · [ADR-033](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/033-function-signature-storage.md)
 
 ## Decision
 
@@ -23,13 +13,9 @@ PK means primary key and FK means foreign key. All fields are required unless ma
 
 ### VERSIONS
 
-| Field | Purpose |
-|---|---|
-| `version_hash` | PK. Compute `hash(version)` from the version string using the version identity domain. |
-| `version` | Exact string supplied for a published binding version. The package name scopes its meaning and uniqueness in the catalog. |
-| `binding_hash` | Digest identifying the exact binding manifest for the version. The manifest or its canonical inputs must be available so the digest can be verified and the selection reconstructed. |
+Use `version_hash` as the primary key. Its canonical selection and published dependency inputs follow [ADR-061](061-exact-package-dependency-versions.md). Stage and validate the whole selection before switching the publication atomically.
 
-Publishing a different selection requires a new version string. Reimporting the same version and manifest is idempotent. Reusing a version string with a different manifest is a conflict. Reachability from the selected public bindings through `CALL_SITES` identifies internal dependencies in this profile. An additional build root must be explicitly selected by the build input.
+
 
 ### INTERFACES
 
@@ -41,30 +27,15 @@ Publishing a different selection requires a new version string. Reimporting the 
 
 At most one interface with a given name can be selected in a single version. Check this across the join with `BINDINGS` at import. Changing the public contract creates a new interface hash.
 
-### FUNCTIONS
+### FUNCTIONS and FUNCTION_SIGNATURES
 
-This table describes the in-memory scalar projection. The repository dump stores source bodies according to ADR-033.
-
-| Field | Purpose |
-|---|---|
-| `impl_hash` | PK. Identifies the typed body, provided contract, and exact hash-relevant dependencies. |
-| `typed_signature` | Ordered parameter declarations and result type used to check calls and contract attachment. |
-| `canonical_body` | Typed SPG body. Each resolved call records its callee pin and required contract pin, with its argument expressions. |
-| `provided_contract_hash` | FK to `CONTRACTS.contract_hash`. Identifies the exact behavior the implementation claims to provide. |
-
-Changing a pinned requirement or callee changes the caller's canonical body and consequently its `impl_hash`. In the acyclic profile, compute implementation hashes from callees toward callers.
+The canonical implementation row and its exact signature, body, provided contract and target fields follow [ADR-020](020-immutable-objects-and-implhash-calls.md). Store the canonical signature once in `FUNCTION_SIGNATURES`, with the definition and exact foreign-key semantics below. Derive the typed body by validating the canonical text and its exact references.
 
 ### CONTRACTS
 
-| Field | Purpose |
-|---|---|
-| `contract_hash` | PK. Digest of the profile, typed signature, and sorted unique rule hashes using a versioned canonical encoding. |
-| `profile` | Semantic profile used to interpret the signature and rule predicates. |
-| `typed_signature` | Ordered parameter names and types and the result type. It defines the binders that rules may use. |
-| `user_request_texts` | Verbatim originating requests or conditions. Retain multiple originals when they normalize to the same contract. |
-| `review_records` | Collection of review records with the reviewed version hash, exact packet bytes and digest, and signed decisions with reviewer, key identity, decision, and signature. |
+Use the contract kind, exact signature and normalized rules from [ADR-037](037-scalar-contract-language.md). Keep originating requests and review records independently of semantic proof validity. Verify exact review packets, signed decisions, subject identities and assumptions. Apply the separate publication projection when selecting metadata covered by VersionHash.
 
-Source texts and review records are metadata outside the semantic hash. Import merges distinct metadata idempotently. Semantic identity or successful proof alone cannot establish approval of a particular user statement.
+
 
 ### CONTRACT_RULES
 
@@ -80,13 +51,9 @@ Use `(contract_hash, rule_hash)` as the PK. A declared error with no guards stil
 
 ### BINDINGS
 
-| Field | Purpose |
-|---|---|
-| `version_hash` | Part of PK and FK to `VERSIONS`. Selects the catalog context. |
-| `interface_hash` | Part of PK and FK to `INTERFACES`. Selects the exact public declaration. |
-| `impl_hash` | FK to `FUNCTIONS`. Selects the exact implementation admitted for that interface in this version. |
+Use the primary key `(version_hash, interface_hash, arch, os)` and the exact selected `impl_hash`. Apply [ADR-035](035-platform-specific-bindings.md) for eligibility and precedence. Check callable signature, body conformance and refinement against the public contract before admitting a binding.
 
-The PK `(version_hash, interface_hash)` selects one provider. Check callable signature compatibility, body conformance, and refinement against the exact public contract before publishing a binding as admitted.
+
 
 ### CALL_SITES
 
@@ -98,33 +65,9 @@ The PK `(version_hash, interface_hash)` selects one provider. Check callable sig
 
 The three columns form the PK. Two calls from one implementation to the same callee with the same requirement give one row. A different requirement gives a distinct edge. Extract the complete edge set from the typed body and compare it with the stored projection. Runtime execution and argument-level proof obligations use the underlying call expressions.
 
-### VERIFICATION_OBLIGATIONS
+### Verification obligations and runs
 
-| Field | Purpose |
-|---|---|
-| `obligation_hash` | PK. Digest over obligation kind, exact subject and relevant contracts, and the verification context. |
-| `kind` | `body_conformance`, `public_refinement`, or `call_compatibility`. |
-| `subject_impl_hash` | FK to `FUNCTIONS`. Identifies the checked implementation. For call compatibility this is the callee. |
-| `provided_contract_hash` | FK to `CONTRACTS`. Must equal the subject's provided contract. |
-| `public_contract_hash` | FK to `CONTRACTS`, present only for public refinement. |
-| `required_contract_hash` | FK to `CONTRACTS`, present only for call compatibility. |
-| `verification_context_hash` | Digest of the reproducible context, including semantic profile, assumptions, and the exact dependency or binding premises consumed by the check. Retain the context payload with the relevant verification input or evidence artifact. |
-
-Body conformance leaves both comparison-contract fields empty. For each refinement kind the applicable comparison field is required and the other is absent. Canonical context encodings retain only the relevant inputs. A body proof that consumes call contracts must record those exact premises. A call compatibility proof can be reused across callers if its subject, contracts, profile, and assumptions match.
-
-### VERIFICATION_RUNS
-
-| Field | Purpose |
-|---|---|
-| `run_id` | PK. Identifies a recorded attempt. |
-| `obligation_hash` | FK to `VERIFICATION_OBLIGATIONS`. Identifies the obligation being checked. |
-| `status` | Result under the verifier profile, such as proved, conditional, disproved, inconclusive, unsupported, or tool error. Keep empirical results distinguishable from proofs. |
-| `toolchain_digest` | Digest of the actual translator and checker identities, versions, and applicable configuration. |
-| `checked_at` | Time the attempt finished, used for audit and ordering runs. |
-
-Multiple attempts can belong to one obligation. Admission requires applicable evidence accepted by the verification policy. The run summaries in the package record outcomes for audit. Timestamps alone establish no applicability.
-
-The historical projection above does not include function description metadata. In an adopting profile, [function descriptions and caller derivations](078-function-descriptions-and-caller-derivations.md) add description/link tables, optional interface and export references, and a distinct contract provenance collection without changing historical identities or codecs.
+Use the obligation identities, run projection and evidence admission rules of [ADR-029](029-caller-scoped-verification-obligations.md).
 
 ## Data resolution and write sequences
 
@@ -151,8 +94,8 @@ flowchart LR
 
 ### 2. Resolve a public name
 
-1. Look up `VERSIONS` by the selected version's hash and verify the exact version string when supplied. Use its manifest to establish the catalog scope.
-2. Join `BINDINGS` to `INTERFACES` in that version and filter by name. Reject zero or multiple matches. Keep the selected interface and implementation hashes.
+1. Look up `VERSIONS` by the selected version's hash and verify the exact version hash and resolved publication inputs. Use its manifest to establish the catalog scope.
+2. Resolve the unique interface revision by qualified name and select an eligible implementation by the target binding rules. Keep both exact hashes.
 3. Read the public contract from `INTERFACES` and the provided contract from the bound `FUNCTIONS` row. Load their rules from `CONTRACT_RULES` and verify their identities. Check the callable signature.
 4. Resolve applicable body and public refinement evidence in `VERIFICATION_OBLIGATIONS` and `VERIFICATION_RUNS`. Return the exact interface, contracts, and implementation. A call lowered through this interface must agree with that implementation pin.
 
@@ -197,18 +140,63 @@ sequenceDiagram
 
 1. From a changed callee, read incoming `CALL_SITES` rows by `callee_impl_hash` and public selections from `BINDINGS` by `impl_hash`. For a particular version, start with that version's bound roots and traverse exact outgoing edges to filter reachable callers.
 2. To migrate a caller, load its required contracts, check each replacement against those exact requirements, and update the intended canonical call pins. Compute new caller hashes and propagate changed callee references toward roots. Old callers and their proofs continue to address their original pins.
-3. Publish revised bindings under a new version string. A public-contract-only change yields a new interface identity and may retain the provider hash. A caller keeps its old required contract until it explicitly adopts the new requirement. Evidence is assessed against the resulting exact subjects and contexts.
+3. Publish revised bindings under the recomputed VersionHash. A public-contract-only change yields a new interface identity and may retain the provider hash. A caller keeps its old required contract until it explicitly adopts the new requirement. Evidence is assessed against the resulting exact subjects and contexts.
 
 For example, if `calculate` calls the same `add` implementation twice under contract `C1`, there is one triple `(calculate_hash, add_hash, C1)`. Both argument lists remain in the body. A third call with requirement `C2` adds a second triple and a distinct compatibility obligation when applicable.
 
 ## Migration, alternatives, and validation
 
-The current MVP hashes ordered contract clauses and derives required call contracts from the old binding manifest. Verify those inputs under the existing hash rules first. Then derive the proposed set-based contract hashes, resolve each required contract from the exact imported manifest, and compute new caller hashes with the explicit requirement pins. Keep original digests and verified artifact references as import provenance. Existing proofs and signatures remain bound to their original artifacts. Evidence reuse across identities requires an explicit correspondence check.
-
 Storing every call occurrence would support finer database-only navigation at the cost of duplicate compatibility edges. Storing only caller and callee would lose the requirement needed for compatibility. The selected triple preserves the proof-relevant dependency and reads occurrence details from the body. Keeping exact review packets on contract rows can duplicate bytes for a multi-contract review. A physical implementation can evaluate deduplication while preserving retrieval by exact packet digest. The SQL engine, canonical byte encodings, collision handling, retention policy, and generalization beyond this scalar profile remain open.
 
-Before claiming support, test an import and reconstruction from Calculator, rule permutation and deduplication, exact error declaration recovery, repeated calls and distinct requirements, public name ambiguity, direct internal resolution, stale evidence, and rollback on failed import. Exercise proof reuse on matching inputs and refusal after a changed premise. Check that distinct request texts survive contract deduplication and that mismatched or stale signatures fail admission. The linked MVP evidence predates this database projection. SQL execution and migration validation are pending.
+Before claiming support, test an import and reconstruction from Calculator, rule permutation and deduplication, exact error declaration recovery, repeated calls and distinct requirements, public name ambiguity, direct internal resolution, stale evidence, and rollback on failed import. Exercise proof reuse on matching inputs and refusal after a changed premise. Check that distinct request texts survive contract deduplication and that mismatched or stale signatures fail admission.
 
-## Proposed extension
 
-[ADR-028](028-structure-relational-projection.md) proposes the additional relations for structure declarations, target layouts, and state contracts.
+
+## Function signature records
+
+### Decision
+
+Replace `FUNCTIONS.typed_signature` with a required `function_signature_hash` reference to `FUNCTION_SIGNATURES`. Store the canonical textual representation of the complete signature as a string in `FUNCTION_SIGNATURES.function_signature_content`. The function row obtains its signature exclusively through this reference.
+
+#### FUNCTION_SIGNATURES
+
+| Column | Logical type | Constraint and meaning |
+| --- | --- | --- |
+| `function_signature_hash` | Digest | Primary key. Hash the UTF-8 bytes of `function_signature_content` in a signature-specific domain that identifies the semantic profile and the canonical signature encoding version. |
+| `function_signature_content` | String | Canonical signature text. It encodes the ordered parameter declarations with names and types, the result type, and any exact type references, including `StructImplHash` pins. |
+
+One signature row can serve multiple implementation rows. The provided contract is referenced independently by each implementation. The diagram shows both required references.
+
+```mermaid
+erDiagram
+    FUNCTION_SIGNATURES {
+        hash function_signature_hash PK
+        string function_signature_content
+    }
+    FUNCTIONS {
+        hash impl_hash PK
+        hash function_signature_hash FK
+        string canonical_body "source block only"
+        hash provided_contract_hash FK
+    }
+    FUNCTION_SIGNATURES ||..o{ FUNCTIONS : "signature of"
+    CONTRACTS ||..o{ FUNCTIONS : "provided by"
+```
+
+#### Write and resolve signatures
+
+1. Render the resolved typed signature in the canonical notation for the selected profile and compute its hash. Stage the signature row before the implementation row and publish them atomically. Reuse an existing row only after its canonical text matches byte for byte. Reject conflicting content for an existing hash.
+2. Resolve the hash from the selected package and its pinned dependencies. Verify the hash against the stored string, parse the text into the typed signature, and validate its exact references. Reject missing rows, invalid or noncanonical text, and unresolved pins. Validate that the stored `canonical_body` contains a source block without a function declaration. Use the recovered signature for body checking, contract attachment, and callable compatibility. For example, a scalar profile can render a one-parameter signature as `(value: I64) -> I64`. Two implementations of that signature can share one signature row and have distinct `impl_hash` values.
+3. Compute `ImplHash` from the reconstructed canonical implementation using the existing semantic hash inputs. A changed semantic signature or type pin changes that identity. Type-check function rules in the exact signature of each subject or required call.
+
+### Alternatives and consequences
+
+Inline typed signatures give readers direct access to each signature and duplicate its representation across implementations. Shared signature rows deduplicate the text and add a lookup and parse step when loading a function. The repository profile must specify the exact text grammar, digest encoding, and physical record format before implementations can exchange these packages.
+
+### Validation before claiming support
+
+- Save and reload two distinct implementations with the same signature and verify that they resolve through one signature row.
+- Verify deterministic text and hashes across repeated writes, and verify that a change in parameter order, a result type, or an exact structure pin yields a distinct signature hash.
+- Reject missing signature rows, invalid or noncanonical signature text, hash mismatches, and conflicting content for the same hash.
+- Reject a `canonical_body` payload that embeds the function signature. Accept a valid body that references parameters declared in the separately resolved signature.
+- Convert a package with inline signatures and compare recovered typed signatures, implementation hashes, and bindings with the original.

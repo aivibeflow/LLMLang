@@ -67,7 +67,7 @@ The candidate identity comparison tests finite field discriminators. No producti
 
 ## Draft impact and traceability
 
-The consumed dependency evidence advances `compiler-invalidation.c2` and the observed action and API inputs advance `build-action-authority.c2` in the [Stage 3 registry](../../research-management/registry/stage-3.json). The results retain the distinction between a current check, action and artifact under [ADR-039](../../../draft/adr/039-unified-compilation-and-contract-verification.md), [ADR-076](../../../draft/adr/076-target-profile-capability-bitset.md) and [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md). The experiment makes no cache, publication or architecture decision.
+The consumed dependency evidence advances `compiler-invalidation.c2` and the observed action and API inputs advance `build-action-authority.c2` in the [Stage 3 registry](../../research-management/registry/stage-3.json). The results retain the distinction between a current check, action and artifact under [ADR-039](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/039-unified-compilation-and-contract-verification.md), [ADR-076](../../../draft/adr/076-target-profile-capability-bitset.md) and [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md). The experiment makes no cache, publication or architecture decision.
 
 ## Reproduction
 

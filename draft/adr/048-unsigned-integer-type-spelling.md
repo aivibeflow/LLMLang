@@ -4,7 +4,7 @@
 - **Accepted** — 2026-11-30
 - **Date** — 2026-11-30
 - **Scope** — Language spelling, numeric interfaces, verifier types, and package migration
-- **Related decisions** — [Composite language version](038-composite-language-version.md) · [Fixed-width integer conversions](042-fixed-width-integer-conversions.md) · [x87 extended floating point](047-x87-extended-floating-point.md)
+- **Related decisions** — [Composite language version](038-composite-language-version.md) · [Fixed-width integer conversions](042-fixed-width-integer-conversions.md) · [x87 extended floating point](043-versioned-binary-floating-point-formats.md#x87-extended-precision)
 - **Design source** — [Numeric literal typing and conversions](../../research/language-design/RT-03/RESEARCH-SCENARIO-73-NUMERIC-LITERAL-TYPING-AND-CONVERSIONS.md)
 
 ## Decision

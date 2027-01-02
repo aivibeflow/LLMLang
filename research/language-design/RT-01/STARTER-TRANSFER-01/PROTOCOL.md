@@ -72,9 +72,9 @@ that legitimate edit. Require identical content identity also across the
 earlier import. A follow-on observation package adds a C probe only after
 publication of the production-shaped extraction.
 
-Uses [ADR-031](../../../../draft/adr/031-llmlang-server-mcp-package-authoring.md),
+Uses [ADR-031](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/031-llmlang-server-mcp-package-authoring.md),
 [ADR-037](../../../../draft/adr/037-scalar-contract-language.md) and
-[ADR-039](../../../../draft/adr/039-unified-compilation-and-contract-verification.md).
+[ADR-039](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/039-unified-compilation-and-contract-verification.md).
 The [current operation decoder](../../../../draft/src/server/changes.rs)
 does not expose the description or caller-derivation fields of
 [ADR-078](../../../../draft/adr/078-function-descriptions-and-caller-derivations.md).

@@ -92,7 +92,7 @@ This is a categorical comparison of eleven predeclared cases. The table and work
 
 The inspected public inventory had ten MCP tools. Its `verify_workspace`, `commit_workspace`, and `import_package` schemas contain no issuer or proof admission fields for this route. The [maintained server dispatcher](../../../draft/src/server/lib.rs) and [local receipt helper](../../../draft/src/server/proof_receipts.rs) support ordinary verification and local provenance. The observed build exposes no matching issuer rotation or revocation operation in the public route evaluated here. No real retirement outcome is inferred from the offline policy cases or the native run's Toolchain digest.
 
-[ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md) and [ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) keep the source, obligation, checked artifact and admitted evidence identities distinct. This study changes no accepted rule. It adds ordinary stored-call evidence to the open c3 boundary. The diagram was checked against the artifacts. Hosted rendering was left untested.
+[ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md) and [ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) keep the source, obligation, checked artifact and admitted evidence identities distinct. This study changes no accepted rule. It adds ordinary stored-call evidence to the open c3 boundary. The diagram was checked against the artifacts. Hosted rendering was left untested.
 
 ## Limitations and unresolved questions
 

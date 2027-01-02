@@ -4,7 +4,7 @@
 BOOL-WIRE-REFINEMENT-01. [Protocol](protocol.md) published and read back at
 `f2723c98b265d5a22fe8602300790eb48df32e5d` before observations.
 Inputs at `c11c5b8a43ce6a108a4170ce0009a1e96205901a`. No production or
-[ADR-083](../../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) decision change.
+[ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) decision change.
 
 ## c3 — From text to the entire accepted set
 

@@ -151,7 +151,7 @@ controls. Architectures that support multiple orders should also
 report their costs under a separate six-order requirement. A change
 in the required scope could change the eligible routes even before
 comparing cost. [ADR-038](../../../draft/adr/038-composite-language-version.md)
-defines version identity boundaries. [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md)
+defines version identity boundaries. [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md)
 keeps ordinary verification and checked correspondence separate from
 this executable model.
 

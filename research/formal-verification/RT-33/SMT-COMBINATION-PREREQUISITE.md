@@ -40,7 +40,7 @@ not cover the traversal or the scanned prefix.
 ## Resumption gate
 
 **c3 — Typed production input.** Under accepted
-[ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md)
+[ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md)
 VER-ARCH-001/004/005, generate the traversal conditions once as versioned,
 solver-independent typed obligations before serialization. Preserve the
 resolved body, provider, contract, rule, role, target, intrinsic dependencies,
@@ -49,7 +49,7 @@ integer, array, byte and quantified-prefix rules and independently check
 their scope. Report unsupported constructs explicitly.
 
 **c4 — Joint evidence at the ordinary entry.** Under accepted
-[ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md)
+[ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md)
 SMT-ARCH-004–008, require independent replay of a proof of unsatisfiability
 or validation of a countermodel for the exact violation query. Check the
 same shared indices, byte values and quantified bounds throughout the

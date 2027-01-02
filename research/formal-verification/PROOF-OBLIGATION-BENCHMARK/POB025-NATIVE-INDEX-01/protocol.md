@@ -6,8 +6,8 @@ independently specified expectations for the benchmark cases.
 
 **Status** Prospective diagnostic route. Base bc62069edbe0a8f9173fd33d7e16506001074dfc.
 No language change, approval, solver migration or formal evidence admission.
-[ADR-082](../../../../draft/adr/082-native-verification-ir-and-vcg.md)
-and [ADR-083](../../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md)
+[ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md)
+and [ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md)
 retain the ordinary verification gates. The [full roster](../C3-FULL-ROSTER-01/REPORT.md)
 found no assertion for either [POB-025](../cases/POB-025.json) role.
 The [detached proof](../POB025-DIRECT-SOURCE-MODEL.md) uses a different

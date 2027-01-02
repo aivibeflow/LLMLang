@@ -10,7 +10,7 @@ flowchart LR
   Notes --> Preserve["Verify historical bodies and rerun the original matrix audit"]
 ```
 
-The target rules are [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md) for native typed verification and gated migration, and [ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) for the strategic checker and solver, with continued eligibility of direct external SMT. Both ADRs are Accepted at the audit pin. The comparison asks whether a reader following either companion can identify those target rules while reading the historical analysis.
+The target rules are [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md) for native typed verification and gated migration, and [ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) for the strategic checker and solver, with continued eligibility of direct external SMT. Both ADRs are Accepted at the audit pin. The comparison asks whether a reader following either companion can identify those target rules while reading the historical analysis.
 
 | Pair | Observation and treatment |
 | --- | --- |

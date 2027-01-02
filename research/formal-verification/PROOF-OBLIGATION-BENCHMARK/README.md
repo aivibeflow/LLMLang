@@ -128,11 +128,11 @@ See [recursive and higher-order contract generator](RECURSIVE-GENERATOR.md) for 
 
 ## Native VCG migration cohort (planned)
 
-Add the required [native VCG evaluation families](../RT-33/NATIVE-VCG-RESEARCH.md#paired-benchmark-requirements) under [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md). Existing corpus counts and results remain scoped historical observations. The new cohort compares native generation and direct SMT against optional Boogie/Why3 with an independent source oracle, exact proof binding, cache invalidation and dependency-free core admission. No new measurements or implemented cases are claimed.
+Add the required [native VCG evaluation families](../RT-33/NATIVE-VCG-RESEARCH.md#paired-benchmark-requirements) under [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md). Existing corpus counts and results remain scoped historical observations. The new cohort compares native generation and direct SMT against optional Boogie/Why3 with an independent source oracle, exact proof binding, cache invalidation and dependency-free core admission. No new measurements or implemented cases are claimed.
 
 ## Native SAT/SMT and certified checker cohort (planned)
 
-[ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) requires a [solver/checker evaluation cohort](../RT-33/SELF-HOSTED-SMT-RESEARCH.md#required-solver-and-checker-benchmark-cohort) spanning search, mathematical theories, independent certificates/models, mutated evidence and incremental/cache controls. Preserve existing corpus counts and historical observations; no new executable cases or measurements are claimed.
+[ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) requires a [solver/checker evaluation cohort](../RT-33/SELF-HOSTED-SMT-RESEARCH.md#required-solver-and-checker-benchmark-cohort) spanning search, mathematical theories, independent certificates/models, mutated evidence and incremental/cache controls. Preserve existing corpus counts and historical observations; no new executable cases or measurements are claimed.
 
 ## Kernel binary/security cohort (planned)
 

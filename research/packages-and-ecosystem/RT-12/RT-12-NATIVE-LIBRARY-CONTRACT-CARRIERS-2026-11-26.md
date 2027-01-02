@@ -107,6 +107,6 @@ Open design questions include canonical versioning, size limits for metadata and
 
 ## Draft impact and traceability
 
-This feasibility study feeds [LL-022](../../../PLAN.md#ll-022--define-the-package-content-index-and-dynamic-provider-model) and the [RT-12 library layer model](RT-12-PACKAGE-AND-LIBRARY-CONTRACTS-2026-11-25.md). The accepted build policy is recorded in [ADR-025](../../../draft/adr/025-optional-embedded-library-contract.md). It requires embedding by default for supported native shared libraries and allows a per-library opt-out. The remaining design questions and Q1–Q5 independent review are open. [Quality review protocol](../../research-management/QUALITY-REVIEW-PROTOCOL.md)
+This feasibility study feeds [LL-022](../../../PLAN.md#ll-022--define-the-package-content-index-and-dynamic-provider-model) and the [RT-12 library layer model](RT-12-PACKAGE-AND-LIBRARY-CONTRACTS-2026-11-25.md). The accepted build policy is recorded in [ADR-025](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/025-optional-embedded-library-contract.md). It requires embedding by default for supported native shared libraries and allows a per-library opt-out. The remaining design questions and Q1–Q5 independent review are open. [Quality review protocol](../../research-management/QUALITY-REVIEW-PROTOCOL.md)
 
 Local validation covered both fixture replays, document structure, relative links and Mermaid 11.12.2 syntax. GitHub rendering was outside the validation run.

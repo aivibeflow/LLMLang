@@ -9,7 +9,7 @@
 
 ## Prior art and sources
 
-[ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md) places authoritative verification semantics and generation in LLMLang and separates exact source, Verification IR, query, evidence and publication. [ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) separates solver search from independently checked evidence. The [frozen route inventory](RT-33-NATIVE-VCG-ROUTE-INVENTORY.md) records ordinary state, sequence and native admission routes. The [required scalar authoring replay](RT-33-VCG-MANDATORY-SCALAR-CALL.md) checks the four proof roles independently for a constant provider and direct forwarding call. This matrix assembles selected mature scopes rather than restating the static source inventory.
+[ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md) places authoritative verification semantics and generation in LLMLang and separates exact source, Verification IR, query, evidence and publication. [ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) separates solver search from independently checked evidence. The [frozen route inventory](RT-33-NATIVE-VCG-ROUTE-INVENTORY.md) records ordinary state, sequence and native admission routes. The [required scalar authoring replay](RT-33-VCG-MANDATORY-SCALAR-CALL.md) checks the four proof roles independently for a constant provider and direct forwarding call. This matrix assembles selected mature scopes rather than restating the static source inventory.
 
 ## Hypothesis and alternatives
 

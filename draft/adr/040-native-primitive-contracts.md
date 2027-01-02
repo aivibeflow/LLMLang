@@ -5,7 +5,7 @@
 - **Date** — 2026-11-29
 - **Amended** — 2026-12-14 (runtime v3 inputs and typed provider encoding)
 - **Scope** — Linux x86-64 compiler primitives and draft server admission
-- **Related decisions** — [Built-in names and visibility](034-built-in-function-prefix.md) · [Unified compilation and verification](039-unified-compilation-and-contract-verification.md)
+- **Related decisions** — [Built-in names and visibility](034-built-in-function-prefix.md) · [Unified compilation and verification](037-scalar-contract-language.md#unified-compilation-and-verification)
 - **Design sources** — [RT-10 runtime architecture](../../research/runtime-and-systems/RT-10/POSIX-RUNTIME-ARCHITECTURE.md) · [RT-36 trust boundaries](../../research/formal-verification/RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md)
 
 ## Context
@@ -19,7 +19,7 @@ compiler primitive and must declare the trust it places in that implementation.
 
 The language declares operations and their reference preimages independently
 of any package. Native evidence is a distinct operator input. The operator
-chooses a primitive slot under ADR-034. The [reference publication](../spec/primitive-review/)
+chooses a primitive slot under ADR-034. The [reference publication](https://github.com/aivibeflow/LLMLang-neuroslope/tree/fa48200a20f0bf6462a2052d66670275467b5ea9/draft/spec/primitive-review)
 provides the Linux x86-64 evidence.
 
 The operator selects an absolute directory with
@@ -128,7 +128,7 @@ changes to the input layout or serialization require a distinct versioned
 domain and replay tests. An edit to the contents of a listed file simply
 changes the digest.
 
-The legacy Boogie route does not consume these assumptions as axioms. The native VCG under [ADR-082](082-native-verification-ir-and-vcg.md) must preserve this trust boundary; explicitly modeled premises remain tracked and cannot silently discharge native conformance. The floating-point
+The legacy Boogie route does not consume these assumptions as axioms. The native VCG under [ADR-018](018-formal-verification-backends.md#native-verification-ir-and-condition-generation) must preserve this trust boundary; explicitly modeled premises remain tracked and cannot silently discharge native conformance. The floating-point
 verifier can use a matched registry entry with an empty `requires` and
 `effects` and a single `floating_square_root` or supported floating
 `source_operation` outcome to model a call to that exact wrapper.

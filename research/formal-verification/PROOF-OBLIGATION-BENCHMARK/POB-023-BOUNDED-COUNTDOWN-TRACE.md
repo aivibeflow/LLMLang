@@ -6,7 +6,7 @@
 **Historical baseline** `615f369de38f4919b191ffd00b6828c0b21e1a6b`
 **Current applicability reviewed** `5577e0c48a5e8e492de86bff8e63c9fb9b42de6c`, with no relevant maintained server, Toolchain, library or benchmark input changes
 **Outcome** Checked scalar steps, exact bounded native observations and an ordinary linked proof refusal
-**Decision status** Exploratory, under [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md)
+**Decision status** Exploratory, under [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md)
 **Evidence type** Ordinary Toolchain, O3 native tracing and independent finite Lean replay
 
 ## Question and scope
