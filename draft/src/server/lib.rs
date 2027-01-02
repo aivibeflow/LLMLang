@@ -281,9 +281,10 @@ fn reviewed_digest(variable: &str) -> String {
 }
 
 fn check_package_name(name: &str) -> Result<()> {
-    if name.is_empty() || name == "." || name == ".."
-        || name.starts_with(".verilang-") || name.contains(['/', '\\', '\0'])
-    {
+    if !llmlang_spg::unified_imports::is_ascii_package_name(name) {
+        return Err(invalid("package name must contain only printable ASCII characters"));
+    }
+    if name == "." || name == ".." || name.starts_with(".verilang-") || name.contains(['/', '\\']) {
         return Err(invalid("package name must be a single directory name"));
     }
     Ok(())
@@ -784,6 +785,9 @@ impl Server {
         if matches!(tool, "open_workspace" | "inspect_spg" | "build_package" | "find_functions_by_parameter_types"
             | "import_package" | "apply_change_set" | "verify_workspace" | "commit_workspace") {
             let requested = args["package_name"].as_str().or_else(|| args["scope"]["package_name"].as_str());
+            if let Some(name) = requested {
+                check_package_name(name)?;
+            }
             self.discover_packages(requested)?;
         }
         let settings = match tool {
@@ -5491,7 +5495,7 @@ impl Server {
                 continue;
             }
             let Some(name) = entry.file_name().to_str().map(str::to_owned) else { continue };
-            if name.starts_with(".verilang-") || self.active_unified(&name)?.is_some()
+            if check_package_name(&name).is_err() || self.active_unified(&name)?.is_some()
                 || (requested != Some(name.as_str()) && self.unavailable_packages.contains_key(&name))
             {
                 continue;

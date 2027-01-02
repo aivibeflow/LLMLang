@@ -365,6 +365,11 @@ fn string() -> Value {
     json!({"type": "string", "minLength": 1})
 }
 
+fn package_name() -> Value {
+    json!({"type": "string", "minLength": 1, "not": {"pattern": "[^ -~]"},
+        "description": "Package name containing only printable ASCII characters."})
+}
+
 fn cache_stats_schema() -> Value {
     let count = || json!({"type": "integer", "minimum": 0});
     let lookups = || record(&[("hits", count()), ("misses", count())], &[], false);
@@ -939,7 +944,7 @@ fn publication_schema(mut schema: Value) -> Value {
 fn spg_inspection_tool() -> Value {
     let mut input = record(
         &[
-            ("package_name", string()),
+            ("package_name", package_name()),
             ("workspace_id", string()),
             ("mode", json!({"enum": ["raw", "inline"], "default": "raw"})),
             ("table", string()),
@@ -1031,7 +1036,7 @@ fn spg_inspection_tool() -> Value {
 
 fn parameter_discovery_tool() -> Value {
     let scope = json!({"oneOf": [
-        record(&[("package_name", string())], &[], false),
+        record(&[("package_name", package_name())], &[], false),
         record(&[("workspace_id", string()), ("expected_revision", revision())], &[], false),
     ]});
     let kind = json!({"oneOf": [
@@ -1148,7 +1153,7 @@ fn tools() -> Vec<Value> {
         tool(
             "create_package",
             "Open an empty unified workspace.",
-            record(&[("name", string()), ("language_version", string()),
+            record(&[("name", package_name()), ("language_version", string()),
                 ("unified", json!({"const":true})), ("verification_policy", policy()), ("import_verification_policies", overrides())],
                 &["language_version", "unified", "verification_policy", "import_verification_policies"], false),
             workspace(&[]),
@@ -1177,7 +1182,7 @@ fn tools() -> Vec<Value> {
         tool(
             "open_workspace",
             "Open an isolated workspace on a unified package by name.",
-            package_scope(record(&[("package_name", string()), ("snapshot_id", string()),
+            package_scope(record(&[("package_name", package_name()), ("snapshot_id", string()),
                 ("verification_policy", policy()), ("import_verification_policies", overrides())],
                 &["package_name", "snapshot_id", "verification_policy", "import_verification_policies"], false)),
             workspace(&[]),
@@ -1291,7 +1296,7 @@ fn tools() -> Vec<Value> {
             "build_package",
             "Build the current unified package by name. For exact replay of a unified build, repeat the request with build_inputs as expected_build_inputs.",
             package_scope(record(
-                &[("package_name", string()), ("snapshot_id", string()), ("target", string()),
+                &[("package_name", package_name()), ("snapshot_id", string()), ("target", string()),
                   ("expected_build_inputs", mcp_schema::build_inputs()),
                   ("expected_imports", mcp_schema::imports()),
                   ("expected_dependencies", mcp_schema::resolved_dependencies()),

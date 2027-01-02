@@ -32,9 +32,9 @@ fn invalid_package_entry_does_not_block_the_catalog() {
 fn current_unified_workspace_is_the_only_supported_profile() {
     let parent = tempfile::tempdir().unwrap();
     let mut server = Server::open(&parent.path().join("memory")).unwrap();
-    let workspace = server.call("create_package", json!({"name": "Пример пакета"})).unwrap();
+    let workspace = server.call("create_package", json!({"name": "Example package"})).unwrap();
     let id = &workspace["workspace_id"];
-    assert_eq!(workspace["package_name"], "Пример пакета");
+    assert_eq!(workspace["package_name"], "Example package");
     assert_eq!(workspace["revision"], 0);
     assert_eq!(server.call("inspect_workspace", json!({"workspace_id": id})).unwrap(), workspace);
 
@@ -55,11 +55,42 @@ fn current_unified_workspace_is_the_only_supported_profile() {
         ("create_package", json!({"name":"../outside"})),
         ("import_package", json!({"path":legacy_package})),
         ("open_workspace", json!({"snapshot_id":"historical"})),
-        ("build_package", json!({"package_name":"Пример пакета","target":"linux-x86_64",
+        ("build_package", json!({"package_name":"Example package","target":"linux-x86_64",
             "expected_version_hash":"obsolete argument"})),
         ("boolean_session", json!({"action":"capabilities"})),
         ("discover_target_profile", json!({})),
     ] {
         assert!(server.call(tool, input).is_err(), "{tool} should be unavailable for this request");
+    }
+}
+
+#[test]
+fn package_names_require_printable_ascii() {
+    let directory = tempfile::tempdir().unwrap();
+    let packages = directory.path().join("packages");
+    let unicode_package = packages.join("пакет");
+    std::fs::create_dir_all(&unicode_package).unwrap();
+    let metadata = llmlang_spg::encode_object(&json!({"name":"пакет","selection":{}})).unwrap();
+    std::fs::write(unicode_package.join("package.pb"), metadata).unwrap();
+    let mut server = Server::open_with_packages_dir(
+        &directory.path().join("state"), StateStore::Memory, &packages,
+    ).unwrap();
+    assert_eq!(server.call("inspect_spg", json!({})).unwrap()["packages"], json!([]));
+
+    let workspace = server.call("create_package", json!({"name":"ASCII package-1.0"})).unwrap();
+    for (tool, input) in [
+        ("create_package", json!({"name":"пакет"})),
+        ("create_package", json!({"name":"bad\nname"})),
+        ("open_workspace", json!({"package_name":"пакет"})),
+        ("inspect_spg", json!({"package_name":"пакет"})),
+        ("build_package", json!({"package_name":"пакет","target":"linux-x86_64"})),
+        ("find_functions_by_parameter_types", json!({"scope":{"package_name":"пакет"},"parameters":[]})),
+        ("import_package", json!({"path":unicode_package})),
+        ("apply_change_set", json!({"workspace_id":workspace["workspace_id"],"expected_revision":0,
+            "idempotency_key":"invalid-import",
+            "operations":[{"op":"put_import","library":"пакет","type":"native_package"}]})),
+    ] {
+        let error = server.call(tool, input).unwrap_err();
+        assert!(error.message.contains("printable ASCII"), "{tool}: {error}");
     }
 }

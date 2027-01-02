@@ -133,6 +133,11 @@ pub fn from_rows(rows: &crate::Rows, published: bool) -> Result<Vec<Import>> {
     Ok(imports)
 }
 
+/// Check the character set shared by catalog names and native package imports.
+pub fn is_ascii_package_name(name: &str) -> bool {
+    !name.is_empty() && name.bytes().all(|byte| (b' '..=b'~').contains(&byte))
+}
+
 pub fn validate_imports(imports: &[Import], published: bool) -> Result<()> {
     let mut keys = BTreeSet::new();
     for row in imports {
@@ -143,6 +148,9 @@ pub fn validate_imports(imports: &[Import], published: bool) -> Result<()> {
             return Err(invalid("duplicate import key"));
         }
         if row.kind == ImportType::NativePackage {
+            if !is_ascii_package_name(&row.library) {
+                return Err(invalid("package name must contain only printable ASCII characters"));
+            }
             match &row.version {
                 Some(version) => crate::check_hash(version)?,
                 None if published => return Err(invalid("published native package import has no selected version")),

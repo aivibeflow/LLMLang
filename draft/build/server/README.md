@@ -22,7 +22,8 @@ each directory's `package.pb`. Use `--packages-dir draft/packages` to select
 the package directory in this checkout. If the working directory has no
 `packages/` and no path is configured, the daemon uses `packages/` under
 its state directory. Successful publication writes into the selected package
-directory. The package name must match its directory name. A package that
+directory. The package name must match its directory name and contain only
+printable ASCII characters. A package that
 fails admission stays out of the catalog, and looking it up by name returns
 the admission error. Other admitted packages remain available.
 
