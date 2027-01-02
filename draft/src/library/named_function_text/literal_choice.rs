@@ -1,4 +1,4 @@
-//! Named bootstrap projection for cloning one of two static byte views.
+//! Named projection for cloning one of two static byte views.
 use crate::{
     canonical_ast::{
         BodyType, BorrowRole, Expression, OwnerBorrow, OwnerKind, PackageCall,

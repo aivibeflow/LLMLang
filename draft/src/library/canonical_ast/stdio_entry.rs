@@ -128,9 +128,9 @@ impl Numeric {
             .find_map(|(role, call)| (role == "read").then_some(call))
             .ok_or_else(|| invalid("missing numeric read requirement"))?;
         let types =
-            super::ordinary_run_frame::Acquisition::Signatures(signatures).read_types(read)?;
+            super::io_selection::Acquisition::Signatures(signatures).read_types(read)?;
         let block = syn::parse_str(source).map_err(|_| invalid("invalid numeric source"))?;
-        if super::ordinary_run_frame::source_results(&block).as_ref() != Some(&types) {
+        if super::io_selection::source_results(&block).as_ref() != Some(&types) {
             return Err(invalid(
                 "numeric read patterns differ from the retained result",
             ));

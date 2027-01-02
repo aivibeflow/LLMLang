@@ -674,11 +674,7 @@ fn usize_feature_consumers() -> Result<()> {
                 "syscalls.fsync", "syscalls.ftruncate", "syscalls.lseek"],
             "stdlib" => &["syscalls.close", "syscalls.fcntl", "syscalls.fstat", "syscalls.lseek",
                 "syscalls.openat", "syscalls.read", "syscalls.stat", "syscalls.write"],
-            // The framing reader opens a file, including the path and descriptor
-            // metadata checks that guard the selected open operation.
-            "bootstrap_spg_framing" => &["syscalls.close", "syscalls.fcntl", "syscalls.fstat",
-                "syscalls.openat", "syscalls.read", "syscalls.stat", "syscalls.write"],
-            "bootstrap_rust_compiller" | "bootstrap_scalar_stdio" | "0003-calculator" =>
+            "0003-calculator" =>
                 &["syscalls.close", "syscalls.fcntl", "syscalls.read", "syscalls.write"],
             "0001-hello-world" | "0002-echo" =>
                 &["syscalls.close", "syscalls.fcntl", "syscalls.write"],

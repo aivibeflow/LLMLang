@@ -2,7 +2,7 @@
 use super::{compound, NamedFunctionText, ScalarReference, TEXT_VERSION};
 use crate::{canonical_ast::dispatch, invalid, Result};
 use serde_json::Value;
-use crate::canonical_ast::ordinary_run_frame::Acquisition;
+use crate::canonical_ast::io_selection::Acquisition;
 
 impl NamedFunctionText {
     pub fn from_dispatch(
@@ -127,121 +127,6 @@ mod tests {
             &|_| Err(invalid("unexpected package call")),
             Acquisition::Unresolved,
         )
-    }
-    #[test]
-    fn renamed_dispatch_operands_replay_typed_imports() -> Result<()> {
-        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../packages/bootstrap_spg_framing");
-        let package = crate::load(&root, crate::SUPPORTED_LANGUAGE_VERSIONS, Default::default())?;
-        let row = package.tables["functions"].values().find(|row| {
-            row["canonical_body"]["body"]["kind"] == dispatch::KIND
-                && !dispatch::launch(&row["canonical_body"])
-        }).unwrap();
-        let mut named: NamedFunctionText = serde_json::from_value(row["named_text"].clone())?;
-        let contract = row["provided_contract_hash"].as_str().unwrap();
-        assert_eq!(named.dispatch_body(contract, Acquisition::Unresolved)?.unwrap(), row["canonical_body"]);
-        for (old, new) in [
-            ("stdlib.io.stdin", "stdlib.ports.source"),
-            ("stdlib.io.stdout", "stdlib.ports.sink"),
-            ("stdlib.io.open", "stdlib.devices.start"),
-            ("stdlib.io.read", "stdlib.next"),
-            ("stdlib.io.write_all", "stdlib.outputs.send"),
-        ] {
-            named.text = named.text.replace(&old.replace('.', "::"), &new.replace('.', "::"));
-            let call = named.package_references.iter_mut()
-                .find(|call| call.qualified_interface == old).unwrap();
-            call.qualified_interface = new.to_owned();
-            call.required_interface_hash = crate::semantic_identity::interface_hash(
-                new, &call.required_contract_hash, &call.function_signature_hash,
-            )?;
-        }
-        named.package_references.sort_by(|a, b| a.qualified_interface.cmp(&b.qualified_interface));
-        let ast = named.dispatch_body(contract, Acquisition::Unresolved)?.unwrap();
-        assert_eq!(dispatch::decode(&ast)?.1, named.package_references);
-        assert_ne!(body_hash(&ast)?, body_hash(&row["canonical_body"])?);
-        let mut changed = named.clone();
-        let mut rows = package.tables["function_signatures"].clone();
-        let index = changed.package_references.iter()
-            .position(|r| r.qualified_interface == "stdlib.next").unwrap();
-        let old = &named.package_references[index];
-        let manifest = crate::canonical_ast::file_acquisition::manifest();
-        let text = package.tables["function_signatures"][&old.function_signature_hash]["function_signature_content"].as_str().unwrap();
-        let mut typed = crate::resolve_function_signature(&manifest, &old.function_signature_hash, text)?.typed;
-        typed["parameters"][0]["name"] = serde_json::json!("channel");
-        typed["parameters"][1]["name"] = serde_json::json!("payload");
-        let signature = crate::function_signature_text(&typed)?;
-        let requirement = |rows: &mut crate::Rows, rule: &str, text: String|
-            crate::canonical_ast::ordinary_run_frame::test_requirement(
-                rows, "stdlib", "next", &crate::semantic_identity::ensures_contract(rule), text,
-            );
-        changed.package_references[index] = requirement(&mut rows, "read_writes_prefix(payload)", signature.clone())?;
-        let retained = changed.dispatch_body(contract, Acquisition::Signatures(&rows))?.unwrap();
-        assert_eq!(dispatch::decode(&retained)?.1, changed.package_references);
-        assert_eq!(changed.dispatch_body(contract, Acquisition::Body(&retained))?.unwrap(), retained);
-        assert!(dispatch::uses_file(&changed.package_references[index], &retained)?);
-        assert!(changed.dispatch_body(contract, Acquisition::Unresolved).is_err());
-        let mut missing = retained.clone();
-        let node = missing["body"]["imports"][index].as_object_mut().unwrap();
-        assert_eq!(node.remove("read_signature").unwrap(), signature);
-        assert!(dispatch::decode(&missing).is_err());
-        missing["body"]["imports"][index]["read_signature"] = serde_json::json!(text);
-        assert!(dispatch::decode(&missing).is_err());
-        for rule in ["read_writes_prefix(dst)", "read_writes_prefix(channel)"] {
-            changed.package_references[index] = requirement(&mut rows, rule, signature.clone())?;
-            assert!(changed.dispatch_body(contract, Acquisition::Signatures(&rows)).is_err());
-        }
-        typed["parameters"][1]["type"] = serde_json::json!("&[U8]");
-        changed.package_references[index] = requirement(
-            &mut rows, "read_writes_prefix(payload)", crate::function_signature_text(&typed)?,
-        )?;
-        assert!(changed.dispatch_body(contract, Acquisition::Signatures(&rows)).is_err());
-        // Replay selected bodies separately from the catalog membership check.
-        let provider = crate::load(
-            &root.with_file_name("stdlib"), crate::SUPPORTED_LANGUAGE_VERSIONS, Default::default(),
-        )?;
-        let selected = |name: &str| {
-            let (pin, _) = provider.tables["interfaces"].iter()
-                .find(|(_, api)| api["name"] == name).unwrap();
-            let binding = provider.tables["bindings"].values().find(|b|
-                b["interface_hash"] == *pin && b["arch"] == "x86_64" && b["os"] == "linux"
-            ).unwrap();
-            &provider.tables["functions"][binding["impl_hash"].as_str().unwrap()]
-        };
-        let caller = serde_json::json!({"canonical_body":ast, "named_text":named});
-        for (name, original) in [
-            ("stdlib.ports.source", "stdlib.io.stdin"),
-            ("stdlib.ports.sink", "stdlib.io.stdout"),
-            ("stdlib.devices.start", "stdlib.io.open"),
-            ("stdlib.next", "stdlib.io.read"),
-            ("stdlib.outputs.send", "stdlib.io.write_all"),
-        ] {
-            let call = named.package_references.iter().find(|r| r.qualified_interface == name).unwrap();
-            dispatch::check_provider(&provider, &caller, call, selected(original))?;
-            if original == "stdlib.io.stdin" || original == "stdlib.io.stdout" {
-                let other = if original == "stdlib.io.stdin" { "stdlib.io.stdout" } else { "stdlib.io.stdin" };
-                assert!(dispatch::check_provider(&provider, &caller, call, selected(other)).is_err());
-            }
-            assert!(dispatch::check_provider(&provider, &caller, call, selected("stdlib.io.write")).is_err());
-        }
-        // One zero-argument call cannot stand for both directions, even
-        // when its prototype and contract are identical at both sites.
-        let mut mixed = named.clone();
-        mixed.text = mixed.text.replace("stdlib::ports::sink", "stdlib::ports::source");
-        mixed.package_references.retain(|call| call.qualified_interface != "stdlib.ports.sink");
-        assert!(mixed.dispatch_body(contract, Acquisition::Unresolved).unwrap_err().to_string()
-            .contains("inconsistent standard stream receiver uses"));
-        let mut broken = named.clone();
-        broken.text = broken.text.replace("stdlib::next(&mut file", "stdlib::next(&file");
-        assert_ne!(broken.text, named.text);
-        assert!(broken.dispatch_body(contract, Acquisition::Unresolved).is_err());
-        let read = named.package_references.iter_mut()
-            .find(|call| call.qualified_interface == "stdlib.next").unwrap();
-        read.required_contract_hash = open_contract().into();
-        read.required_interface_hash = crate::semantic_identity::interface_hash(
-            &read.qualified_interface, open_contract(), &read.function_signature_hash,
-        )?;
-        assert!(named.dispatch_body(contract, Acquisition::Unresolved).is_err());
-        Ok(())
     }
 
     #[test]

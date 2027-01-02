@@ -15,7 +15,6 @@ pub(crate) mod read_site;
 pub(crate) mod release;
 pub(super) mod stdio;
 pub(crate) mod stdio_rust;
-pub(crate) mod frame_io;
 #[cfg(test)]
 mod worker_tid;
 #[cfg(test)]

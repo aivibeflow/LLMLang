@@ -1,7 +1,7 @@
 //! Scoped Linux buffer I/O. The status convention distinguishes failure,
 //! saturation and EOF with an initialized prefix. No File escapes the scope.
 use super::{
-    io_prototype::Operation, file_open_active as open, ordinary_run_frame as frame,
+    io_prototype::Operation, file_open_active as open, io_selection as frame,
     PackageCall, AST_ENCODING_VERSION,
 };
 use crate::{invalid, Result};

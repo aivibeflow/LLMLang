@@ -314,35 +314,15 @@ pub(super) fn vector_extend_intrinsics(version: &str, catalog: &super::native::C
         .into_iter().all(|op| collection_operation_is_intrinsic(op, version, catalog))
 }
 
-pub(super) fn prefix_rewrite_signature(typed: &Value) -> bool {
-    typed["result"] == "ByteVec" && llmlang_spg::function_signature_text(typed).is_ok_and(|text| {
-        text == llmlang_spg::canonical_ast::prefix_rewrite::SIGNATURE
-    })
-}
 
-pub(super) fn check_prefix_rewrite_contract(package: &Package, contract: &str) -> Result<()> {
+pub(super) fn check_byte_emitter_contract(package: &Package, contract: &str) -> Result<()> {
     super::changes::check_exact_function_contract(package, contract)?;
     if package.tables["contract_rules"].values().any(|rule| rule["contract_hash"] == contract) {
-        return Err(validation("the bootstrap prefix rewrite requires its empty provided contract"));
+        return Err(validation("the byte emitter requires an empty provided contract"));
     }
     Ok(())
 }
 
-pub(super) fn prefix_rewrite(
-    package: &Package, row: &Value,
-) -> Result<Option<[llmlang_spg::canonical_ast::PackageCall; 2]>> {
-    let signature = package.function_signature(row).map_err(validation)?.typed;
-    if !prefix_rewrite_signature(&signature) {
-        return Ok(None);
-    }
-    let body = decode_row(package, row)?.body;
-    let Some((clone, append)) = llmlang_spg::canonical_ast::prefix_rewrite::requirements(&body) else {
-        return Ok(None);
-    };
-    let contract = row["provided_contract_hash"].as_str().ok_or_else(|| validation("missing prefix rewrite contract"))?;
-    check_prefix_rewrite_contract(package, contract)?;
-    Ok(Some([clone.clone(), append.clone()]))
-}
 
 pub(super) use llmlang_spg::canonical_ast::borrowed_iterators::{Operation as SequenceOperation, Profile as SequenceProfile};
 
@@ -572,21 +552,6 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
     if super::generic_arithmetic::unified(row) {
         return super::generic_arithmetic::checked_ir(package, row);
     }
-    if super::startup_frame::project_helper::covers(row) {
-        return super::startup_frame::project_helper::reference_ir(row);
-    }
-    if super::startup_frame::ordinary_output::covers(row) {
-        return super::startup_frame::ordinary_output::reference_ir(row);
-    }
-    if super::startup_frame::reserved_output::covers(row) {
-        return super::startup_frame::reserved_output::reference_ir(package, row);
-    }
-    if let Some(calls) = super::validator_member::calls(package, row)? {
-        return Ok(json!(calls));
-    }
-    if super::frame_validator::ordinary_covers(row) {
-        return super::frame_validator::ordinary_reference_ir(package, row);
-    }
     if super::layout_size::covers(row) {
         super::layout_size::check_reference_ir(row)?;
         return Ok(json!([]));
@@ -721,31 +686,10 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
         })).chain(calls.vectors.into_iter().map(|requirement| json!({"package_call": requirement}))).collect();
         return Ok(json!(references));
     }
-    if let Some(call) = super::token_guard::quoted_call(package, row)? {
-        return Ok(json!([{"callee_impl_hash": call.callee_impl_hash,
-                          "required_contract_hash": call.required_contract_hash}]));
-    }
-    if let Some(calls) = super::token_guard::checked_binary(package, row)? {
-        return Ok(json!(calls.references().map(|call| json!({
-            "callee_impl_hash": call.callee_impl_hash, "required_contract_hash": call.required_contract_hash,
-        })).collect::<Vec<_>>()));
-    }
-    if let Some(calls) = super::token_guard::checked_call_operands(package, row)? {
-        return Ok(json!(calls.iter().map(|call| json!({
-            "callee_impl_hash": call.callee_impl_hash, "required_contract_hash": call.required_contract_hash,
-        })).collect::<Vec<_>>()));
-    }
     if let Some(call) = super::shared_byte_order::checked_row(package, row)? {
         return Ok(json!(call.into_iter().map(|call| json!({
             "callee_impl_hash": call.callee_impl_hash, "required_contract_hash": call.required_contract_hash,
         })).collect::<Vec<_>>()));
-    }
-    if let Some((_, dispatch)) = super::launch_arguments::checked_row(package, row)? {
-        let references: Vec<_> = super::launch_arguments::frame_ref(&dispatch, package)?.into_iter().map(|call| json!({
-            "callee_impl_hash": call.callee_impl_hash,
-            "required_contract_hash": call.required_contract_hash,
-        })).collect();
-        return Ok(json!(references));
     }
     if super::decimal_text::applies(row) {
         return super::decimal_text::reference_ir(package, row);
@@ -799,9 +743,6 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
         }
         return Ok(json!([]));
     }
-    if let Some(calls) = super::frame_layout::checked_row(package, row)? {
-        return Ok(json!(calls));
-    }
     if let Some(call) = super::owned_byte_update::checked_row(package, row)?
         .or(super::fallible_copy::checked_row(package, row)?) {
         return Ok(json!([{"callee_impl_hash":call.callee_impl_hash,
@@ -813,11 +754,6 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
         return Ok(row["canonical_body"].clone());
     }
     let signature = declaration.typed;
-    if super::token_guard::covers(&signature) {
-        let call = super::token_guard::row_call(package, row)?;
-        return Ok(json!([{"callee_impl_hash": call.callee_impl_hash,
-                          "required_contract_hash": call.required_contract_hash}]));
-    }
     if super::byte_search::covers(&signature) {
         super::byte_search::check_row(package, row, &signature)?;
         return Ok(row["canonical_body"].clone());
@@ -832,9 +768,6 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
     if super::bounded_byte_append::covers(&signature) {
         super::bounded_byte_append::row_byte(package, row, &signature)?;
         return Ok(row["canonical_body"].clone());
-    }
-    if let Some([clone, append]) = prefix_rewrite(package, row)? {
-        return Ok(json!([{"package_call": clone}, {"package_call": append}]));
     }
     scalar_ir(package, row)
 }
@@ -878,17 +811,10 @@ pub(super) fn lower_program(package: &Package, row: &Value, providers: &[syn::Id
 }
 
 pub(super) fn checked_byte_read(package: &Package, row: &Value) -> Result<Option<syn::Block>> {
-    let signature = package.function_signature(row).map_err(validation)?.typed;
     if row["canonical_body"]["body"]["kind"] == llmlang_spg::canonical_ast::byte_program::KIND {
         return lower_program(package, row, &[]).map(Some);
     }
-    if !super::guarded_byte_read::covers(&signature) {
-        return Ok(None);
-    }
-    let provided = row["provided_contract_hash"].as_str()
-        .ok_or_else(|| validation("missing guarded byte read contract"))?;
-    super::guarded_byte_read::checked_lowering(package, provided, &signature, &decode_row(package, row)?.body)
-        .map(Some)
+    Ok(None)
 }
 
 pub(super) fn checked_owned_byte_vec(package: &Package, row: &Value) -> Result<Option<syn::Block>> {
@@ -948,9 +874,7 @@ pub(super) fn is_total_row(package: &Package, row: &Value) -> Result<bool> {
     if llmlang_spg::checked_callback::Application::from_body(&row["canonical_body"]).map_err(validation)?.is_some() {
         return Ok(false);
     }
-    if super::startup_frame::ordinary_output::covers(row)
-        || super::startup_frame::project_helper::covers(row)
-        || super::memory_read::kind(row).is_some()
+    if super::memory_read::kind(row).is_some()
         || SequenceProfile::decode(&row["canonical_body"]).is_some()
         || is_vector_extend(row) || is_vector_clone(row) || is_vector_push(row) || super::decimal_text::applies(row)
         || super::byte_output::Operation::decode(&row["canonical_body"]).is_some()
@@ -1704,7 +1628,6 @@ mod tests {
             ).unwrap();
             let row = &package.tables["functions"][&pin];
             assert_eq!(row["canonical_body"]["body"]["kind"], byte_program::KIND);
-            assert!(!crate::frame_validator::ordinary_covers(row));
             (row["body_hash"].clone(), pin)
         });
         assert_eq!(first.0, second.0);
@@ -2045,7 +1968,7 @@ mod tests {
 
         let observed = Expression::DirectCall {
             reference: llmlang_spg::canonical_ast::DirectCall {
-                impl_hash: llmlang_spg::canonical_ast::portable_frame_stride().into(),
+                impl_hash: "ab".repeat(32),
                 required_contract_hash: llmlang_spg::canonical_ast::empty_length_contract().into(),
             },
             signature: DirectCallSignature::Checked {

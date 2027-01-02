@@ -26,13 +26,6 @@ requests, tool arguments, and resource reads. Use the
 [example publishing](example-publishing.md) ·
 [toolchain environment](toolchain-environment.md).
 
-For repository storage and compiler bootstrap, see the
-[SPG profile and table guide](../build/library/README.md) and the
-[Stage 0 emitter](../build/server/STAGE0.md). The
-[unified-profile probe](../../tools/bootstrap/README.md#qualify-the-unified-profile-publication-and-stage-0-path)
-checks one library with a conformance server. The ordinary server
-refuses unified publication pending AG-3.
-
 ## Choose the workflow
 
 | Task | Start with |

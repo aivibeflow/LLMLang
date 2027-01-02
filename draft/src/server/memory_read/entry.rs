@@ -111,7 +111,7 @@ fn stage(server: &Server, owner: &Program, ops: &Value) -> Result<Value> {
     let projection = scoped_read::helper(
         functions[0].1,
         vec![acquire, read],
-        llmlang_spg::canonical_ast::ordinary_run_frame::Acquisition::Signatures(
+        llmlang_spg::canonical_ast::io_selection::Acquisition::Signatures(
             &p.tables["function_signatures"],
         ),
         transfer,
@@ -241,7 +241,7 @@ fn stage(server: &Server, owner: &Program, ops: &Value) -> Result<Value> {
                 .named_text
                 .as_ref()
                 .ok_or_else(fail)?,
-            llmlang_spg::canonical_ast::ordinary_run_frame::Acquisition::Signatures(
+            llmlang_spg::canonical_ast::io_selection::Acquisition::Signatures(
                 &p.tables["function_signatures"],
             ),
         )

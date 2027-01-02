@@ -608,7 +608,7 @@ pub fn load_graph(
                 let (reader, size) = dump.as_mut().unwrap();
                 reader.seek(SeekFrom::Start(*offset))?;
                 let frame = read_frame(
-                    reader, &graph.manifest, profile, *offset, *size, table, None, None, None,
+                    reader, &graph.manifest, profile, *offset, *size, table, None, None,
                     |raw| super::decode_unified_row(table, raw, Some(&signatures)),
                 )?;
                 if graph.unified && table == "function_signatures" {
@@ -827,14 +827,14 @@ impl Graph {
     /// Entirely unstamped tables are also used as intermediate workspaces
     /// and do not yet express a publication claim.
     pub(super) fn check_stored_publication(
-        package: &Package, scope: Option<&crate::hosted_vector::SelectedDispatch>,
+        package: &Package,
     ) -> Result<()> {
         if ["versions", "bindings", "structure_bindings", "exports"]
             .iter().all(|table| package.tables[*table].is_empty())
         {
             return Ok(());
         }
-        Self::from_unified_in(package, UnifiedView::Storage, scope, &[])?;
+        Self::from_unified_in(package, UnifiedView::Storage, &[])?;
         Ok(())
     }
 
@@ -852,21 +852,13 @@ impl Graph {
     /// references resolve through the ordinary pin resolution and fail with
     /// their exact diagnostics.
     fn from_unified_package(package: &Package, view: UnifiedView<'_>) -> Result<Self> {
-        Self::from_unified_in(package, view, None, &[])
-    }
-
-    /// Private candidate projection under an independently replayed selection.
-    /// No cache entry may outlive the selected borrow context.
-    pub fn from_selected_dispatch(package: &Package, owner: &str, selected: &crate::hosted_vector::SelectedDispatch) -> Result<Self> {
-        selected.check_graph(package, owner)?;
-        Self::from_unified_in(package, UnifiedView::Local(Some(owner)), Some(selected), &[])
+        Self::from_unified_in(package, view, &[])
     }
 
     /// Validate the local graph before its VersionHash exists. Structure
     /// roots already select the ABI, but cannot yet be stamped graph rows.
     pub fn from_staged_selection(
         package: &Package, owner: &str, roots: &[StructureBindingRoot],
-        selected: Option<&crate::hosted_vector::SelectedDispatch>,
     ) -> Result<Self> {
         if !package.is_unified_profile() || !package.linked_structure_bindings.is_empty()
             || ["versions", "bindings", "structure_bindings", "exports"].iter()
@@ -877,14 +869,11 @@ impl Graph {
         if roots.iter().any(|root| root.structure_name.rsplit_once('.').map(|(slot, _)| slot) != Some(owner)) {
             return Err(invalid("staged structure selection requires a local record"));
         }
-        if let Some(scope) = selected {
-            scope.check_graph(package, owner)?;
-        }
-        Self::from_unified_in(package, UnifiedView::Local(Some(owner)), selected, roots)
+        Self::from_unified_in(package, UnifiedView::Local(Some(owner)), roots)
     }
 
     fn from_unified_in(
-        package: &Package, view: UnifiedView<'_>, selected: Option<&crate::hosted_vector::SelectedDispatch>,
+        package: &Package, view: UnifiedView<'_>,
         staged: &[StructureBindingRoot],
     ) -> Result<Self> {
         super::check_unified_manifest(&package.manifest)?;
@@ -904,24 +893,11 @@ impl Graph {
             let rows = package.tables.get(table)
                 .ok_or_else(|| invalid(format!("missing SPG table {table}")))?;
             for (key, value) in rows {
-                let scope = selected.filter(|s| table == "functions" && key == &s.function().impl_hash);
                 // Contextual resolution and owner checks must run in every
                 // view, including when another graph decoded the same row.
                 let check_links = |row: &Row| -> Result<()> {
                     if let Row::UnifiedFunction(function) = row {
-                        if let Some(resolved) = scope {
-                            // The current grammar binds its parameter names during
-                            // selected replay. Resolve the stored prototype and
-                            // check its entire spelling without asking the legacy
-                            // context-free grammar to parse the new guard syntax.
-                            let sig = package.function_signature(&json!({
-                                "function_signature_hash": function.function_signature_hash
-                            }))?;
-                            if function != resolved.function() || crate::function_signature_text(&sig.typed)?
-                                != crate::canonical_ast::row_projector::SIGNATURE {
-                                return Err(invalid("scoped dispatcher signature mismatch"));
-                            }
-                        } else if function.named_text.is_some() {
+                        if function.named_text.is_some() {
                             package.function_signature(value)?;
                         }
                         if function.canonical_body["body"]["kind"] == crate::canonical_ast::byte_program::KIND {
@@ -940,7 +916,7 @@ impl Graph {
                     // The in-memory view is a workspace state: an unpinned
                     // native_package import row stays admissible until selection
                     // (U-IMP-3); stored packages keep the published rule.
-                    super::check_semantic_record_in(WireProfile::Unified, &package.manifest, table, key, value, false, scope)?;
+                    super::check_semantic_record(WireProfile::Unified, &package.manifest, table, key, value, false)?;
                     // Contract reviews are opaque to dependency resolution but
                     // must still have the same typed columns as stored reviews.
                     if table == "contracts" {
@@ -955,12 +931,12 @@ impl Graph {
                     check_links(&row)?;
                     Ok(Arc::new(Object {
                         table,
-                        content_hash: crate::record::content_hash_in(key, value, scope)?,
+                        content_hash: crate::record::content_hash(key, value)?,
                         storage_key: key.clone(),
                         row,
                     }))
                 };
-                let object = if table == "functions" && scope.is_none() {
+                let object = if table == "functions" {
                     crate::record_checks::graph_function(&package.manifest, key, value, build, check_links)?
                 } else {
                     build()?
@@ -2381,7 +2357,7 @@ fn ast_pins<'a>(
                             ast_direct_pins(reference, pins, calls)?;
                         }
                     }
-                    // Closed File and bootstrap projections carry selected nominal
+                    // Closed File projections carry selected nominal
                     // rows alongside inline protocol and provider digests. Only the
                     // nominal fields are keys in the local graph.
                     "file_open" => {
@@ -2390,11 +2366,6 @@ fn ast_pins<'a>(
                         }
                         for name in ["access", "creation", "error"] {
                             pins.insert((Relation::Constant, "constants", Cow::Borrowed(pin_str(&ir["types"][name])?)));
-                        }
-                    }
-                    "ordinary_run_frame" => {
-                        for name in ["error", "read_outcome"] {
-                            pins.insert((Relation::Constant, "constants", Cow::Borrowed(pin_str(&ir["receive"][name])?)));
                         }
                     }
                     "scoped_file_buffer" => {

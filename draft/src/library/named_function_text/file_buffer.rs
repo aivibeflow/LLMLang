@@ -2,7 +2,7 @@
 use super::{compound, NamedFunctionText, TEXT_VERSION};
 use crate::{
     canonical_ast::{
-        file_acquisition, file_buffer as io, file_open_active as open, ordinary_run_frame as frame,
+        file_acquisition, file_buffer as io, file_open_active as open, io_selection as frame,
         PackageCall,
     },
     invalid, Result,
@@ -465,7 +465,7 @@ mod tests {
         let bytes = crate::record::encode_unified_function_row(&function.impl_hash, &row).unwrap();
         assert!(crate::record::decode_unified_function_row(&bytes).is_err());
         let restored =
-            crate::record::decode_function_with_signatures(&bytes, None, acquisition).unwrap();
+            crate::record::decode_function_with_signatures(&bytes, acquisition).unwrap();
         assert_eq!(restored, (function.impl_hash, row));
         let (renamed, same) =
             parse(&source.replace("sink", "output").replace("file", "bytes")).unwrap();

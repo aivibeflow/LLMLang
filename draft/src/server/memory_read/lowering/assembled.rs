@@ -3,10 +3,7 @@
 use super::*;
 use crate::{
     hash,
-    startup_frame::{
-        ordinary_output::check_drop,
-        reserved_output::{linked_item, linked_scope},
-    },
+    native::linked_items::{check_drop, linked_item, linked_scope},
 };
 use llmlang_spg::canonical_ast::file_open_active as open;
 use quote::{format_ident, ToTokens};

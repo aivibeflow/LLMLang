@@ -192,8 +192,6 @@ pub(super) fn implementation() -> Value {
             &["fcntl_return_hash", "cleanup_impl_hash", "ownership_query_hash"]),
         conditional(&["checked_file_open", "checked_literal_write"], &["query_hash"]),
         conditional(&["checked_owned_close"], &["obligation_hash", "cleanup_impl_hash"]),
-        conditional(&["checked_bootstrap_stdin_tail", "checked_bootstrap_stdout_tail"],
-            &["obligation_hash", "ownership_query_hash"]),
     ];
     json!({"oneOf":alternatives})
 }

@@ -161,9 +161,7 @@ fn corpus() {
             // The alternate spelling comes from the original token tree. Never
             // reconstruct presentation names from normalized binding IDs.
             let stream = source.parse::<TokenStream>().unwrap();
-            // Quoted bootstrap protocol bytes are opaque to the type checker.
             if source.contains("Usize") || source.contains("ISize") {
-                assert!(path.ends_with("/bootstrap_rust_compiller"), "{path} {pin}");
                 let mut names = Vec::new();
                 identifiers(stream.clone(), &mut names);
                 assert!(!names.iter().any(|n| n == "Usize" || n == "ISize"), "{path} {pin}");
@@ -214,11 +212,6 @@ fn corpus() {
                         // Includes all local spellings, reference sidecars, target
                         // scope, semantic AST and both independently restored hashes.
                         assert_eq!(fresh, row, "{path} {pin} pass {pass}");
-                        if pass == 0 && crate::frame_validator::ordinary_covers(fresh) {
-                            crate::frame_validator::ordinary_output::check_controls(&program.name, &package, fresh)
-                                .unwrap_or_else(|e| panic!("{path} {pin}: {e}"));
-                            checked_validator = true;
-                        }
                         trial = fresh["named_text"]["text"].as_str().unwrap().to_owned();
                     }
                     Err(error) => {

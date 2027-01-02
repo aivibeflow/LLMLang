@@ -19,7 +19,7 @@ mod launch;
 use crate::syscall_contracts::{descriptor_owner, descriptor_version, DescriptorUse};
 
 fn descriptor_path() -> Result<syn::Path> {
-    llmlang_spg::canonical_ast::ordinary_run_frame::slot_path(descriptor_owner()?).map_err(validation)
+    llmlang_spg::canonical_ast::io_selection::slot_path(descriptor_owner()?).map_err(validation)
 }
 
 // Establish the same initialized storage fact for frame replay, guarded

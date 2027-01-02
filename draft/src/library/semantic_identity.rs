@@ -195,11 +195,10 @@ impl SemanticFunction {
             return Err(invalid("semantic function identity mismatch"));
         }
         if let Some(text) = &self.named_text {
-            crate::named_function_text::ordinary_validator::check_function_scope(self)?;
             crate::named_function_text::ordinary_syscall::check_function_scope(self)?;
             if text.project_resolved(
                 &self.provided_contract_hash, &self.body_hash,
-                crate::canonical_ast::ordinary_run_frame::Acquisition::Body(&self.canonical_body),
+                crate::canonical_ast::io_selection::Acquisition::Body(&self.canonical_body),
             )? != self.canonical_body {
                 return Err(invalid("named text disagrees with semantic function body"));
             }
@@ -231,18 +230,6 @@ impl SemanticFunction {
         let function = Self::parse_row(key, row)?;
         function.validate()?;
         Ok(function)
-    }
-
-    /// Validate both directions of the selected grammar before staging.
-    /// This never registers an exception for ordinary identity validation.
-    pub fn to_selected_row(&self, selected: &crate::hosted_vector::SelectedDispatch) -> Result<Value> {
-        let row = serde_json::to_value(self)?;
-        let bytes = selected.encode_staged(&self.impl_hash, &row)?;
-        let (_, restored) = selected.reopen_staged(&bytes)?;
-        if row != restored {
-            return Err(invalid("noncanonical selected dispatcher row"));
-        }
-        Ok(restored)
     }
 
     pub fn to_row(&self) -> Result<Value> {
@@ -325,56 +312,6 @@ pub struct FunctionIndex {
     // Transactional copies share immutable admitted records, including their ASTs.
     functions: BTreeMap<String, Arc<SemanticFunction>>,
     bodies: BodyIndex,
-}
-
-/// Disposable duplicate discovery for a private dispatcher package. There
-/// is deliberately no conversion to the server's active FunctionIndex.
-#[doc(hidden)]
-#[derive(PartialEq, Eq)]
-pub struct StagedFunctionIndex {
-    index: FunctionIndex,
-    implementation: String,
-}
-
-impl StagedFunctionIndex {
-    pub fn candidates(&self, body: &str) -> impl Iterator<Item = &str> {
-        self.index.candidates(body)
-    }
-
-    /// Report the selected row as a repeat proposal. Exact identity here
-    /// conveys no published location, verification or permission to run.
-    pub fn repeat_warning(&self) -> Result<Option<DuplicateWarning>> {
-        self.index.check_matches(&self.index.functions[&self.implementation], true)
-    }
-}
-
-impl crate::hosted_vector::SelectedDispatch {
-    /// Rebuild privately over caller-visible admitted rows. Supply a fresh
-    /// independent selection and version on every reconstruction. The
-    /// borrowed catalog never gains the contextual row, even on success.
-    #[doc(hidden)]
-    pub fn stage_index(
-        &self, owner: &str, version: &str, package: &crate::Package, visible: &FunctionIndex,
-    ) -> Result<StagedFunctionIndex> {
-        self.check_index_input(owner, version, package)?;
-        let selected = self.function();
-        let rows = &package.tables["functions"];
-        let row = rows.get(&selected.impl_hash)
-            .ok_or_else(|| invalid("missing staged dispatcher implementation"))?;
-        if row != &selected.to_selected_row(self)? {
-            return Err(invalid("staged dispatcher content changed"));
-        }
-
-        let mut index = visible.clone();
-        for (key, value) in rows {
-            if key != &selected.impl_hash {
-                index.index_row(key, value)?;
-            }
-        }
-        // Only the unchanged sealed function crosses the private boundary.
-        index.insert_validated(selected.clone(), false)?;
-        Ok(StagedFunctionIndex { index, implementation: selected.impl_hash.clone() })
-    }
 }
 
 impl FunctionIndex {

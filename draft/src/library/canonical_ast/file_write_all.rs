@@ -80,7 +80,7 @@ pub(super) fn interface_prototype(signature: &Value) -> Option<(&Value, &str)> {
         return None;
     }
     let record = borrow.get("type")?;
-    super::ordinary_run_frame::check_record(record).ok()?;
+    super::io_selection::check_record(record).ok()?;
     let [unit, error] = signature["result"]["result"].as_array()?.as_slice() else {
         return None;
     };

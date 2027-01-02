@@ -1,4 +1,4 @@
-//! Exact direct calls in the bootstrap comparison. A required contract
+//! Exact direct calls. A required contract
 //! and implementation identify the callee. The signature describes how
 //! this caller supplies each operand, including reborrows of byte storage.
 use super::{
@@ -8,8 +8,6 @@ use super::{
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::BTreeMap;
-use super::{portable_frame_capacity, portable_frame_stride, portable_frame_signed_read,
-    portable_frame_layout, portable_length_field, portable_operand_guard};
 
 pub fn empty_length_contract() -> &'static str {
     crate::named_function_text::empty_function_contract()
@@ -212,86 +210,10 @@ impl DirectCallSignature {
             }
             return Ok(result.clone());
         }
-        let call_projector_loan = matches!(argument_roles.as_slice(), [
-            ArgumentRole::Shared, ArgumentRole::Shared, ArgumentRole::Shared, ArgumentRole::Exclusive
-        ]);
-        let call_projector_recognizer = parameters.len() == 1 && *result == BodyType::Scalar(ScalarType::U8);
-        if call_projector_loan || call_projector_recognizer {
-            if !ids.checked_call_projector || reference.required_contract_hash != empty_length_contract() {
-                return Err(invalid("these byte views require the checked call projector and its exact contract"));
-            }
-            let shared_arguments = if call_projector_loan { &arguments[..3] } else { arguments };
-            for argument in shared_arguments {
-                if !matches!(argument, Expression::RangeSlice { base, end: Some(_), .. }
-                    if matches!(base.as_ref(), Expression::Binding { id: 0 }))
-                    || !shared_bytes(&super::expr_type(argument, active, ids)?)
-                {
-                    return Err(invalid("call projector requires bounded shared windows of its input"));
-                }
-            }
-            if call_projector_loan {
-                let Expression::Binding { id } = arguments[3] else {
-                    return Err(invalid("call projector requires its complete exclusive array"));
-                };
-                if !matches!(active.get(&id),
-                    Some(BodyType::Array { length: 3, element }) if **element == BodyType::Scalar(ScalarType::U8))
-                {
-                    return Err(invalid("call projector requires its initialized three-byte array"));
-                }
-                ids.exclusive_guard_arrays.insert(id);
-            }
-            return Ok(result.clone());
-        }
-        if argument_roles.contains(&ArgumentRole::Exclusive) {
-            let (input, output, exact_kind) = match arguments {
-                [Expression::Binding { id: input }, Expression::Binding { id: output }] =>
-                    (input, output, match &ids.source_borrows {
-                        Some(pins) => reference.impl_hash == pins.writer,
-                        None => reference.impl_hash == portable_operand_guard(),
-                    }),
-                [Expression::Binding { id: input }, Expression::Binding { id: start }, Expression::Binding { id: output }]
-                    if active.get(start) == Some(&BodyType::Scalar(ScalarType::Usize)) =>
-                    // The named offset emitter resolves and checks the decimal provider
-                    // in the owning graph. The context-free validation checks the loan.
-                    (input, output, true),
-                _ => return Err(invalid("bootstrap call needs a shared input and a complete exclusive array")),
-            };
-            if !exact_kind || reference.required_contract_hash != empty_length_contract()
-                || !active.get(input).is_some_and(shared_bytes)
-                || !active.contains_key(output)
-                || !ids.guard_arrays.contains(output)
-                || ids.viewed_guard_arrays.contains(output)
-                || input >= output
-                || ids.rebound_sequences.contains(input)
-            {
-                return Err(invalid("bootstrap guard needs the exact pin and a disjoint initialized four-byte array"));
-            }
-            ids.guard_inputs.insert(*input);
-            ids.exclusive_guard_arrays.insert(*output);
-            return Ok(result.clone());
-        }
-        if parameters.len() == 2 && *result == BodyType::Scalar(ScalarType::Usize)
-            && (reference.required_contract_hash != empty_length_contract()
-                || match &ids.source_borrows {
-                    Some(pins) => reference.impl_hash != pins.field,
-                    None => reference.impl_hash != portable_length_field(),
-                })
+        if argument_roles.contains(&ArgumentRole::Exclusive)
+            || parameters.len() == 2 && *result == BodyType::Scalar(ScalarType::Usize)
         {
-            return Err(invalid("unsupported borrowed length-field pin"));
-        }
-        if matches!(parameters.as_slice(), [_, BodyType::Scalar(ScalarType::I32)]) {
-            let [Expression::Binding { id: input }, offset] = arguments else {
-                return Err(invalid("signed byte call requires a shared input binding and an I32 argument"));
-            };
-            if !ids.member_layout && !ids.member_validator && !matches!(reference.impl_hash.as_str(), pin if pin == portable_frame_signed_read() || pin == portable_frame_layout())
-                || reference.required_contract_hash != empty_length_contract()
-                || !active.get(input).is_some_and(shared_bytes)
-                || ids.rebound_sequences.contains(input)
-                || super::expr_type(offset, active, ids)? != BodyType::Scalar(ScalarType::I32)
-            {
-                return Err(invalid("signed byte call requires its exact pin and shared byte borrow"));
-            }
-            return Ok(result.clone());
+            return Err(invalid("unsupported borrowed byte call signature"));
         }
         if *result == BodyType::Scalar(ScalarType::I32) {
             let [Expression::RangeSlice { base, start, end: Some(end) }, Expression::Binding { id: key }] = arguments else {
@@ -332,10 +254,6 @@ impl DirectCallSignature {
                     *role == ArgumentRole::Shared
                         && matches!(elements.as_slice(), [Expression::Binding { id }]
                         if active.get(id) == Some(&BodyType::Scalar(ScalarType::U8)))
-                }
-                Expression::RangeSlice { .. } if (ids.checked_link_join || ids.checked_link_validator) && *role == ArgumentRole::Shared => {
-                    let actual = super::expr_type(argument, active, ids)?;
-                    shared_bytes(&actual) && role_compatible(ty, &actual, *role)
                 }
                 Expression::ByteString { length, bytes } => {
                     *role == ArgumentRole::Shared && *length == bytes.len() as u64
@@ -392,37 +310,6 @@ pub(crate) fn comparison_positive_stride(value: &Value) -> bool {
                 || fields.values().any(comparison_positive_stride)
         }
         Value::Array(items) => items.iter().any(comparison_positive_stride),
-        _ => false,
-    }
-}
-
-pub(crate) fn comparison_checked_capacity(value: &Value) -> bool {
-    match value {
-        Value::Object(fields) => {
-            (value["kind"] == "direct_call" && value["signature"].get("checked_scalar").is_some()
-                && value["reference"]["impl_hash"].as_str() == Some(portable_frame_capacity()))
-                || fields.values().any(comparison_checked_capacity)
-        }
-        Value::Array(items) => items.iter().any(comparison_checked_capacity),
-        _ => false,
-    }
-}
-
-/// Detect the archived guarded USize join of a checked stride call.
-pub(crate) fn comparison_checked_stride_join(value: &Value) -> bool {
-    match value {
-        Value::Object(fields) => {
-            let scrutinee = &value["scrutinee"];
-            (value["kind"] == "match" && scrutinee["kind"] == "direct_call"
-                && scrutinee["signature"].get("checked_scalar").is_some()
-                && scrutinee["reference"]["impl_hash"].as_str() == Some(portable_frame_stride())
-                && value["arms"].as_array().is_some_and(|arms| arms.iter().any(|arm| {
-                    arm["statements"].as_array().and_then(|statements| statements.last())
-                        .is_some_and(|statement| statement["kind"] == "temp_let" && statement["ty"] == "usize")
-                })))
-                || fields.values().any(comparison_checked_stride_join)
-        }
-        Value::Array(items) => items.iter().any(comparison_checked_stride_join),
         _ => false,
     }
 }
@@ -564,31 +451,6 @@ mod tests {
         }
     }
 
-    #[test]
-    fn the_length_field_signature_accepts_only_its_exact_pin() {
-        let mut ast = call_body();
-        ast["body"]["parameters"][1] = json!("usize");
-        ast["body"]["result"] = json!("usize");
-        let call = &mut ast["body"]["statements"][0]["value"];
-        call["reference"] = json!({
-            "impl_hash": portable_length_field(), "required_contract_hash": empty_length_contract()
-        });
-        call["signature"] = json!({
-            "parameters": ["Sequence<U8>", "usize"], "argument_roles": ["shared", "value"], "result": "usize"
-        });
-        assert_eq!(body_hash(&ast).unwrap(),
-                   "201e985bb3457f591efe0449391cf7db5da97e9d5e78814c7719ee92297dae34");
-        let mut archived = ast.clone();
-        archived["body"]["statements"][0]["value"]["reference"]["impl_hash"] =
-            json!("ab".repeat(32));
-        assert!(body_hash(&archived).is_err());
-        for key in ["impl_hash", "required_contract_hash"] {
-            let mut changed = ast.clone();
-            changed["body"]["statements"][0]["value"]["reference"][key] = json!("ab".repeat(32));
-            assert!(body_hash(&changed).is_err());
-        }
-        check_blocked(ast);
-    }
 
     #[test]
     fn byte_literal_locals_require_exact_length_and_remain_comparison_only() {
@@ -686,52 +548,6 @@ mod tests {
         check_blocked(body);
     }
 
-    #[test]
-    fn checked_stride_widening_requires_both_rejections_and_stays_comparison_only() {
-        let binding = |id| json!({"kind": "binding", "id": id});
-        let reject = json!({"kind": "return", "value": {"kind": "bool", "value": false}});
-        let temporary = super::super::TEMPORARY_ID_BASE;
-        let ast = json!({"encoding_version": 1, "body": {
-            "parameters": ["usize"], "result": "bool", "statements": [
-                {"kind": "match", "scrutinee": {"kind": "direct_call",
-                    "reference": {"impl_hash": portable_frame_stride(), "required_contract_hash": empty_length_contract()},
-                    "signature": {"checked_scalar": {"parameters": ["i32"], "result": "i32"}},
-                    "arguments": [{"kind": "integer_conversion", "source": "usize", "target": "i32",
-                        "mode": "proof", "operand": binding(0)}]},
-                 "arms": [
-                    {"pattern": {"kind": "ok", "payload": binding(1)}, "statements": [
-                        {"kind": "if", "condition": {"kind": "compare", "operator": "less",
-                          "left": binding(1), "right": {"kind": "integer", "ty": "i32", "value": "0"}},
-                         "then_branch": [reject.clone()], "else_branch": []},
-                        {"kind": "temp_let", "id": temporary, "ty": "usize", "initializer": {
-                            "kind": "integer_conversion", "source": "i32", "target": "usize",
-                            "mode": "proof", "operand": binding(1)}}]},
-                    {"pattern": {"kind": "err", "payload": {"kind": "wildcard"}}, "statements": [reject]},
-                 ]},
-                {"kind": "return", "value": {"kind": "compare", "operator": "equal", "left": binding(temporary),
-                    "right": {"kind": "integer", "ty": "usize", "value": "0"}}},
-            ],
-        }});
-        let function = SemanticFunction::new(&"ab".repeat(32), ast.clone(), &"cd".repeat(32), "", "").unwrap();
-        let manifest = crate::Manifest {
-            language_version: crate::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
-            language_component_registry_digest: crate::language_component_registry_digest(),
-            dependencies: Default::default(),
-        };
-        for published in [false, true] {
-            let error = crate::check_semantic_record(
-                crate::WireProfile::Unified, &manifest, "functions", &function.impl_hash,
-                &serde_json::to_value(&function).unwrap(), published,
-            ).unwrap_err();
-            assert!(error.to_string().contains("checked stride USize joins are comparison-only"), "{error}");
-        }
-        let mut missing_guard = ast.clone();
-        missing_guard["body"]["statements"][0]["arms"][0]["statements"].as_array_mut().unwrap().remove(0);
-        assert!(body_hash(&missing_guard).is_err());
-        let mut accepted_error = ast;
-        accepted_error["body"]["statements"][0]["arms"][1]["statements"][0]["value"]["value"] = json!(true);
-        assert!(body_hash(&accepted_error).is_err());
-    }
 
     #[test]
     fn positive_stride_is_valid_for_comparison_only() {

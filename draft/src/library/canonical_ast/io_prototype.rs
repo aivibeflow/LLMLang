@@ -48,7 +48,7 @@ impl Operation {
         error: Option<&str>,
         [receiver, buffer]: [&str; 2],
     ) -> Result<String> {
-        super::ordinary_run_frame::check_record(file)?;
+        super::io_selection::check_record(file)?;
         if self != Operation::WriteAll {
             crate::check_hash(error.ok_or_else(|| invalid("missing stdio error type"))?)?;
         }

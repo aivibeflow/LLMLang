@@ -599,35 +599,3 @@ fn ordinary(tail: &[Node<'_>], argc: usize, command: &str) -> Result<()> {
     }
     Ok(())
 }
-
-#[test]
-fn bundle_iteration_binds_snapshot_ids_to_the_selected_catalog() -> Result<()> {
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../packages/bootstrap_spg_framing");
-    let package = crate::load(
-        &path,
-        &[crate::CALLABLE_EFFECTS_LANGUAGE_VERSION],
-        Default::default(),
-    )?;
-    let row = package.tables["functions"]
-        .values()
-        .find(|row| row["provided_contract_hash"].as_str().and_then(scalar_rule) == Some(LAUNCH))
-        .ok_or_else(bad)?;
-    let ast = &row["canonical_body"];
-    conditions(&package, ast, LAUNCH)?;
-    let mut changed = ast.clone();
-    let mut program: Program = serde_json::from_value(ast["body"].clone())?;
-    let mut ids = program
-        .steps
-        .iter_mut()
-        .filter_map(|step| match &mut step.2 {
-            Op::Literal(bytes) if bytes.len() == 64 => Some(bytes),
-            _ => None,
-        });
-    let _root = ids.next().ok_or_else(bad)?;
-    let pin = ids.next().ok_or_else(bad)?;
-    pin[0] = if pin[0] == b'0' { b'1' } else { b'0' };
-    changed["body"] = serde_json::to_value(program)?;
-    assert!(conditions(&package, &changed, LAUNCH).is_err());
-    Ok(())
-}

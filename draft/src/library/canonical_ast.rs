@@ -9,7 +9,6 @@ use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
 pub(crate) mod seed_catalog;
-pub mod launch_arguments;
 pub mod decimal_text;
 pub mod owned_text;
 pub mod utf8_transfer;
@@ -29,7 +28,6 @@ mod fixed_abi_loan;
 pub(crate) mod lexical;
 pub use lexical::{binding_ident, matched_names, Ungroup};
 pub mod borrowed_iterators;
-pub mod frame_validator;
 pub mod byte_vector_source;
 pub mod byte_program;
 
@@ -37,16 +35,8 @@ pub mod byte_program;
 /// and hosted input/output loops.
 const LOCAL_ARRAY_ELEMENTS: usize = 4096;
 pub mod byte_expression_source;
-pub mod byte_renderer_source;
-pub mod renderer_header;
 pub mod shared_byte_match;
-pub mod ordinary_validator_source;
-pub mod validator_calls_source;
 pub mod validator_cells_source;
-pub mod validator_dispatch_source;
-mod capacity_pair;
-mod stride_outcome;
-mod signed_opcode;
 pub use file_close::close_requirement as owned_file_close_requirement;
 pub mod file_transfer;
 pub mod file_write_all;
@@ -60,8 +50,7 @@ pub mod foreign_tail;
 pub mod dispatch;
 pub mod file_open_active;
 mod io_prototype;
-pub mod ordinary_run_frame;
-pub mod ordinary_project_helper;
+pub mod io_selection;
 pub mod stdio_entry;
 pub mod hosted;
 pub mod errno_adapter;
@@ -71,25 +60,10 @@ pub mod file_release;
 pub mod dependent_call;
 pub mod verification_ir;
 pub mod fixed_integer_comparison;
-pub mod prefix_rewrite;
 pub(crate) mod source_rewrite;
 pub mod framing_decimal;
 pub mod framing_utf8;
-pub mod command_rewrite;
-pub mod command_dispatch;
-pub(crate) mod call_projector;
-pub(crate) mod link_join;
-pub(crate) mod link_validator;
-pub(crate) mod frame_layout;
-pub use frame_layout::source_layout_pins;
-pub(crate) mod row_projector;
-pub mod guard_projector;
 pub(crate) mod direct_call;
-mod source_borrow;
-pub use source_borrow::{portable_length_field, portable_operand_guard};
-pub use crate::named_function_text::validator_member::{
-    portable_frame_capacity, portable_frame_layout, portable_frame_signed_read, portable_frame_stride,
-};
 pub use direct_call::{DirectCallSignature, LocalCallTarget, empty_length_contract};
 pub(crate) mod package_call;
 pub use package_call::{AbiOperand, ByteVectorOperation, PackageCallSignature};
@@ -199,12 +173,6 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         crate::named_function_text::scoped_read::canonical(ast)?
     } else if ast["body"]["kind"] == file_buffer::KIND {
         file_buffer::decode(ast)?;
-        ast.clone()
-    } else if ast["body"]["kind"] == ordinary_run_frame::KIND {
-        ordinary_run_frame::Frame::from_body(ast)?;
-        ast.clone()
-    } else if ast["body"]["kind"] == ordinary_project_helper::KIND {
-        ordinary_project_helper::requirement(ast)?;
         ast.clone()
     } else if let Some(profile) = borrowed_iterators::Profile::decode(ast) {
         profile.body()
@@ -2921,31 +2889,16 @@ pub(crate) const TEMPORARY_ID_BASE: u32 = 1 << 31;
 /// traversal order.
 #[derive(Debug, Default, PartialEq, Eq)]
 struct BindingIds {
-    source_borrows: Option<source_borrow::Pins>,
     constant_types: ScalarConstantCatalog,
-    member_layout: bool,
-    member_validator: bool,
     cold_locals: BTreeSet<u32>,
     user: u32,
     temporary: u32,
     comparison_strides: bool,
-    checked_capacity_pair: bool,
     // Validation only. IDs are never reused. A vector read also needs
     // the binding to be active and typed as an owned byte vector.
     cloned_vectors: BTreeSet<u32>,
     direct_vectors: BTreeSet<u32>,
-    signed_read_results: BTreeSet<u32>,
-    checked_opcode_narrowing: Option<u32>,
-    guard_arrays: BTreeSet<u32>,
-    guard_inputs: BTreeSet<u32>,
-    exclusive_guard_arrays: BTreeSet<u32>,
-    viewed_guard_arrays: BTreeSet<u32>,
     rebound_sequences: BTreeSet<u32>,
-    checked_source_rewrite: bool,
-    checked_authenticated_rewrite: bool,
-    checked_link_join: bool,
-    checked_link_validator: bool,
-    checked_call_projector: bool,
     owned_loan: Option<u32>,
     checked_fallible_copy: bool,
 }
@@ -3379,16 +3332,8 @@ fn normalize_expr(
                 for item in &arm.statements {
                     normalize_statement(item, scopes, next, &mut statements)?;
                 }
-                let rejecting_stride_arm = temporary.is_none()
-                    && *ty == BodyType::Scalar(ScalarType::Usize)
-                    && stride_outcome::comparison_call(&scrutinee)
-                    && matches!(&pattern, Pattern::Err { payload } if **payload == Pattern::Wildcard)
-                    && stride_outcome::false_return(&statements)
-                    && matches!(&arm.value, AuthoredExpression::Bool(false));
-                if !rejecting_stride_arm {
-                    let initializer = normalize_expr(&arm.value, scopes, next, &mut statements)?;
-                    statements.push(Statement::TempLet { id, ty: ty.clone(), initializer });
-                }
+                let initializer = normalize_expr(&arm.value, scopes, next, &mut statements)?;
+                statements.push(Statement::TempLet { id, ty: ty.clone(), initializer });
                 scopes.pop();
                 normalized.push((pattern, guard, statements));
             }
@@ -4488,28 +4433,6 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
                             element: Box::new(BodyType::Scalar(ScalarType::U8)),
                             role: BorrowRole::Shared,
                         }),
-                    Expression::ArrayLiteral { length: 5, elements }
-                        if append
-                            && (next.checked_call_projector || elements.iter().all(|element| match element {
-                                Expression::Integer { ty: ScalarType::U8, .. } => true,
-                                Expression::Index { base, index } => {
-                                    matches!(base.as_ref(), Expression::Binding { id }
-                                        if next.guard_arrays.contains(id))
-                                        && matches!(index.as_ref(), Expression::Integer {
-                                            ty: ScalarType::Usize, value,
-                                        } if matches!(value.as_str(), "0" | "1" | "2" | "3"))
-                                }
-                                _ => false,
-                            })) =>
-                    {
-                        expr_type(arg, active, next)?;
-                        Ok(BodyType::Sequence {
-                            element: Box::new(BodyType::Scalar(ScalarType::U8)),
-                            role: BorrowRole::Shared,
-                        })
-                    }
-                    Expression::RangeSlice { .. } | Expression::Index { .. }
-                        if next.checked_source_rewrite || next.checked_link_join || next.checked_link_validator => expr_type(arg, active, next),
                     Expression::ByteString { .. } => Err(invalid("byte string length mismatch")),
                     _ => Err(invalid("expected a binding or a complete byte string")),
                 }).collect::<Result<Vec<_>>>()?;
@@ -4598,15 +4521,9 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
             // operation's declaration are resolver admission obligations.
             Ok(signature.result.clone())
         }
-        Expression::IntegerConversion { source, target, mode, operand } => {
+        Expression::IntegerConversion { source, target, operand, .. } => {
             if expr_type(operand, active, next)?.scalar() != Some(*source) {
                 return Err(invalid("integer conversion source type mismatch"));
-            }
-            if (*source, *target, *mode) == (ScalarType::I32, ScalarType::U8, ConversionMode::Proof)
-                && (signed_opcode::tracked_read(operand) || matches!(operand.as_ref(), Expression::Binding { id }
-                    if next.signed_read_results.contains(id) && next.checked_opcode_narrowing != Some(*id)))
-            {
-                return Err(invalid("signed byte opcode narrowing requires its exact guarded read sequence"));
             }
             scalar(conversion_type(*source, *target)?)
         }
@@ -4647,9 +4564,6 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
                 && matches!((left.as_ref(), right.as_ref()),
                     (Expression::RangeSlice { .. }, Expression::Binding { .. })
                     | (Expression::Binding { .. }, Expression::RangeSlice { .. }));
-            let range_equality = range_equality || (next.checked_link_join
-                && matches!(operator, Comparison::Equal | Comparison::NotEqual)
-                && matches!((left.as_ref(), right.as_ref()), (Expression::RangeSlice { .. }, Expression::RangeSlice { .. })));
             let left = expr_type(left, active, next)?;
             let right = expr_type(right, active, next)?;
             if range_equality && left == right && direct_call::shared_bytes(&left) {
@@ -4969,24 +4883,10 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
                 BodyType::Sequence { element, role } => {
                     Ok(BodyType::Sequence { element, role })
                 }
-                array if shared_byte_table(&array) && !next.checked_link_join => {
+                array if shared_byte_table(&array) => {
                     Err(invalid("a shared byte table cannot be reborrowed as a sequence"))
                 }
-                BodyType::Owner { element, kind: OwnerKind::Vector, borrow: OwnerBorrow::Owned }
-                    if next.checked_link_join
-                        && matches!(base.as_ref(), Expression::Binding { id } if next.original_vector(id)) =>
-                {
-                    Ok(BodyType::Sequence { element, role: BorrowRole::Shared })
-                }
                 BodyType::Array { element, .. } => {
-                    if let Expression::Binding { id } = base.as_ref() {
-                        if next.exclusive_guard_arrays.contains(id) {
-                            return Err(invalid("a shared view conflicts with the bootstrap guard array"));
-                        }
-                        if next.guard_arrays.contains(id) {
-                            next.viewed_guard_arrays.insert(*id);
-                        }
-                    }
                     Ok(BodyType::Sequence { element, role: BorrowRole::Shared })
                 }
                 _ => Err(invalid("a range view requires a sequence or array base")),
@@ -6918,7 +6818,7 @@ fn check_pattern(
             Ok(Vec::new())
         }
         Pattern::ByteString { bytes, length } => {
-            if !next.checked_link_validator || !direct_call::shared_bytes(expected)
+            if !direct_call::shared_bytes(expected)
                 || bytes.len() as u64 != *length
             {
                 return Err(invalid("byte string patterns require exact lengths in the closed validator"));
@@ -7219,18 +7119,6 @@ fn validate_block(
                 if *ty == BodyType::Unit {
                     return Err(invalid("the unit surface carries no value and is not admitted as a binding type"));
                 }
-                if let Expression::IntegerConversion {
-                    source: ScalarType::I32, target: ScalarType::U8, mode: ConversionMode::Proof, operand,
-                } = initializer {
-                    if let Expression::Binding { id: signed } = operand.as_ref() {
-                        if next.signed_read_results.contains(signed) && *result == BodyType::boolean()
-                            && (index.checked_sub(4).is_some_and(|start| signed_opcode::check_prefix(&items[start..index], *signed))
-                                || index.checked_sub(8).is_some_and(|start| signed_opcode::check_ordinary_prefix(&items[start..index], *signed)))
-                        {
-                            next.checked_opcode_narrowing = Some(*signed);
-                        }
-                    }
-                }
                 let initializer_type = match initializer {
                     Expression::Binding { id: source } if matches!(ty, BodyType::Computation(_)) => {
                         if in_closure || !next.cold_locals.remove(id) || active.get(source) != Some(ty) {
@@ -7252,16 +7140,10 @@ fn validate_block(
                         if direct_call::shared_bytes(ty) && *length == bytes.len() as u64 => ty.clone(),
                     _ => expr_type_checked(initializer, active, next, ty)?,
                 };
-                next.checked_opcode_narrowing = None;
                 if initializer_type != *ty || *id != next_id(next)? {
                     return Err(invalid("noncanonical or mistyped local binding"));
                 }
                 check_try_context(initializer, active, next, result)?;
-                if signed_opcode::tracked_read(initializer) || matches!(initializer, Expression::Binding { id }
-                    if next.signed_read_results.contains(id))
-                {
-                    next.signed_read_results.insert(*id);
-                }
                 // A validated specialized package call with a non-unit
                 // result is the U8 clone. Keep parameter and allocation
                 // reads outside this comparison.
@@ -7276,12 +7158,6 @@ fn validate_block(
                     signature: DirectCallSignature::Borrowed { result: BodyType::Owner { .. }, .. }, ..
                 }) {
                     next.direct_vectors.insert(*id);
-                }
-                if matches!(ty, BodyType::Array { element, length: 4 }
-                    if **element == BodyType::Scalar(ScalarType::U8))
-                    && matches!(initializer, Expression::ArrayLiteral { .. })
-                {
-                    next.guard_arrays.insert(*id);
                 }
                 active.insert(*id, ty.clone());
                 local.push(*id);
@@ -7304,7 +7180,7 @@ fn validate_block(
                 if *id != *expected || ty != expected_type {
                     return Err(invalid("temporary binding does not match the joined temporary"));
                 }
-                // The bootstrap comparison also joins full immutable U8
+                // Byte source can join full immutable U8
                 // literal views. Keep bytes and lengths on each branch.
                 let initializer_type = match initializer {
                     Expression::ByteString { length, bytes }
@@ -7317,18 +7193,14 @@ fn validate_block(
                 check_try_context(initializer, active, next, result)?;
             }
             Statement::Block { statements } => {
-                let old = next.checked_capacity_pair;
-                next.checked_capacity_pair = *result == BodyType::boolean() && capacity_pair::check(statements);
-                let outcome = validate_block(statements, active, next, result, None, loops, in_closure);
-                next.checked_capacity_pair = old;
-                returned = outcome?;
+                returned = validate_block(statements, active, next, result, None, loops, in_closure)?;
             }
             Statement::If { condition, then_branch, else_branch } => {
                 if expr_type(condition, active, next)? != BodyType::boolean() {
                     return Err(invalid("if condition must be boolean"));
                 }
                 check_try_context(condition, active, next, result)?;
-                let join = branch_join(then_branch, else_branch, next.checked_authenticated_rewrite)?;
+                let join = branch_join(then_branch, else_branch, false)?;
                 // The temporary is numbered at its join statement, before
                 // the branch interiors, exactly like normalization.
                 if let Some((id, _)) = &join {
@@ -7369,56 +7241,13 @@ fn validate_block(
                 returned = true;
             }
             Statement::Match { scrutinee, arms, temporary } => {
-                let scrutinee_type = if let Expression::DirectCall {
-                    reference, signature: DirectCallSignature::Checked { checked_scalar }, arguments,
-                } = scrutinee {
-                    reference.validate()?;
-                    let i32_ty = BodyType::Scalar(ScalarType::I32);
-                    if next.checked_capacity_pair
-                        && reference.impl_hash == portable_frame_capacity()
-                    {
-                        for argument in arguments {
-                            if expr_type(argument, active, next)? != i32_ty {
-                                return Err(invalid("checked capacity requires I32 operands"));
-                            }
-                        }
-                    } else {
-                        let [argument] = arguments.as_slice() else {
-                            return Err(invalid("checked stride requires one I32 operand"));
-                        };
-                        if !next.member_layout && reference.impl_hash != portable_frame_stride()
-                            || reference.required_contract_hash != empty_length_contract()
-                            || checked_scalar.parameters != [ScalarType::I32]
-                            || checked_scalar.result != ScalarType::I32
-                            || expr_type(argument, active, next)? != i32_ty
-                            || temporary.is_some()
-                            || !matches!(arms.as_slice(), [
-                                MatchArm { pattern: Pattern::Ok { payload: ok }, .. },
-                                MatchArm { pattern: Pattern::Err { payload: err }, .. },
-                            ] if matches!(ok.as_ref(), Pattern::Binding { .. }) && **err == Pattern::Wildcard)
-                        {
-                            return Err(invalid("checked stride must match its exact success and error outcomes in order"));
-                        }
-                        if stride_outcome::has_size_join(arms)
-                            && (*result != BodyType::boolean() || !stride_outcome::comparison_call(scrutinee)
-                                || !stride_outcome::comparison_arms(arms))
-                        {
-                            return Err(invalid("checked stride comparison requires its guarded USize join and false exits"));
-                        }
-                    }
-                    BodyType::Result(Box::new(i32_ty), Box::new(BodyType::CheckedScalarError))
-                } else {
-                    expr_type(scrutinee, active, next)?
-                };
+                let scrutinee_type = expr_type(scrutinee, active, next)?;
                 check_try_context(scrutinee, active, next, result)?;
                 let byte_match = scrutinee_type == BodyType::Scalar(ScalarType::U8)
                     && temporary.is_none()
                     && arms.iter().any(|arm| matches!(arm.pattern, Pattern::ByteRanges { .. }))
                     && arms.iter().all(|arm| matches!(arm.pattern, Pattern::ByteRanges { .. } | Pattern::Wildcard));
-                let byte_string_match = next.checked_link_validator
-                    && direct_call::shared_bytes(&scrutinee_type) && temporary.is_none()
-                    && arms.iter().all(|arm| matches!(arm.pattern, Pattern::ByteString { .. } | Pattern::Wildcard));
-                if !byte_match && !byte_string_match && !matches!(scrutinee_type, BodyType::Option(_) | BodyType::Result(_, _)) {
+                if !byte_match && !matches!(scrutinee_type, BodyType::Option(_) | BodyType::Result(_, _)) {
                     return Err(invalid(
                         "match requires an option or result scrutinee; matches over other types fail closed",
                     ));
@@ -7548,9 +7377,7 @@ fn validate_block(
                     if comparison_stride_measure(condition, body).as_ref() != Some(measure) {
                         return Err(invalid("comparison stride measure does not match its condition and body"));
                     }
-                } else if !(measure.direction == LoopDirection::ConsumeByteWindow
-                    && (next.checked_source_rewrite || next.checked_link_validator))
-                    && &loop_measure(condition, body)? != measure
+                } else if &loop_measure(condition, body)? != measure
                 {
                     return Err(invalid("loop measure does not match its condition and body"));
                 }
@@ -7605,9 +7432,6 @@ fn validate_block(
                 }
                 if let Place::Local { id } = place {
                     if direct_call::shared_bytes(&place_type) {
-                        if next.guard_inputs.contains(id) {
-                            return Err(invalid("cannot rebind a bootstrap guard input"));
-                        }
                         next.rebound_sequences.insert(*id);
                     }
                 }
@@ -7795,10 +7619,6 @@ impl ScalarBody {
     }
 
     pub fn validate(&self) -> Result<()> {
-        self.validate_borrows(None)
-    }
-
-    fn validate_borrows(&self, source_borrows: Option<source_borrow::Pins>) -> Result<()> {
         if matches!(self.statements.last(), Some(Statement::Return { value: Expression::SharedCStrMatch { .. } })) {
             return if crate::named_function_text::bounded_c_str::extent(self).is_some() { Ok(()) }
                 else { Err(invalid("shared C-string match requires exact binding and length guard")) };
@@ -7819,9 +7639,6 @@ impl ScalarBody {
             return fixed_integer_comparison::validate(self);
         }
         if crate::named_function_text::shared_forward::reference(self).is_some() {
-            if source_borrows.is_some() {
-                return Err(invalid("shared forwarding requires a native package"));
-            }
             return crate::named_function_text::shared_forward::validate(self);
         }
         if self.parameters.iter().any(|ty| matches!(ty, BodyType::DependentBytes { .. } | BodyType::ScopedCString | BodyType::ScopedStatOutput))
@@ -7834,9 +7651,6 @@ impl ScalarBody {
         }
         if utf8_transfer::covers(self) {
             return utf8_transfer::check(self).map(|_| ());
-        }
-        if self.parameters == [BodyType::LaunchArgs] {
-            return launch_arguments::EntryDispatch::from_body(self).map(|_| ());
         }
         if let BodyType::Result(ok, err) = &self.result {
             if let (BodyType::Record(ok), BodyType::Record(err)) = (ok.as_ref(), err.as_ref()) {
@@ -7971,17 +7785,8 @@ impl ScalarBody {
             return Err(invalid("a shared byte table cannot cross a function boundary"));
         }
         check_body_type_variables(&self.parameters, &self.result, &self.statements)?;
-        let checked_authenticated_rewrite = source_rewrite::checked_authenticated_body(self);
         let mut next = BindingIds {
-            source_borrows,
-            member_layout: frame_layout::member_body(self),
-            member_validator: crate::named_function_text::validator_member::exact_body(self),
             cold_locals: cold::validate(self)?,
-            checked_source_rewrite: source_rewrite::checked_body(self) || checked_authenticated_rewrite || guard_projector::checked_body(self),
-            checked_authenticated_rewrite,
-            checked_link_join: link_join::checked_body(self),
-            checked_link_validator: link_validator::checked_body(self),
-            checked_call_projector: call_projector::checked_body(self),
             checked_fallible_copy: crate::named_function_text::fallible_copy::reference(self).is_some(),
             owned_loan: byte_scan::owned_loan(self).map(|(_, id)| id),
             ..BindingIds::default()

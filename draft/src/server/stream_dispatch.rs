@@ -2,7 +2,7 @@
 //! against the selected publication. Rebuild native code from the same tree.
 use super::{native, obligations::ResolvedCall, validation, Package, Result};
 use llmlang_spg::{
-    canonical_ast::{dispatch, ordinary_run_frame::Acquisition, DirectCall, PackageCall, RecordCallSignature},
+    canonical_ast::{dispatch, io_selection::Acquisition, DirectCall, PackageCall, RecordCallSignature},
     named_function_text::{NamedFunctionText, ScalarReference},
 };
 use serde_json::Value;

@@ -1,10 +1,10 @@
-//! Emit canonical statements with optional access to a checked append provider.
+//! Emit canonical statements with an optional direct provider.
 
 use crate::{native, obligations::ResolvedCall, scalar_source, validation, Result};
 use llmlang_spg::canonical_ast::{
     ArgumentRole, BodyType, BorrowRole, CheckedArithmetic as Arith, Comparison, ConversionMode,
     DirectCallSignature, OwnerBorrow, OwnerKind,
-    Expression as E, PackageCall, PackageCallSignature, Pattern, Place,
+    Expression as E, Pattern, Place,
     ScalarBody, ScalarType, Statement as S,
 };
 use proc_macro2::{Span, TokenStream};
@@ -69,30 +69,10 @@ fn pattern(value: &Pattern) -> Result<TokenStream> {
 }
 
 struct Emitter<'a> {
-    append: Option<(&'a PackageCall, &'a ResolvedCall, u32)>,
     direct: Option<&'a ResolvedCall>,
-    writes: usize,
 }
 
 impl Emitter<'_> {
-    fn package_call(
-        &mut self, reference: &PackageCall, signature: &PackageCallSignature, arguments: &[E],
-    ) -> Result<TokenStream> {
-        let (required, call, destination) = self.append
-            .ok_or_else(|| validation("unexpected package call in a closed body"))?;
-        let [E::Binding { id }, bytes] = arguments else {
-            return Err(validation("reserved renderer append changed its destination or operands"));
-        };
-        if *id != destination || reference != required || *signature != PackageCallSignature::bounded_byte_append(required).map_err(validation)? {
-            return Err(validation("reserved renderer append changed its checked requirement"));
-        }
-        let symbol = native::source_symbol(&call.callee_impl_hash);
-        let shared = self.expression(bytes)?;
-        let shared = if matches!(bytes, E::ArrayLiteral { .. }) { quote!(&(#shared)[..]) } else { shared };
-        self.writes += 1;
-        let output = local(destination);
-        Ok(quote!(#symbol(&mut #output, #shared)?))
-    }
 
     fn expression(&mut self, value: &E) -> Result<TokenStream> {
         Ok(match value {
@@ -170,14 +150,6 @@ impl Emitter<'_> {
                 // The correspondence witness is explicitly built for Linux x86-64.
                 quote!((#operand).len() as u64)
             }
-            E::Len { owner } | E::Capacity { owner }
-                if self.append.is_some_and(|(_, _, id)| **owner == E::Binding { id }) =>
-            {
-                let intrinsic = if matches!(value, E::Len { .. }) { format_ident!("llmlang_allocation_len") }
-                    else { format_ident!("llmlang_allocation_capacity") };
-                let output = self.expression(owner)?;
-                quote!(crate::#intrinsic(&#output) as u64)
-            }
             E::SomeInteger { operand, .. } => {
                 let operand = self.expression(operand)?;
                 quote!(core::option::Option::Some(#operand))
@@ -247,11 +219,6 @@ impl Emitter<'_> {
                     }).collect::<Result<Vec<_>>>()?;
                 quote!(#symbol(#(#operands),*)?)
             }
-            E::PackageCall {
-                reference,
-                signature,
-                arguments,
-            } => self.package_call(reference, signature, arguments)?,
             _ => {
                 return Err(validation(format!(
                     "unsupported typed renderer expression: {value:?}"
@@ -333,7 +300,7 @@ impl Emitter<'_> {
                 S::Assign {
                     place: Place::Element { base, index },
                     value,
-                } if self.append.is_none() && matches!(base.as_ref(), E::Binding { .. }) => {
+                } if matches!(base.as_ref(), E::Binding { .. }) => {
                     let base = self.expression(base)?;
                     let index = self.expression(index)?;
                     let value = self.expression(value)?;
@@ -434,33 +401,13 @@ pub(super) fn emit_body(
 ) -> Result<Block> {
     let parameters = parameter_names(body, signature)?;
     let locals = (0..u32::try_from(parameters.len()).map_err(validation)?).map(local);
-    let mut emitter = Emitter { append: None, direct, writes: 0 };
+    let mut emitter = Emitter { direct };
     let emitted = emit(&mut emitter, body)?;
     if emitter.direct.is_some() {
         return Err(validation("unused direct provider in typed body"));
     }
     syn::parse2(quote!({
         let (#(#locals,)*) = (#(#parameters,)*);
-        #emitted
-    })).map_err(validation)
-}
-
-pub(super) fn emit_reserved(
-    body: &ScalarBody, signature: &serde_json::Value, destination: u32,
-    required: &PackageCall, call: &ResolvedCall, expected_writes: usize,
-) -> Result<Block> {
-    let parameters = parameter_names(body, signature)?;
-    let locals = (0..u32::try_from(parameters.len()).map_err(validation)?).map(|id| {
-        let name = local(id);
-        if id == destination { quote!(mut #name) } else { quote!(#name) }
-    });
-    let mut emitter = Emitter { append: Some((required, call, destination)), direct: None, writes: 0 };
-    let emitted = emit(&mut emitter, body)?;
-    if emitter.writes != expected_writes {
-        return Err(validation("wrong renderer native write site counts"));
-    }
-    syn::parse2(quote!({
-        let (#(#locals),*) = (#(#parameters),*);
         #emitted
     })).map_err(validation)
 }

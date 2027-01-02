@@ -3,9 +3,7 @@
 //! gate also replays lowering and compiles each restricted scalar closure.
 mod byte_body;
 pub(crate) mod vector;
-pub(crate) use byte_body::{dispatch_projection, vector_caller};
-#[cfg(test)]
-pub(crate) mod selected_byte_tests;
+pub(crate) use byte_body::vector_caller;
 mod concrete;
 pub(super) use concrete::prove_sequence_leaf;
 mod file_body;
@@ -18,24 +16,6 @@ use llmlang_spg::scheduling::{
     check_scheduling_exclusions, SchedulingBoundary, SchedulingCall, SchedulingNode,
 };
 use llmlang_spg::SchedulingEffectEvidence;
-
-/// Adapt the checked direct summary to the closure walker's static registry.
-/// Mutate the caller's accumulator only after successful scoped derivation.
-pub(crate) fn dispatch_edges(
-    original: &Package,
-    selected: &llmlang_spg::hosted_vector::SelectedDispatch,
-    flags: &mut BTreeSet<&'static str>,
-) -> Result<byte_body::SourceCalls> {
-    let (summary, edges) = dispatch_projection(original, selected, &json!(selected.function()))?;
-    let names = llmlang_spg::capabilities::NAMES;
-    let features = summary.direct_features.ok_or_else(|| validation("missing selected features"))?;
-    let direct = features.iter().map(|name| {
-        names.binary_search(&name.as_str()).map(|i| names[i])
-            .map_err(|_| validation("unregistered selected feature"))
-    }).collect::<Result<Vec<_>>>()?;
-    flags.extend(direct);
-    Ok(edges)
-}
 
 #[derive(Serialize)]
 pub(crate) struct SourceEffects {

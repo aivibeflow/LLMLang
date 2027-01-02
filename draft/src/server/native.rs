@@ -13,6 +13,7 @@ use super::{
     obligations::{CallsByCaller, ResolvedCall},
     validation, Package, Path, Result, ServerError, authorized_owner,
 };
+pub(crate) mod linked_items;
 mod shared_action;
 mod direct_await;
 pub(super) mod scheduling;
@@ -488,7 +489,6 @@ pub(super) struct CallBindings {
     pub errno_adapters: BTreeMap<String, super::errno_adapter::Plan>,
     pub literal_writes: BTreeMap<String, super::write_loop::Plan>,
     pub stdio_entries: BTreeMap<String, super::stdio_entry::Plan>,
-    pub reserved_renderers: BTreeMap<String, super::startup_frame::reserved_output::Plan>,
     pub layout_sizes: BTreeMap<String, super::layout_size::CheckedSize>,
     pub interfaces: BTreeMap<String, std::sync::Arc<Catalog>>,
     pub syscall_contracts: super::syscall_contracts::Catalogs,
@@ -3552,10 +3552,6 @@ pub(super) struct Output {
     pub file_closes: BTreeMap<String, Value>,
     pub file_opens: BTreeMap<String, Value>,
     pub file_seeks: BTreeMap<String, Value>,
-    pub ordinary_validator: super::frame_validator::ordinary_output::CheckedOutput,
-    pub reserved_renderers: super::frame_validator::ordinary_output::CheckedOutput,
-    pub ordinary_frames: super::frame_validator::ordinary_output::CheckedOutput,
-    pub ordinary_helpers: super::frame_validator::ordinary_output::CheckedOutput,
     pub imports: BTreeMap<String, llmlang_spg::CImport>,
     // Keep the declared slots independently of resolved artifacts. Only
     // historical C imports may use archive lookup without a receipt.
@@ -3617,14 +3613,14 @@ pub(super) fn selected_vector_providers(
     package: &Package, row: &Value, references: impl IntoIterator<Item = llmlang_spg::canonical_ast::PackageCall>,
     bindings: &CallBindings, target: Target<'_>, pending: &mut BTreeSet<String>,
 ) -> Result<Vec<ResolvedCall>> {
-    let caller = row["impl_hash"].as_str().ok_or_else(|| validation("missing bootstrap vector caller"))?;
+    let caller = row["impl_hash"].as_str().ok_or_else(|| validation("missing byte-vector caller"))?;
     references.into_iter().map(|reference| {
         use llmlang_spg::canonical_ast::ByteVectorOperation as Op;
         let operation = super::vector_requirements::operation(package, &reference);
         let signature = reference.function_signature_hash.clone();
         let contract = reference.required_contract_hash.clone();
         let pin = bindings.package_links.get(&(caller.to_owned(), reference))
-            .ok_or_else(|| validation("missing selected bootstrap byte-vector implementation"))?;
+            .ok_or_else(|| validation("missing selected byte-vector implementation"))?;
         let provider = package.tables["functions"].get(pin)
             .ok_or_else(|| validation("missing selected byte-vector row"))?;
         require_function_target(provider, target)?;
@@ -3637,7 +3633,7 @@ pub(super) fn selected_vector_providers(
         if !checked || provider["function_signature_hash"] != signature
             || provider["provided_contract_hash"] != contract
         {
-            return Err(validation("bootstrap rewrite requires exact verified vector requirements"));
+            return Err(validation("byte-vector operation requires exact verified vector requirements"));
         }
         pending.insert(pin.clone());
         Ok(ResolvedCall { callee_impl_hash: pin.clone(), required_contract_hash: contract, binding: None })
@@ -3694,16 +3690,6 @@ fn lower_body(
         requirements.requires_std = true;
         return Ok((body, plan.calls.iter().cloned().collect()));
     }
-    if super::frame_validator::ordinary_covers(row) {
-        let (body, calls) = super::frame_validator::ordinary_output::lower(package, row, target)?;
-        pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
-        return Ok((body, calls));
-    }
-    if super::startup_frame::reserved_output::covers(row) {
-        let (body, call) = super::startup_frame::reserved_output::lower(package, row, bindings, target)?;
-        pending.insert(call.callee_impl_hash.clone());
-        return Ok((body, BTreeSet::from([call])));
-    }
     if super::stream_dispatch::covers(row) {
         let (body, calls) = super::stream_dispatch::lower(package, row, bindings, target)?;
         requirements.requires_std = true;
@@ -3718,18 +3704,6 @@ fn lower_body(
     }
     if super::file_buffer::covers(row) {
         let (body, calls) = super::file_buffer::lower(package, row, bindings, target)?;
-        requirements.requires_std = true;
-        pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
-        return Ok((body, calls));
-    }
-    if super::startup_frame::ordinary_output::covers(row) {
-        let (body, calls) = super::startup_frame::ordinary_output::lower(package, row, bindings, target)?;
-        requirements.requires_std = true;
-        pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
-        return Ok((body, calls));
-    }
-    if super::startup_frame::project_helper::covers(row) {
-        let (body, calls) = super::startup_frame::project_helper::lower(package, row, bindings, target)?;
         requirements.requires_std = true;
         pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
         return Ok((body, calls));
@@ -3832,25 +3806,6 @@ fn lower_body(
         // converter output is compiled, never source text (plan item 037).
         // The pins replay the same callee target checks the scalar path
         // applies, so the exact-call admission stays profile-independent.
-        if let Some([clone, append]) = super::unified_source::prefix_rewrite(package, row)? {
-            let selected = selected_vector_providers(package, row, [clone, append], bindings, target, pending)?;
-            requirements.requires_std = true;
-            let clone = source_symbol(&selected[0].callee_impl_hash);
-            let append = source_symbol(&selected[1].callee_impl_hash);
-            return Ok((parse_quote!({
-                let prefix = b"pub fn scalar";
-                let width = prefix.len();
-                if source.len() <= width || &source[..width] != prefix {
-                    return #clone::<u8>(b"");
-                }
-                let mut output = #clone::<u8>(b"fn pinned_");
-                #append::<u8>(&mut output, implementation);
-                #append::<u8>(&mut output, b"_");
-                #append::<u8>(&mut output, contract);
-                #append::<u8>(&mut output, &source[width..]);
-                output
-            }), selected.into_iter().collect()));
-        }
         if super::unified_source::is_vector_clone(row) {
             let signature = package.function_signature(row).map_err(validation)?.typed;
             let source = llmlang_spg::named_function_text::vector_clone_parameter(&signature)
@@ -4004,32 +3959,6 @@ fn lower_body(
         if let Some([destination, value]) = super::unit_simd_store::checked_row(package, row)? {
             return Ok((parse_quote!({ *#destination = #value.to_array(); Ok(()) }), BTreeSet::new()));
         }
-        if let Some(call) = super::token_guard::quoted_call(package, row)? {
-            let signature = package.function_signature(row).map_err(validation)?.typed;
-            return Ok((super::token_guard::lower_quoted(&signature, &call)?, BTreeSet::from([call])));
-        }
-        if let Some(calls) = super::token_guard::checked_binary(package, row)? {
-            let signature = package.function_signature(row).map_err(validation)?.typed;
-            let implementation = row["impl_hash"].as_str().expect("admitted binary helper");
-            if !bindings.interfaces.get(implementation).is_some_and(|catalog| {
-                slice_len_is_intrinsic(&package.manifest.language_version, catalog)
-            }) {
-                return Err(validation("binary helper requires intrinsic slice length in its exact call catalog"));
-            }
-            let body = super::token_guard::lower_binary(&signature, &calls)?;
-            return Ok((body, calls.references().collect()));
-        }
-        if let Some(calls) = super::token_guard::checked_call_operands(package, row)? {
-            let implementation = row["impl_hash"].as_str().expect("admitted operand writer");
-            if !bindings.interfaces.get(implementation).is_some_and(|catalog| {
-                slice_len_is_intrinsic(&package.manifest.language_version, catalog)
-            }) {
-                return Err(validation("call operand writer requires intrinsic slice length in its exact call catalog"));
-            }
-            let body = super::token_guard::lower_call_operands(&declaration.typed, &calls)?;
-            pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
-            return Ok((body, calls.into_iter().collect()));
-        }
         if let Some(call) = super::shared_byte_order::checked_row(package, row)? {
             let signature = package.function_signature(row).map_err(validation)?.typed;
             let implementation = row["impl_hash"].as_str().expect("admitted shared-byte comparison");
@@ -4040,9 +3969,6 @@ fn lower_body(
             }
             let body = super::shared_byte_order::lower(&signature, call.as_ref())?;
             return Ok((body, call.into_iter().collect()));
-        }
-        if super::launch_arguments::checked_row(package, row)?.is_some() {
-            return Err(validation("LaunchArgs dispatch requires the selected ordinary main binding"));
         }
         if super::decimal_text::applies(row) {
             let (body, resolved) = super::decimal_text::lower(package, row, bindings)?;
@@ -4132,12 +4058,6 @@ fn lower_body(
             pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
             return Ok((outcome.body, calls));
         }
-        if let Some(calls) = super::frame_layout::checked_row(package, row)? {
-            pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
-            let signature = package.function_signature(row).map_err(validation)?;
-            let body = super::frame_layout::lower(&signature.typed, &calls)?;
-            return Ok((body, BTreeSet::from(calls)));
-        }
         if row["canonical_body"]["body"]["kind"] == llmlang_spg::canonical_ast::byte_program::KIND {
             let catalog = row["impl_hash"].as_str()
                 .and_then(|id| bindings.interfaces.get(id))
@@ -4208,11 +4128,6 @@ fn lower_body(
             return Ok((body, BTreeSet::new()));
         }
         let signature = package.function_signature(row).map_err(validation)?.typed;
-        if super::token_guard::covers(&signature) {
-            let call = super::token_guard::row_call(package, row)?;
-            let body = super::token_guard::lower(&signature, &call, row)?;
-            return Ok((body, BTreeSet::from([call])));
-        }
         let byte_search = super::byte_search::covers(&signature);
         if byte_search || super::byte_update::covers(&signature) {
             let implementation = row["impl_hash"].as_str().expect("admitted implementation");
@@ -5175,7 +5090,6 @@ pub(super) fn lower(
         }
         if export == &main_name {
             let unified = super::unified_source::is_unified_row(package, row) && !super::hosted::covers(row);
-            let launch = if unified { super::launch_arguments::checked_row(package, row)? } else { None };
             let (body, resolved) = if row["canonical_body"]["body"]["kind"] == "literal_write_loop" {
                 let plan = bindings.literal_writes.get(implementation)
                     .ok_or_else(|| validation("missing literal write evidence"))?;
@@ -5216,25 +5130,6 @@ pub(super) fn lower(
                 }
                 requirements.requires_std = true;
                 (plan.body(), plan.calls.iter().cloned().collect::<BTreeSet<_>>())
-            } else if let Some((parameter, dispatch)) = launch {
-                if target != LINUX_X86_64 || !bindings.interfaces.get(implementation).is_some_and(|catalog| {
-                    slice_len_is_intrinsic(&package.manifest.language_version, catalog)
-                }) {
-                    return Err(validation("LaunchArgs dispatch requires the Linux x86-64 intrinsic slice length"));
-                }
-                let frame = super::launch_arguments::frame_ref(&dispatch, package)?;
-                let mut frame_total = false;
-                let mut called = BTreeSet::new();
-                if let Some(call) = frame {
-                    let catalog = bindings.interfaces.get(implementation)
-                        .ok_or_else(|| validation("missing exact startup frame binding catalog"))?;
-                    let call = super::launch_arguments::select_frame(package, catalog, call)?;
-                    let provider = &package.tables["functions"][&call.callee_impl_hash];
-                    frame_total = super::unified_source::is_total_row(package, provider)?;
-                    pending.insert(call.callee_impl_hash.clone());
-                    called.insert(call);
-                }
-                (super::launch_arguments::lower(&parameter, &dispatch, frame_total), called)
             } else {
                 lower_body(
                     package,
@@ -5874,7 +5769,6 @@ pub(super) fn lower(
                 && row["canonical_body"]["body"]["kind"] != llmlang_spg::named_function_text::parametric_move::KIND
                 && !super::unified_source::is_vector_push(row)
                 && !super::unified_source::is_vector_clone(row)
-                && super::unified_source::prefix_rewrite(package, row)?.is_none()
                 && !super::scalar_source::is_overflow_option(package, row)
                 && !super::unified_source::is_total_row(package, row)?
         } else if scalar {
@@ -6069,7 +5963,7 @@ pub(super) fn lower(
             } else {
                 source_symbol(id)
             };
-            let item = super::startup_frame::reserved_output::linked_item(&file, &symbol)?;
+            let item = linked_items::linked_item(&file, &symbol)?;
             let (expected, calls) = if super::stream_dispatch::covers(row) {
                 super::stream_dispatch::lower(package, row, bindings, target)?
             } else {
@@ -6100,7 +5994,7 @@ pub(super) fn lower(
             if cleanups.get(record).map(String::as_str) != Some(cleanup) {
                 return Err(validation("buffer cleanup differs from its acquisition"));
             }
-            super::startup_frame::ordinary_output::check_drop(&file, cleanup, record)?;
+            linked_items::check_drop(&file, cleanup, record)?;
         }
     }
     if !bindings.layout_sizes.is_empty() {
@@ -6213,12 +6107,6 @@ pub(super) fn lower(
     }
     super::foreign_tail::bind_native_reads(package, &resolved_calls, &mut resolutions, target)?;
     translation_unit.push_str(&record_source);
-    let ordinary_validator = super::frame_validator::ordinary_output::check(
-        package, &translation_unit, &resolved_calls, exports, &symbols, target,
-    )?;
-    let reserved_renderers = super::startup_frame::reserved_output::check(
-        package, &translation_unit, &resolved_calls, exports, &symbols, bindings, target,
-    )?;
     Ok(Output {
         managed_protocol_checks: BTreeMap::new(),
         record_cleanups: cleanups,
@@ -6235,10 +6123,6 @@ pub(super) fn lower(
         file_closes,
         file_opens,
         file_seeks,
-        ordinary_validator,
-        reserved_renderers,
-        ordinary_frames: Default::default(),
-        ordinary_helpers: Default::default(),
         words: requirements.words,
         native_slots,
         native_resolutions: resolutions,
@@ -6392,14 +6276,6 @@ pub(super) fn compile(
     let directory = tempfile::tempdir()?;
     let link_inputs = c_abi::stage_archives(output, state_root, directory.path(), target)?;
     let source = directory.path().join("package.rs");
-    let checked_source = &output.source;
-    output.ordinary_validator.check_input(checked_source.as_bytes(), target)?;
-    output.reserved_renderers.check_input(checked_source.as_bytes(), target)
-        .map_err(|_| validation("Rust compiler input changed after reserved renderer linkage check"))?;
-    output.ordinary_frames.check_input(checked_source.as_bytes(), target)
-        .map_err(|_| validation("Rust compiler input changed after ordinary frame linkage check"))?;
-    output.ordinary_helpers.check_input(checked_source.as_bytes(), target)
-        .map_err(|_| validation("Rust compiler input changed after project_helper linkage check"))?;
     fs::write(&source, &output.source)?;
     let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
     let mut compiler = Command::new(&rustc);

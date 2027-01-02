@@ -126,9 +126,6 @@ impl NamedFunctionText {
             // Byte record prototypes overlap the earlier renderer and scan
             // grammars. Preserve their wire identity when the typed scan
             // actually projects, or the ordered renderer links identify it.
-            if self.counted_renderer_signature().is_some() || self.is_reserved_renderer() {
-                return false;
-            }
             if self.package_references.is_empty() && self.scalar_references.is_empty()
                 && self.is_framing_scan()
                 && super::context::Context::parse(text).is_ok_and(|context| {

@@ -2,7 +2,7 @@
 //! declaration comes from the importing package, never from the call name.
 use super::{compound, ordinary_scalar, NamedFunctionText, TEXT_VERSION};
 use crate::canonical_ast::{
-    ordinary_run_frame::Acquisition, parse_unified_body_type_annotation_in as annotation, AstEnvelope,
+    io_selection::Acquisition, parse_unified_body_type_annotation_in as annotation, AstEnvelope,
     BodyType, BorrowRole, Comparison, Expression, PackageCall, PackageCallSignature, ScalarBody, Statement,
     AST_ENCODING_VERSION,
 };
@@ -369,7 +369,7 @@ mod tests {
             assert!(package.function_signature(&altered).is_err());
             let bytes = crate::record::encode_unified_function_row(&f.impl_hash, &row)?;
             let decode = |rows: &crate::Rows| {
-                crate::record::decode_function_with_signatures(&bytes, None, Acquisition::Signatures(rows))
+                crate::record::decode_function_with_signatures(&bytes, Acquisition::Signatures(rows))
             };
             let mut rows = crate::Rows::new();
             assert!(decode(&rows).is_err());

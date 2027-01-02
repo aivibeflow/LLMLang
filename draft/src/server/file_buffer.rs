@@ -3,7 +3,7 @@ use super::{
     native, native_constant, native_record, obligations::ResolvedCall, validation, Package, Result,
 };
 use llmlang_spg::canonical_ast::{
-    file_buffer as io, file_open_active as open, ordinary_run_frame as frame,
+    file_buffer as io, file_open_active as open, io_selection as frame,
 };
 use serde_json::Value;
 use std::collections::BTreeSet;

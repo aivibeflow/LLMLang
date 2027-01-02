@@ -335,14 +335,11 @@ fn authoring_verification(dependency: Value) -> Value {
     for (name, identity) in [
         ("application_abi", "query_hash"),
         ("scoped_record_abi", "query_hash"),
-        ("compiler_launcher_receive", "query_hash"),
         ("dependent_syscall_abi", "projection_hash"),
         ("dependent_buffer_forwarding", "source_hash"),
         ("file_cleanup", "source_digest"),
         ("file_acquisition", "provided_contract_hash"),
         ("file_seek", "provided_contract_hash"),
-        ("frame_validator", "body_hash"),
-        ("guarded_renderer", "body_hash"),
     ] {
         let mut fields = vec![(identity, digest())];
         if matches!(name, "application_abi" | "scoped_record_abi") {

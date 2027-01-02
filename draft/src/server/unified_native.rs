@@ -995,7 +995,7 @@ mod tests {
             structure_name: "api.Pair".into(), target_abi_profile: target.clone(), type_hash: ty,
         };
         let staged = |owner: &str, roots: &[llmlang_spg::graph_membership::StructureBindingRoot]| {
-            llmlang_spg::Graph::from_staged_selection(&callback, owner, roots, None)
+            llmlang_spg::Graph::from_staged_selection(&callback, owner, roots)
         };
         let roots = std::slice::from_ref(&root);
         let draft = staged("api", roots).unwrap();

@@ -193,7 +193,7 @@ pub(super) fn project_loop(
             (reader, None)
         }
     };
-    let (outcome, cause) = super::ordinary_run_frame::source_results(&actual)
+    let (outcome, cause) = super::io_selection::source_results(&actual)
         .ok_or_else(|| invalid("missing exact read result patterns"))?;
     let mut operation = FileReadExactCandidate {
         fields: TransferFields::published(),

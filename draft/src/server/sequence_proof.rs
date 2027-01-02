@@ -5,19 +5,14 @@
 //! use an array term for the initial slice and symbolic indexed stores.
 
 #[cfg(test)]
-pub(crate) mod validator_length;
-#[cfg(test)]
 pub(crate) mod outcome_trace;
 mod framing;
-#[cfg(any(test, any()))]
-pub(crate) mod dispatch;
 mod generation;
 mod selected;
 mod scan_inspection;
 mod typed_scan;
 use selected::Renderer;
 use generation::Generator;
-mod layout;
 mod index_certificate;
 pub(super) mod typed_index;
 
@@ -3031,11 +3026,7 @@ pub(super) fn solve_selected(
     // selected search. Match the current generated queries, never stored IDs.
     if let Some(request) = fresh {
         request.check_scope(checks.iter().filter_map(|check| {
-            let key = if check["kind"] == super::frame_layout::PROOF_KIND {
-                layout::selection_key(check, manifest)?
-            } else {
-                sequence_key(check, manifest, check["conditions"].as_str()?)?
-            };
+            let key = sequence_key(check, manifest, check["conditions"].as_str()?)?;
             history?.forced_sequence(check, &key, request)
         }))?;
         if solver.fingerprint.is_none() {
@@ -3049,13 +3040,6 @@ pub(super) fn solve_selected(
         let wire = query.as_str().expect("sequence query text");
         let policy = history.and_then(|h| h.sequence_policy(check));
         let receipts = receipts.as_ref().filter(|_| policy.is_none());
-        if check["kind"] == super::frame_layout::PROOF_KIND {
-            if let Some(owner) = history.filter(|h| !h.embedded) {
-                if layout::solve(check, wire, manifest, owner, receipts, solver, fresh)? {
-                    continue;
-                }
-            }
-        }
         // Only the local CString sequence equation is replayable. Bind the
         // provider pair in sequence_context and still require both live proofs
         // in attach, including after a hit. Other compositions stay off history.
@@ -3285,17 +3269,7 @@ pub(super) fn attach(reply: &mut Value, mut checks: Vec<Value>) {
         checks[index]["status"] = json!("UNKNOWN");
         checks[index]["reason"] = json!("owned byte update lacks its exact exclusive writer proof");
     }
-    let missing: Vec<_> = checks.iter().enumerate().filter_map(|(index, check)| {
-        (check["kind"] == super::frame_layout::PROOF_KIND && check["status"] == "VERIFIED"
-            && !super::frame_helpers::layout_ready(check, &checks)).then_some(index)
-    }).collect();
-    for index in missing {
-        checks[index]["status"] = json!("UNKNOWN");
-        checks[index]["reason"] = json!("frame layout lacks its exact verified stride or signed reader");
-    }
-    super::validator_member::reconcile(&mut checks);
     super::iterator_chain::reconcile(&mut checks);
-    super::parser_proof::reconcile(&mut checks);
     reply["report"]["sequence_solver"] = checks[0]["solver"].clone();
     if reply["ok"] == true {
         if checks.iter().all(|check| check["status"] == "VERIFIED") {

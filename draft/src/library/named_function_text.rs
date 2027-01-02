@@ -97,14 +97,10 @@ pub fn scalar_choice(branch: &syn::ExprIf) -> Option<(&syn::Expr, &syn::Expr)> {
 }
 mod computation;
 pub mod floating;
-pub mod ordinary_validator;
-pub mod validator_member;
 mod file_buffer;
 pub use file_buffer::scoped_callees;
-pub(crate) use file_buffer::scoped_operands;
 pub mod scoped_read;
 mod dispatch;
-mod ordinary_run_frame;
 mod closed_scalar;
 
 // The function contract commits to the sorted rule identities in the active
@@ -133,7 +129,6 @@ fn contract_hash(declarations: &[Value]) -> Result<String> {
 
 pub mod checked_integer;
 pub mod sequence_empty;
-mod ordinary_project_helper;
 mod layout_size;
 mod c_str_match;
 pub mod bounded_c_str;
@@ -143,9 +138,6 @@ pub mod instruction;
 pub use unit_store::parameters as unit_simd_store_parameters;
 mod dependent;
 pub use ordinary_scalar::{render as render_scalar_ir, ScalarReference};
-mod binary_helpers;
-mod call_operands;
-mod call_projector;
 mod shared_order;
 mod byte_control;
 mod compound;
@@ -183,73 +175,18 @@ pub use file_close::file_close_signature;
 mod owned;
 mod range;
 mod context;
-pub(crate) mod token_guard;
-mod token_decimal;
-mod offset_emitter;
-mod read_emitter;
-mod quoted_pin;
-mod source_rewrite;
-mod link_join;
-mod link_validator;
-mod row_projector;
-
-/// Comparison operands from the stored program. They never resolve calls.
-/// Current projections replace these guards with the selected publications.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct RowGuards {
-    pub launcher_key: Vec<u8>,
-    pub launcher_link: Vec<u8>,
-    pub renderer_key: Vec<u8>,
-    pub renderer_signature: Vec<u8>,
-    pub renderer_links: Vec<u8>,
-}
-
-impl RowGuards {
-    fn read(names: &BTreeMap<String,String>) -> Result<Self> {
-        let read = |name:&str| -> Result<Vec<u8>> {
-            let bytes=source_rewrite::bytes(names.get(name).ok_or_else(||invalid("missing comparison key"))?)?;
-            crate::check_hash(std::str::from_utf8(&bytes).map_err(|_|invalid("invalid comparison key"))?)?;
-            Ok(bytes)
-        };
-        let guards=Self {
-            launcher_key: read("__row_launcher_key")?,
-            launcher_link: read("__row_launcher_link")?,
-            renderer_key: read("__row_renderer_key")?,
-            renderer_signature: read("__row_renderer_signature")?,
-            renderer_links: source_rewrite::bytes(&names["__row_projector_renderer_links"])?,
-        };
-        let manifest=crate::canonical_ast::file_acquisition::manifest();
-        if guards.launcher_key==guards.renderer_key
-            || guards.renderer_signature != crate::signature::digest(&manifest,
-                "(input: ByteSlice, helper: Bool, callee_arity: U8) -> ByteVec").as_bytes() {
-            return Err(invalid("inconsistent row dispatch identity or signature"));
-        }
-        Ok(guards)
-    }
-}
-pub(crate) use row_projector::CurrentGrammar;
-mod guard_projector;
+pub(crate) mod source_rewrite;
 mod framing_decimal;
 mod literal_choice;
 mod framing_utf8;
 mod framing_scan;
 pub use framing_scan::body as framing_scan_body;
-mod command_rewrite;
-mod command_dispatch;
 mod vector_concat;
-mod byte_renderer;
-pub(crate) use byte_renderer::check_reserved_record;
 mod decimal_write;
 mod decimal_text;
 mod owned_text;
 mod utf8_transfer;
 pub use vector_concat::Input as VectorConcatInput;
-pub use crate::canonical_ast::row_projector::SIGNATURE as ROW_PROJECTOR_SIGNATURE;
-pub use crate::canonical_ast::link_validator::LinkValidator;
-pub use crate::canonical_ast::link_join::{LinkJoin, SIGNATURE as LINK_JOIN_SIGNATURE, MARKERS as LINK_JOIN_MARKERS};
-pub use crate::canonical_ast::source_rewrite::{AuthenticatedRewrite, SourceRewrite};
-pub use read_emitter::tokens as read_emitter_tokens;
-pub use offset_emitter::SIGNATURE as OFFSET_EMITTER_SIGNATURE;
 
 mod result_option;
 pub use result_option::parameter as result_option_parameter;
@@ -281,9 +218,6 @@ pub use record_suffix::parameters as record_suffix_parameters;
 pub use record_field::{parameter as record_field_parameter, RecordFieldType};
 mod record_outcome;
 use record_outcome::RecordOutcome;
-mod launch_arguments;
-pub use launch_arguments::launch_args_parameter;
-use launch_arguments::LaunchArguments;
 use byte_control::ByteControl;
 
 pub(crate) const TEXT_VERSION: u32 = 1;
@@ -346,44 +280,17 @@ pub struct NamedFunctionText {
 pub(super) enum Form {
     FallibleCopy,
     FalliblePair,
-    SignedRead,
-    FrameCapacity,
-    FrameOffset,
-    FrameLayout,
     FieldEnd,
     FramingHeader,
     TokenScan,
-    TokenGuard,
-    StoredTokenGuard,
-    CallOperands,
-    CallProjector,
-    TokenDecimal,
-    QuotedPin,
-    BinaryOperator,
-    BinaryBody,
     SharedOrder,
     SharedWindowSearch,
-    PrefixRewrite,
-    OffsetEmitter,
-    ReadEmitter,
-    RewriteValidator,
-    RewriteRenderer,
-    AuthenticatedRewrite,
-    LinkJoin,
-    LinkValidator,
-    RowProjector,
-    GuardRewrite,
     FramingDecimal,
     LiteralChoice,
     FramingUtf8Scan,
     FramingHexScan,
     FramingIdentifierScan,
     FramingJson,
-    CommandMulti,
-    CommandLeaf,
-    CommandFull,
-    CommandCombined,
-    GuardDispatch,
     BoundedLiteral,
     VectorExtend,
     VectorPush,
@@ -396,26 +303,6 @@ impl Form {
             Self::VectorClone => "{ let mut __output = allocation::values(slice::len(__source)); for __element in __source { if let Err(_) = allocation::push(&mut __output, value::clone(__element)) { __trap_path(); } } allocation::into_values(__output) }",
             Self::VectorPush => "{ vector::reserve(__output, 1); vector::push(__output, __value); }",
             Self::VectorExtend => "{ vector::reserve(__output, slice::len(__source)); for __element in __source { vector::push(__output, value::clone(__element)); } }",
-            Self::FrameLayout => r#"{
-    if __count < 1_i32 || __count > 256_i32 { return 0_i32; }
-    let mut __index = 0_i32;
-    let mut __end = 4_i32;
-    while __index < __count {
-        let __offset = match call("__frame_stride", "__frame_contract", __index) {
-            Ok(__result) => __result,
-            Err(_) => return 0_i32,
-        };
-        if __offset < 0_i32 || __offset > 1279_i32 { return 0_i32; }
-        let __last = __offset + 4_i32;
-        if call("__frame_read", "__frame_contract", __input, __last) < 0_i32 { return 0_i32; }
-        __end = __last + 1_i32;
-        __index += 1_i32;
-    }
-    if call("__frame_read", "__frame_contract", __input, __end) >= 0_i32 { return 0_i32; }
-    return 1_i32;
-}"#,
-            Self::FrameCapacity => "{ if __capacity < __length { return 0_i32; } return 1_i32; }",
-            Self::FrameOffset => "{ if __index < 0_i32 { return -1_i32; } if 255_i32 < __index { return -1_i32; } return 4_i32 + __index * 5_i32; }",
             Self::FramingHeader => r#"{
     if slice::len(__header) != 40 { return 0; }
     let __compressed = (__header[0] as U64) | ((__header[1] as U64) << 8)
@@ -433,50 +320,14 @@ impl Form {
     if __count > __length - __start - 4 { return __length + 1; }
     __start + 4 + __count
 }"#,
-            Self::TokenGuard => token_guard::SOURCE,
-            Self::StoredTokenGuard => token_guard::STORED_SOURCE,
-            Self::CallOperands => call_operands::SOURCE,
-            Self::CallProjector => call_projector::SOURCE,
-            Self::TokenDecimal => token_decimal::SOURCE,
-            Self::QuotedPin => quoted_pin::SOURCE,
-            Self::BinaryOperator => binary_helpers::OPERATOR,
-            Self::BinaryBody => binary_helpers::BINARY,
             Self::SharedOrder => shared_order::ORDER,
             Self::SharedWindowSearch => shared_order::SEARCH,
-            Self::OffsetEmitter => offset_emitter::SOURCE,
-            Self::ReadEmitter => read_emitter::SOURCE,
-            Self::RewriteValidator => source_rewrite::VALIDATOR,
-            Self::RewriteRenderer => source_rewrite::RENDERER,
-            Self::AuthenticatedRewrite => source_rewrite::AUTHENTICATED,
-            Self::LinkJoin => link_join::SOURCE,
-            Self::LinkValidator => link_validator::SOURCE,
-            Self::RowProjector => row_projector::SOURCE,
             Self::FramingDecimal => framing_decimal::SOURCE,
             Self::LiteralChoice => unreachable!("parsed from branch operands"),
             Self::FramingUtf8Scan => framing_utf8::SCAN,
             Self::FramingHexScan => framing_scan::HEX,
             Self::FramingIdentifierScan => framing_scan::IDENTIFIER,
             Self::FramingJson => framing_utf8::RENDER,
-            Self::CommandMulti => command_rewrite::MULTI,
-            Self::CommandLeaf => command_rewrite::LEAF,
-            Self::CommandFull => command_dispatch::FULL,
-            Self::CommandCombined => command_dispatch::COMBINED,
-            Self::GuardRewrite => guard_projector::REWRITE,
-            Self::GuardDispatch => guard_projector::DISPATCH,
-            Self::PrefixRewrite => r#"{
-    let __prefix = b"pub fn scalar";
-    let __width = slice::len(__prefix);
-    if slice::len(__source) <= __width || &__source[..__width] != __prefix {
-        return __vector_clone_path(b"");
-    }
-    let mut __output = __vector_clone_path(b"fn pinned_");
-    __vector_extend_path(__output, __implementation);
-    __vector_extend_path(__output, b"_");
-    __vector_extend_path(__output, __contract);
-    __vector_extend_path(__output, &__source[__width..]);
-    __output
-}"#,
-
             Self::TokenScan => r#"{
     let __length = slice::len(__input);
     let mut __at = __start;
@@ -503,7 +354,6 @@ impl Form {
     __end
 }"#,
             Self::BoundedLiteral => r#"{ if __start > __end || __end > slice::len(__input) || &__input[__start..__end] != b"__bounded_literal" { return false; } true }"#,
-            Self::SignedRead => "{ if __offset < 0_i32 { return -1_i32; } let __index = __offset as USize; if __index >= slice::len(__bytes) { return -1_i32; } return __bytes[__index] as I32; }",
             Self::FallibleCopy => fallible_copy::SOURCE,
             Self::FalliblePair => fallible_copy::PAIR,
         }
@@ -518,7 +368,7 @@ impl Form {
                 compound::render(&syntax)
             }
             Self::VectorPush | Self::VectorExtend | Self::VectorClone | Self::FieldEnd
-            | Self::BoundedLiteral | Self::SignedRead => Ok(self.layout(names)),
+            | Self::BoundedLiteral => Ok(self.layout(names)),
             _ => Ok(source.to_string()),
         }
     }
@@ -569,24 +419,6 @@ impl Form {
             return format!("{{\n    if {start} > {end} || {end} > slice::len({input}) || &{input}[{start}..{end}] != {literal} {{\n        return false;\n    }}\n    true\n}}");
         }
         match self {
-            Self::SignedRead => {
-                let bytes = &names["__bytes"];
-                let index = &names["__index"];
-                let offset = &names["__offset"];
-                format!(
-                    concat!(
-                        "{{\n",
-                        "    if {offset} < 0_i32 {{ return -1_i32; }}\n",
-                        "    let {index} = {offset} as USize;\n",
-                        "    if {index} >= slice::len({bytes}) {{ return -1_i32; }}\n",
-                        "    return {bytes}[{index}] as I32;\n",
-                        "}}"
-                    ),
-                    offset = offset,
-                    index = index,
-                    bytes = bytes
-                )
-            }
             _ => unreachable!("no legacy layout for this form"),
         }
     }
@@ -625,54 +457,15 @@ impl Form {
     fn prototype(self) -> (&'static [(&'static str, &'static str)], &'static str) {
         match self {
             Self::VectorExtend | Self::VectorPush | Self::VectorClone => unreachable!("generic signature checked separately"),
-            Self::SignedRead => (&[("__bytes", "ByteSlice"), ("__offset", "I32")], "I32"),
-            Self::FrameCapacity => (&[("__length", "I32"), ("__capacity", "I32")], "I32"),
-            Self::FrameOffset => (&[("__index", "I32")], "I32"),
-            Self::FrameLayout => (&[("__input", "ByteSlice"), ("__count", "I32")], "I32"),
             Self::FramingHeader => (&[("__header", "ByteSlice")], "U64"),
             Self::FieldEnd => (&[("__input", "ByteSlice"), ("__start", "USize")], "USize"),
-            Self::CommandFull => (&[
-                ("__input", "ByteSlice"), ("__implementation", "ByteSlice"), ("__contract", "ByteSlice"),
-                ("__signature", "ByteSlice"), ("__links", "ByteSlice"),
-            ], "ByteVec"),
-            Self::CommandCombined => (&[
-                ("__input", "ByteSlice"), ("__implementation", "ByteSlice"), ("__contract", "ByteSlice"),
-                ("__signature", "ByteSlice"), ("__links", "ByteSlice"), ("__full", "Bool"),
-            ], "ByteVec"),
-            Self::CommandLeaf | Self::CallProjector => (&[("__input", "ByteSlice")], "ByteVec"),
-            Self::CommandMulti => (&[
-                ("__input", "ByteSlice"), ("__source_signature", "ByteSlice"), ("__implementation", "ByteSlice"),
-                ("__signature", "ByteSlice"), ("__links", "ByteSlice"), ("__full", "Bool"),
-            ], "ByteVec"),
             Self::FramingUtf8Scan | Self::FramingHexScan => (&[("__input", "ByteSlice")], "Bool"),
             Self::FramingIdentifierScan => (&[("__input", "ByteSlice"), ("__mixed", "Bool")], "Bool"),
             Self::FramingJson => (&[("__input", "ByteSlice"), ("__prefix", "ByteSlice")], "ByteVec"),
             Self::FramingDecimal => (&[("__value", "U64"), ("__signed", "Bool"), ("__prefix", "ByteSlice")], "ByteVec"),
             Self::LiteralChoice => (&[("__condition", "Bool")], "ByteVec"),
-            Self::GuardRewrite => (&[
-                ("__input", "ByteSlice"), ("__source_signature", "ByteSlice"), ("__implementation", "ByteSlice"),
-                ("__signature", "ByteSlice"), ("__links", "ByteSlice"),
-            ], "ByteVec"),
-            Self::GuardDispatch => (&[
-                ("__input", "ByteSlice"), ("__implementation", "ByteSlice"), ("__contract", "ByteSlice"),
-                ("__signature", "ByteSlice"), ("__links", "ByteSlice"),
-            ], "ByteVec"),
-            Self::RowProjector => (&[
-                ("__input", "ByteSlice"), ("__implementation", "ByteSlice"), ("__contract", "ByteSlice"),
-                ("__signature", "ByteSlice"), ("__source_mode", "U8"), ("__links", "ByteSlice"),
-            ], "ByteVec"),
-            Self::LinkJoin | Self::LinkValidator | Self::AuthenticatedRewrite => (&[("__input", "ByteSlice"), ("__links", "ByteSlice")], "ByteVec"),
-            Self::OffsetEmitter | Self::ReadEmitter | Self::RewriteValidator | Self::RewriteRenderer => (&[("__input", "ByteSlice")], "ByteVec"),
-            Self::PrefixRewrite => (&[("__source", "ByteSlice"), ("__implementation", "ByteSlice"), ("__contract", "ByteSlice")], "ByteVec"),
-            Self::BinaryOperator => (&[("__input", "ByteSlice"), ("__start", "USize")], "U8"),
             Self::SharedOrder => (&[("__left", "ByteSlice"), ("__right", "ByteSlice")], "I32"),
             Self::SharedWindowSearch => (&[("__signatures", "ByteSlice"), ("__key", "ByteSlice")], "Bool"),
-            Self::BinaryBody => (&[("__input", "ByteSlice")], "U8"),
-            Self::QuotedPin => (&[("__input", "ByteSlice"), ("__start", "USize"), ("__expected", "ByteSlice")], "USize"),
-            Self::TokenDecimal => (&[("__input", "ByteSlice"), ("__start", "USize"), ("__result", "&mut [U8]")], "USize"),
-            Self::TokenGuard | Self::StoredTokenGuard => (&[("__input", "ByteSlice"), ("__result", "&mut [U8]")], "Bool"),
-            Self::CallOperands => (&[("__input", "ByteSlice"), ("__implementation", "ByteSlice"),
-                ("__contract", "ByteSlice"), ("__result", "&mut [U8]")], "Bool"),
             Self::TokenScan => (&[("__input", "ByteSlice"), ("__start", "USize"), ("__token", "ByteSlice")], "USize"),
             Self::BoundedLiteral => (&[("__input", "ByteSlice"), ("__start", "USize"), ("__end", "USize")], "Bool"),
             Self::FalliblePair => (
@@ -687,26 +480,15 @@ impl Form {
     fn body(self, names: &BTreeMap<String, String>) -> ScalarBody {
         match self {
             Self::LiteralChoice => unreachable!("package reference projection checked separately"),
-            Self::VectorExtend | Self::VectorPush | Self::VectorClone | Self::PrefixRewrite | Self::OffsetEmitter | Self::ReadEmitter | Self::RewriteValidator | Self::RewriteRenderer | Self::AuthenticatedRewrite | Self::LinkJoin | Self::LinkValidator | Self::RowProjector | Self::CallProjector | Self::GuardRewrite | Self::GuardDispatch | Self::FramingDecimal | Self::FramingJson | Self::CommandMulti | Self::CommandLeaf | Self::CommandFull | Self::CommandCombined => unreachable!("package reference projection checked separately"),
+            Self::VectorExtend | Self::VectorPush | Self::VectorClone | Self::FramingDecimal | Self::FramingJson => unreachable!("package reference projection checked separately"),
             Self::FallibleCopy | Self::FalliblePair => fallible_copy::body(crate::canonical_ast::DirectCall {
                 impl_hash: names["__writer"].clone(),
                 required_contract_hash: names["__writer_contract"].clone(),
             }, matches!(self, Self::FalliblePair)),
-            Self::SignedRead => signed_read_body(),
-            Self::FrameLayout => unreachable!("checked call outcome validates exact pins separately"),
-            Self::FrameCapacity | Self::FrameOffset => frame_scalar_body(matches!(self, Self::FrameOffset)),
             Self::FieldEnd => field_end_body(),
             Self::FramingHeader => framing_header_body(),
             Self::FramingUtf8Scan => crate::canonical_ast::framing_utf8::scan(),
             Self::FramingHexScan | Self::FramingIdentifierScan => framing_scan_body(matches!(self, Self::FramingIdentifierScan)),
-            Self::TokenGuard | Self::StoredTokenGuard => token_guard::body(scanner_reference(names), matches!(self, Self::StoredTokenGuard)),
-            Self::CallOperands => call_operands::body(scanner_reference(names),
-                crate::canonical_ast::DirectCall { impl_hash: names["__quoted"].clone(),
-                    required_contract_hash: names["__scan_contract"].clone() }, binary_operator_reference(names)),
-            Self::TokenDecimal => token_decimal::body(scanner_reference(names)),
-            Self::QuotedPin => quoted_pin::body(scanner_reference(names)),
-            Self::BinaryOperator => binary_helpers::operator(&scanner_reference(names)),
-            Self::BinaryBody => binary_helpers::binary(&scanner_reference(names), binary_operator_reference(names)),
             Self::SharedOrder => shared_order::order_body(),
             Self::SharedWindowSearch => shared_order::search_body(byte_order_reference(names)),
             Self::TokenScan => token_scan_body(),
@@ -714,19 +496,6 @@ impl Form {
                 syn::parse_str::<syn::LitByteStr>(&names["__bounded_literal"]).expect("parsed literal").value(),
             ),
         }
-    }
-}
-
-fn byte_placeholder(literal: &proc_macro2::Literal) -> Option<&'static str> {
-    match literal.to_string().as_str() {
-        "b\"__row_projector_renderer_links\"" => Some("__row_projector_renderer_links"),
-        "b\"__row_launcher_key\"" => Some("__row_launcher_key"),
-        "b\"__row_launcher_link\"" => Some("__row_launcher_link"),
-        "b\"__row_renderer_key\"" => Some("__row_renderer_key"),
-        "b\"__row_renderer_signature\"" => Some("__row_renderer_signature"),
-        other => other.strip_prefix("b\"").and_then(|value| value.strip_suffix('"'))
-            .and_then(command_dispatch::marker)
-            .or_else(|| source_rewrite::literal_marker(literal)),
     }
 }
 
@@ -739,9 +508,7 @@ fn identifiers(tokens: TokenStream, put: &mut impl FnMut(&str, &str)) {
                     put(&key, name);
                 }
             }
-            TokenTree::Group(group) if source_rewrite::group_marker(&group).is_none() => {
-                identifiers(group.stream(), put);
-            }
+            TokenTree::Group(group) => identifiers(group.stream(), put),
             _ => {}
         }
     }
@@ -777,7 +544,7 @@ fn member_pin_for_contract(
     identifiers(grammar.clone(), &mut |key, name| { names.insert(key.into(), name.into()); });
     names.extend(bindings.iter().map(|&(k, v)| (k.to_owned(), v.to_owned())));
     let text = NamedFunctionText::from_source_tokens(render_bindings(grammar, &names))?;
-    let digest = crate::signature::digest(&ordinary_validator::exact_manifest(), signature);
+    let digest = crate::signature::digest(&crate::canonical_ast::file_acquisition::manifest(), signature);
     let ast = serde_json::to_value(AstEnvelope { encoding_version: AST_ENCODING_VERSION, body })?;
     let selected = SemanticFunction::from_projection(
         &digest, ast, contract, "", member, Some(text),
@@ -824,24 +591,12 @@ fn render_bindings(tokens: TokenStream, names: &BTreeMap<String, String>) -> Tok
             }),
             None => TokenTree::Ident(ident),
         },
-        TokenTree::Literal(literal) => {
-            if let Some(marker) = byte_placeholder(&literal) {
-                names[marker].parse::<TokenStream>().expect("validated literal")
-                    .into_iter().next().expect("literal token")
-            } else {
-                match pin_placeholder(&literal).and_then(|placeholder| names.get(placeholder)) {
-                    Some(pin) => TokenTree::Literal(proc_macro2::Literal::string(pin)),
-                    None => TokenTree::Literal(literal),
-                }
-            }
-        }
+        TokenTree::Literal(literal) => match pin_placeholder(&literal).and_then(|key| names.get(key)) {
+            Some(pin) => TokenTree::Literal(proc_macro2::Literal::string(pin)),
+            None => TokenTree::Literal(literal),
+        },
         TokenTree::Group(group) => {
-            let tokens = if let Some(marker) = source_rewrite::group_marker(&group) {
-                names[marker].parse().expect("validated table")
-            } else {
-                render_bindings(group.stream(), names)
-            };
-            TokenTree::Group(Group::new(group.delimiter(), tokens))
+            TokenTree::Group(Group::new(group.delimiter(), render_bindings(group.stream(), names)))
         }
         token => token,
         })
@@ -866,8 +621,7 @@ fn pin_placeholder(literal: &proc_macro2::Literal) -> Option<&'static str> {
         "\"__command_leaf_provider\"" => Some("__command_leaf_provider"),
         "\"__command_multi_provider\"" => Some("__command_multi_provider"),
         "\"__command_dispatch_provider\"" => Some("__command_dispatch_provider"),
-        other => other.strip_prefix('"').and_then(|value| value.strip_suffix('"'))
-            .and_then(|value| row_projector::CALLS.into_iter().chain(call_projector::CALLS).find(|candidate| *candidate == value)),
+        _ => None,
     }
 }
 
@@ -878,46 +632,11 @@ fn scanner_reference(names: &BTreeMap<String, String>) -> crate::canonical_ast::
     }
 }
 
-fn binary_operator_reference(names: &BTreeMap<String, String>) -> crate::canonical_ast::DirectCall {
-    crate::canonical_ast::DirectCall {
-        impl_hash: names["__binary_operator"].clone(),
-        required_contract_hash: names["__scan_contract"].clone(),
-    }
-}
-
 fn byte_order_reference(names: &BTreeMap<String, String>) -> crate::canonical_ast::DirectCall {
     crate::canonical_ast::DirectCall {
         impl_hash: names["__byte_order"].clone(),
         required_contract_hash: names["__scan_contract"].clone(),
     }
-}
-
-fn emitter_calls(names: &BTreeMap<String, String>) -> [crate::canonical_ast::DirectCall; 2] {
-    [scanner_reference(names), crate::canonical_ast::DirectCall {
-        impl_hash: names["__decimal"].clone(),
-        required_contract_hash: names["__scan_contract"].clone(),
-    }]
-}
-
-fn quoted_reference(names: &BTreeMap<String, String>) -> crate::canonical_ast::DirectCall {
-    crate::canonical_ast::DirectCall {
-        impl_hash: names["__quoted"].clone(),
-        required_contract_hash: names["__scan_contract"].clone(),
-    }
-}
-
-fn projector_references(names: &BTreeMap<String, String>) -> [crate::canonical_ast::DirectCall; 8] {
-    row_projector::CALLS.map(|name| crate::canonical_ast::DirectCall {
-        impl_hash: names[name].clone(),
-        required_contract_hash: names["__scan_contract"].clone(),
-    })
-}
-
-fn call_projector_references(names: &BTreeMap<String, String>) -> [crate::canonical_ast::DirectCall; 3] {
-    call_projector::CALLS.map(|name| crate::canonical_ast::DirectCall {
-        impl_hash: names[name].clone(),
-        required_contract_hash: names["__scan_contract"].clone(),
-    })
 }
 
 fn match_tokens(
@@ -944,17 +663,7 @@ fn checked_tokens(
         let mut retained = actual.clone();
         match (token, actual) {
             (TokenTree::Group(a), TokenTree::Group(b)) if a.delimiter() == b.delimiter() => {
-                let nested = if let Some(marker) = source_rewrite::group_marker(&a) {
-                    let values = source_rewrite::table(b.stream()).ok()?;
-                    let table = source_rewrite::render_table(values);
-                    let spelling = table.to_string();
-                    if names.entry(marker.into()).or_insert_with(|| spelling.clone()) != &spelling {
-                        return None;
-                    }
-                    table
-                } else {
-                    checked_tokens(a.stream(), b.stream(), names)?
-                };
+                let nested = checked_tokens(a.stream(), b.stream(), names)?;
                 retained = TokenTree::Group(Group::new(b.delimiter(), nested));
             }
             (TokenTree::Ident(a), TokenTree::Ident(b)) if a == "__trap_path" || vector_marker(&a.to_string()).is_some() => {
@@ -996,15 +705,7 @@ fn checked_tokens(
                 names.insert("__bounded_literal".into(), proc_macro2::Literal::byte_string(&literal.value()).to_string());
             }
             (TokenTree::Literal(a), TokenTree::Literal(b)) => {
-                if let Some(marker) = byte_placeholder(&a) {
-                    let Ok(bytes) = source_rewrite::bytes(&b.to_string()) else { return None; };
-                    let literal = proc_macro2::Literal::byte_string(&bytes);
-                    let spelling = literal.to_string();
-                    retained = TokenTree::Literal(literal);
-                    if names.entry(marker.into()).or_insert_with(|| spelling.clone()) != &spelling {
-                        return None;
-                    }
-                } else if let Some(placeholder) = pin_placeholder(&a) {
+                if let Some(placeholder) = pin_placeholder(&a) {
                     let Ok(actual) = syn::parse_str::<syn::LitStr>(&b.to_string()) else { return None; };
                     let pin = actual.value();
                     retained = TokenTree::Literal(proc_macro2::Literal::string(&pin));
@@ -1032,25 +733,6 @@ impl NamedFunctionText {
     }
 
     /// Preserve source names in the compiler's checked capacity and offset helpers.
-    pub fn from_frame_scalar(tokens: TokenStream, signature: &FunctionSignature) -> Result<Option<Self>> {
-        let Ok((form, names, source)) = Self::checked_source(tokens) else { return Ok(None); };
-        if !matches!(form, Form::FrameCapacity | Form::FrameOffset) {
-            return Ok(None);
-        }
-        let text = Self {
-            version: TEXT_VERSION,
-            record_field_type: None,
-            record_constructor_type_hash: None,
-            text: form.canonical_text(source, &names)?,
-            primitive_reference: None,
-            adapter_reference: None,
-            vector_clone_trap: None,
-            package_references: Vec::new(),
-            scalar_signature: None,
-            scalar_references: Vec::new(),
-        };
-        Ok(text.check_signature(signature).is_ok().then_some(text))
-    }
 
     /// Use the existing formatter over the name-preserving scalar IR. The
     /// reconstructed body must agree with the semantic AST produced in authoring.
@@ -1165,28 +847,6 @@ impl NamedFunctionText {
         }
     }
 
-    pub fn from_frame_layout(
-        tokens: TokenStream, signature: &FunctionSignature,
-    ) -> Result<Option<Self>> {
-        let Ok((Form::FrameLayout, names, source)) = Self::checked_source(tokens) else {
-            return Ok(None);
-        };
-        let text = Self {
-            version: TEXT_VERSION,
-            record_field_type: None,
-            record_constructor_type_hash: None,
-            text: Form::FrameLayout.canonical_text(source, &names)?,
-            primitive_reference: None,
-            adapter_reference: None,
-            vector_clone_trap: None,
-            package_references: Vec::new(),
-            scalar_signature: None,
-            scalar_references: Vec::new(),
-        };
-        text.check_signature(signature)?;
-        Ok(Some(text))
-    }
-
     /// Store a closed SIMD operation with its exact typed signature.
     pub fn from_simd(
         signature: &FunctionSignature, source: &str,
@@ -1225,42 +885,6 @@ impl NamedFunctionText {
             record_constructor_type_hash: None,
         };
         Ok((named, AstEnvelope { encoding_version: crate::canonical_ast::AST_ENCODING_VERSION, body }))
-    }
-
-    pub(crate) fn frame_layout_signature(&self) -> Result<String> {
-        let (Form::FrameLayout, names) = self.parse()? else {
-            return Err(invalid("missing named frame layout"));
-        };
-        Ok(format!("({}: ByteSlice, {}: I32) -> I32", names["__input"], names["__count"]))
-    }
-
-    pub fn frame_layout_body(&self) -> Result<Option<(AstEnvelope, [crate::canonical_ast::DirectCall; 2])>> {
-        use crate::canonical_ast::{portable_frame_signed_read, portable_frame_stride};
-        if !self.text.contains("1279_i32") || !self.text.contains("Err") {
-            return Ok(None);
-        }
-        let Ok((Form::FrameLayout, names)) = self.parse() else { return Ok(None); };
-        let mut expected = [portable_frame_stride(), portable_frame_signed_read()];
-        for member in ["c-lang", "rust-lang"] {
-            let pins = crate::canonical_ast::source_layout_pins(member)?;
-            if names["__frame_stride"] == pins[0] {
-                expected = pins;
-                break;
-            }
-        }
-        let [stride, read] = ["__frame_stride", "__frame_read"].map(|key| crate::canonical_ast::DirectCall {
-            impl_hash: names[key].clone(),
-            required_contract_hash: names["__frame_contract"].clone(),
-        });
-        let [expected_stride, expected_read] = expected;
-        if stride.impl_hash != expected_stride {
-            return Err(invalid("checked stride must match its exact success and error outcomes in order"));
-        }
-        if read.impl_hash != expected_read {
-            return Err(invalid("signed byte call requires its exact pin and shared byte borrow"));
-        }
-        let envelope = crate::canonical_ast::frame_layout::project(stride.clone(), read.clone())?;
-        Ok(Some((envelope, [stride, read])))
     }
 
     pub fn from_byte_copy(source: &str, signature: &FunctionSignature) -> Result<Option<Self>> {
@@ -1508,65 +1132,6 @@ impl NamedFunctionText {
             .check_signature(signature)
     }
 
-    pub fn from_launch_arguments(source: &str, signature: &FunctionSignature) -> Result<Self> {
-        if source.len() > crate::MAX_RECORD {
-            return Err(invalid("named LaunchArgs dispatch exceeds the record budget"));
-        }
-        let parsed: LaunchArguments = syn::parse_str(source)
-            .map_err(|err| invalid(format!("expected ordered LaunchArgs count and byte dispatch: {err}")))?;
-        parsed.check_signature(signature)?;
-        let text = parsed.render();
-        if text.len() > 4096 {
-            return Err(invalid("named LaunchArgs dispatch exceeds its text budget"));
-        }
-        Ok(Self {
-            version: TEXT_VERSION,
-            record_field_type: None,
-            record_constructor_type_hash: None,
-            text,
-            primitive_reference: None,
-            adapter_reference: None,
-            vector_clone_trap: None,
-            package_references: Vec::new(),
-            scalar_signature: None,
-            scalar_references: Vec::new(),
-        })
-    }
-
-    fn launch_arguments(&self) -> Result<Option<LaunchArguments>> {
-        // Only attempt a syntax parse for the top-level dispatch head.
-        if !self.text.starts_with("{\n    match slice::len(")
-            && !(self.text.starts_with("{\n    let ") && self.text.contains(": U8 = match slice::len("))
-        {
-            return Ok(None);
-        }
-        if self.version != TEXT_VERSION || self.text.len() > 4096 {
-            return Err(invalid("invalid named LaunchArgs dispatch text encoding or size"));
-        }
-        let parsed: LaunchArguments = syn::parse_str(&self.text)
-            .map_err(|err| invalid(format!("invalid LaunchArgs text: {err}")))?;
-        if parsed.render() != self.text {
-            return Err(invalid("noncanonical named LaunchArgs dispatch text"));
-        }
-        Ok(Some(parsed))
-    }
-
-    pub(crate) fn launch_arguments_signature(&self) -> Result<String> {
-        let parsed = self.launch_arguments()?
-            .ok_or_else(|| invalid("missing named LaunchArgs dispatch"))?;
-        Ok(format!("({}: LaunchArgs) -> ExitStatus", parsed.parameter))
-    }
-
-    pub fn launch_arguments_body(&self) -> Result<Option<AstEnvelope>> {
-        let Some(parsed) = self.launch_arguments()? else { return Ok(None); };
-        let envelope = AstEnvelope {
-            encoding_version: crate::canonical_ast::AST_ENCODING_VERSION,
-            body: parsed.dispatch.project()?,
-        };
-        envelope.validate()?;
-        Ok(Some(envelope))
-    }
-
     pub fn from_byte_control(tokens: TokenStream, signature: &FunctionSignature) -> Result<Option<Self>> {
         let Ok(parsed) = syn::parse2::<ByteControl>(tokens) else { return Ok(None); };
         parsed.check_signature(signature)?;
@@ -1652,30 +1217,11 @@ impl NamedFunctionText {
         sequence::replay(self).ok().flatten().is_some_and(|p|
             crate::canonical_ast::byte_scan::post_call_write(&p.body).is_some()
                 || crate::canonical_ast::byte_scan::owned_loan(&p.body).is_some())
-            || self.parse().is_ok_and(|(form, _)| matches!(form, Form::FallibleCopy | Form::FalliblePair | Form::TokenGuard | Form::StoredTokenGuard | Form::CallOperands | Form::TokenDecimal | Form::QuotedPin | Form::BinaryOperator | Form::BinaryBody | Form::SharedWindowSearch))
-    }
-
-    pub fn is_token_decimal(&self) -> bool {
-        self.parse().is_ok_and(|(form, _)| matches!(form, Form::TokenDecimal))
-    }
-
-    pub fn is_stored_token_guard(&self) -> bool {
-        self.parse().is_ok_and(|(form, _)| matches!(form, Form::StoredTokenGuard))
-    }
-
-    /// Reconstruct a dependency-free frame operation without consulting a
-    /// native implementation identity. A layout with direct calls is not a leaf.
-    pub fn frame_leaf(&self) -> Option<ScalarBody> {
-        match self.parse().ok()?.0 {
-            Form::FrameCapacity => Some(frame_scalar_body(false)),
-            Form::FrameOffset => Some(frame_scalar_body(true)),
-            Form::SignedRead => Some(signed_read_body()),
-            _ => None,
-        }
+            || self.parse().is_ok_and(|(form, _)| matches!(form, Form::FallibleCopy | Form::FalliblePair | Form::SharedWindowSearch))
     }
 
     pub(crate) fn is_borrowed_parser(&self) -> bool {
-        self.parse().is_ok_and(|(form, _)| matches!(form, Form::FieldEnd | Form::TokenScan | Form::QuotedPin))
+        self.parse().is_ok_and(|(form, _)| matches!(form, Form::FieldEnd | Form::TokenScan))
     }
 
     /// Closed operations with a scalar result and only scalar or sequence
@@ -1703,59 +1249,8 @@ impl NamedFunctionText {
     /// Other computations can have exactly the same slice signature.
     pub fn is_parser_operation(&self) -> bool {
         self.parse().is_ok_and(|(form, _)| matches!(form,
-            Form::FieldEnd | Form::TokenScan | Form::QuotedPin | Form::StoredTokenGuard
-            | Form::TokenDecimal | Form::BinaryOperator | Form::BinaryBody | Form::CallOperands
+            Form::FieldEnd | Form::TokenScan
         ))
-    }
-
-    pub fn is_quoted_pin(&self) -> bool {
-        self.parse().is_ok_and(|(form, _)| matches!(form, Form::QuotedPin))
-    }
-
-    pub fn token_consumer(
-        &self, signature: &FunctionSignature,
-    ) -> Result<(AstEnvelope, crate::canonical_ast::DirectCall)> {
-        let (form, names) = self.parse()?;
-        if !matches!(form, Form::TokenGuard | Form::StoredTokenGuard | Form::TokenDecimal | Form::QuotedPin) {
-            return Err(invalid("expected a closed bootstrap token consumer"));
-        }
-        self.check_signature(signature)?;
-        let envelope = AstEnvelope {
-            encoding_version: crate::canonical_ast::AST_ENCODING_VERSION,
-            body: form.body(&names),
-        };
-        Ok((envelope, scanner_reference(&names)))
-    }
-
-    /// Restore the bounded three-byte writer and its scanner, quoted-pin and operator requirements.
-    pub fn call_operands(&self, signature: &FunctionSignature) -> Result<(AstEnvelope, [crate::canonical_ast::DirectCall; 3])> {
-        let (form, names) = self.parse()?;
-        if !matches!(form, Form::CallOperands) {
-            return Err(invalid("expected the closed bootstrap call operand writer"));
-        }
-        self.check_signature(signature)?;
-        let body = AstEnvelope { encoding_version: crate::canonical_ast::AST_ENCODING_VERSION, body: form.body(&names) };
-        body.validate()?;
-        Ok((body, [scanner_reference(&names), crate::canonical_ast::DirectCall {
-            impl_hash: names["__quoted"].clone(), required_contract_hash: names["__scan_contract"].clone(),
-        }, binary_operator_reference(&names)]))
-    }
-
-    pub fn binary_helper(
-        &self, signature: &FunctionSignature,
-    ) -> Result<(AstEnvelope, crate::canonical_ast::DirectCall, Option<crate::canonical_ast::DirectCall>)> {
-        let (form, names) = self.parse()?;
-        if !matches!(form, Form::BinaryOperator | Form::BinaryBody) {
-            return Err(invalid("expected a closed compiler binary helper"));
-        }
-        self.check_signature(signature)?;
-        let body = AstEnvelope {
-            encoding_version: crate::canonical_ast::AST_ENCODING_VERSION,
-            body: form.body(&names),
-        };
-        body.validate()?;
-        Ok((body, scanner_reference(&names), matches!(form, Form::BinaryBody)
-            .then(|| binary_operator_reference(&names))))
     }
 
     pub fn shared_order(
@@ -1772,30 +1267,6 @@ impl NamedFunctionText {
         };
         body.validate()?;
         Ok((body, matches!(form, Form::SharedWindowSearch).then(|| byte_order_reference(&names))))
-    }
-
-    pub fn from_prefix_rewrite(
-        tokens: TokenStream, signature: &FunctionSignature, clone: PackageCall, append: PackageCall,
-    ) -> Result<(Self, AstEnvelope)> {
-        let mut text = Self::from_source_tokens(tokens)?;
-        text.package_references = vec![clone, append];
-        let envelope = text.byte_vector_projection()?;
-        text.check_signature(signature)?;
-        Ok((text, envelope))
-    }
-
-    pub fn from_byte_emitter(
-        tokens: TokenStream, signature: &FunctionSignature, clone: PackageCall, append: PackageCall,
-    ) -> Result<(Self, AstEnvelope)> {
-        let mut text = Self::from_source_tokens(tokens)?;
-        text.package_references = vec![clone, append];
-        if !text.is_framing_decimal() && !text.is_command_rewrite() && text.guard_rewrite()?.is_none() && text.source_rewrite()?.is_none() && text.authenticated_rewrite()?.is_none() && text.link_join()?.is_none() && text.link_validator()?.is_none() && text.row_projector_calls()?.is_none() && text.call_projector_calls()?.is_none() {
-            text.emitter_calls(signature)?;
-        } else {
-            text.check_signature(signature)?;
-        }
-        let envelope = text.byte_vector_projection()?;
-        Ok((text, envelope))
     }
 
     pub fn vector_concat_signature(signature: &FunctionSignature) -> bool {
@@ -1910,25 +1381,6 @@ impl NamedFunctionText {
             || self.vector_concat().is_ok_and(|body| body.is_some())
     }
 
-    pub fn from_bootstrap_dispatch(
-        tokens: TokenStream, signature: &FunctionSignature, clone: PackageCall,
-    ) -> Result<(Self, AstEnvelope)> {
-        let mut text = Self::from_source_tokens(tokens)?;
-        text.check_signature(signature)?;
-        if text.guard_dispatch_calls()?.is_none() && text.command_dispatch_calls()?.is_none()
-        {
-            return Err(invalid("expected an exact checked bootstrap dispatcher"));
-        }
-        text.package_references = vec![clone];
-        let body = text.byte_vector_projection()?;
-        Ok((text, body))
-    }
-
-    pub fn is_command_rewrite(&self) -> bool {
-        self.scalar_signature.is_none() && self.parse().is_ok_and(|(form, _)| matches!(form, Form::CommandMulti | Form::CommandLeaf))
-    }
-
-    /// Recognize named guarded scans, including the two original wire forms.
     pub fn is_framing_scan(&self) -> bool {
         if let Some(signature) = &self.scalar_signature {
             return match context::Context::parse(signature) {
@@ -1970,149 +1422,7 @@ impl NamedFunctionText {
         self.scalar_signature.is_none() && self.parse().is_ok_and(|(form, _)| matches!(form, Form::FramingDecimal))
     }
 
-    pub fn guard_rewrite(&self) -> Result<Option<crate::canonical_ast::guard_projector::GuardRewrite>> {
-        let (form, names) = self.parse()?;
-        if matches!(form, Form::GuardRewrite) { guard_projector::rewrite(&names).map(Some) } else { Ok(None) }
-    }
-
-    pub fn guard_dispatch_calls(&self) -> Result<Option<[crate::canonical_ast::DirectCall; 2]>> {
-        if self.scalar_signature.is_some() {
-            return Ok(None);
-        }
-        let (form, names) = self.parse()?;
-        Ok(matches!(form, Form::GuardDispatch).then(|| ["__root_field_reader", "__guard_rewrite_provider"].map(|name| {
-            crate::canonical_ast::DirectCall {
-                impl_hash: names[name].clone(), required_contract_hash: names["__scan_contract"].clone(),
-            }
-        })))
-    }
-
-    pub fn command_dispatch_calls(&self) -> Result<Option<Vec<crate::canonical_ast::DirectCall>>> {
-        if self.scalar_signature.is_some() {
-            return Ok(None);
-        }
-        let (form, names) = self.parse()?;
-        let fields: &[_] = match form {
-            Form::CommandFull => &["__root_field_reader", "__command_leaf_provider"],
-            Form::CommandCombined => &["__command_dispatch_provider", "__root_field_reader", "__command_multi_provider"],
-            _ => return Ok(None),
-        };
-        Ok(Some(fields.iter().map(|field| crate::canonical_ast::DirectCall {
-            impl_hash: names[*field].clone(), required_contract_hash: names["__scan_contract"].clone(),
-        }).collect()))
-    }
-
-    /// Return publication-bound links retained by a command or current renderer guard.
-    pub fn command_links(&self) -> Result<Option<Vec<u8>>> {
-        if self.scalar_signature.is_some() || self.primitive_reference.is_some()
-            || self.adapter_reference.is_some() || self.vector_clone_trap.is_some()
-        {
-            return Ok(None);
-        }
-        let (form, names) = self.parse()?;
-        let marker = match form {
-            Form::CommandFull => "__guard_links",
-            Form::CommandMulti => "__multi_0",
-            Form::RowProjector => "__row_projector_renderer_links",
-            _ => return Ok(None),
-        };
-        source_rewrite::bytes(&names[marker]).map(Some)
-    }
-
-    pub fn authenticated_rewrite(&self) -> Result<Option<crate::canonical_ast::source_rewrite::AuthenticatedRewrite>> {
-        let (form, names) = self.parse()?;
-        if matches!(form, Form::AuthenticatedRewrite) {
-            source_rewrite::authenticated(&names).map(Some)
-        } else {
-            Ok(None)
-        }
-    }
-
-    pub fn source_rewrite(&self) -> Result<Option<SourceRewrite>> {
-        let (form, names) = self.parse()?;
-        match form {
-            Form::RewriteValidator => source_rewrite::data(&names, false).map(Some),
-            Form::RewriteRenderer => source_rewrite::data(&names, true).map(Some),
-            _ => Ok(None),
-        }
-    }
-
-    /// Replay the typed table and, for quoted windows, check that the
-    /// complete guarded input has a terminating literal trace. Resolution of
-    /// both calls and the symbolic emission proof remain separate obligations.
-    pub fn checked_source_windows(&self) -> Result<Option<SourceRewrite>> {
-        let Some(rewrite) = self.source_rewrite()? else { return Ok(None) };
-        let [copy, append] = self.package_references.as_slice() else {
-            return Err(invalid("missing replacement vector operations"));
-        };
-        if !crate::canonical_ast::ByteVectorOperation::pair(copy, append)
-            || !vector_bindings_match(&self.parse()?.1, &self.package_references) {
-            return Err(invalid("expected the bound replacement providers"));
-        }
-        if rewrite.preserve_quotes {
-            if !rewrite.quoted_requests(copy, append, |_| {})? {
-                return Err(invalid("unterminated literal in guarded source"));
-            }
-        } else {
-            rewrite.project(copy, append)?;
-        }
-        Ok(Some(rewrite))
-    }
-
-    pub fn link_join(&self) -> Result<Option<(LinkJoin, [crate::canonical_ast::DirectCall; 2])>> {
-        let (form, names) = self.parse()?;
-        if !matches!(form, Form::LinkJoin) { return Ok(None); }
-        Ok(Some((link_join::data(&names)?, [scanner_reference(&names), quoted_reference(&names)])))
-    }
-
-    pub fn link_validator(&self) -> Result<Option<(LinkValidator, [crate::canonical_ast::DirectCall; 2])>> {
-        let (form, names) = self.parse()?;
-        if !matches!(form, Form::LinkValidator) { return Ok(None); }
-        Ok(Some((link_validator::data(&names)?, [scanner_reference(&names), quoted_reference(&names)])))
-    }
-
-    /// Return the exact qualified spellings captured by the command grammar.
-    /// Projection starts from the named row, before the independent server
-    /// comparison against the resolved implementation and emitted item.
-    pub(crate) fn projection_vector_paths(&self) -> Result<[String; 2]> {
-        let (_, names) = self.parse()?;
-        let path = |key: &str| names.get(key).map(|s| s.replace("::", " :: "))
-            .ok_or_else(|| invalid("missing qualified vector path in projected row"));
-        let copy = path("__vector_clone_path")?;
-        let append = path("__vector_extend_path")?;
-        if copy == append {
-            return Err(invalid("aliased vector roles in projected row"));
-        }
-        Ok([copy, append])
-    }
-
-    pub fn row_projector_calls(&self) -> Result<Option<[crate::canonical_ast::DirectCall; 8]>> {
-        let (form, names) = self.parse()?;
-        Ok(matches!(form, Form::RowProjector).then(|| projector_references(&names)))
-    }
-
-    /// Return the exact link bytes consumed by the row projector's mode-three guard.
-    pub fn row_guards(&self) -> Result<Option<RowGuards>> {
-        let (form, names)=self.parse()?;
-        if !matches!(form,Form::RowProjector) { return Ok(None) }
-        RowGuards::read(&names).map(Some)
-    }
-
-    pub fn row_projector_renderer_links(&self) -> Result<Option<Vec<u8>>> {
-        let (form, names) = self.parse()?;
-        if !matches!(form, Form::RowProjector) {
-            return Ok(None);
-        }
-        source_rewrite::bytes(&names["__row_projector_renderer_links"]).map(Some)
-    }
-
-    /// Return exact field-reader, helper and operand-writer references in source order.
-    pub fn call_projector_calls(&self) -> Result<Option<[crate::canonical_ast::DirectCall; 3]>> {
-        let (form, names) = self.parse()?;
-        Ok(matches!(form, Form::CallProjector).then(|| call_projector_references(&names)))
-    }
-
-    pub(crate) fn bootstrap_emitter_signature(&self) -> Result<String> {
+    pub(crate) fn byte_emitter_signature(&self) -> Result<String> {
         if let Some(signature) = &self.scalar_signature {
             return Ok(signature.clone());
         }
@@ -2121,71 +1431,10 @@ impl NamedFunctionText {
             return Ok(format!("({}: Bool) -> ByteVec", names["__condition"]));
         }
         Ok(match form {
-            Form::LinkJoin | Form::LinkValidator | Form::AuthenticatedRewrite => LINK_JOIN_SIGNATURE,
-            Form::RowProjector => ROW_PROJECTOR_SIGNATURE,
-            Form::CallProjector => crate::canonical_ast::call_projector::SIGNATURE,
-            Form::GuardRewrite => crate::canonical_ast::guard_projector::REWRITE_SIGNATURE,
             Form::FramingDecimal => crate::canonical_ast::framing_decimal::SIGNATURE,
             Form::FramingJson => crate::canonical_ast::framing_utf8::RENDER_SIGNATURE,
-            Form::CommandMulti => crate::canonical_ast::command_rewrite::MULTI_SIGNATURE,
-            Form::CommandLeaf => crate::canonical_ast::command_rewrite::LEAF_SIGNATURE,
-            Form::CommandFull => crate::canonical_ast::guard_projector::DISPATCH_SIGNATURE,
-            Form::CommandCombined => crate::canonical_ast::command_dispatch::SIGNATURE,
-            Form::GuardDispatch => crate::canonical_ast::guard_projector::DISPATCH_SIGNATURE,
-            _ => OFFSET_EMITTER_SIGNATURE,
+            _ => return Err(invalid("unsupported named byte-emitter signature")),
         }.into())
-    }
-
-    /// Name the local proof obligation by the complete checked projection,
-    /// independently of the provider, spelling or implementation pin.
-    pub fn emission_role(&self) -> Option<&'static str> {
-        if self.scalar_signature.is_some() || self.primitive_reference.is_some()
-            || self.adapter_reference.is_some() || self.vector_clone_trap.is_some()
-        {
-            return None;
-        }
-        Some(match self.parse().ok()?.0 {
-            Form::AuthenticatedRewrite => "authenticated_source",
-            Form::CommandCombined => "command_dispatch",
-            Form::CommandFull => "command_full",
-            Form::CommandLeaf => "command_leaf",
-            Form::CommandMulti => "command_multi",
-            Form::LinkJoin => "emit_join",
-            Form::OffsetEmitter => "emit_offset",
-            Form::ReadEmitter => "emit_read",
-            Form::LinkValidator => "emit_validator",
-            Form::GuardDispatch => "guard_dispatch",
-            Form::GuardRewrite => "guard_rewrite",
-            Form::CallProjector => "project_call",
-            Form::RewriteValidator => "rewrite_launcher",
-            Form::PrefixRewrite => "rewrite_prefix",
-            Form::RewriteRenderer => "rewrite_renderer",
-            Form::RowProjector => "row_projector",
-            _ => return None,
-        })
-    }
-
-    pub fn offset_calls(&self) -> Result<Option<[crate::canonical_ast::DirectCall; 2]>> {
-        let (form, names) = self.parse()?;
-        Ok(matches!(form, Form::OffsetEmitter).then(|| emitter_calls(&names)))
-    }
-
-    pub fn decimal_emitter_calls(&self) -> Result<Option<[crate::canonical_ast::DirectCall; 2]>> {
-        let (form, names) = self.parse()?;
-        Ok(matches!(form, Form::OffsetEmitter | Form::ReadEmitter).then(|| emitter_calls(&names)))
-    }
-
-    pub fn is_read_emitter(&self) -> bool {
-        self.parse().is_ok_and(|(form, _)| matches!(form, Form::ReadEmitter))
-    }
-
-    pub fn emitter_calls(&self, signature: &FunctionSignature) -> Result<[crate::canonical_ast::DirectCall; 2]> {
-        let (form, names) = self.parse()?;
-        if !matches!(form, Form::OffsetEmitter | Form::ReadEmitter) {
-            return Err(invalid("expected the exact named bootstrap byte emitter"));
-        }
-        self.check_signature(signature)?;
-        Ok(emitter_calls(&names))
     }
 
     fn byte_vector_projection(&self) -> Result<AstEnvelope> {
@@ -2196,7 +1445,7 @@ impl NamedFunctionText {
         if self.primitive_reference.is_some() || self.adapter_reference.is_some()
             || self.vector_clone_trap.is_some()
         {
-            return Err(invalid("bootstrap vector requirements conflict with the function body metadata"));
+            return Err(invalid("byte-vector requirements conflict with the function body metadata"));
         }
         if let Some(literals) = self.literal_choice()? {
             let [clone] = self.package_references.as_slice() else {
@@ -2205,30 +1454,6 @@ impl NamedFunctionText {
             let envelope = AstEnvelope {
                 encoding_version: crate::canonical_ast::AST_ENCODING_VERSION,
                 body: literal_choice::project(clone, literals)?,
-            };
-            envelope.validate()?;
-            return Ok(envelope);
-        }
-        if let Some(calls) = self.guard_dispatch_calls()? {
-            let [clone] = self.package_references.as_slice() else {
-                return Err(invalid("guard dispatcher requires exactly one vector reference"));
-            };
-            let envelope = AstEnvelope {
-                encoding_version: crate::canonical_ast::AST_ENCODING_VERSION,
-                body: crate::canonical_ast::guard_projector::dispatch(&calls, clone)?,
-            };
-            envelope.validate()?;
-            return Ok(envelope);
-        }
-        if let Some(calls) = self.command_dispatch_calls()? {
-            let [clone] = self.package_references.as_slice() else {
-                return Err(invalid("command dispatcher requires exactly one vector reference"));
-            };
-            let links = names.get("__guard_links").map(|token| source_rewrite::bytes(token)).transpose()?;
-            let envelope = AstEnvelope {
-                encoding_version: crate::canonical_ast::AST_ENCODING_VERSION,
-                body: crate::canonical_ast::command_dispatch::project(&calls, clone, links.as_deref(),
-                    command_dispatch::read(&names, matches!(form, Form::CommandFull))?)?,
             };
             envelope.validate()?;
             return Ok(envelope);
@@ -2242,7 +1467,7 @@ impl NamedFunctionText {
             return Ok(envelope);
         }
         let [clone, append] = self.package_references.as_slice() else {
-            return Err(invalid("expected exactly two bootstrap vector requirements"));
+            return Err(invalid("expected exactly two byte-vector requirements"));
         };
         if matches!(form, Form::FramingDecimal) {
             let envelope = AstEnvelope {
@@ -2252,41 +1477,7 @@ impl NamedFunctionText {
             envelope.validate()?;
             return Ok(envelope);
         }
-        if !crate::canonical_ast::ByteVectorOperation::pair(clone, append) {
-            return Err(invalid("bootstrap body requires its exact vector operations in source order"));
-        }
-        let body = match form {
-            Form::PrefixRewrite => crate::canonical_ast::prefix_rewrite::from_requirements(clone, append)
-                .ok_or_else(|| invalid("invalid named prefix rewrite requirements"))?,
-            Form::OffsetEmitter => {
-                let [scanner, decimal] = emitter_calls(&names);
-                offset_emitter::body(&scanner, &decimal, clone, append)?
-            }
-            Form::ReadEmitter => {
-                let [scanner, decimal] = emitter_calls(&names);
-                read_emitter::body(&scanner, &decimal, clone, append, read_emitter::tokens())?
-            }
-            Form::RewriteValidator | Form::RewriteRenderer => {
-                source_rewrite::data(&names, matches!(form, Form::RewriteRenderer))?
-                    .project(clone, append)?
-            }
-            Form::LinkJoin => link_join::data(&names)?
-                .project(&scanner_reference(&names), &quoted_reference(&names), clone, append)?,
-            Form::LinkValidator => link_validator::data(&names)?
-                .project(&scanner_reference(&names), &quoted_reference(&names), clone, append)?,
-            Form::RowProjector => crate::canonical_ast::row_projector::project(
-                &projector_references(&names), clone, append,
-                &RowGuards::read(&names)?,
-            )?,
-            Form::CallProjector => crate::canonical_ast::call_projector::project(&call_projector_references(&names), clone, append)?,
-            Form::GuardRewrite => guard_projector::rewrite(&names)?.project(clone, append)?,
-            Form::CommandMulti | Form::CommandLeaf => command_rewrite::read(&names, matches!(form, Form::CommandMulti))?.project(clone, append)?,
-            Form::AuthenticatedRewrite => source_rewrite::authenticated(&names)?.project(clone, append)?,
-            _ => return Err(invalid("unexpected bootstrap vector requirements for named body")),
-        };
-        let envelope = AstEnvelope { encoding_version: crate::canonical_ast::AST_ENCODING_VERSION, body };
-        envelope.validate()?;
-        Ok(envelope)
+        Err(invalid("unsupported named byte-vector operation"))
     }
 
     pub fn from_vector_push(tokens: TokenStream, signature: &FunctionSignature) -> Result<Self> {
@@ -2350,10 +1541,10 @@ impl NamedFunctionText {
             .parse()
             .map_err(|_| invalid("invalid named function text"))?;
         let (form, names, source) = Self::checked_source(tokens)?;
-        let limit = match form {
-            Form::RewriteValidator | Form::RewriteRenderer | Form::AuthenticatedRewrite | Form::LinkJoin | Form::LinkValidator | Form::RowProjector | Form::CallProjector | Form::GuardRewrite | Form::GuardDispatch | Form::FramingDecimal | Form::FramingJson | Form::CommandMulti | Form::CommandLeaf | Form::CommandFull | Form::CommandCombined => crate::MAX_RECORD,
-            Form::CallOperands | Form::OffsetEmitter | Form::ReadEmitter => 8192,
-            _ => 4096,
+        let limit = if matches!(form, Form::FramingDecimal | Form::FramingJson) {
+            crate::MAX_RECORD
+        } else {
+            4096
         };
         if text.len() > limit {
             return Err(invalid("unsupported named function text size"));
@@ -2371,7 +1562,7 @@ impl NamedFunctionText {
         if let Some((names, source)) = literal_choice::operands(&tokens) {
             return Ok((Form::LiteralChoice, names, source));
         }
-        for form in [Form::FallibleCopy, Form::FalliblePair, Form::FrameLayout, Form::FrameCapacity, Form::FrameOffset, Form::SignedRead, Form::FieldEnd, Form::FramingHeader, Form::TokenScan, Form::TokenGuard, Form::StoredTokenGuard, Form::CallOperands, Form::TokenDecimal, Form::QuotedPin, Form::BinaryOperator, Form::BinaryBody, Form::SharedOrder, Form::SharedWindowSearch, Form::PrefixRewrite, Form::OffsetEmitter, Form::ReadEmitter, Form::RewriteValidator, Form::RewriteRenderer, Form::AuthenticatedRewrite, Form::LinkJoin, Form::LinkValidator, Form::RowProjector, Form::CallProjector, Form::GuardRewrite, Form::GuardDispatch, Form::FramingDecimal, Form::FramingUtf8Scan, Form::FramingHexScan, Form::FramingIdentifierScan, Form::FramingJson, Form::CommandMulti, Form::CommandLeaf, Form::CommandFull, Form::CommandCombined, Form::BoundedLiteral, Form::VectorExtend, Form::VectorPush, Form::VectorClone] {
+        for form in [Form::FallibleCopy, Form::FalliblePair, Form::FieldEnd, Form::FramingHeader, Form::TokenScan, Form::SharedOrder, Form::SharedWindowSearch, Form::FramingDecimal, Form::FramingUtf8Scan, Form::FramingHexScan, Form::FramingIdentifierScan, Form::FramingJson, Form::BoundedLiteral, Form::VectorExtend, Form::VectorPush, Form::VectorClone] {
             let template = form.source();
             let mut names = BTreeMap::new();
             if let Some(source) = checked_tokens(
@@ -2614,12 +1805,12 @@ impl NamedFunctionText {
     /// identity. Never change the meaning of an existing byte record.
     #[cfg(test)]
     pub(crate) fn project_bound(&self, contract: &str, body_hash: &str) -> Result<Value> {
-        self.project_resolved(contract, body_hash, crate::canonical_ast::ordinary_run_frame::Acquisition::Unresolved)
+        self.project_resolved(contract, body_hash, crate::canonical_ast::io_selection::Acquisition::Unresolved)
     }
 
     pub(crate) fn project_resolved(
         &self, contract: &str, body_hash: &str,
-        acquisition: crate::canonical_ast::ordinary_run_frame::Acquisition<'_>,
+        acquisition: crate::canonical_ast::io_selection::Acquisition<'_>,
     ) -> Result<Value> {
         if self.scalar_signature.is_some() && self.package_references.is_empty()
             && self.scalar_references.is_empty() && self.is_guarded_range()
@@ -2661,11 +1852,11 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn project(&self, contract: &str) -> Result<Value> {
-        self.project_in(contract, crate::canonical_ast::ordinary_run_frame::Acquisition::Unresolved, None)
+        self.project_in(contract, crate::canonical_ast::io_selection::Acquisition::Unresolved, None)
     }
 
     fn project_in(
-        &self, contract: &str, acquisition: crate::canonical_ast::ordinary_run_frame::Acquisition<'_>,
+        &self, contract: &str, acquisition: crate::canonical_ast::io_selection::Acquisition<'_>,
         body_hash: Option<&str>,
     ) -> Result<Value> {
         // Only ordinary scalar replay consumes literal pins. A different
@@ -2734,20 +1925,11 @@ impl NamedFunctionText {
             return self.byte_program_body();
         }
         if let Some(body) = self.foreign_tail_body()? { return Ok(body); }
-        if let Some(body) = self.ordinary_run_frame_body(contract, acquisition)? {
-            return Ok(body);
-        }
-        if let Some(body) = self.ordinary_project_helper_body(contract)? {
-            return Ok(body);
-        }
         if let Some(body) = self.stdio_entry_body(contract)? {
             return Ok(body);
         }
         if self.is_ordinary_scoped_syscall() {
             return Ok(serde_json::to_value(ordinary_syscall::wire_body(self)?)?);
-        }
-        if ordinary_validator::recognizes(self) {
-            return Ok(serde_json::to_value(ordinary_validator::wire_body(self, contract)?)?);
         }
         if let Some(body) = bounded_c_str::replay(self, contract)? { return Ok(body); }
         if let Some(body) = self.c_str_match()? { return Ok(serde_json::to_value(body)?); }
@@ -2801,8 +1983,6 @@ impl NamedFunctionText {
         if let Some(body) = self.owned_text_body()? { return Ok(body); }
         if let Some(body) = self.decimal_text_body()? { return Ok(body); }
         if let Some(body) = self.decimal_write()? { return Ok(serde_json::to_value(body)?); }
-        if let Some((body, _)) = self.reserved_renderer_bodies()? { return Ok(serde_json::to_value(body)?); }
-        if let Some(body) = self.counted_renderer_body()? { return Ok(serde_json::to_value(body)?); }
         if let Some((body, _)) = self.vector_concat()? {
             return Ok(serde_json::to_value(body)?);
         }
@@ -2846,9 +2026,6 @@ impl NamedFunctionText {
         if self.adapter_reference.is_some() {
             return self.syscall_adapter_body();
         }
-        if let Some((envelope, _)) = self.frame_layout_body()? {
-            return Ok(serde_json::to_value(envelope)?);
-        }
         if let Some(envelope) = self.byte_copy_body()? {
             return Ok(serde_json::to_value(envelope)?);
         }
@@ -2856,9 +2033,6 @@ impl NamedFunctionText {
             return Ok(serde_json::to_value(envelope)?);
         }
         if let Some(envelope) = self.record_outcome_body()? {
-            return Ok(serde_json::to_value(envelope)?);
-        }
-        if let Some(envelope) = self.launch_arguments_body()? {
             return Ok(serde_json::to_value(envelope)?);
         }
         if let Some(envelope) = self.byte_control_body()? {
@@ -2879,8 +2053,8 @@ impl NamedFunctionText {
         if matches!(form, Form::VectorClone) {
             return Err(invalid("missing exact vector clone trap requirement"));
         }
-        if matches!(form, Form::PrefixRewrite | Form::OffsetEmitter | Form::ReadEmitter | Form::RewriteValidator | Form::RewriteRenderer | Form::AuthenticatedRewrite | Form::LinkJoin | Form::LinkValidator | Form::RowProjector | Form::CallProjector | Form::GuardRewrite | Form::GuardDispatch | Form::FramingDecimal | Form::FramingJson | Form::CommandMulti | Form::CommandLeaf | Form::CommandFull | Form::CommandCombined | Form::LiteralChoice) {
-            return Err(invalid("missing named bootstrap vector requirements"));
+        if matches!(form, Form::FramingDecimal | Form::FramingJson | Form::LiteralChoice) {
+            return Err(invalid("missing named byte-vector requirements"));
         }
         Ok(serde_json::to_value(AstEnvelope {
             encoding_version: crate::canonical_ast::AST_ENCODING_VERSION,
@@ -2956,7 +2130,7 @@ impl NamedFunctionText {
             return Ok(());
         }
         if let Some(expected) = &self.scalar_signature {
-            let actual = if expected.starts_with("async (") || self.checked_forward() || self.is_byte_program() || ordinary_validator::recognizes(self)
+            let actual = if expected.starts_with("async (") || self.checked_forward() || self.is_byte_program()
                 || crate::canonical_ast::dispatch::candidate(expected)
                 || unit_store::is_signature(expected) || simd::recognizes(expected, &self.text)
                 || crate::canonical_ast::byte_output::Operation::recognize(expected).is_some()
@@ -3004,9 +2178,6 @@ impl NamedFunctionText {
             return parsed.check(&signature.typed);
         }
         if let Some(parsed) = self.record_outcome()? {
-            return parsed.check_signature(signature);
-        }
-        if let Some(parsed) = self.launch_arguments()? {
             return parsed.check_signature(signature);
         }
         if let Some(parsed) = self.byte_control()? {
@@ -3438,43 +2609,6 @@ fn update_signature() -> ScalarBody {
     }
 }
 
-pub(crate) fn frame_scalar_body(offset: bool) -> ScalarBody {
-    use crate::canonical_ast::CheckedArithmetic;
-    use ScalarType::I32;
-    let parameter = |id| Box::new(Expression::Binding { id });
-    let integer = |value: &str| Expression::Integer { ty: I32, value: value.into() };
-    let constant = |value| Box::new(integer(value));
-    let guard = |left, right, failure| Statement::If {
-        condition: Expression::Compare { operator: Comparison::Less, left, right },
-        then_branch: vec![Statement::Return { value: integer(failure) }],
-        else_branch: Vec::new(),
-    };
-    let (parameters, statements) = if offset {
-        let stride = Expression::CheckedArithmetic {
-            operator: CheckedArithmetic::Multiply, left: parameter(0), right: constant("5"),
-        };
-        (vec![BodyType::Scalar(I32)], vec![
-            guard(parameter(0), constant("0"), "-1"),
-            guard(constant("255"), parameter(0), "-1"),
-            Statement::Return { value: Expression::CheckedArithmetic {
-                operator: CheckedArithmetic::Add, left: constant("4"), right: Box::new(stride),
-            } },
-        ])
-    } else {
-        (vec![BodyType::Scalar(I32); 2], vec![
-            guard(parameter(1), parameter(0), "0"),
-            Statement::Return { value: integer("1") },
-        ])
-    };
-    ScalarBody {
-        callable_kind: ScalarCallableKind::Synchronous,
-        callable_form: ScalarCallableForm::Ordinary,
-        parameters,
-        result: BodyType::Scalar(I32),
-        statements,
-    }
-}
-
 pub fn signed_read_body() -> ScalarBody {
     let binding = |id| Box::new(Expression::Binding { id });
     use ScalarType::{Usize, I32, U8};
@@ -3566,112 +2700,4 @@ mod grammar_tests {
         }
     }
 
-    #[test]
-    fn compiler_variant_imports_its_companion_library() {
-        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../package-variants");
-        let load = |name: &str| {
-            crate::load(&root.join(name), crate::SUPPORTED_LANGUAGE_VERSIONS, Default::default()).unwrap()
-        };
-        let library = load("stdlib");
-        let compiler = load("bootstrap_rust_compiller");
-        let imports: Vec<_> = compiler.tables["imports"].values()
-            .filter(|import| import["library"] == "stdlib")
-            .collect();
-        assert_eq!(imports.len(), 1);
-        assert_eq!(imports[0]["version"], *library.tables["versions"].keys().next().unwrap());
-    }
-
-    #[test]
-    fn package_sources_round_trip_with_their_own_operands() {
-        use crate::semantic_identity::SemanticFunction;
-        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-        for (directory, members) in [
-            ("package-variants/stdlib", &[
-                ("try_copy_bytes", Form::FallibleCopy),
-                ("try_concat_bytes", Form::FalliblePair),
-            ][..]),
-            ("packages/bootstrap_spg_framing", &[
-                ("helper_9923", Form::SharedOrder),
-                ("helper_39f1", Form::SharedWindowSearch),
-                ("helper_4c2f", Form::FramingDecimal),
-                ("helper_a4a6", Form::FramingHexScan),
-                ("helper_d164", Form::FramingIdentifierScan),
-                ("helper_a80b", Form::FramingUtf8Scan),
-                ("helper_8506", Form::FramingJson),
-            ][..]),
-            ("package-variants/bootstrap_rust_compiller", &[
-                ("operator", Form::BinaryOperator),
-                ("binary", Form::BinaryBody),
-                ("call_operands", Form::CallOperands),
-                ("project_call", Form::CallProjector),
-                ("command_full", Form::CommandFull),
-                ("command_dispatch", Form::CommandCombined),
-                ("command_multi", Form::CommandMulti),
-                ("command_leaf", Form::CommandLeaf),
-                ("guard_rewrite", Form::GuardRewrite),
-                ("guard_dispatch", Form::GuardDispatch),
-                ("emit_join", Form::LinkJoin),
-                ("emit_validator", Form::LinkValidator),
-                ("render_bool", Form::LiteralChoice),
-                ("emit_offset", Form::OffsetEmitter),
-                ("quoted_pin", Form::QuotedPin),
-                ("emit_read", Form::ReadEmitter),
-                ("row_projector", Form::RowProjector),
-                ("authenticated_source", Form::AuthenticatedRewrite),
-                ("read_decimal", Form::TokenDecimal),
-                ("operand_guard_unparenthesized", Form::TokenGuard),
-                ("operand_guard", Form::StoredTokenGuard),
-            ][..]),
-        ] {
-            let path = root.join(directory);
-            let package = crate::load(&path, crate::SUPPORTED_LANGUAGE_VERSIONS, Default::default()).unwrap();
-            let tables = &package.tables;
-            let prefix = path.file_name().unwrap().to_str().unwrap();
-            for (member, expected) in members {
-                let name = format!("{prefix}.{member}");
-                let mut entries = tables["bindings"].values().filter(|binding| {
-                    let interface = binding["interface_hash"].as_str().unwrap();
-                    tables["interfaces"][interface]["name"] == name
-                });
-                let binding = entries.next().unwrap_or_else(|| panic!("missing {name}"));
-                assert!(entries.next().is_none(), "ambiguous {name}");
-                let pin = binding["impl_hash"].as_str().unwrap();
-                let row = SemanticFunction::from_row(pin, &tables["functions"][pin]).unwrap();
-                let stored = row.named_text.unwrap();
-                let (form, _) = stored.parse().unwrap();
-                assert_eq!(std::mem::discriminant(&form), std::mem::discriminant(expected), "{name}");
-                let replay = NamedFunctionText::from_source_tokens(stored.text.parse().unwrap()).unwrap();
-                assert_eq!(replay.text, stored.text, "{name}");
-            }
-        }
-    }
-
-    #[test]
-    fn shared_grammar_keeps_captures_and_rejections_local() {
-        let parse = |source: &str| NamedFunctionText::checked_source(source.parse().unwrap()).map(|(form, names, _)| (form, names));
-        let first = "{ if capacity < length { return 0_i32; } return 1_i32; }";
-        let second = "{ if available < needed { return 0_i32; } return 1_i32; }";
-        let changed = "{ if capacity <= length { return 0_i32; } return 1_i32; }";
-        for _ in 0..2 {
-            let mut counts = BTreeMap::new();
-            crate::with_record_checks(true, || {
-                let (form, names) = parse(first).unwrap();
-                assert!(matches!(form, Form::FrameCapacity));
-                assert_eq!(names["__capacity"], "capacity");
-                let (_, other) = parse(second).unwrap();
-                assert_eq!(other["__capacity"], "available");
-                assert_eq!(other["__length"], "needed");
-                assert!(parse(changed).is_err());
-                let read = Form::SignedRead.source();
-                let (form, scoped) = parse(&read.replace("__index", "__offset")).unwrap();
-                assert_eq!(scoped["__index"], scoped["__offset"]);
-                assert_eq!(parse(&form.layout(&scoped)).unwrap().1, scoped);
-                assert!(parse(&read.replace("__index", "__bytes")).is_err());
-                assert!(parse(&read.replace("__index", "r#__bytes")).is_err());
-                assert_eq!(parse(first).unwrap().1, names);
-            }, |name, count, _| { counts.insert(name.to_owned(), count); });
-            assert!(counts["parse grammar"] > 0);
-            assert!(counts["lookup grammar"] > counts["parse grammar"]);
-        }
-    }
 }

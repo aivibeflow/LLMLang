@@ -456,11 +456,6 @@ pub(super) fn proof_signature(
     if super::errno_adapter::covers(row) {
         return Err(llmlang_spg::Error::Invalid("errno access requires conditional storage and syscall verification".into()));
     }
-    if super::startup_frame::ordinary_output::covers(row) || super::startup_frame::project_helper::covers(row) {
-        return Err(llmlang_spg::Error::Invalid(
-            "ordinary compiler projection uses checked linked resource verification".into(),
-        ));
-    }
     if llmlang_spg::canonical_ast::dependent_call::scoped_abi_reference(&row["canonical_body"]).is_some() {
         return Err(llmlang_spg::Error::Invalid("scoped ABI calls use the reviewed native boundary".into()));
     }

@@ -630,7 +630,7 @@ fn check_vector_instance(
 /// Bind the supplied generic or bounded operation to its retained signature,
 /// its public contract and its body. Only the selected provider's sequence
 /// proof can discharge implementation conformance and public refinement.
-pub(super) fn prove_bootstrap_vector_provider(
+pub(super) fn prove_vector_provider(
     server: &Server, owner: &Program, call: &PackageCall, provider: &Program,
     implementation: &str, public: &str, evidence: &mut Value,
 ) -> Result<()> {
@@ -641,7 +641,7 @@ pub(super) fn prove_bootstrap_vector_provider(
         || row["provided_contract_hash"] != public
         || row["function_signature_hash"] != call.function_signature_hash
     {
-        return Err(validation("bootstrap rewrite requires exact verified vector providers"));
+        return Err(validation("byte-vector operation requires exact verified vector providers"));
     }
     changes::exact_package_requirement_admission(&owner.package())(call).map_err(validation)?;
     let dependencies = server.dependency_packages(provider)?;
@@ -1144,7 +1144,7 @@ impl Gate<'_> {
             return Ok(());
         }
         let targets = caller_targets_in(owner, self.views.map(|views| (self.server, views)))?;
-        self.check_sites(owner, previous, selected, incoming_only, &pins, &targets, None)
+        self.check_sites(owner, previous, selected, incoming_only, &pins, &targets)
     }
 
     fn check_sites(
@@ -1155,7 +1155,6 @@ impl Gate<'_> {
         incoming_only: bool,
         pins: &BTreeMap<String, Option<String>>,
         targets: &BTreeMap<String, BTreeSet<native::Target<'static>>>,
-        staged: Option<&llmlang_spg::hosted_vector::SelectedDispatch>,
     ) -> Result<()> {
         let before = previous.map(native_pins).transpose()?.unwrap_or_default();
         let guarded: BTreeSet<_> = owner.tables["contract_rules"]
@@ -1169,13 +1168,6 @@ impl Gate<'_> {
         // Each call still selects its own target, contract and proof.
         let mut packages = BTreeMap::new();
         for (caller, row) in &owner.tables["functions"] {
-            // A separate incremental pass checks only the newly staged row.
-            // Its immutable base was checked in the live workspace pass.
-            if let Some(scope) = staged {
-                if caller != &scope.function().impl_hash {
-                    continue;
-                }
-            }
             let mut calls = Vec::new();
             sites(&row["canonical_body"], "/canonical_body", &mut calls)?;
             if calls.is_empty() {
@@ -1184,9 +1176,7 @@ impl Gate<'_> {
             let byte_builder = row["canonical_body"]["body"]["kind"] == llmlang_spg::canonical_ast::byte_program::KIND
                 && !llmlang_spg::canonical_ast::byte_program::vectors(&row["canonical_body"])
                     .map_err(validation)?.is_empty();
-            let bootstrap_vectors = staged.is_some() || super::stream_dispatch::covers(row) || byte_builder || super::startup_frame::reserved_output::covers(row)
-                || super::startup_frame::project_helper::covers(row)
-                || unified_source::prefix_rewrite(&owner_package, row)?.is_some()
+            let checked_vectors = super::stream_dispatch::covers(row) || byte_builder
                 || super::byte_emitters::row_calls(
                     &owner_package, row, &owner_package.function_signature(row).map_err(validation)?,
                 )?.is_some();
@@ -1581,23 +1571,10 @@ impl Gate<'_> {
                         }
                         if (super::stream_dispatch::covers(row) && super::stream_dispatch::uses_file(row, &call)?)
                             || super::file_buffer::covers(row)
-                            || super::startup_frame::ordinary_output::covers(row)
                         {
-                            use llmlang_spg::canonical_ast::ordinary_run_frame as frame;
-                            let buffer = super::file_buffer::covers(row) || super::stream_dispatch::covers(row);
-                            if super::startup_frame::ordinary_output::covers(row) {
-                                frame::Frame::from_body(&row["canonical_body"])
-                                    .and_then(|frame|frame.check_provider(&provider.package(), &call, function))
-                                    .map_err(validation)?;
-                            } else {
-                                super::file_buffer::check_provider(&provider.package(), row, &call, function)?;
-                            }
+                            super::file_buffer::check_provider(&provider.package(), row, &call, function)?;
                             let selection = obligations::dependent_provider_inputs(version, &inputs["imports"])?;
-                            let mut catalog = if buffer {
-                                super::file_buffer::catalog(&owner_package,row,&call.package_slot)?
-                            } else {
-                                frame::Catalog::selected(&owner_package.tables["imports"],&call.package_slot).map_err(validation)?
-                            };
+                            let mut catalog = super::file_buffer::catalog(&owner_package, row, &call.package_slot)?;
                             catalog.require(version, Some(&selection)).map_err(validation)?;
                             if provider.name != call.package_slot || target != native::LINUX_X86_64
                                 || binding_scope != target || function["impl_hash"] != implementation
@@ -1815,18 +1792,18 @@ impl Gate<'_> {
                         if checked_trap {
                             return prove_registered_trap(owner, &call, provider, implementation, target, &mut check);
                         }
-                        if bootstrap_vectors && row["canonical_body"]["body"]["statements"].is_array()
+                        if checked_vectors && row["canonical_body"]["body"]["statements"].is_array()
                             && required.typed.get("type_parameters").is_some()
                         {
                             let site = row.pointer(&path).ok_or_else(|| validation("missing vector call site"))?;
                             check_vector_instance(site, &call, &required)?;
                         }
-                        let key = hash(&(slot, &inputs, implementation, &binding.pin, &call, bootstrap_vectors))?;
+                        let key = hash(&(slot, &inputs, implementation, &binding.pin, &call, checked_vectors))?;
                         let (evidence, result) = self.proofs.entry(key).or_insert_with(|| {
                             let mut evidence =
                                 json!({"obligation": "supported_contract_properties"});
-                            let result = if bootstrap_vectors {
-                                prove_bootstrap_vector_provider(
+                            let result = if checked_vectors {
+                                prove_vector_provider(
                                     self.server, owner, &call, provider, implementation,
                                     &binding.pin.required_contract_hash, &mut evidence,
                                 )
@@ -1845,7 +1822,7 @@ impl Gate<'_> {
                         if let Err(error) = result {
                             return Err(ServerError::new(error.code, &error.message));
                         }
-                        if !bootstrap_vectors {
+                        if !checked_vectors {
                             check["obligation"] = json!("selected_source_effects");
                             check["source_effects"] = json!(effects::resolve(
                                 self.server, provider, implementation, target,
@@ -1899,34 +1876,6 @@ impl Gate<'_> {
         }
         Ok(())
     }
-}
-
-/// Perform the actual per-site dependency checks on the reopened
-/// in-transaction caller. Never put it in a published member inventory.
-#[cfg(any())]
-pub(super) fn staged_sites(
-    server: &Server, base: &Program, owner: &Program, scope: &llmlang_spg::hosted_vector::SelectedDispatch,
-) -> Result<Vec<Value>> {
-    let dependencies = server.resolve_unified_dependencies(base)?;
-    let mut selected = BTreeMap::new();
-    let mut providers = json!({});
-    for &provider in dependencies.values() {
-        providers[&provider.name] = provider.publication_inputs()?;
-        selected.insert(provider.name.as_str(), provider);
-    }
-    let mut gate = Gate {
-        views: None, server, previous_providers: &Value::Null,
-        providers, proofs: BTreeMap::new(), feature_contexts: BTreeSet::new(),
-        checks: Vec::new(), failures: Vec::new(),
-    };
-    gate.check_sites(owner, None, &selected, false, &native_pins(owner)?, &BTreeMap::new(), Some(scope))?;
-    if let Some(failure) = gate.failures.first() {
-        return Err(validation(format!("staged caller dependency failed: {}", failure["message"])));
-    }
-    if gate.checks.is_empty() {
-        return Err(validation("missing staged caller checks"));
-    }
-    Ok(gate.checks)
 }
 
 #[cfg(test)]

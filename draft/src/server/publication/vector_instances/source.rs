@@ -2,7 +2,6 @@
 //! vector operations and the nonreturning language primitive. Runtime helpers,
 //! startup and lowering are outside this diagnostic. Never feed it to eligibility.
 use super::*;
-use llmlang_spg::Package;
 use crate::dependency_upgrade::{effects::vector_caller, source_abort};
 
 type Features = BTreeSet<String>;
@@ -23,7 +22,7 @@ impl ClosureMembers {
         instances: &Value,
         pinned: bool,
     ) -> Result<Value> {
-        let mut summary = match self.source_rows(server, root, os, instances, pinned, None) {
+        let mut summary = match self.source_rows(server, root, os, instances, pinned) {
             Ok(rows) => rows,
             Err(error) => json!({"status":"incomplete","reachable_source_features":null,
                 "diagnostics":[error.message]}),
@@ -52,28 +51,6 @@ impl ClosureMembers {
         Ok(summary)
     }
 
-    // Compute a prospective closure only with a sealed replay of the
-    // incoming body. Never add a synthetic caller to publication membership.
-    #[cfg(any())]
-    pub(crate) fn dispatch_features(
-        &self,
-        server: &Server,
-        root: &Program,
-        os: &str,
-        instances: &Value,
-        original: &Package,
-        dispatch: &llmlang_spg::hosted_vector::SelectedDispatch,
-    ) -> Result<Value> {
-        self.source_rows(
-            server,
-            root,
-            os,
-            instances,
-            true,
-            Some((original, dispatch)),
-        )
-    }
-
     fn source_rows(
         &self,
         server: &Server,
@@ -81,7 +58,6 @@ impl ClosureMembers {
         os: &str,
         instances: &Value,
         pinned: bool,
-        pending: Option<(&Package, &llmlang_spg::hosted_vector::SelectedDispatch)>,
     ) -> Result<Value> {
         let selected = self.closed_functions()?;
         if !pinned || !self.semantic.lifecycle_features.is_empty() {
@@ -215,81 +191,6 @@ impl ClosureMembers {
                 return Err(unsupported());
             }
         }
-        let mut incoming = None;
-        if let Some((original, dispatch)) = pending {
-            let function = dispatch.function();
-            let mut flags = BTreeSet::new();
-            let edges =
-                crate::dependency_upgrade::effects::dispatch_edges(original, dispatch, &mut flags)?;
-            let mut calls = BTreeSet::new();
-            let mut ordered = Vec::new();
-            for (reference, signature) in edges.local {
-                let id = &reference.impl_hash;
-                let row = package.tables["functions"]
-                    .get(id)
-                    .ok_or_else(unsupported)?;
-                let body = unified_source::decode_row(&package, row)?.body;
-                if signature
-                    != ast::DirectCallSignature::borrowed(body.parameters, body.result)
-                        .map_err(validation)?
-                    || !selected.contains(&(root.name.clone(), id.clone()))
-                    || !calls.insert(id.clone())
-                {
-                    return Err(validation(
-                        "incorrect dispatch provider signature or membership",
-                    ));
-                }
-                local_targets.insert(id.clone());
-                ordered.push(reference);
-            }
-            if json!(ordered) != dispatch.selection()["calls"] {
-                return Err(validation("changed ordered dispatch edges"));
-            }
-            let mut sites = Vec::new();
-            crate::dependency_upgrade::sites(&function.canonical_body, "", &mut sites)?;
-            let mut actual = BTreeSet::new();
-            for (path, call) in &sites {
-                let binding =
-                    &dispatch.selection()[VECTOR_PROVIDER_KEY]["bindings"][&call.qualified_interface];
-                let id = binding["implementation"].as_str().ok_or_else(unsupported)?;
-                let instance = &instances["instances"][id];
-                let site = function
-                    .canonical_body
-                    .pointer(path)
-                    .ok_or_else(unsupported)?;
-                if instance["status"] != "complete"
-                    || instance["signature"] != site["signature"]
-                    || binding["contract"] != call.required_contract_hash
-                    || binding["signature"] != call.function_signature_hash
-                    || binding["interface"] != call.required_interface_hash
-                    || !self.selects_binding(&call.package_slot, &call.required_interface_hash, id)
-                    || !self
-                        .links
-                        .iter()
-                        .any(|((_, req), pin)| req == call && pin == id)
-                {
-                    return Err(validation("unselected dispatch specialization"));
-                }
-                actual.insert(call.clone());
-                calls.insert(id.to_owned());
-            }
-            if actual != edges.packages
-                || actual.len() != 2
-                || function.os != os
-                || !function.arch.is_empty()
-            {
-                return Err(validation("missing dispatch operations or scope"));
-            }
-            incoming = Some((
-                function.impl_hash.clone(),
-                Node {
-                    owner: root.name.clone(),
-                    direct: flags.into_iter().map(str::to_owned).collect(),
-                    calls,
-                },
-                sites,
-            ));
-        }
         // A package-free root is covered only as an actual dependency of
         // the selected vector closure. Do not classify unrelated exports.
         if !helpers.is_subset(&local_targets)
@@ -303,21 +204,6 @@ impl ClosureMembers {
             return Err(validation(
                 "source selection contains unclassified functions or edges",
             ));
-        }
-        if let Some((id, node, sites)) = incoming {
-            if nodes.insert(id.clone(), node).is_some() {
-                return Err(unsupported());
-            }
-            let mut summary = summarize(&nodes, premises)?;
-            if summary["functions"][&id]["reachable_implementations"]
-                .as_array()
-                .map(Vec::len)
-                != Some(nodes.len())
-            {
-                return Err(validation("unrelated selected provider"));
-            }
-            summary["pending_vector_sites"] = json!(sites);
-            return Ok(summary);
         }
         summarize(&nodes, premises)
     }

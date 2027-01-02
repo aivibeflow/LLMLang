@@ -189,7 +189,7 @@ pub(super) fn obligations(block: &Block) -> Result<(Block, NumericStorage)> {
     };
     storage.validate()?;
     let decimal_extent = proc_macro2::Literal::usize_unsuffixed(storage.decimal_capacity);
-    let (outcome, error) = super::super::ordinary_run_frame::source_results(block)
+    let (outcome, error) = super::super::io_selection::source_results(block)
         .ok_or_else(|| invalid("missing numeric read patterns"))?;
     crate::check_hash(&outcome)?;
     crate::check_hash(&error)?;

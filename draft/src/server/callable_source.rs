@@ -19,10 +19,8 @@
 //! admission.
 
 mod borrowed;
-mod opcode_match;
 #[cfg(test)]
 mod match_trace;
-pub(crate) mod validator_native_comparison;
 use super::{native, validation, Package, Result};
 use llmlang_spg::canonical_ast::{
     byte_expression_source::{self as bx, adapt_integer_literal, unparenthesized},
@@ -110,24 +108,16 @@ pub(super) fn project_byte_collection(
     project_body(package, signature, source, &BTreeMap::new(), false, "USize")
 }
 
-pub(super) fn project_prefix_rewrite(
-    package: &Package,
-    signature: llmlang_spg::FunctionSignature,
-    source: &str,
-    imports: &BTreeMap<String, canonical::PackageCall>,
-) -> Result<canonical::ScalarBody> {
-    project_body(package, signature, source, imports, true, "USize")
-}
 
 pub(super) fn project_body(
     package: &Package,
     signature: llmlang_spg::FunctionSignature,
     source: &str,
     imports: &BTreeMap<String, canonical::PackageCall>,
-    bootstrap_comparison: bool,
+    byte_syntax: bool,
     size_cast: &'static str,
 ) -> Result<canonical::ScalarBody> {
-    project_body_with_syntax(package, signature, imports, bootstrap_comparison, size_cast, None, CastProfile::Ordinary, || {
+    project_body_with_syntax(package, signature, imports, byte_syntax, size_cast, None, CastProfile::Ordinary, || {
         syn::parse_str(source).map_err(|error| diagnostic(error.span(), error))
     })
 }
@@ -218,7 +208,7 @@ fn project_body_with_syntax(
     package: &Package,
     signature: llmlang_spg::FunctionSignature,
     imports: &BTreeMap<String, canonical::PackageCall>,
-    bootstrap_comparison: bool,
+    byte_syntax: bool,
     size_cast: &'static str,
     exact_records: Option<canonical::ScalarRecordCatalog>,
     profile: CastProfile,
@@ -361,7 +351,7 @@ fn project_body_with_syntax(
     super::scalar_source::normalize_exits(&mut syntax)?;
     let mut lower = Lower {
         profile,
-        package, imports, bootstrap_comparison, size_cast, callable_kind: kind, closure_depth: 0, owner_context: None,
+        package, imports, byte_syntax, size_cast, callable_kind: kind, closure_depth: 0, owner_context: None,
         slots: vec![slots], records, result: result.clone(), error: None,
         callable_effects, type_parameters, parametric_sum, sum_guard_seen: false,
     };
@@ -370,7 +360,7 @@ fn project_body_with_syntax(
     if let Some(error) = lower.error {
         return Err(error);
     }
-    if bootstrap_comparison && !package.is_unified_profile()
+    if byte_syntax && !package.is_unified_profile()
         && llmlang_spg::function_signature_text(&signature.typed).is_ok_and(|text| {
             text == "(input: ByteSlice, helper: Bool, callee_arity: U8) -> ByteVec"
         })
@@ -533,7 +523,7 @@ fn direct_callee(package: &Package, implementation: &str, required: &str) -> Res
 
 struct Lower<'a> {
     profile: CastProfile,
-    bootstrap_comparison: bool,
+    byte_syntax: bool,
     size_cast: &'static str,
     package: &'a Package,
     imports: &'a BTreeMap<String, canonical::PackageCall>,
@@ -680,54 +670,34 @@ impl Lower<'_> {
                     // context; the declared annotation supplies it.
                     self.owner_context = declared.clone();
                     let lowered = match unparenthesized(&init.expr) {
-                        Expr::If(choice) if self.bootstrap_comparison => {
-                            if let Some(header) = self.renderer_header_choice(choice)? {
-                                Ok(header)
-                            } else if let Some(minimum) = self.bootstrap_minimum(choice)? {
+                        Expr::If(choice) if self.byte_syntax => {
+                            if let Some(minimum) = self.byte_minimum(choice)? {
                                 Ok(minimum)
-                            } else if let Some(boolean) = self.bootstrap_boolean_choice(choice)? {
+                            } else if let Some(boolean) = self.boolean_choice(choice)? {
                                 Ok(boolean)
-                            } else if let Some(size) = self.bootstrap_size_choice(choice)? {
+                            } else if let Some(size) = self.size_choice(choice)? {
                                 Ok(size)
-                            } else if let Some(kind) = self.prior_record_kind(choice)? {
-                                Ok(kind)
                             } else {
                                 self.borrowed_byte_choice(choice)
                             }
                         }
-                        Expr::Match(branch) if self.bootstrap_comparison => {
-                            if let Some(offset) = self.checked_frame_offset(branch)? {
-                                Ok(offset)
-                            } else if let Some((prelude, value, ty)) = self.validator_opcode_match(branch)? {
-                                statements.extend(prelude);
-                                Ok((value, ty))
-                            } else if let Some(choice) = self.shared_byte_match(branch)? {
+                        Expr::Match(branch) if self.byte_syntax => {
+                            if let Some(choice) = self.shared_byte_match(branch)? {
                                 Ok(choice)
                             } else {
                                 self.byte_boolean_match(branch)
                             }
                         }
-                        Expr::Call(call) if self.bootstrap_comparison => {
-                            if let Some(read) = self.checked_frame_read(call, statements.last())? {
-                                Ok(read)
-                            } else {
-                                self.expr(&init.expr)
-                            }
-                        }
-                        Expr::Cast(cast) if self.bootstrap_comparison => {
+                        Expr::Cast(cast) if self.byte_syntax => {
                             let previous = position.checked_sub(1).and_then(|index| source_items.get(index));
-                            if let Some(length) = self.guarded_frame_length(cast, previous)? {
-                                Ok(length)
-                            } else if let Some(offset) = self.bootstrap_guarded_offset(cast, previous)? {
+                            if let Some(offset) = self.guarded_offset_cast(cast, previous)? {
                                 Ok(offset)
-                            } else if let Some(opcode) = self.guarded_frame_opcode(cast, &statements)? {
-                                Ok(opcode)
                             } else {
                                 self.expr(&init.expr)
                             }
                         }
                         Expr::Lit(syn::ExprLit { attrs, lit: Lit::ByteStr(literal) })
-                            if self.bootstrap_comparison && attrs.is_empty() && literal.suffix().is_empty()
+                            if self.byte_syntax && attrs.is_empty() && literal.suffix().is_empty()
                             && matches!(&local.pat, Pat::Ident(binding) if binding.mutability.is_none()) =>
                             Ok((AuthoredExpression::ByteString(literal.value()),
                                 canonical::parse_body_type_annotation("ByteSlice").map_err(validation)?)),
@@ -803,15 +773,7 @@ impl Lower<'_> {
                     Expr::Loop(_) => {
                         statements.push(self.loop_statement(expr, returns)?);
                     }
-                    Expr::Match(branch) if self.bootstrap_comparison
-                        && matches!(unparenthesized(&branch.expr), Expr::Tuple(_)) =>
-                    {
-                        let pair = self.checked_capacity_pair(branch)?.ok_or_else(|| diagnostic(
-                            expr.span(), "general match statements are outside this projection",
-                        ))?;
-                        statements.push(pair);
-                    }
-                    Expr::Match(branch) if self.bootstrap_comparison && branch.arms.iter().any(|arm| {
+                    Expr::Match(branch) if self.byte_syntax && branch.arms.iter().any(|arm| {
                         matches!(arm.pat, Pat::Range(_) | Pat::Or(_) | Pat::Lit(_))
                     }) => {
                         statements.push(self.byte_match(branch, is_last && tail && semi.is_none(), returns)?);
@@ -851,7 +813,7 @@ impl Lower<'_> {
                             // The trailing expression is the body's result.
                             let (mut value, mut ty) = self.expr_in(expr, Some(&self.result.clone()))?;
                             // Unsuffixed tail literals in byte-valued branches inherit the result type.
-                            if self.bootstrap_comparison && self.result == BodyType::Scalar(ScalarType::U8)
+                            if self.byte_syntax && self.result == BodyType::Scalar(ScalarType::U8)
                             {
                                 (value, ty) = adapt_integer_literal(expr, (value, ty), &self.result);
                             }
@@ -871,7 +833,7 @@ impl Lower<'_> {
                                 "only calls, awaits and closures are admitted as discarded statements")),
                         }
                         let (mut value, _) = self.expr(expr)?;
-                        if self.bootstrap_comparison {
+                        if self.byte_syntax {
                             statements.extend(canonical::byte_vector_source::materialize_discarded_fragment(
                                 &mut value, position,
                             ));
@@ -1337,9 +1299,9 @@ impl Lower<'_> {
                 let name = self.binding_path(path)?;
                 let (mut index, mut index_type) = self.expr(&indexed.index)?;
                 let expected = self.element_write_surface(&name, expr.span())?;
-                // In this bootstrap comparison the exclusive slice supplies
+                // In this byte-source projection the exclusive slice supplies
                 // the index context for the unsuffixed result[2] write.
-                if self.bootstrap_comparison
+                if self.byte_syntax
                     && expected == BodyType::Scalar(ScalarType::U8)
                     && matches!(self.slot(&name), Some(Slot {
                         ty: BodyType::Sequence { role: BorrowRole::Exclusive, .. }, ..
@@ -1399,7 +1361,7 @@ impl Lower<'_> {
 
     // The framing comparator joins one of two live Usize values. Match
     // the exact source shape and preserve the ordered test and both arms.
-    fn bootstrap_minimum(
+    fn byte_minimum(
         &self, choice: &ExprIf,
     ) -> Result<Option<(AuthoredExpression, BodyType)>> {
         let Some((_, otherwise)) = &choice.else_branch else { return Ok(None) };
@@ -1474,52 +1436,10 @@ impl Lower<'_> {
     /// Project USize-to-I32 narrowing on the fallthrough from the stock
     /// validator's upper-bound test. Both expressions read the same immutable
     /// binding and the failing branch exits the enclosing function.
-    fn guarded_frame_length(
-        &self, cast: &syn::ExprCast, previous: Option<&Stmt>,
-    ) -> Result<Option<(AuthoredExpression, BodyType)>> {
-        use ScalarType::{I32, Usize};
-        if self.size_cast != "USize" || self.result != BodyType::Scalar(ScalarType::Bool) {
-            return Ok(None);
-        }
-        let Some(Stmt::Expr(Expr::If(guard), _)) = previous else { return Ok(None) };
-        let (Expr::Path(operand), syn::Type::Path(target), Expr::Binary(test)) =
-            (unparenthesized(&cast.expr), cast.ty.as_ref(), unparenthesized(&guard.cond))
-        else { return Ok(None) };
-        if !cast.attrs.is_empty() || !operand.attrs.is_empty() || target.qself.is_some()
-            || !target.path.is_ident("I32") || !guard.attrs.is_empty() || guard.else_branch.is_some()
-            || !test.attrs.is_empty() || !matches!(test.op, BinOp::Gt(_))
-        {
-            return Ok(None);
-        }
-        let (Expr::Path(tested), Expr::Lit(syn::ExprLit { attrs, lit: Lit::Int(limit) })) =
-            (unparenthesized(&test.left), unparenthesized(&test.right))
-        else { return Ok(None) };
-        let [Stmt::Expr(Expr::Return(ret), _)] = guard.then_branch.stmts.as_slice()
-        else { return Ok(None) };
-        if !tested.attrs.is_empty() || !attrs.is_empty() || !limit.suffix().is_empty()
-            || limit.base10_parse::<i32>().ok() != Some(i32::MAX)
-            || !ret.attrs.is_empty()
-            || !matches!(ret.expr.as_deref().map(unparenthesized),
-                Some(Expr::Lit(syn::ExprLit { attrs, lit: Lit::Bool(value) }))
-                    if attrs.is_empty() && !value.value)
-        {
-            return Ok(None);
-        }
-        let name = self.binding_path(operand)?;
-        if name != self.binding_path(tested)?
-            || !self.slot(&name).is_some_and(|slot| !slot.mutable && slot.ty == BodyType::Scalar(Usize))
-        {
-            return Ok(None);
-        }
-        Ok(Some((AuthoredExpression::IntegerConversion {
-            source: Usize, target: I32, mode: canonical::ConversionMode::Proof,
-            operand: Box::new(AuthoredExpression::Name(name)),
-        }, BodyType::Scalar(I32))))
-    }
 
     /// Project the signed offset on the fallthrough from an immediately
     /// preceding negative-offset return that reads the same immutable binding.
-    fn bootstrap_guarded_offset(
+    fn guarded_offset_cast(
         &self, cast: &syn::ExprCast, previous: Option<&Stmt>,
     ) -> Result<Option<(AuthoredExpression, BodyType)>> {
         use ScalarType::{I32, Usize};
@@ -1539,7 +1459,7 @@ impl Lower<'_> {
         let [Stmt::Expr(Expr::Return(ret), Some(_))] = guard.then_branch.stmts.as_slice()
         else { return Ok(None) };
         let returns_failure = match (&self.result, ret.expr.as_deref().map(unparenthesized)) {
-            (BodyType::Scalar(I32), Some(value)) => bootstrap_i32_return_literal(value).as_deref() == Some("-1"),
+            (BodyType::Scalar(I32), Some(value)) => signed_return_literal(value).as_deref() == Some("-1"),
             (BodyType::Scalar(ScalarType::Bool), Some(Expr::Lit(syn::ExprLit { attrs, lit: Lit::Bool(value) }))) => {
                 attrs.is_empty() && !value.value
             }
@@ -1574,7 +1494,7 @@ impl Lower<'_> {
             .replace(" ,", ",")
             .replace(" ;", ";")
             .replace("& mut", "&mut");
-        if self.size_cast == "USize" && (self.package.is_unified_profile() || self.bootstrap_comparison) {
+        if self.size_cast == "USize" && (self.package.is_unified_profile() || self.byte_syntax) {
             canonical::parse_unified_body_type_annotation_in(&spelling, &self.type_parameters).map_err(validation)
         } else {
             parse_body_type_annotation_in(&spelling, &self.type_parameters).map_err(validation)
@@ -1593,13 +1513,13 @@ impl Lower<'_> {
     ) -> Result<(AuthoredExpression, BodyType)> {
         // Only a return or tail position supplies the I32 result type.
         let expr = unparenthesized(expr);
-        if self.bootstrap_comparison && expected == Some(&BodyType::Scalar(ScalarType::I32)) {
-            if let Some(value) = bootstrap_i32_return_literal(expr) {
+        if self.byte_syntax && expected == Some(&BodyType::Scalar(ScalarType::I32)) {
+            if let Some(value) = signed_return_literal(expr) {
                 return Ok((AuthoredExpression::Integer { ty: ScalarType::I32, value },
                     BodyType::Scalar(ScalarType::I32)));
             }
         }
-        if self.bootstrap_comparison {
+        if self.byte_syntax {
             if let Some(BodyType::Scalar(ty @ (ScalarType::U64 | ScalarType::Usize))) = expected {
                 if matches!(expr, Expr::Lit(syn::ExprLit { attrs, lit: Lit::Int(number) })
                     if attrs.is_empty() && number.suffix().is_empty() && number.base10_digits() == "0")
@@ -1628,7 +1548,7 @@ impl Lower<'_> {
                     source, target, mode: canonical::ConversionMode::Proof, operand: Box::new(operand),
                 }, BodyType::Scalar(target)))
             }
-            Expr::Cast(cast) if self.bootstrap_comparison && cast.attrs.is_empty()
+            Expr::Cast(cast) if self.byte_syntax && cast.attrs.is_empty()
                 && expected == Some(&BodyType::Scalar(ScalarType::I32))
                 && matches!(unparenthesized(&cast.expr), Expr::Index(_))
                 && matches!(cast.ty.as_ref(), syn::Type::Path(p)
@@ -1643,13 +1563,13 @@ impl Lower<'_> {
                     mode: canonical::ConversionMode::Proof, operand: Box::new(operand),
                 }, BodyType::Scalar(ScalarType::I32)))
             }
-            // Keep the index type distinct from U64. The bootstrap comparison
+            // Keep the index type distinct from U64. The byte-source projection
             // also uses the lossless conversion from a U64 word to Usize.
             Expr::Cast(cast) if cast.attrs.is_empty()
                 && matches!(cast.ty.as_ref(), syn::Type::Path(p)
                     if p.qself.is_none() && p.path.is_ident(self.size_cast)) => {
                 let (operand, ty) = self.expr(&cast.expr)?;
-                if self.bootstrap_comparison
+                if self.byte_syntax
                     && matches!(ty, BodyType::Scalar(ScalarType::U32 | ScalarType::U64))
                 {
                     let BodyType::Scalar(source) = ty else { unreachable!("matched a scalar") };
@@ -1659,9 +1579,9 @@ impl Lower<'_> {
                     }, BodyType::Scalar(ScalarType::Usize)));
                 }
                 if ty != BodyType::Scalar(ScalarType::U8) {
-                    if self.bootstrap_comparison && ty == BodyType::Scalar(ScalarType::I32) {
+                    if self.byte_syntax && ty == BodyType::Scalar(ScalarType::I32) {
                         return Err(diagnostic(cast.span(),
-                            format!("I32 to {} cast is outside the bootstrap comparison", self.size_cast)));
+                            format!("I32 to {} cast is outside the byte-source projection", self.size_cast)));
                     }
                     return Err(diagnostic(cast.span(), "SIMD index widening requires U8"));
                 }
@@ -1670,7 +1590,7 @@ impl Lower<'_> {
                     mode: canonical::ConversionMode::Proof, operand: Box::new(operand),
                 }, BodyType::Scalar(ScalarType::Usize)))
             }
-            Expr::Cast(cast) if self.bootstrap_comparison && cast.attrs.is_empty()
+            Expr::Cast(cast) if self.byte_syntax && cast.attrs.is_empty()
                 && matches!(cast.ty.as_ref(), syn::Type::Path(p)
                     if p.qself.is_none() && p.path.is_ident("U32")) => {
                 let (operand, ty) = self.expr(&cast.expr)?;
@@ -1682,7 +1602,7 @@ impl Lower<'_> {
                     operand: Box::new(operand),
                 }, BodyType::Scalar(ScalarType::U32)))
             }
-            Expr::Cast(cast) if self.bootstrap_comparison && cast.attrs.is_empty()
+            Expr::Cast(cast) if self.byte_syntax && cast.attrs.is_empty()
                 && matches!(cast.ty.as_ref(), syn::Type::Path(p)
                     if p.qself.is_none() && (p.path.is_ident("U64") || p.path.is_ident("U8"))) => {
                 use canonical::WordType::{U64, U8};
@@ -1839,7 +1759,7 @@ impl Lower<'_> {
             return Err(diagnostic(call.span(), "slice::len takes exactly one argument"));
         }
         let argument = call.args.iter().next().expect("one argument");
-        if self.bootstrap_comparison {
+        if self.byte_syntax {
             if let Some(Expr::Path(path)) = full_shared_view(unparenthesized(argument)) {
                 let name = self.binding_path(path)?;
                 if self.slot(&name).is_some_and(|slot| matches!(&slot.ty,
@@ -2009,7 +1929,7 @@ impl Lower<'_> {
     /// lists every element, so the operand must be a pure constant:
     /// expanding a non-literal operand would change how often it evaluates.
     fn array_repeat(&mut self, repeated: &syn::ExprRepeat) -> Result<(AuthoredExpression, BodyType)> {
-        if self.bootstrap_comparison {
+        if self.byte_syntax {
             let cells = validator_cells_source::repeat(repeated, 256)
                 .map_err(|error| diagnostic(repeated.span(), error))?;
             if let Some(cells) = cells {
@@ -2022,7 +1942,7 @@ impl Lower<'_> {
         }
         let (value, element_type) = match unparenthesized(&repeated.expr) {
             Expr::Lit(literal) => self.literal(literal)?,
-            Expr::Cast(cast) if self.bootstrap_comparison && cast.attrs.is_empty()
+            Expr::Cast(cast) if self.byte_syntax && cast.attrs.is_empty()
                 && matches!(cast.ty.as_ref(), syn::Type::Path(p)
                     if p.qself.is_none() && p.path.is_ident(self.size_cast))
                 && matches!(unparenthesized(&cast.expr), Expr::Lit(syn::ExprLit {
@@ -2054,7 +1974,7 @@ impl Lower<'_> {
         if matches!(unparenthesized(&repeated.expr), Expr::Cast(_))
             && !matches!(length, 8 | 14)
         {
-            return Err(diagnostic(repeated.span(), "unsupported bootstrap zero-array shape"));
+            return Err(diagnostic(repeated.span(), "unsupported byte array shape"));
         }
         let mut elements = Vec::new();
         elements.try_reserve_exact(length)
@@ -2243,7 +2163,7 @@ impl Lower<'_> {
         let implementation = literal_hash(arguments.next(), call.span(), "implementation")?;
         let required = literal_hash(arguments.next(), call.span(), "contract")?;
         let remaining: Vec<_> = arguments.collect();
-        if self.bootstrap_comparison {
+        if self.byte_syntax {
             if let Some(call) = self.borrowed_direct_call(call, &implementation, &required, &remaining)? {
                 return Ok(call);
             }
@@ -2425,7 +2345,7 @@ impl Lower<'_> {
     ) -> Result<(AuthoredExpression, BodyType)> {
         use canonical::byte_vector_source::{project, ProjectionError};
         project(
-            call, reference, self.bootstrap_comparison, unparenthesized, shared_byte_string, self,
+            call, reference, self.byte_syntax, unparenthesized, shared_byte_string, self,
         ).map_err(|error| match error {
             ProjectionError::Model(error) => validation(error),
             ProjectionError::Source { span, message } => diagnostic(span, message),
@@ -2856,7 +2776,7 @@ impl Lower<'_> {
     }
 
     /// Preserve the branches of the renderer's conditional size arithmetic.
-    fn bootstrap_size_choice(&mut self, choice: &ExprIf) -> Result<Option<(AuthoredExpression, BodyType)>> {
+    fn size_choice(&mut self, choice: &ExprIf) -> Result<Option<(AuthoredExpression, BodyType)>> {
         if !matches!(unparenthesized(&choice.cond), Expr::Binary(test)
             if test.attrs.is_empty() && matches!(test.op, BinOp::Eq(_))
                 && matches!(unparenthesized(&test.left), Expr::Path(_))
@@ -2893,7 +2813,7 @@ impl Lower<'_> {
         }, ty)))
     }
 
-    fn bootstrap_boolean_choice(&mut self, choice: &ExprIf) -> Result<Option<(AuthoredExpression, BodyType)>> {
+    fn boolean_choice(&mut self, choice: &ExprIf) -> Result<Option<(AuthoredExpression, BodyType)>> {
         let Some((_, otherwise)) = &choice.else_branch else { return Ok(None); };
         let Expr::Block(otherwise) = unparenthesized(otherwise) else { return Ok(None); };
         if !choice.attrs.is_empty() || !otherwise.attrs.is_empty() || otherwise.label.is_some() {
@@ -2922,13 +2842,10 @@ impl Lower<'_> {
     }
 
     /// Read a record kind only on the branch proving that its index is earlier.
-    fn prior_record_kind(&mut self, choice: &ExprIf) -> Result<Option<(AuthoredExpression, BodyType)>> {
-        validator_cells_source::prior_kind(choice, 256, self)
-    }
 
     fn binary(&mut self, binary: &syn::ExprBinary) -> Result<(AuthoredExpression, BodyType)> {
         let (left, left_type) = self.expr(&binary.left)?;
-        if self.bootstrap_comparison && binary.attrs.is_empty()
+        if self.byte_syntax && binary.attrs.is_empty()
             && matches!(binary.op, BinOp::Eq(_) | BinOp::Ne(_))
             && matches!(left, AuthoredExpression::Name(_) | AuthoredExpression::RangeSlice { end: Some(_), .. })
             && left_type == canonical::parse_body_type_annotation("ByteSlice").map_err(validation)?
@@ -2941,7 +2858,7 @@ impl Lower<'_> {
             }
         }
         let (right, right_type) = self.expr(&binary.right)?;
-        let (right, right_type) = if self.bootstrap_comparison
+        let (right, right_type) = if self.byte_syntax
             && matches!(left_type, BodyType::Scalar(ScalarType::U8 | ScalarType::U64))
             && matches!(binary.op, BinOp::BitAnd(_))
         {
@@ -2949,7 +2866,7 @@ impl Lower<'_> {
         } else {
             (right, right_type)
         };
-        if self.bootstrap_comparison && matches!(left_type, BodyType::Scalar(ScalarType::Usize | ScalarType::U64))
+        if self.byte_syntax && matches!(left_type, BodyType::Scalar(ScalarType::Usize | ScalarType::U64))
             && matches!(binary.op, BinOp::Shl(_) | BinOp::Shr(_)) && binary.attrs.is_empty()
         {
             if left_type == BodyType::Scalar(ScalarType::U64) && right_type == left_type
@@ -2971,13 +2888,13 @@ impl Lower<'_> {
                 left_shift: matches!(binary.op, BinOp::Shl(_)), operand: Box::new(left), count,
             }, left_type));
         }
-        if self.bootstrap_comparison && left_type == BodyType::Scalar(ScalarType::U64)
+        if self.byte_syntax && left_type == BodyType::Scalar(ScalarType::U64)
             && right_type == left_type && matches!(binary.op, BinOp::BitOr(_)) && binary.attrs.is_empty()
         {
             return Ok((AuthoredExpression::BitwiseOr { left: Box::new(left), right: Box::new(right) },
                 left_type));
         }
-        if self.bootstrap_comparison && left_type == BodyType::Scalar(ScalarType::U64)
+        if self.byte_syntax && left_type == BodyType::Scalar(ScalarType::U64)
             && right_type == left_type && matches!(binary.op, BinOp::BitAnd(_)) && binary.attrs.is_empty()
         {
             return Ok((AuthoredExpression::BitwiseAnd { left: Box::new(left), right: Box::new(right) },
@@ -3039,7 +2956,7 @@ impl Lower<'_> {
                 if matches!(left_type, BodyType::Sequence { .. }) {
                     let shared_view = |operand: &Expr| matches!(unparenthesized(operand), Expr::Reference(r)
                         if r.attrs.is_empty() && r.mutability.is_none());
-                    if !self.bootstrap_comparison || !binary.attrs.is_empty()
+                    if !self.byte_syntax || !binary.attrs.is_empty()
                         || !(shared_view(&binary.left) || shared_view(&binary.right))
                     {
                         return Err(diagnostic(binary.span(), "expected a shared byte range comparison"));
@@ -3052,7 +2969,7 @@ impl Lower<'_> {
                 };
                 Ok((node, BodyType::Scalar(ScalarType::Bool)))
             }
-            BinOp::Rem(_) if self.bootstrap_comparison && binary.attrs.is_empty()
+            BinOp::Rem(_) if self.byte_syntax && binary.attrs.is_empty()
                 && matches!(left_type, BodyType::Scalar(ScalarType::U8 | ScalarType::U64 | ScalarType::Usize))
                 && right_type == left_type
                 && matches!(&right, AuthoredExpression::Integer { value, .. } if value != "0") =>
@@ -3150,7 +3067,7 @@ impl Lower<'_> {
     /// is the element sequence with the view's role; the bounds are `Usize`
     /// and their arithmetic stays a verification obligation. Inclusive
     /// bounds and mutable views fail closed. The archived renderer may lend
-    /// a temporary shared view in the bootstrap comparison.
+    /// a temporary shared view in the byte-source projection.
     fn range_view(
         &mut self, indexed: &ExprIndex, referenced: bool,
     ) -> Result<(AuthoredExpression, BodyType)> {
@@ -3168,11 +3085,11 @@ impl Lower<'_> {
             return Err(diagnostic(range.span(),
                 "inclusive range bounds are outside this projection"));
         }
-        if range.start.is_none() && !(self.bootstrap_comparison && referenced && range.end.is_some()) {
+        if range.start.is_none() && !(self.byte_syntax && referenced && range.end.is_some()) {
             return Err(diagnostic(range.span(), "a range view requires a start bound"));
         }
         let (base, base_type) = self.expr(&indexed.expr)?;
-        let rendered_view = self.bootstrap_comparison && referenced
+        let rendered_view = self.byte_syntax && referenced
             && matches!(&base_type, BodyType::Owner { element, kind: OwnerKind::Vector, borrow: OwnerBorrow::Owned }
                 if **element == BodyType::Scalar(ScalarType::U8));
         let usize_type = BodyType::Scalar(ScalarType::Usize);
@@ -3184,7 +3101,7 @@ impl Lower<'_> {
                     format!("a range view start requires a {} bound", self.size_cast)));
             }
             start
-        } else if self.bootstrap_comparison && referenced && range.end.is_some()
+        } else if self.byte_syntax && referenced && range.end.is_some()
             && (rendered_view || base_type == canonical::parse_body_type_annotation("ByteSlice").map_err(validation)?)
         {
             AuthoredExpression::Integer { ty: ScalarType::Usize, value: "0".into() }
@@ -3431,7 +3348,7 @@ fn arithmetic(operator: &BinOp) -> Result<FloatOperator> {
     })
 }
 
-fn bootstrap_i32_return_literal(expression: &Expr) -> Option<String> {
+fn signed_return_literal(expression: &Expr) -> Option<String> {
     let (literal, sign) = match expression {
         Expr::Unary(unary) if unary.attrs.is_empty() && matches!(unary.op, UnOp::Neg(_)) =>
             (unparenthesized(&unary.expr), -1),
@@ -4353,81 +4270,6 @@ mod tests {
         Ok(body)
     }
 
-    #[test]
-    fn renderer_append_borrows_the_whole_fixed_byte_array() {
-        let reference = |name: &str, signature: &str, contract: &str| canonical::PackageCall {
-            package_slot: "stdlib".into(),
-            qualified_interface: name.into(),
-            required_interface_hash: llmlang_spg::semantic_identity::interface_hash(
-                name, contract, signature,
-            ).unwrap(),
-            required_contract_hash: contract.into(),
-            function_signature_hash: signature.into(),
-        };
-        let clone = reference("stdlib.to_vec",
-            "e4cba34dc9aac60b92da6b8798ad5d8a28b66dd19335857acf4d2ed1a7d1147f",
-            "77536620875eca013366ee649bb4c55271bd8163ed4702e774a018146adb940f");
-        let append = reference("stdlib.extend_from_slice",
-            "1c868a1b9c782b1736a53640039707febbb1019c304390a71cac47c544fe0fb0",
-            "c1a92bcb814947fea9a792e3da58c59f46d457ea22f7cb3419f28fca68a4a08c");
-        let imports = BTreeMap::from([
-            (clone.qualified_interface.clone(), clone),
-            (append.qualified_interface.clone(), append.clone()),
-        ]);
-        let mut package = fixture().package.as_unified_profile().unwrap();
-        for entry in imports.values() {
-            package.tables.get_mut("interfaces").unwrap()
-                .insert(entry.required_interface_hash.clone(), json!({"name": entry.qualified_interface}));
-        }
-        package.tables.get_mut("imports").unwrap().insert("stdlib".into(), json!({
-            "library": "stdlib", "type": "native_package", "version": "22".repeat(32),
-        }));
-        let declaration = signature(&json!({
-            "parameters": [{"name": "byte", "type": "U8"}], "result": "ByteVec",
-        }));
-        let project = |text: &str| project_prefix_rewrite(&package, declaration.clone(), text, &imports);
-        for (elements, extent) in [("b'v', b'0', byte", 3), ("b'0', byte", 2)] {
-            let source = format!(r#"{{
-                let mut output = stdlib::to_vec(b"prefix");
-                let left = [{elements}];
-                stdlib::extend_from_slice(output, &left);
-                output
-            }}"#);
-            let body = project(&source).unwrap();
-            assert_eq!(project(&source.replace("&left", &format!("&left[0..{extent}]"))).unwrap(), body);
-            assert_ne!(project(&source.replace("&left", "&left[0..1]")).unwrap().body_hash().unwrap(),
-                       body.body_hash().unwrap());
-            if extent == 3 {
-                let inline = source.replace(&format!("let left = [{elements}];"), "")
-                    .replace("&left", &format!("&[{elements}]"));
-                assert_eq!(project(&inline).unwrap(), body);
-                for wrong in [
-                    inline.replace("&[", "&mut ["),
-                    inline.replace(elements, "b'v', b'0', 4_u16"),
-                    inline.replace("stdlib::extend_from_slice(output,", "stdlib::to_vec("),
-                ] {
-                    assert_ne!(inline, wrong);
-                    assert!(project(&wrong).is_err(), "{wrong}");
-                }
-            }
-            let Statement::Discard { value: call } = &body.statements[2]
-            else { panic!("expected an append operation"); };
-            assert!(matches!(call, Expression::PackageCall { reference, arguments, .. }
-                if *reference == append && matches!(arguments.as_slice(), [
-                    Expression::Binding { id: 1 }, Expression::RangeSlice { base, start, end: Some(end) },
-                ] if **base == (Expression::Binding { id: 2 })
-                    && **start == (Expression::Integer { ty: ScalarType::Usize, value: "0".into() })
-                    && **end == (Expression::Integer { ty: ScalarType::Usize, value: extent.to_string() }))));
-            for wrong in [
-                source.replace("&left", "&mut left"),
-                source.replace("&left", "left"),
-                source.replace(elements, "1_u16, 2_u16"),
-                source.replace("stdlib::extend_from_slice(output, &left);", "let copy = stdlib::to_vec(&left);"),
-            ] {
-                assert!(project(&wrong).is_err(), "{wrong}");
-            }
-        }
-    }
 
     #[test]
     fn earlier_record_kind_does_not_read_on_fallback() {

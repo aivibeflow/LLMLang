@@ -287,19 +287,8 @@ fn logical_scalar_reference(record: wire::NamedScalarReference, typed_text: bool
 }
 
 pub(crate) fn encode_unified_function_row(key: &str, row: &Value) -> Result<Vec<u8>> {
-    encode_function_in(key, row, None)
-}
-
-// A scoped decode needs the same independently resolved selection on
-// re-encoding. It never infers scope from a serialized pin or target.
-pub(crate) fn encode_function_in(
-    key: &str, row: &Value, selected: Option<&crate::hosted_vector::ResolvedDispatcher>,
-) -> Result<Vec<u8>> {
     let function = crate::semantic_identity::SemanticFunction::parse_row(key, row)?;
-    match selected {
-        Some(scope) => scope.check_record(&function)?,
-        None => function.validate()?,
-    }
+    function.validate()?;
     let (canonical_body, canonical_text) = match function.named_text {
         Some(text) => (None, Some(wire::CanonicalFunctionText {
             version: Some(text.version),
@@ -338,36 +327,27 @@ pub(crate) fn encode_function_in(
 /// and noncanonical bytes. Re-encoding rechecks the logical AST, BodyHash
 /// and ImplHash (U-FN-2, U-FN-3), including foreign declarations (U-FN-10).
 pub(crate) fn decode_unified_function_row(raw: &[u8]) -> Result<(String, Value)> {
-    decode_function_in(raw, None)
-}
-
-pub(crate) fn decode_function_in(
-    raw: &[u8], selected: Option<&crate::hosted_vector::ResolvedDispatcher>,
-) -> Result<(String, Value)> {
-    decode_function_with_signatures(raw, selected, crate::canonical_ast::ordinary_run_frame::Acquisition::Unresolved)
+    decode_function_with_signatures(raw, crate::canonical_ast::io_selection::Acquisition::Unresolved)
 }
 
 pub(crate) fn decode_function_with_signatures(
-    raw: &[u8], selected: Option<&crate::hosted_vector::ResolvedDispatcher>,
-    acquisition: crate::canonical_ast::ordinary_run_frame::Acquisition<'_>,
+    raw: &[u8],
+    acquisition: crate::canonical_ast::io_selection::Acquisition<'_>,
 ) -> Result<(String, Value)> {
-    decode_function_with_lookup(raw, selected, acquisition, || Ok(None))
+    decode_function_with_lookup(raw, acquisition, || Ok(None))
 }
 
 pub(super) fn decode_function_with_lookup(
-    raw: &[u8], selected: Option<&crate::hosted_vector::ResolvedDispatcher>,
-    acquisition: crate::canonical_ast::ordinary_run_frame::Acquisition<'_>,
+    raw: &[u8],
+    acquisition: crate::canonical_ast::io_selection::Acquisition<'_>,
     lookup: impl FnOnce() -> Result<Option<crate::Rows>>,
 ) -> Result<(String, Value)> {
-    if selected.is_some() && raw.len() > crate::MAX_RECORD {
-        return Err(invalid("oversized scoped function record"));
-    }
     let record = wire::SemanticFunctionRecord::decode(raw).map_err(Error::Protobuf)?;
     let provided_contract_hash = record.provided_contract_hash
         .ok_or_else(|| invalid("functions: missing provided_contract_hash"))?;
     let body_hash = record.body_hash.ok_or_else(|| invalid("functions: missing body_hash"))?;
     let (canonical_body, named_text) = match (record.canonical_body, record.canonical_text) {
-        (Some(ast), None) if selected.is_none() => (logical_ast(ast)?, None),
+        (Some(ast), None) => (logical_ast(ast)?, None),
         (None, Some(text)) => {
             let typed_text = text.scalar_signature.as_deref().is_some_and(|signature| {
                 signature.ends_with(") -> Text")
@@ -378,9 +358,6 @@ pub(super) fn decode_function_with_lookup(
                                 &sig, text.text.as_deref().unwrap_or_default())))
                     || crate::canonical_ast::owned_text::Form::of_prototype(signature).is_some()
                     || crate::canonical_ast::c_string::prototype(signature).is_some()
-                    || (matches!(signature, crate::canonical_ast::ordinary_run_frame::SIGNATURE
-                        | crate::canonical_ast::ordinary_project_helper::SIGNATURE)
-                        && !text.package_references.is_empty())
             });
             let text = crate::named_function_text::NamedFunctionText {
                 version: text.version.ok_or_else(|| invalid("functions: missing text version"))?,
@@ -399,15 +376,10 @@ pub(super) fn decode_function_with_lookup(
                 scalar_signature: text.scalar_signature,
                 scalar_references: text.scalar_references.into_iter().map(|reference| logical_scalar_reference(reference, typed_text)).collect::<Result<Vec<_>>>()?,
             };
-            let body = match selected {
-                Some(scope) => scope.replay(&text)?,
-                None => {
-                    use crate::canonical_ast::ordinary_run_frame::Acquisition;
-                    let rows = if text.package_references.is_empty() { None } else { lookup()? };
-                    let source = rows.as_ref().map_or(acquisition, Acquisition::Signatures);
-                    text.project_resolved(&provided_contract_hash, &body_hash, source)?
-                }
-            };
+            use crate::canonical_ast::io_selection::Acquisition;
+            let rows = if text.package_references.is_empty() { None } else { lookup()? };
+            let source = rows.as_ref().map_or(acquisition, Acquisition::Signatures);
+            let body = text.project_resolved(&provided_contract_hash, &body_hash, source)?;
             (body, Some(text))
         }
         _ => return Err(invalid("functions: expected exactly one body encoding")),
@@ -424,7 +396,7 @@ pub(super) fn decode_function_with_lookup(
         os: record.os.ok_or_else(|| invalid("functions: missing os"))?,
     };
     let row = serde_json::to_value(&function)?;
-    if encode_function_in(&function.impl_hash, &row, selected)? != raw {
+    if encode_unified_function_row(&function.impl_hash, &row)? != raw {
         return Err(invalid("noncanonical unified function Protobuf record"));
     }
     Ok((function.impl_hash, row))
@@ -2263,10 +2235,6 @@ mod unified_static_variable_wire_tests {
 
 /// Compute the logical Content Hash independently of the table encoding.
 pub fn content_hash(key: &str, row: &Value) -> Result<String> {
-    content_hash_in(key, row, None)
-}
-
-pub(crate) fn content_hash_in(key: &str, row: &Value, scope: Option<&crate::hosted_vector::SelectedDispatch>) -> Result<String> {
     if key.is_empty() {
         return Err(invalid("record key is empty"));
     }
@@ -2283,9 +2251,7 @@ pub(crate) fn content_hash_in(key: &str, row: &Value, scope: Option<&crate::host
     }
     // Only an actual canonical FUNCTIONS record may exceed the ordinary
     // column depth. Check all fields before cloning the row for admission.
-    if let Some(selected) = scope {
-        selected.encode_staged(key, row)?;
-    } else if extended_body {
+    if extended_body {
         crate::semantic_identity::SemanticFunction::from_row(key, row)?;
     }
     Ok(hex::encode(digest(key, row)?))

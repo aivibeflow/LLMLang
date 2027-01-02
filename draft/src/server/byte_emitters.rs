@@ -70,7 +70,7 @@ pub(super) fn check(
         {
             super::changes::check_exact_function_contract(package, provided)?;
         } else {
-            super::unified_source::check_prefix_rewrite_contract(package, provided)?;
+            super::unified_source::check_byte_emitter_contract(package, provided)?;
         }
         return Ok(Calls { emitter: Emitter::Concat(inputs), vectors });
     }
@@ -81,7 +81,7 @@ pub(super) fn check(
         if super::vector_requirements::operation(package, clone) != Some(Op::Clone) {
             return Err(validation("literal choice requires the exact vector clone requirement"));
         }
-        super::unified_source::check_prefix_rewrite_contract(package, provided)?;
+        super::unified_source::check_byte_emitter_contract(package, provided)?;
         return Ok(Calls { emitter: Emitter::LiteralChoice(literals), vectors });
     }
     if let Some(scan) = text.framing_json_call().map_err(validation)? {
@@ -90,7 +90,7 @@ pub(super) fn check(
         {
             super::changes::check_exact_function_contract(package, provided)?;
         } else {
-            super::unified_source::check_prefix_rewrite_contract(package, provided)?;
+            super::unified_source::check_byte_emitter_contract(package, provided)?;
         }
         let scanner = package.tables["functions"].get(&scan.impl_hash)
             .filter(|row| row["provided_contract_hash"] == scan.required_contract_hash
@@ -111,7 +111,7 @@ pub(super) fn check(
         return Ok(Calls { emitter: Emitter::FramingJson { text: text.text.clone(), direct }, vectors });
     }
     if vectors.len() != 2 {
-        return Err(validation("bootstrap emitter requires exactly two vector references"));
+        return Err(validation("byte emitter requires exactly two vector references"));
     }
     if text.is_framing_decimal() {
         if matches!(llmlang_spg::canonical_ast::byte_program::refusal::scalar_rule(provided),
@@ -119,7 +119,7 @@ pub(super) fn check(
         {
             super::changes::check_exact_function_contract(package, provided)?;
         } else {
-            super::unified_source::check_prefix_rewrite_contract(package, provided)?;
+            super::unified_source::check_byte_emitter_contract(package, provided)?;
         }
         return Ok(Calls { emitter: Emitter::FramingDecimal, vectors });
     }

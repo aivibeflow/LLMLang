@@ -38,25 +38,15 @@ mod floating_predicate;
 mod floating_terms;
 mod generic_arithmetic;
 mod graph_validation;
-mod guarded_byte_read;
-mod token_guard;
 mod shared_byte_order;
 mod byte_emitters;
-mod launch_arguments;
-mod startup_frame;
 mod file_buffer;
 mod stream_dispatch;
 mod file_open_native;
 mod file_seek_native;
 mod foreign_tail;
 mod linear_certificate;
-mod frame_helpers;
-mod parser_proof;
-mod emission_proof;
-mod frame_layout;
-mod validator_member;
 mod layout_size;
-mod frame_validator;
 mod inspection;
 mod live_decode;
 mod live_publication;
@@ -1952,12 +1942,6 @@ impl Server {
                             return Err(validation("ambiguous C-string provider owner"));
                         }
                     }
-                    if startup_frame::reserved_output::covers(row) && members.reaches(implementation) {
-                        let plan = startup_frame::reserved_output::plan(self, owner, implementation, row)?;
-                        if catalog.reserved_renderers.insert(implementation.clone(), plan).is_some() {
-                            return Err(validation("ambiguous reserved renderer owner"));
-                        }
-                    }
                     if errno_adapter::covers(row) && members.reaches(implementation) {
                         let plan = errno_adapter::derive(self, owner, implementation, row, true)?;
                         if catalog.errno_adapters.insert(implementation.clone(), plan).is_some() {
@@ -2124,13 +2108,6 @@ impl Server {
         )?;
         scalar_emission::check_output(package, &bindings, proof_dependencies, target, &output)?;
         scoped_emission::check_output(package, &bindings, &output)?;
-        output.ordinary_frames = startup_frame::ordinary_output::check_program(
-            self, program, package, &bindings, &exports, &output, target,
-        )?;
-        output.ordinary_helpers = startup_frame::project_helper::check_program(
-            program, package, &bindings, &exports, &output, target,
-        )?;
-        startup_frame::output_spans::check(self, program, &mut output)?;
         if let Some(expected) = expected_native {
             if !program.unified {
                 return Err(invalid("expected_native_resolutions only applies to unified builds"));
@@ -2189,8 +2166,7 @@ impl Server {
         }).collect::<BTreeSet<_>>();
         let mut frame_requirements = BTreeSet::new();
         for &id in &emitted {
-            if frame_layout::checked_row(package, &package.tables["functions"][id])?.is_some()
-                || owned_byte_update::checked_row(package, &package.tables["functions"][id])?.is_some()
+            if owned_byte_update::checked_row(package, &package.tables["functions"][id])?.is_some()
                 || fallible_copy::checked_row(package, &package.tables["functions"][id])?.is_some()
             {
                 frame_requirements.insert(id);
@@ -2399,7 +2375,7 @@ impl Server {
         calls.retain(|caller, _| !llmlang_spg::canonical_ast::file_write_all::FileWriteAll::covers(
             &program.tables["functions"][caller]));
         let frames: BTreeSet<_> = program.tables["functions"].iter()
-            .filter(|(_, row)| stream_dispatch::covers(row) || file_buffer::covers(row) || startup_frame::ordinary_output::covers(row) || startup_frame::project_helper::covers(row))
+            .filter(|(_, row)| stream_dispatch::covers(row) || file_buffer::covers(row))
             .map(|(id, _)| id.as_str()).collect();
         if !frames.is_empty() {
             let target = native::LINUX_X86_64;
@@ -2412,14 +2388,8 @@ impl Server {
                 let row = &program.tables["functions"][caller];
                 let checked = if stream_dispatch::covers(row) {
                     stream_dispatch::selected_calls(package, row, &bindings, target)?
-                } else if file_buffer::covers(row) {
-                    file_buffer::selected_calls(package, row, &bindings, target)?
-                } else if startup_frame::project_helper::covers(row) {
-                    startup_frame::project_helper::selected_calls(package, row, &bindings, target)?
-                        .into_iter().collect()
                 } else {
-                    startup_frame::ordinary_output::selected_calls(package, row, &bindings, target)?
-                        .into_iter().collect()
+                    file_buffer::selected_calls(package, row, &bindings, target)?
                 };
                 calls.insert(caller.into(), checked);
             }
@@ -2480,15 +2450,6 @@ impl Server {
                     .ok_or_else(|| validation("missing exact row-projector binding catalog"))?;
                 *references = native::select_scoped_calls(package, catalog, std::mem::take(references))?
                     .into_iter().collect();
-            } else if !references.is_empty()
-                && launch_arguments::checked_row(package, &program.tables["functions"][caller])?
-                    .is_some_and(|(_, entry)| entry.frame().is_some())
-            {
-                let catalog = catalogs.interfaces.get(caller)
-                    .ok_or_else(|| validation("missing exact startup frame binding catalog"))?;
-                *references = std::mem::take(references).into_iter()
-                    .map(|call| launch_arguments::select_frame(package, catalog, call))
-                    .collect::<Result<_>>()?;
             }
         }
         for (caller, call) in calls.iter().flat_map(|(id, edges)| edges.iter().map(move |edge| (id, edge))) {
@@ -2497,14 +2458,7 @@ impl Server {
                     let row = &program.tables["functions"][caller];
                     let (arch, os) = llmlang_spg::target_scope(row).map_err(validation)?;
                     if llmlang_spg::source_member(arch, os) {
-                        // Reconstruct the exact typed edge, including the local
-                        // same-member scanner and both contract identities.
-                        if token_guard::source_scanner_call(package, row)?.as_ref() != Some(call)
-                            && !validator_member::calls(package, row)?.is_some_and(|calls| calls.contains(call))
-                            && !frame_layout::checked_row(package, row)?.is_some_and(|layout| layout.contains(call))
-                        {
-                            return Err(validation("unsupported source direct call"));
-                        }
+                        return Err(validation("unsupported source direct call"));
                     } else {
                         native::check_direct_target(callee)?;
                     }
@@ -4008,34 +3962,6 @@ impl Server {
                     frame_proofs.insert(hash);
                     sequence_checks.push(job);
                 }
-                // Parser members carry local parser lemmas. The projection
-                // checker must still refuse every other unknown source form.
-                let parser = parser_proof::job(package, hash, row)?;
-                let frame = frame_helpers::proof_job(package, hash, row)?;
-                let layout = frame_layout::proof_job(package, row)?;
-                let validator = validator_member::job(package, row)?;
-                if !parser.iter().chain(&frame).chain(&layout).chain(&validator).any(|job| job["source_member"].is_string()) {
-                    if let Some(job) = emission_proof::job(package, hash, row)? {
-                        frame_proofs.insert(hash);
-                        sequence_checks.push(job);
-                    }
-                }
-                if let Some(job) = parser {
-                    frame_proofs.insert(hash);
-                    sequence_checks.push(job);
-                }
-                if let Some(job) = frame {
-                    frame_proofs.insert(hash);
-                    sequence_checks.push(job);
-                }
-                if let Some(job) = validator {
-                    frame_proofs.insert(hash);
-                    sequence_checks.push(job);
-                }
-                if let Some(job) = layout {
-                    frame_proofs.insert(hash);
-                    sequence_checks.push(job);
-                }
             }
             no_behavioral_obligations.extend(checked.iter().copied().filter(|hash| {
                 !obligations.contains_key(hash)
@@ -4904,26 +4830,6 @@ impl Server {
         if verification.response["report"]["ok"] == true {
             let report = &verification.response["report"]["report"];
             for (implementation, row) in &program.tables["functions"] {
-                if frame_validator::ordinary_covers(row)
-                    && report["ordinary_frame_validator"][implementation]["status"] != "CHECKED_LINKED_RUST"
-                {
-                    return Err(validation("ordinary validator publication requires replayed linked Rust evidence"));
-                }
-                if startup_frame::reserved_output::covers(row)
-                    && report["ordinary_reserved_renderer"][implementation]["status"] != "CHECKED_LINKED_RUST"
-                {
-                    return Err(validation("reserved renderer publication requires replayed linked Rust evidence"));
-                }
-                if startup_frame::ordinary_output::covers(row)
-                    && report["ordinary_run_frame"][implementation]["status"] != "CHECKED_LINKED_RUST"
-                {
-                    return Err(validation("ordinary run_frame publication requires replayed linked Rust evidence"));
-                }
-                if startup_frame::project_helper::covers(row)
-                    && report["ordinary_project_helper"][implementation]["status"] != "CHECKED_LINKED_RUST"
-                {
-                    return Err(validation("project_helper publication requires replayed linked Rust evidence"));
-                }
                 if dependent_syscall::scoped_requirement(&row["canonical_body"])?.is_some()
                     && report["ordinary_transfers"][implementation]["status"] != "CONDITIONAL"
                 {
@@ -4990,9 +4896,6 @@ impl Server {
             "revision": args.expected_revision, "cache_stats": verification["cache_stats"]});
         self.active_policies.describe(&mut response);
         published.describe_publication(&mut response)?;
-        if let Some(checked) = report["report"].get("ordinary_frame_validator") {
-            response["ordinary_frame_validator"] = checked.clone();
-        }
         for field in ["changed_package_pins", "dependency_upgrade"] {
             if let Some(value) = verification.get(field) {
                 response[field] = value.clone();
@@ -5638,20 +5541,8 @@ impl Server {
             response["build_inputs"] = inputs;
             response["resolved_dependencies"] = receipt;
         }
-        if !output.ordinary_validator.subjects.is_empty() {
-            response["ordinary_frame_validator"] = json!(output.ordinary_validator.subjects);
-        }
-        if !output.reserved_renderers.subjects.is_empty() {
-            response["ordinary_reserved_renderer"] = json!(output.reserved_renderers.subjects);
-        }
         if !output.managed_protocol_checks.is_empty() {
             response["managed_protocol_checks"] = json!(output.managed_protocol_checks);
-        }
-        if !output.ordinary_frames.subjects.is_empty() {
-            response["ordinary_run_frame"] = json!(output.ordinary_frames.subjects);
-        }
-        if !output.ordinary_helpers.subjects.is_empty() {
-            response["ordinary_project_helper"] = json!(output.ordinary_helpers.subjects);
         }
         if !output.imports.is_empty() {
             response["native_imports"] = json!(output.imports);

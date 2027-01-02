@@ -8,7 +8,6 @@ use crate::{function_signature_text, invalid, CallableKind, FunctionSignature, R
 use serde::Serialize;
 /// Verification operations and obligation inputs for the exact Linux validator.
 pub mod field_copy;
-pub mod frame_validator;
 pub mod scalar_calls;
 pub mod sum_exits;
 pub mod terms;

@@ -1290,36 +1290,6 @@ pub(crate) fn stamp_unified_selection(
     entry_point: Option<&str>,
     bindings: impl IntoIterator<Item = (String, String, String, String)>,
 ) -> Result<()> {
-    stamp_unified_selection_in(owner, package, entry_point, bindings, None)
-}
-
-/// Reuse the ordinary selection, pre-stamp graph and tuple stamping rules.
-/// The candidate remains private until the post-stamp graph has resolved
-/// every selected member under the same borrow scope.
-#[cfg(any())]
-pub(super) fn stamp_dispatch_candidate(
-    owner: &str, package: &mut Package, selection: &Selection,
-    scope: &llmlang_spg::hosted_vector::SelectedDispatch,
-) -> Result<()> {
-    let mut bindings: Vec<_> = exports(package)?.into_iter().map(|((_, arch, os), (api, pin))|
-        (api, arch, os, pin)).collect();
-    let f = scope.function();
-    let api = string(&scope.selection()["candidate"], "interface")?;
-    bindings.push((api.into(), f.arch.clone(), f.os.clone(), f.impl_hash.clone()));
-    let mut next = package.clone();
-    stamp_unified_selection_in(owner, &mut next, selection.entry_point.as_deref(), bindings, Some(scope))?;
-    llmlang_spg::Graph::from_selected_dispatch(&next, owner, scope).map_err(crate::validation)?;
-    *package = next;
-    Ok(())
-}
-
-fn stamp_unified_selection_in(
-    owner: &str,
-    package: &mut Package,
-    entry_point: Option<&str>,
-    bindings: impl IntoIterator<Item = (String, String, String, String)>,
-    scope: Option<&llmlang_spg::hosted_vector::SelectedDispatch>,
-) -> Result<()> {
     use llmlang_spg::graph_membership::{
         ExportRoot, FunctionBindingRoot, PublicationSelection,
         StructureBindingRoot,
@@ -1371,7 +1341,7 @@ fn stamp_unified_selection_in(
         .retain(|_, row| row["obligation_hash"].as_str().is_none_or(|id| !public_cases.contains(id)));
     super::publication::prune_external_verification(&mut view);
     let graph = llmlang_spg::Graph::from_staged_selection(
-        &view, owner, &selection.structure_bindings, scope,
+        &view, owner, &selection.structure_bindings,
     ).map_err(crate::validation)?;
     // Replay can require both a selected cleanup function and the ABI
     // of a bound record. Give the private view a consistent first stamp.
@@ -4079,11 +4049,6 @@ pub(super) fn check_definition_identities(package: &Package) -> Result<()> {
 }
 
 pub(crate) fn check_identities(owner: &str, package: &Package, selection: &Selection) -> Result<()> {
-    for row in package.tables["functions"].values() {
-        if super::startup_frame::ordinary_output::covers(row) || super::startup_frame::project_helper::covers(row) {
-            super::startup_frame::check_dispatch_owner(package, owner, row)?;
-        }
-    }
     check_definition_identities(package)?;
     if exact_layout_edition(package) {
         let Some(version) = selection.binding_version.as_deref() else {

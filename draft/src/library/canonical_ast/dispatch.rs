@@ -3,7 +3,7 @@
 //! does not increase the storage format's JSON nesting limit. Admission
 //! and lowering both replay the typed projection from the named tree.
 use super::{
-    file_buffer, file_open_active as open, ordinary_run_frame as frame, DirectCall, PackageCall,
+    file_buffer, file_open_active as open, io_selection as frame, DirectCall, PackageCall,
     PackageCallSignature, RecordCallSignature, AST_ENCODING_VERSION,
 };
 use crate::{invalid, named_function_text::ScalarReference, Result};

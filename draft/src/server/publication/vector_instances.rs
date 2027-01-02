@@ -1,11 +1,9 @@
 //! ADR-076 direct requirements for *instances* of closed generic vector bodies.
 //! Only the caller has the specialization. Never update a generic function's
 //! persisted summary or use this diagnostic to discharge a provider boundary.
-use crate::receipt_fields::PROVIDER as VECTOR_PROVIDER_KEY;
 mod source;
 use super::*;
 use llmlang_spg::canonical_ast as ast;
-use llmlang_spg::hosted_vector::SelectedDispatch;
 
 fn unsupported() -> crate::ServerError {
     validation("missing exact selected byte vector specialization")
@@ -51,7 +49,6 @@ impl ClosureMembers {
         owners: &[&Program],
         provider: &Program,
         id: &str,
-        scoped: Option<&SelectedDispatch>,
     ) -> Result<Value> {
         let row = &provider.tables["functions"][id];
         let facts = crate::dependency_upgrade::effects::vector::facts(provider, id, row)?;
@@ -119,14 +116,7 @@ impl ClosureMembers {
             {
                 return Err(unsupported());
             }
-            let paths = if let Some(scope) = scoped.filter(|s| &s.function().impl_hash == caller) {
-                // The sealed encoder replays the complete named AST and scoped
-                // borrow validation. No scope can be supplied by a stored row.
-                scope.encode_staged(caller, source).map_err(validation)?;
-                typed_occurrences(&source["canonical_body"], call, &signature)?
-            } else {
-                occurrences(&source["canonical_body"], call, &signature)?
-            };
+            let paths = occurrences(&source["canonical_body"], call, &signature)?;
             *callers.entry(caller).or_insert(0usize) += paths.len();
             sites.push((name, caller, call, paths));
         }
@@ -138,117 +128,6 @@ impl ClosureMembers {
             json!({"status":"complete","signature":signature,"direct_features":facts.lower_bound,
             "callers":callers,"sites_digest":hash(&sites)?,"trap_impl_hash":trap_pin}),
         )
-    }
-
-    /// Re-enumerate every incoming site with the decoded caller in a private
-    /// membership view. This view has neither a version nor a publication digest.
-    #[cfg(any())]
-    pub(crate) fn staged_instances(
-        &self,
-        server: &Server,
-        root: &Program,
-        scope: &SelectedDispatch,
-        checks: &[Value],
-        baseline: &Value,
-        features: &Value,
-    ) -> Result<Value> {
-        let pin = &scope.function().impl_hash;
-        let row = root.tables["functions"].get(pin).ok_or_else(unsupported)?;
-        scope.encode_staged(pin, row).map_err(validation)?;
-        let mut view = Self {
-            selected_functions: self.closed_functions()?.clone(),
-            requirements: self.requirements.clone(),
-            links: self.links.clone(),
-            bindings: self.bindings.clone(),
-            ..Default::default()
-        };
-        if !view
-            .selected_functions
-            .insert((root.name.clone(), pin.clone()))
-        {
-            return Err(unsupported());
-        }
-        let functions = features["functions"].as_object().ok_or_else(unsupported)?;
-        if functions.len() != view.selected_functions.len()
-            || view
-                .selected_functions
-                .iter()
-                .any(|(name, id)| features["functions"][id]["owner"] != *name)
-        {
-            return Err(unsupported());
-        }
-        let mut sites = Vec::new();
-        crate::dependency_upgrade::sites(&row["canonical_body"], "", &mut sites)?;
-        if sites.len() != checks.len() || sites.is_empty() {
-            return Err(unsupported());
-        }
-        let mut counts = BTreeMap::new();
-        for ((path, call), check) in sites.into_iter().zip(checks) {
-            let id = scope.selection()[VECTOR_PROVIDER_KEY]["bindings"][&call.qualified_interface]
-                ["implementation"]
-                .as_str()
-                .ok_or_else(unsupported)?
-                .to_owned();
-            if check["call_site"] != format!("/canonical_body{path}")
-                || check["impl_hash"] != id
-                || check["caller_impl_hash"] != *pin
-                || check["status"] != "VERIFIED"
-                || !self
-                    .selected_functions
-                    .contains(&(call.package_slot.clone(), id.clone()))
-                || !self.bindings.contains(&(
-                    call.package_slot.clone(),
-                    call.required_interface_hash.clone(),
-                    id.clone(),
-                ))
-                || view
-                    .links
-                    .insert((pin.clone(), call.clone()), id.clone())
-                    .is_some_and(|prev| prev != id)
-            {
-                return Err(unsupported());
-            }
-            view.requirements
-                .insert((root.name.clone(), Some(pin.clone()), call, id.clone()));
-            *counts.entry(id).or_insert(0usize) += 1;
-        }
-        let mut owners = vec![root];
-        for slot in &self.providers {
-            owners.push(server.state.snapshots.get(slot).ok_or_else(unsupported)?);
-        }
-        let mut rows = BTreeMap::new();
-        for (id, prior) in baseline["instances"].as_object().ok_or_else(unsupported)? {
-            let provider = owner(
-                &owners,
-                features["functions"][id]["owner"]
-                    .as_str()
-                    .ok_or_else(unsupported)?,
-            )?;
-            if !provider.tables["functions"].contains_key(id)
-                || self.vector_instance(&owners, provider, id, None)? != *prior
-            {
-                return Err(unsupported());
-            }
-            let current = view.vector_instance(&owners, provider, id, Some(scope))?;
-            let mut expected = prior.clone();
-            if let Some(n) = counts.remove(id) {
-                if !prior["callers"][pin].is_null()
-                    || prior["sites_digest"] == current["sites_digest"]
-                {
-                    return Err(unsupported());
-                }
-                expected["callers"][pin] = json!(n);
-                expected["sites_digest"] = current["sites_digest"].clone();
-            }
-            if current != expected {
-                return Err(unsupported());
-            }
-            rows.insert(id, current);
-        }
-        if !counts.is_empty() {
-            return Err(unsupported());
-        }
-        Ok(json!({"functions":view.selected_functions,"instances":rows}))
     }
 
     pub(super) fn vector_instances(
@@ -276,7 +155,7 @@ impl ClosureMembers {
             if name == &root.name {
                 continue;
             }
-            let summary=self.vector_instance(&owners,provider,id,None).unwrap_or_else(|error|
+            let summary=self.vector_instance(&owners,provider,id).unwrap_or_else(|error|
                 json!({"status":"incomplete","direct_features":null,"diagnostics":[error.message]}));
             rows.insert(id, summary);
         }
@@ -292,30 +171,4 @@ impl ClosureMembers {
             json!({"digest":digest,"selected_graph_digest":graph["digest"],"instances":rows}),
         ))
     }
-}
-
-#[test]
-fn vector_instance_refusals() -> Result<()> {
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../packages/bootstrap_rust_compiller");
-    let (program, _) = Server::load_snapshot(&path)?;
-    for row in program.tables["functions"].values() {
-        let mut body = row["canonical_body"].clone();
-        let mut sites = Vec::new();
-        crate::dependency_upgrade::sites(&body, "", &mut sites)?;
-        for (path, call) in sites {
-            let Ok(instance) = ast::PackageCallSignature::byte_vector(&call) else {
-                continue;
-            };
-            let signature = json!(instance);
-            if occurrences(&body, &call, &signature)?.len() < 2 {
-                continue;
-            }
-            // Changing only one repeated occurrence must invalidate the group.
-            body.pointer_mut(&path).unwrap()["signature"]["type_arguments"] = json!(["u64"]);
-            assert!(occurrences(&body, &call, &signature).is_err());
-            return Ok(());
-        }
-    }
-    panic!("expected a repeated specialized call")
 }

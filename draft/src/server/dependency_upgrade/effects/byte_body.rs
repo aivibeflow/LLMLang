@@ -2,7 +2,7 @@
 //! separate from the proof, provider, lowering and eligibility machinery.
 use super::*;
 use llmlang_spg::canonical_ast::{
-    self as ast, ordinary_project_helper, ordinary_run_frame, BodyType as T,
+    self as ast, BodyType as T,
     DirectCallSignature as Direct, Expression as E, OwnerBorrow, PackageCallSignature as Import,
     Pattern, Place, ScalarType as S, Statement as St, WordType,
 };
@@ -13,9 +13,6 @@ const CLEANUP: &str = "lang.cleanup";
 pub(super) fn covers(row: &Value) -> bool {
     let b = &row["canonical_body"]["body"];
     match b["kind"].as_str() {
-        Some(
-            ordinary_project_helper::KIND | ordinary_run_frame::KIND,
-        ) => true,
         // A shared byte input may be paired with a separate output
         // slice or an exclusive allocation loan. Destination-only writers
         // have distinct receiver semantics outside this fragment.
@@ -122,104 +119,9 @@ fn analyze(
         return Err(unsupported("effect or ABI"));
     }
     let value = &row["canonical_body"];
-    let b = &value["body"];
-    // Closed aggregate operations have their own canonical decoders. Check
-    // their entire payload and declaration before using any operation facts.
-    if let Some(kind) = b["kind"].as_str() {
-        let signature = match kind {
-            ordinary_project_helper::KIND => ordinary_project_helper::SIGNATURE,
-            ordinary_run_frame::KIND => ordinary_run_frame::SIGNATURE,
-            _ => return Err(unsupported("aggregate operation")),
-        };
-        llmlang_spg::resolve_function_signature(
-            &package.manifest,
-            row["function_signature_hash"]
-                .as_str()
-                .ok_or_else(|| unsupported("signature"))?,
-            signature,
-        )
-        .map_err(validation)?;
-        ast::encode_body(value).map_err(validation)?;
-        // Both the receive cursor and the bounded reservation preflight
-        // use USize. File sinks and the local scratch allocation are owned.
-        // The launch limit is a USize bound, not a signed arithmetic node.
-        if b["receive"].is_object() || b["preflight"].is_object() {
-            flags.insert(WIDTH);
-        } else {
-            return Err(unsupported("dispatch bounds"));
-        }
-        if b["file_sinks"].is_array()
-            || b["send"]["file_sinks"].is_array()
-            || b["scratch"].is_object()
-        {
-            flags.insert(CLEANUP);
-        } else {
-            return Err(unsupported("dispatch owner exits"));
-        }
-        return Ok(());
-    }
     let envelope: ast::AstEnvelope = serde_json::from_value(value.clone()).map_err(validation)?;
     envelope.validate().map_err(validation)?;
     walk_body(&decl, envelope.body, flags, calls)
-}
-
-/// Derive one direct summary only in the independently resolved member.
-/// The selected codec reconstructs the canonical body and validates the
-/// source borrows before the shared byte walk. A raw row cannot supply pins.
-/// Keep this separate from the context-free persisted function index.
-pub(crate) fn dispatch_projection(
-    original: &Package,
-    selected: &llmlang_spg::hosted_vector::SelectedDispatch,
-    candidate: &Value,
-) -> Result<(llmlang_spg::capabilities::Summary, SourceCalls)> {
-    let root = selected.function();
-    let selection = selected.selection();
-    let version = selection["publication"].as_str().ok_or_else(|| unsupported("origin version"))?;
-    let versions = original.tables.get("versions").ok_or_else(|| unsupported("origin versions"))?;
-    if !original.is_unified_profile() || !llmlang_spg::unified_table_layout(&original.tables)
-        || versions.len() != 1
-        || versions.get(version).is_none_or(|v| v["version_hash"] != version)
-        || candidate != &root.to_selected_row(selected).map_err(validation)?
-        || !covers(candidate) {
-        return Err(unsupported("selected row or origin version"));
-    }
-    let pin = selected.selection()["original"]
-        .as_str()
-        .ok_or_else(|| unsupported("origin"))?;
-    let row = original.tables["functions"]
-        .get(pin)
-        .ok_or_else(|| unsupported("origin"))?;
-    let decl = original.function_signature(row).map_err(validation)?;
-    llmlang_spg::semantic_identity::SemanticFunction::from_row(pin, row).map_err(validation)?;
-    if row["impl_hash"] != pin
-        || row["function_signature_hash"] != root.function_signature_hash
-        || row["provided_contract_hash"] != root.provided_contract_hash
-        || decl.callable_kind() != llmlang_spg::CallableKind::Synchronous
-        || llmlang_spg::function_signature_text(&decl.typed).map_err(validation)?
-            != llmlang_spg::named_function_text::ROW_PROJECTOR_SIGNATURE
-    {
-        return Err(unsupported("scoped declaration"));
-    }
-    let envelope: ast::AstEnvelope = serde_json::from_value(root.canonical_body.clone())?;
-    let mut calls = SourceCalls::default();
-    let mut flags = BTreeSet::new();
-    walk_body(&decl, envelope.body, &mut flags, Some(&mut calls))?;
-    let direct = flags.into_iter().map(str::to_owned).collect::<Vec<_>>();
-    llmlang_spg::capabilities::validate(&direct).map_err(validation)?;
-    // The selection includes member, full provider provenance, ordered
-    // references and scoped record. No proof attempt or caller feature input.
-    let analysis_context_digest = hash(&(
-        "adr-076/direct-selected-byte-body/v1", context(candidate), env!("CARGO_PKG_VERSION"),
-        &original.manifest.language_version, &original.manifest.language_component_registry_digest,
-        llmlang_spg::capabilities::NAMES, selection,
-    ))?;
-    Ok((llmlang_spg::capabilities::Summary {
-        impl_hash: root.impl_hash.clone(),
-        analysis_context_digest,
-        status: "complete".into(),
-        direct_features: Some(direct),
-        diagnostics: Vec::new(),
-    }, calls))
 }
 
 fn walk_body(
@@ -609,114 +511,6 @@ impl Walk<'_> {
         }
         if live != *inherited && !matches!(statements.last(), Some(St::Return { .. })) {
             return Err(unsupported("owner scope exit"));
-        }
-        Ok(())
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    // Independently reviewed authored operations. In particular, generated
-    // text mentions I64 in several emitters. Only one does signed arithmetic.
-    // A returned owner moves. A live output abandoned by an early return or
-    // a temporary vector left behind on success requires cleanup.
-    #[test]
-    fn maintained_byte_features() -> Result<()> {
-        let base = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages");
-        let dir = "bootstrap_rust_compiller";
-        let (mut program, _) = Server::load_snapshot(&base.join(dir))?;
-        let index = program.feature_index()?;
-        let by_name = program.tables["bindings"]
-            .values()
-            .map(|binding| {
-                let interface = binding["interface_hash"].as_str().unwrap();
-                let name = program.tables["interfaces"][interface]["name"]
-                    .as_str()
-                    .unwrap();
-                (
-                    name.rsplit('.').next().unwrap().to_owned(),
-                    binding["impl_hash"].as_str().unwrap().to_owned(),
-                )
-            })
-            .collect::<BTreeMap<_, _>>();
-        assert_eq!(by_name.len(), 35);
-        assert_eq!(index.rows().len(), by_name.len());
-        for (name, id) in &by_name {
-            let row = index.rows().values().find(|r| &r.impl_hash == id).unwrap();
-            let expected = match name.as_str() {
-                "capacity" | "stride" | "layout" | "convert_reserved_output" => vec![],
-                "emit_read" => vec!["lang.type.i64", "lang.type.u64"],
-                "authenticated_source"
-                | "command_leaf"
-                | "command_multi"
-                | "emit_join"
-                | "emit_validator"
-                | "guard_rewrite"
-                | "rewrite_renderer"
-                | "render_reserved"
-                | "main"
-                | "project_helper"
-                | "run_frame" => vec!["lang.cleanup", "lang.type.u64"],
-                "binary" | "call_operands" | "command_dispatch" | "command_full"
-                | "emit_offset" | "field_end" | "guard_dispatch" | "operand_guard"
-                | "operator" | "project_call" | "quoted_pin" | "read_decimal"
-                | "reserve_output" | "rewrite_launcher" | "rewrite_prefix"
-                | "row_projector" | "scan" | "signed_read" | "validator" => {
-                    vec!["lang.type.u64"]
-                }
-                _ => panic!("unreviewed member {name}"),
-            };
-            assert_eq!(row.status, "complete", "{dir}/{name} {:?}", row.diagnostics);
-            assert_eq!(
-                row.direct_features.as_ref().unwrap(),
-                &expected,
-                "{dir}/{name}"
-            );
-        }
-
-        // Negative controls only exercise the in-memory projection. No
-        // modified row is imported or presented as a valid publication.
-        let frame = &by_name["run_frame"];
-        program
-            .tables
-            .get_mut("functions")
-            .unwrap()
-            .get_mut(frame)
-            .unwrap()["canonical_body"]["body"]["dispatch"]["result"] = json!("unknown");
-        let layout = &by_name["layout"];
-        let body = &mut program
-            .tables
-            .get_mut("functions")
-            .unwrap()
-            .get_mut(layout)
-            .unwrap()["canonical_body"];
-        let mut envelope: ast::AstEnvelope = serde_json::from_value(body.clone())?;
-        envelope.body.statements.insert(
-            0,
-            St::Discard {
-                value: E::U128 { value: "1".into() },
-            },
-        );
-        envelope.validate().map_err(validation)?;
-        *body = serde_json::to_value(envelope)?;
-        let refused = super::super::projection(&program, &[frame.clone(), layout.clone()])?;
-        assert_eq!(refused.len(), 2);
-        for row in refused {
-            assert_eq!(row.status, "incomplete");
-            let reason = if row.impl_hash == *layout {
-                "unclassified byte body statement"
-            } else {
-                "noncanonical typed ordinary frame"
-            };
-            assert!(
-                row.diagnostics.iter().any(|d| d.contains(reason)),
-                "{:?}",
-                row.diagnostics
-            );
-            assert!(row.direct_features.is_none());
-            assert!(!row.diagnostics.is_empty());
         }
         Ok(())
     }

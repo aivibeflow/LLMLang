@@ -5,7 +5,6 @@ pub mod native_candidates;
 pub mod abi_contract;
 pub mod semantic_identity;
 pub mod canonical_ast;
-pub mod hosted_vector;
 #[path = "../receipt_fields.rs"]
 mod receipt_fields;
 pub mod named_function_text;
@@ -35,9 +34,7 @@ mod record;
 mod record_checks;
 pub use record_checks::with_record_checks;
 mod storage;
-mod dispatch_stage;
-use dispatch_stage::Stage;
-use canonical_ast::ordinary_run_frame::Acquisition;
+use canonical_ast::io_selection::Acquisition;
 pub use storage::{decode_object, encode_object};
 pub use record::{SchedulingEffectEvidence, SchedulingExclusionCheck, StagedFunctionRule};
 use language_version::check_manifest;
@@ -407,18 +404,15 @@ pub fn save(path: &Path, package: &Package, options: SaveOptions) -> Result<()> 
     if !package.is_unified_profile() {
         return Err(invalid("only the current unified package format is supported"));
     }
-    publish(save_inner(package, options, None, || stage(path))?, path)
+    publish(save_inner(package, options, || stage(path))?, path)
 }
 
 fn save_inner(
-    package: &Package, options: SaveOptions, scoped: Option<&Stage<'_>>,
+    package: &Package, options: SaveOptions,
     directory: impl FnOnce() -> Result<TempDir>,
 ) -> Result<TempDir> {
     if !package.linked_structure_bindings.is_empty() {
         return Err(invalid("cannot publish a linked view as a local package"));
-    }
-    if scoped.is_some() && !package.is_unified_profile() {
-        return Err(invalid("private dispatcher requires unified tables"));
     }
     let unified = package.is_unified_profile();
     if unified {
@@ -447,9 +441,9 @@ fn save_inner(
         }
         package.tables.keys().map(String::as_str).collect()
     };
-    check_local_rows(package, scoped)?;
+    check_local_rows(package)?;
     if unified {
-        check_stored_graph(package, scoped)?;
+        Graph::check_stored_publication(package)?;
     }
     let staging = directory()?;
     let profile = if unified {
@@ -490,13 +484,8 @@ fn save_inner(
             let (raw, record) = if unified && unified_row_table(table) {
                 // check_local_rows already checked these exact immutable
                 // imports, functions and versions as published rows before
-                // staging. Encode with the same selection used for admission.
-                let scope = selected_row(scoped, table, key);
-                let raw = match scope {
-                    Some(selected) => selected.encode_staged(key, row)?,
-                    None => encode_unified_row(table, key, row)?,
-                };
-                (raw, None)
+                // staging.
+                (encode_unified_row(table, key, row)?, None)
             } else {
                 let record = Record::new_for(profile, table, key, row)?;
                 check_semantic_record(profile, &package.manifest, table, key, row, true)?;
@@ -529,7 +518,7 @@ fn save_inner(
 
 /// Read all records and verify that every index describes its companion dump.
 pub fn load(path: &Path, supported_versions: &[&str], options: LoadOptions<'_>) -> Result<Package> {
-    record_checks::in_scope(|| load_inner(path, supported_versions, options, None, None))
+    record_checks::in_scope(|| load_inner(path, supported_versions, options, None))
 }
 
 /// Exact wire inputs consumed by a successful unified table scan. Reuse is
@@ -547,7 +536,7 @@ impl UnifiedScan {
     pub fn load(path: &Path, versions: &[&str]) -> Result<(Package, Option<Self>)> {
         let mut scan = Self { remaining: MAX_METADATA, ..Default::default() };
         let package = record_checks::in_scope(|| {
-            load_inner(path, versions, LoadOptions::default(), Some(&mut scan), None)
+            load_inner(path, versions, LoadOptions::default(), Some(&mut scan))
         })?;
         let complete = package.is_unified_profile() && scan.tables.len() == package.tables.len();
         Ok((package, complete.then_some(scan)))
@@ -587,12 +576,8 @@ fn load_inner(
     supported_versions: &[&str],
     options: LoadOptions<'_>,
     mut capture: Option<&mut UnifiedScan>,
-    scoped: Option<&Stage<'_>>,
 ) -> Result<Package> {
     let (manifest, profile) = record_checks::measure("read manifest", || read_package_manifest(path, supported_versions))?;
-    if scoped.is_some() && profile != WireProfile::Unified {
-        return Err(invalid("expected unified dispatcher package"));
-    }
     let text = if options.write_text_dump {
         let destination = options
             .text_dump_dir
@@ -617,7 +602,7 @@ fn load_inner(
             text.is_some(),
         )?;
         let observed = record_checks::measure("scan dump", || {
-            scan(path, &manifest, profile, table, Some(&mut output), capture.as_deref_mut(), scoped,
+            scan(path, &manifest, profile, table, Some(&mut output), capture.as_deref_mut(),
                  tables.get("function_signatures"), |frame| {
                 rows.insert(frame.key, frame.row);
                 Ok(())
@@ -635,9 +620,9 @@ fn load_inner(
         unified_profile: unified,
         ..package
     };
-    check_local_rows(&package, scoped)?;
+    check_local_rows(&package)?;
     if unified {
-        record_checks::measure("stored graph", || check_stored_graph(&package, scoped))?;
+        record_checks::measure("stored graph", || Graph::check_stored_publication(&package))?;
     } else if WireProfile::for_manifest(&package.manifest) == WireProfile::V16
         && package.manifest.dependencies.is_empty()
     {
@@ -668,7 +653,7 @@ fn decode_unified_row(table: &str, raw: &[u8], signatures: Option<&Rows>) -> Res
     match table {
         "imports" => decode_unified_import_row(raw),
         "functions" => match signatures {
-            Some(rows) => record::decode_function_with_signatures(raw, None, Acquisition::Signatures(rows)),
+            Some(rows) => record::decode_function_with_signatures(raw, Acquisition::Signatures(rows)),
             None => decode_unified_function_row(raw),
         },
         "versions" => decode_unified_version_row(raw),
@@ -696,18 +681,6 @@ fn check_semantic_record(
     key: &str,
     row: &Value,
     published: bool,
-) -> Result<()> {
-    check_semantic_record_in(profile, manifest, table, key, row, published, None)
-}
-
-fn check_semantic_record_in(
-    profile: WireProfile,
-    manifest: &Manifest,
-    table: &str,
-    key: &str,
-    row: &Value,
-    published: bool,
-    scope: Option<&crate::hosted_vector::SelectedDispatch>,
 ) -> Result<()> {
     function_case::check_row(table, row, profile == WireProfile::Unified)?;
     if matches!(table, "contract_rules" | "verification_obligations") && row["kind"] == "function_case" {
@@ -752,11 +725,7 @@ fn check_semantic_record_in(
                 // convention, fails closed (U-FN-9, U-FN-10). Reference
                 // resolution stays with graph admission (U-FN-8).
                 let function = crate::semantic_identity::SemanticFunction::parse_row(key, row)?;
-                if let Some(selected) = scope {
-                    selected.encode_staged(key, row)?;
-                } else {
-                    function.validate()?;
-                }
+                function.validate()?;
                 if crate::named_function_text::scoped_read::covers(&function.canonical_body) {
                     if published || manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
                         || (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux")
@@ -779,13 +748,6 @@ fn check_semantic_record_in(
                     abi_contract::declared_convention(&target.abi, name, &manifest.language_version)?;
                 }
                 crate::named_function_text::floating::check_scope(&function, &manifest.language_version)?;
-                let reserved_renderer = function.named_text.as_ref().is_some_and(|text| text.is_reserved_renderer());
-                if reserved_renderer {
-                    crate::named_function_text::check_reserved_record(manifest, &function)?;
-                }
-                if function.named_text.as_ref().is_some_and(|text| text.counted_renderer_signature().is_some()) {
-                    return Err(invalid("functions: counted renderer is available only for comparison"));
-                }
                 if let Some(signature) = function.named_text.as_ref().and_then(|text| text.scalar_signature.as_deref()) {
                     let signature = resolve_function_signature(manifest, &function.function_signature_hash, signature)?;
                     signature.check_unified_implementation()?;
@@ -832,7 +794,7 @@ fn check_semantic_record_in(
                     } else {
                         canonical_ast::file_buffer::decode(&function.canonical_body)?;
                     }
-                    let acquisition = canonical_ast::ordinary_run_frame::Acquisition::Body(&function.canonical_body);
+                    let acquisition = canonical_ast::io_selection::Acquisition::Body(&function.canonical_body);
                     if named.project_resolved(&function.provided_contract_hash, &function.body_hash, acquisition)?
                         != function.canonical_body
                     {
@@ -840,26 +802,6 @@ fn check_semantic_record_in(
                     }
                     let sig = named.scalar_signature.as_deref().ok_or_else(|| invalid("missing File buffer signature"))?;
                     resolve_function_signature(manifest, &function.function_signature_hash, sig)?;
-                }
-                if function.canonical_body["body"]["kind"] == canonical_ast::ordinary_run_frame::KIND {
-                    if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
-                        || (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux")
-                        || function.named_text.is_none()
-                    {
-                        return Err(invalid("functions: ordinary run_frame requires a named Linux x86-64 record"));
-                    }
-                    resolve_function_signature(manifest, &function.function_signature_hash,
-                        canonical_ast::ordinary_run_frame::SIGNATURE)?;
-                }
-                if function.canonical_body["body"]["kind"] == canonical_ast::ordinary_project_helper::KIND {
-                    if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
-                        || (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux")
-                        || function.named_text.is_none()
-                    {
-                        return Err(invalid("functions: project_helper requires a named Linux x86-64 record"));
-                    }
-                    resolve_function_signature(manifest, &function.function_signature_hash,
-                        canonical_ast::ordinary_project_helper::SIGNATURE)?;
                 }
                 if function.canonical_body["body"]["kind"] == canonical_ast::byte_program::KIND {
                     if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
@@ -1011,37 +953,9 @@ fn check_semantic_record_in(
                     }
                     resolve_function_signature(manifest, &function.function_signature_hash, "() -> U64")?;
                 }
-                if canonical_ast::direct_call::comparison_checked_capacity(&function.canonical_body) {
-                    return Err(invalid("functions: checked capacity pairs are comparison-only"));
-                }
-                if canonical_ast::direct_call::comparison_checked_stride_join(&function.canonical_body) {
-                    return Err(invalid("functions: checked stride USize joins are comparison-only"));
-                }
                 let specialized = canonical_ast::package_call::contains_specialization(&function.canonical_body);
                 let source = source_member(&function.arch, &function.os);
-                let prefix_rewrite = specialized && manifest.language_version == CALLABLE_EFFECTS_LANGUAGE_VERSION
-                    && (source || (function.arch.as_str(), function.os.as_str()) == ("x86_64", "linux"))
-                    && serde_json::from_value::<canonical_ast::AstEnvelope>(function.canonical_body.clone())
-                        .is_ok_and(|ast| canonical_ast::prefix_rewrite::requirements(&ast.body).is_some());
-                // Only the sealed whole-body replay above can supply this
-                // signature. Its current named form is not the legacy emitter.
-                let scoped_dispatch = scope.is_some();
-                if scoped_dispatch {
-                    if !source || !specialized || manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
-                        || function.provided_contract_hash != canonical_ast::empty_length_contract() {
-                        return Err(invalid("invalid scoped dispatcher boundary"));
-                    }
-                    resolve_function_signature(manifest, &function.function_signature_hash,
-                        canonical_ast::row_projector::SIGNATURE)?;
-                }
-                let source_emitter = source && specialized
-                    && manifest.language_version == CALLABLE_EFFECTS_LANGUAGE_VERSION
-                    && function.provided_contract_hash == canonical_ast::empty_length_contract()
-                    && function.named_text.as_ref().is_some_and(|text| matches!(text.link_join(), Ok(Some(_)))
-                        || matches!(text.link_validator(), Ok(Some(_)))
-                        || matches!(text.checked_source_windows(), Ok(Some(_)))
-                        || matches!(text.decimal_emitter_calls(), Ok(Some(_))));
-                let bootstrap_emitter = source_emitter || specialized && manifest.language_version == CALLABLE_EFFECTS_LANGUAGE_VERSION
+                let byte_emitter = specialized && manifest.language_version == CALLABLE_EFFECTS_LANGUAGE_VERSION
                     && (function.arch.as_str(), function.os.as_str()) == ("x86_64", "linux")
                     && function.named_text.as_ref().is_some_and(|text| text.has_byte_emitter_shape());
                 if function.canonical_body["body"]["result"].as_str().is_some_and(|result| result.starts_with("Result<Record_")) {
@@ -1051,52 +965,7 @@ fn check_semantic_record_in(
                         return Err(invalid("owned record Result requires its exact move body"));
                     }
                 }
-                let launch_arguments = function.canonical_body["body"]["parameters"] == serde_json::json!(["LaunchArgs"]);
-                if launch_arguments {
-                    if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
-                        || (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux")
-                    {
-                        return Err(invalid("LaunchArgs requires callable-effects Linux x86-64 scope"));
-                    }
-                    let text = function.named_text.as_ref()
-                        .ok_or_else(|| invalid("LaunchArgs requires a named dispatch body"))?;
-                    resolve_function_signature(manifest, &function.function_signature_hash,
-                        &text.launch_arguments_signature()?)?;
-                }
-                let frame_layout = if let Some(text) = function.named_text.as_ref() {
-                    if let Some((layout, calls)) = text.frame_layout_body()? {
-                        if source {
-                            let pins = canonical_ast::source_layout_pins(&function.os)?;
-                            if calls.each_ref().map(|c| c.impl_hash.as_str()) != pins
-                                || serde_json::to_value(layout)? != function.canonical_body {
-                                return Err(invalid("frame layout changed its member providers or body"));
-                            }
-                        } else if calls[0].impl_hash != canonical_ast::portable_frame_stride() {
-                            return Err(invalid("source layout requires its own member scope"));
-                        }
-                        if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION {
-                            return Err(invalid("frame layout requires callable-effects types"));
-                        }
-                        resolve_function_signature(
-                            manifest, &function.function_signature_hash, &text.frame_layout_signature()?,
-                        )?;
-                        true
-                    } else {
-                        false
-                    }
-                } else {
-                    false
-                };
-                let ordinary_validator = function.named_text.as_ref()
-                    .is_some_and(crate::named_function_text::ordinary_validator::recognizes);
-                if ordinary_validator {
-                    crate::named_function_text::ordinary_validator::check_manifest(manifest)?;
-                    resolve_function_signature(manifest, &function.function_signature_hash,
-                        function.named_text.as_ref().and_then(|text| text.scalar_signature.as_deref())
-                            .ok_or_else(|| invalid("missing validator declaration"))?)?;
-                }
-                if !scoped_dispatch && !prefix_rewrite && !bootstrap_emitter && !launch_arguments && !frame_layout && !reserved_renderer
-                    && !ordinary_validator
+                if !byte_emitter
                     && canonical_ast::direct_call::comparison_only(&function.canonical_body)
                     && !serde_json::from_value::<canonical_ast::AstEnvelope>(function.canonical_body.clone())
                         .is_ok_and(|ast| canonical_ast::GuardedByteRange::check(&ast.body).is_some()
@@ -1106,15 +975,10 @@ fn check_semantic_record_in(
                 {
                     return Err(invalid("functions: borrowed direct calls and byte sequence comparisons are comparison-only"));
                 }
-                if prefix_rewrite {
-                    resolve_function_signature(
-                        manifest, &function.function_signature_hash, canonical_ast::prefix_rewrite::SIGNATURE,
-                    )?;
-                }
-                if bootstrap_emitter {
+                if byte_emitter {
                     resolve_function_signature(
                         manifest, &function.function_signature_hash,
-                        &function.named_text.as_ref().expect("named emitter").bootstrap_emitter_signature()?,
+                        &function.named_text.as_ref().expect("named emitter").byte_emitter_signature()?,
                     )?;
                 }
                 let byte_builder = specialized
@@ -1122,7 +986,7 @@ fn check_semantic_record_in(
                     && (function.arch.as_str(), function.os.as_str()) == ("x86_64", "linux")
                     && !canonical_ast::byte_program::vectors(&function.canonical_body)?.is_empty()
                     && function.named_text.as_ref().is_some_and(|text| text.is_byte_program());
-                if specialized && !scoped_dispatch && !prefix_rewrite && !bootstrap_emitter && !reserved_renderer && !byte_builder && !stream
+                if specialized && !byte_emitter && !byte_builder && !stream
                     && !crate::named_function_text::shared_call::admissible(manifest, &function)?
                 {
                     return Err(invalid("functions: specialized package calls are comparison-only"));
@@ -1132,13 +996,11 @@ fn check_semantic_record_in(
                 {
                     return Err(invalid("generic vector operations require their named callable-effects bodies"));
                 }
-                if source && (function.named_text.is_none() || (!scoped_dispatch && !prefix_rewrite && !source_emitter
-                    && function.canonical_body["body"]["kind"] != "generic_vector_clone"
+                if source && (function.named_text.is_none() || (function.canonical_body["body"]["kind"] != "generic_vector_clone"
                     && !(manifest.language_version == CALLABLE_EFFECTS_LANGUAGE_VERSION
                         && function.provided_contract_hash == canonical_ast::empty_length_contract()
-                        && function.named_text.as_ref().is_some_and(|text| frame_layout || ordinary_validator || text.is_borrowed_parser() || text.is_stored_token_guard() || text.is_token_decimal()
-                            || text.frame_leaf().is_some_and(|body| serde_json::to_value(body).is_ok_and(|v|
-                                v == function.canonical_body["body"]))))))
+                        && function.named_text.as_ref().is_some_and(|text|
+                            text.is_borrowed_parser()))))
                 {
                     return Err(invalid("unsupported source-only function body"));
                 }
@@ -1206,20 +1068,7 @@ fn check_semantic_record_in(
     Ok(())
 }
 
-fn check_stored_graph(package: &Package, scoped: Option<&Stage<'_>>) -> Result<()> {
-    if let Some(stage) = scoped {
-        stage.check(package)?;
-    }
-    Graph::check_stored_publication(package, scoped.map(|s| s.selected))
-}
-
-fn selected_row<'a>(scoped: Option<&Stage<'a>>, table: &str, key: &str)
-    -> Option<&'a hosted_vector::SelectedDispatch>
-{
-    scoped.map(|s| s.selected).filter(|s| table == "functions" && key == s.function().impl_hash)
-}
-
-fn check_local_rows(package: &Package, scoped: Option<&Stage<'_>>) -> Result<()> {
+fn check_local_rows(package: &Package) -> Result<()> {
     constant::validate_names(package.tables["constants"].values())?;
     if let Some(imports) = package.tables.get("imports") {
         if package.is_unified_profile() {
@@ -1238,8 +1087,7 @@ fn check_local_rows(package: &Package, scoped: Option<&Stage<'_>>) -> Result<()>
         // resolution below never sees a unified row (rules R-3 and R-5).
         let functions = &package.tables["functions"];
         for (key, row) in functions {
-            check_semantic_record_in(WireProfile::Unified, &package.manifest, "functions", key, row,
-                true, selected_row(scoped, "functions", key))?;
+            check_semantic_record(WireProfile::Unified, &package.manifest, "functions", key, row, true)?;
             if row["canonical_body"]["body"]["kind"] == canonical_ast::errno_adapter::KIND {
                 let (_, calls) = canonical_ast::errno_adapter::Op::decode(&row["canonical_body"])?;
                 let edges = package.tables["verification_obligations"].values()
@@ -1361,7 +1209,7 @@ fn function_signatures_for(path: &Path, manifest: &Manifest, profile: WireProfil
         return Ok(None);
     }
     let mut rows = Rows::new();
-    let index = scan(path, manifest, profile, "function_signatures", None, None, None, None, |frame| {
+    let index = scan(path, manifest, profile, "function_signatures", None, None, None, |frame| {
         rows.insert(frame.key, frame.row);
         Ok(())
     })?;
@@ -1377,7 +1225,7 @@ pub fn rebuild_index(path: &Path, supported_versions: &[&str], table: &str) -> R
     check_table(profile, table)?;
     let mut constant_names = std::collections::BTreeSet::new();
     let signatures = function_signatures_for(path, &manifest, profile, table)?;
-    let index = scan(path, &manifest, profile, table, None, None, None, signatures.as_ref(), |frame| {
+    let index = scan(path, &manifest, profile, table, None, None, signatures.as_ref(), |frame| {
         if table == "constants" {
             let name = frame.row["name"].as_str().expect("validated constant name");
             if !constant_names.insert(name.to_owned()) {
@@ -1409,7 +1257,7 @@ pub fn load_record(
     // Use the same wire projection for cached and indexed rows. Inline functions
     // need no other dump. Retained calls must resolve against this package.
     let decode = |raw: &[u8]| match table {
-        "functions" => record::decode_function_with_lookup(raw, None, Acquisition::Unresolved, || {
+        "functions" => record::decode_function_with_lookup(raw, Acquisition::Unresolved, || {
             function_signatures_for(path, &manifest, profile, table)
         }),
         _ => decode_unified_row(table, raw, None),
@@ -1441,7 +1289,7 @@ pub fn load_record(
     }
     let (mut dump, size) = open_dump(path, table)?;
     dump.seek(SeekFrom::Start(offset))?;
-    let frame = read_frame(&mut dump, &manifest, profile, offset, size, table, None, None, None, decode)?;
+    let frame = read_frame(&mut dump, &manifest, profile, offset, size, table, None, None, decode)?;
     if hex::encode(frame.hash) != hash {
         return Err(invalid("indexed offset points to a different record"));
     }
@@ -1476,7 +1324,6 @@ fn read_frame(
     table: &str,
     text: Option<&mut TextDump>,
     capture: Option<&mut Vec<u8>>,
-    scoped: Option<&Stage<'_>>,
     decode: impl FnOnce(&[u8]) -> Result<(String, Value)>,
 ) -> Result<Frame> {
     if offset < MAGIC.len() as u64 || size.saturating_sub(offset) < HEADER {
@@ -1508,13 +1355,8 @@ fn read_frame(
     let (key, row) = if profile == WireProfile::Unified && unified_row_table(table) {
         // Rule R-3: the unified reader decodes its row-bridge tables with
         // the unified codecs alone, never with the historical records.
-        let selected = scoped.filter(|s| table == "functions" && s.matches(&raw_bytes))
-            .map(|s| s.selected);
-        let (key, row) = match selected {
-            Some(s) => s.reopen_staged(&raw_bytes)?,
-            None => decode(&raw_bytes)?,
-        };
-        check_semantic_record_in(profile, manifest, table, &key, &row, true, selected)?;
+        let (key, row) = decode(&raw_bytes)?;
+        check_semantic_record(profile, manifest, table, &key, &row, true)?;
         if digest(&key, &row)? != hash {
             return Err(invalid("record content hash mismatch"));
         }
@@ -1548,7 +1390,6 @@ fn scan(
     table: &str,
     mut text: Option<&mut TextDump>,
     capture: Option<&mut UnifiedScan>,
-    scoped: Option<&Stage<'_>>,
     signatures: Option<&Rows>,
     mut record: impl FnMut(Frame) -> Result<()>,
 ) -> Result<Index> {
@@ -1561,7 +1402,7 @@ fn scan(
     while offset < size {
         let frame = read_frame(
             &mut dump, manifest, profile, offset, size, table, text.as_deref_mut(),
-            capture.is_some().then_some(&mut bytes), scoped,
+            capture.is_some().then_some(&mut bytes),
             |raw| decode_unified_row(table, raw, signatures),
         )?;
         if frame.key <= previous {

@@ -180,11 +180,6 @@ pub(crate) fn projection_input(program: &Program, dependencies: &BTreeMap<String
 }
 
 fn sequence_context(check: &Value, query_digest: &str) -> Value {
-    if check["kind"] == super::frame_layout::PROOF_KIND {
-        return json!({"check_kind": check["kind"], "contract_hash": check["contract_hash"],
-            "body_hash": check["body_hash"], "providers": check["providers"],
-            "certificate_query_digest": query_digest});
-    }
     let mut context = json!({"check_kind": "sequence_rule", "contract_hash": check["contract_hash"],
         "rule_hash": check["rule_hash"], "certificate_query_digest": query_digest});
     // The same equation can be derived under different trap assumptions
@@ -1378,82 +1373,6 @@ pub(super) fn record_portable(
     Ok(json!({"report": {"ok": true, "report": report}, "run_ids": ids}))
 }
 
-#[cfg(any(test, any()))]
-mod dispatch_body;
-
-/// The summary is stable across retries. The checked rows retain their
-/// individual attempt identities. Neither is a publication receipt.
-#[cfg(any(test, any()))]
-pub(crate) struct DispatchAttempt {
-    pub(crate) view: Value,
-    program: Program,
-}
-
-#[cfg(any(test, any()))]
-impl DispatchAttempt {
-    pub(crate) fn program(&self) -> &Program { &self.program }
-}
-
-/// Issue and re-read ordinary proof rows on the private candidate. No provenance receipt,
-/// caller publication or durable verification grant is created.
-#[cfg(any(test, any()))]
-pub(crate) fn stage_lemmas(
-    server: &Server, mut staged: Program, selected: &llmlang_spg::hosted_vector::SelectedDispatch,
-    batch: crate::sequence_proof::dispatch::Batch, base: &Program, vectors: &Program, builtin: &Program, pending: &Value,
-) -> Result<DispatchAttempt> {
-    let invalid = || super::validation("inconsistent staged lemma history");
-    let mut obligations = Rows::new();
-    let mut outcomes = BTreeMap::new();
-    for (row, certificate) in batch.rows() {
-        let key = row["obligation_hash"].as_str().ok_or_else(invalid)?;
-        if staged.tables["verification_obligations"].contains_key(key)
-            || obligations.insert(key.into(), row.clone()).is_some() {
-            return Err(invalid());
-        }
-        outcomes.insert(key.to_owned(), Attempt {
-            metrics: Metrics::default(),
-            direct_scalar_body: false, status: "VERIFIED",
-            certificate: Some(certificate), local_proof_key: None, local_certificate: false,
-            reused_run_id: None, trusted: false,
-        });
-    }
-    // record_projection writes in key order. Restore the typed occurrence order.
-    let order = outcomes.keys().cloned().collect::<Vec<_>>();
-    let report = batch.report();
-    let tools = toolchain_digest(server, &report)?;
-    let ids = record_projection(server, &mut staged, &report, Projection { obligations, outcomes })?;
-    if ids.len() != order.len() { return Err(invalid()); }
-    let by_key = order.into_iter().zip(ids).collect::<BTreeMap<_,_>>();
-    let citations = batch.rows().map(|(row,_)| {
-        by_key.get(row["obligation_hash"].as_str().ok_or_else(invalid)?).cloned().ok_or_else(invalid)
-    }).collect::<Result<Vec<_>>>()?;
-    check_layout(&staged)?;
-    check_identities(&staged)?;
-    batch.replay(&staged, selected, &citations, &tools)?;
-    #[cfg(test)]
-    {
-        assert!(batch.replay(&staged, selected, &citations[1..], &tools).is_err());
-        let mut reordered = citations.clone();
-        reordered.swap(0, 1);
-        assert!(batch.replay(&staged, selected, &reordered, &tools).is_err());
-        reordered[0] = reordered[1].clone();
-        assert!(batch.replay(&staged, selected, &reordered, &tools).is_err());
-        let mut altered = staged.clone();
-        let runs = altered.tables.get_mut("verification_runs").unwrap();
-        let other = runs[&citations[1]]["certificate"].clone();
-        runs.get_mut(&citations[0]).unwrap()["certificate"] = other;
-        // The ordinary run key deliberately omits the certificate.
-        check_identities(&altered)?;
-        assert!(batch.replay(&altered, selected, &citations, &tools).is_err());
-    }
-    llmlang_spg::Graph::from_selected_dispatch(&staged.package(), &staged.name, selected)
-        .map_err(super::validation)?;
-    let inputs = dispatch_body::Inputs { server, selected, base, vectors, builtin, pending,
-        batch: &batch, citations: &citations, tools: &tools };
-    let view = inputs.issue(&mut staged, &report)?;
-    Ok(DispatchAttempt { program: staged, view })
-}
-
 fn record_projection(
     server: &Server, program: &mut Program, report: &Value, projection: Projection<'_>,
 ) -> Result<Vec<String>> {
@@ -1858,69 +1777,6 @@ mod tests {
     const CSTRING: &str = "feee615c7a544f31ff3a619368b311c7d8c5f897e670dc01c8887290c8b1d71b";
     const SEARCH: &str = "abad8e8ae90819bf22af437d84d115cb6833c01f31a774b14b63079e84c0a48e";
 
-    #[test]
-    fn linked_history_uses_only_the_exact_unique_selected_owner() -> Result<()> {
-        let state = crate::tests::private_state_directory();
-        let mut server = Server::open(state.path())?;
-        let packages = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages");
-        for name in ["builtin", "syscalls"] {
-            server.call("import_package", json!({"path": packages.join(name)}))?;
-        }
-        let (provider, _) = Server::load_snapshot(&packages.join("stdlib"))?;
-        let (consumer, _) = Server::load_snapshot(&packages.join("bootstrap_spg_framing"))?;
-        let mut deps = server.dependency_packages(&provider)?;
-        let own = server.combine_selected(&provider, &deps)?;
-        let plan = server.prepare_selected_backend("verify", &provider, &own, None, &deps, false)?;
-        let owner = History::selected_certificates(&server, &provider, &deps)?;
-        let check = plan.sequence_checks.iter().find(|c| {
-            c["kind"] == "body_conformance" && c["predicate"] == "first_byte(bytes, needle)"
-        }).unwrap();
-        let id = check["implementation_hash"].as_str().unwrap();
-        let selected = BTreeSet::from([id]);
-        let run = owner.sequence(check, SEARCH).next().unwrap();
-        deps.insert(super::super::catalog_key(&provider)?, &provider);
-        let mut linked = server.combine_selected(&consumer, &deps)?;
-        let downstream = server.prepare_selected_backend(
-            "verify", &consumer, &linked, Some(&selected), &deps, false,
-        )?;
-        // Compare complete jobs (including assumptions), not just predicates.
-        assert!(downstream.sequence_checks.contains(check));
-        let wire = check["conditions"].as_str().unwrap();
-        assert_eq!(crate::boolean_certificates::key(&downstream.request["package"]["manifest"], wire).as_deref(), Some(SEARCH));
-        let root = History::selected_certificates(&server, &consumer, &deps)?;
-        assert!(root.sequence(check, SEARCH).next().is_none());
-        let select = |deps, package: &llmlang_spg::Package| -> Result<_> {
-            let history = History::selected_output(&server, &consumer, deps, package, &downstream.sequence_checks)?;
-            let candidate = history.sequence(check, SEARCH).next().cloned();
-            if let Some(selected_run) = &candidate {
-                let (id, context) = history.trace_identity(check, Some(SEARCH)).unwrap();
-                assert_eq!(selected_run["obligation_hash"], id);
-                assert_eq!(provider.tables["verification_obligations"][&id]["verification_context_hash"], context);
-            }
-            Ok(candidate)
-        };
-        assert_eq!(select(&deps, &linked)?.as_ref(), Some(run));
-        // Hold the implementation, rule, wire and owner fixed. Adding a
-        // runtime premise or a selected call must miss the original proof.
-        for (key, premise) in [
-            ("primitive_assumptions", json!(["different-trap"])),
-            ("owned_byte_provider", json!({"implementation_hash":"other","contract_hash":"changed"})),
-            ("shared_forward", json!({"implementation_hash":"other","contexts":["changed"]})),
-        ] {
-            let mut changed = check.clone();
-            changed[key] = premise;
-            assert!(owner.sequence(&changed, SEARCH).next().is_none());
-        }
-        let mut missing = deps.clone();
-        missing.retain(|_, p| p.name != "syscalls");
-        assert!(select(&missing, &linked)?.is_none());
-        let mut ambiguous = deps.clone();
-        ambiguous.insert("duplicate".into(), &provider);
-        assert!(select(&ambiguous, &linked)?.is_none());
-        linked.tables.get_mut("functions").unwrap().remove(id);
-        assert!(select(&deps, &linked)?.is_none());
-        Ok(())
-    }
 
     #[test]
     fn previous_revision_lookup_keeps_the_rule_query_and_boundary() {

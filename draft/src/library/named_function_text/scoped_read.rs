@@ -3,7 +3,7 @@
 use super::{NamedFunctionText, ScalarReference, TEXT_VERSION};
 use crate::{
     canonical_ast::{
-        file_buffer as io, memory_read as ast, ordinary_run_frame as frame, DirectCall,
+        file_buffer as io, memory_read as ast, io_selection as frame, DirectCall,
         PackageCall, AST_ENCODING_VERSION,
     },
     invalid, Result,
