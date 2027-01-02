@@ -76,8 +76,6 @@ pub(super) struct ResolvedNativeImport {
     /// is also part of the observation that must survive staging.
     #[serde(skip)]
     pub watches_metadata: bool,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub shared_inventory: Option<inventory::Inventory>,
     /// The Function ABI Contract of the emitted call (plan item 051): the
     /// target profile's argument and result passing rules the lowering was
     /// admitted against.
@@ -335,9 +333,6 @@ pub(super) fn resolve_scoped_declaration(
         watches_metadata: target == native::LINUX_X86_64 && state_root.is_some_and(|root|
             paths[&resolved.artifact.identity].parent() == Some(root.join("native-libraries/linux-x86_64").as_path())),
         metadata_sha256: metadata.get(&resolved.artifact.identity).cloned(),
-        shared_inventory: if linkage == CImportLinkage::StagedShared {
-            Some(inventory::discover(&paths[&resolved.artifact.identity], &resolved.artifact.identity)?)
-        } else { None },
         contract,
         layouts: layouts.exact,
         classified: layouts.classified,
@@ -695,7 +690,7 @@ pub(super) fn shared_filename(identity: &str) -> String {
 /// Check the exact copy the wrapper will load. A dependency's symbol, an
 /// undefined reference, a data export or a non-default symbol version cannot
 /// satisfy a function declaration. Never execute the provider during a build.
-fn dynamic_exports(path: &Path, dependencies: &[PathBuf]) -> Result<std::collections::BTreeSet<String>> {
+fn dynamic_exports(path: &Path) -> Result<std::collections::BTreeSet<String>> {
     let result = std::process::Command::new("readelf")
         .env("LC_ALL", "C")
         .args(["--wide", "--dynamic", "--dyn-syms"]).arg(path).output()
@@ -715,25 +710,12 @@ fn dynamic_exports(path: &Path, dependencies: &[PathBuf]) -> Result<std::collect
             }
         }
     }
-    // Link a throwaway consumer without loading the input. Reject unresolved
-    // relocations or missing linker dependencies before publishing a wrapper.
-    let probe = tempfile::tempdir_in(path.parent().expect("private build directory"))?;
-    let source = probe.path().join("probe.c");
-    fs::write(&source, "int main(void) { return 0; }\n")?;
-    let linked = std::process::Command::new("cc")
-        .arg(&source).arg("-Wl,--no-as-needed,--no-allow-shlib-undefined")
-        .arg(path).args(dependencies).arg("-o").arg(probe.path().join("probe")).output()
-        .map_err(|error| ServerError::new("BuildFailed", format!("cannot run shared provider linker: {error}")))?;
-    if !linked.status.success() {
-        return Err(ServerError::new("BuildFailed", format!(
-            "cannot link staged shared native artifact: {}", String::from_utf8_lossy(&linked.stderr),
-        )));
-    }
     Ok(exports)
 }
 
 /// Copy a selected provider once, even when several imports use it. A change
 /// between discovery and copy must not change the meaning of a build receipt.
+/// The platform loader resolves the provider's dependencies at runtime.
 pub(super) fn stage_shared(output: &native::Output, directory: &Path) -> Result<Vec<PathBuf>> {
     check_slots(output, None)?;
     stage_selected_shared(&output.native_resolutions, directory)
@@ -743,25 +725,17 @@ pub(super) fn stage_selected_shared(
     resolutions: &BTreeMap<String, ResolvedNativeImport>, directory: &Path,
 ) -> Result<Vec<PathBuf>> {
     let mut providers = BTreeMap::new();
-    let mut companions = std::collections::BTreeSet::new();
     for resolution in resolutions.values().filter(|r|
         r.linkage == "shared" && r.provenance == ArtifactProvenance::Staged
     ) {
         inventory::recheck_metadata(resolution)?;
-        let inventory = resolution.shared_inventory.as_ref()
-            .ok_or_else(|| ServerError::new("BuildFailed", "missing shared provider inventory"))?;
-        let dependencies = inventory.stage(&resolution.path, directory)?;
-        companions.extend(dependencies.iter().cloned());
         let staged = directory.join(shared_filename(&resolution.identity));
         if !providers.contains_key(&staged) {
             fs::copy(&resolution.path, &staged)?;
             if super::verification_runs::file_digest(&staged)? != resolution.identity {
                 return Err(ServerError::new("BuildFailed", "staged shared native artifact changed after selection"));
             }
-            providers.insert(staged.clone(), dynamic_exports(&staged, &dependencies)?);
-        }
-        if inventory::discover(&staged, &resolution.identity)? != *inventory {
-            return Err(ServerError::new("BuildFailed", "staged native inventory changed after selection"));
+            providers.insert(staged.clone(), dynamic_exports(&staged)?);
         }
         if !providers[&staged].contains(&resolution.symbol) {
             return Err(ServerError::new("BuildFailed", format!(
@@ -770,8 +744,7 @@ pub(super) fn stage_selected_shared(
             )));
         }
     }
-    companions.extend(providers.into_keys());
-    Ok(companions.into_iter().collect())
+    Ok(providers.into_keys().collect())
 }
 
 #[cfg(test)]

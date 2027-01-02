@@ -140,7 +140,7 @@ pub(crate) fn digest(path: &Path, target: native::Target<'_>, optimize: bool) ->
         }
         let file = runtime(&name)?;
         let identity = check_bytes(&file)?;
-        let (requirements, exports) = inspect(&file, LoadMode::Hosted)?;
+        let (requirements, exports) = inspect(&file)?;
         if !metadata_text(&file)?
             .lines()
             .any(|l| l.contains("(SONAME)") && l.ends_with(&format!("Library soname: [{name}]")))

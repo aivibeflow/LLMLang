@@ -581,6 +581,7 @@ pub(super) fn emit_import(
                     #loader
                     extern "C" {
                         fn dlopen(path: *const c_char, mode: c_int) -> *mut c_void;
+                        fn dlerror() -> *const c_char;
                         fn dlsym(handle: *mut c_void, name: *const c_char) -> *mut c_void;
                         #[link_name = #errno_symbol]
                         fn errno_location() -> *mut c_int;
@@ -597,7 +598,13 @@ pub(super) fn emit_import(
                             unsafe { dlsym(handle, #name.as_ptr().cast()) }
                         };
                         if address.is_null() {
-                            eprintln!("{}", #diagnostic);
+                            let detail = unsafe { dlerror() };
+                            if detail.is_null() {
+                                eprintln!("{}", #diagnostic);
+                            } else {
+                                let detail = unsafe { std::ffi::CStr::from_ptr(detail) };
+                                eprintln!("{}: {}", #diagnostic, detail.to_string_lossy());
+                            }
                             std::process::abort();
                         }
                         // Keep the library loaded for the lifetime of the cached address.
@@ -690,7 +697,7 @@ fn linux_shared_imports_require_one_selected_identity_per_library() {
     };
     let key = "aa".repeat(32);
     let mut selected = ResolvedNativeImport {
-        watches_metadata: false, metadata_sha256: None, shared_inventory: None,
+        watches_metadata: false, metadata_sha256: None,
         record_reads: BTreeMap::new(),
         record_callbacks: BTreeMap::new(),
         pointer_callbacks: BTreeMap::new(),

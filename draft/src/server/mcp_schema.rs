@@ -740,7 +740,6 @@ fn native_resolution() -> Value {
             ("identity", digest()),
             ("provenance", string()),
             ("metadata_sha256", digest()),
-            ("shared_inventory", json!({"type":"object"})),
             ("version", nullable(string())),
             ("contract", native_contract()),
             ("layouts", dictionary(json!({"type":"object"}))),
@@ -748,7 +747,7 @@ fn native_resolution() -> Value {
             ("impl_hash", digest()),
             ("assumed_contract_hash", digest()),
         ],
-        &["layouts", "metadata_sha256", "shared_inventory"],
+        &["layouts", "metadata_sha256"],
         true,
     )
 }

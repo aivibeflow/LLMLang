@@ -181,3 +181,107 @@ fn resource_effect_declarations_remain_inspectable_but_cannot_be_published() {
     assert_eq!(workspace["revision"], authored["revision"]);
     assert_eq!(server.call("inspect_spg", json!({})).unwrap()["packages"], json!([]));
 }
+
+#[cfg(all(target_os = "linux", target_arch = "x86_64", target_env = "gnu"))]
+#[test]
+fn shared_import_uses_platform_loader_for_its_dependencies() {
+    use sha2::{Digest, Sha256};
+    use std::{fs, path::Path, process::Command};
+
+    let fixtures = tempfile::tempdir().unwrap();
+    let state = fixtures.path().join("state");
+    let mut server = Server::open(&state).unwrap();
+    let providers = state.join("native-libraries/linux-x86_64");
+    fs::create_dir_all(&providers).unwrap();
+    let library = "llmlang_dynamic_fixture";
+    let symbol = "llmlang_dynamic_multiply";
+    let source = fixtures.path().join("shared.c");
+    let so = providers.join(format!("lib{library}.so"));
+    let compile = |definition: &str, link_args: &[&str]| {
+        fs::write(&source, definition).unwrap();
+        let status = Command::new("cc").args(["-shared", "-fPIC"])
+            .arg(&source).args(link_args).arg("-o").arg(&so).status().unwrap();
+        assert!(status.success());
+    };
+    let name = "dynamic_fixture";
+    let signature = "(value: I32) -> I32";
+    let policy = "shared_library_first";
+    let workspace = server.call("create_package", json!({"name": name})).unwrap();
+    let id = &workspace["workspace_id"];
+    let edited = server.call("apply_change_set", json!({
+        "workspace_id": id, "expected_revision": 0, "idempotency_key": "dynamic-import", "operations": [
+            {"op": "put_import", "library": library, "type": policy},
+            {"op": "set_version", "version": "1", "expected_version": null},
+            {"op": "put_contract", "id": "plain", "rules": []},
+            {"op": "put_function", "id": "foreign", "signature": signature, "arch": "x86_64", "os": "linux",
+             "canonical_body": {"foreign": {"library": library, "type": policy, "symbol": symbol,
+                                           "callingConvention": "C"}},
+             "provided_contract": {"local": "plain"}},
+            {"op": "put_interface", "id": "api", "name": "dynamic_fixture.foreign", "signature": signature,
+             "public_contract": {"local": "plain"}},
+            {"op": "bind", "interface": {"local": "api"}, "implementation": {"local": "foreign"},
+             "expected_implementation": null, "arch": "x86_64", "os": "linux"},
+            {"op": "put_export", "interface": {"local": "api"},
+             "declaration": {"abi": "linux-x86_64-sysv", "symbol": "llmlang_c_multiply"}}
+        ]
+    })).unwrap();
+    server.call("commit_workspace", json!({"workspace_id": id, "expected_revision": edited["revision"]})).unwrap();
+    let args = json!({"package_name": name, "target": "linux-x86_64", "artifact_kind": "c_shared"});
+    let object = fixtures.path().join("archive.o");
+    fs::write(&source, "int llmlang_dynamic_multiply(int x) { return -1; }").unwrap();
+    assert!(Command::new("cc").arg("-c").arg(&source).arg("-o").arg(&object).status().unwrap().success());
+    let archive = providers.join(format!("lib{library}.a"));
+    assert!(Command::new("ar").arg("rcs").arg(&archive).arg(&object).status().unwrap().success());
+    fs::copy(&archive, &so).unwrap();
+    let error = server.call("build_package", args.clone()).unwrap_err();
+    assert!(error.message.contains("conflicting native artifact identity"), "{error}");
+    for bad in ["int other(int x) { return x; }", "int llmlang_dynamic_multiply = 7;"] {
+        compile(bad, &[]);
+        let error = server.call("build_package", args.clone()).unwrap_err();
+        assert_eq!(error.code, "BuildFailed");
+        assert!(error.message.contains("does not define function"), "{error}");
+    }
+    let dependencies = fixtures.path().join("dependencies");
+    fs::create_dir(&dependencies).unwrap();
+    let helper = dependencies.join("libverilang_loader_helper.so");
+    fs::write(&source, "int loader_helper(int x) { return 7 * x; }").unwrap();
+    assert!(Command::new("cc")
+        .args(["-shared", "-fPIC", "-Wl,-soname,libverilang_loader_helper.so"])
+        .arg(&source).arg("-o").arg(&helper).status().unwrap().success());
+    compile(
+        "#include <errno.h>\n__attribute__((constructor)) static void init(void) { errno = 99; }\n\
+         extern int loader_helper(int);\n\
+         int llmlang_dynamic_multiply(int x) { return loader_helper(x); }",
+        &["-L", dependencies.to_str().unwrap(), "-lverilang_loader_helper"],
+    );
+    let digest = |path: &Path| format!("{:x}", Sha256::digest(fs::read(path).unwrap()));
+    let expected = digest(&so);
+    let built = server.call("build_package", args).unwrap();
+    let selected = &built["native_resolutions"][0];
+    assert_eq!(selected["linkage"], "shared");
+    assert_eq!(selected["identity"], expected);
+    assert_eq!(built["native_providers"].as_array().unwrap().len(), 1);
+    let provider = &built["native_providers"][0];
+    assert_eq!(provider["soname"], format!("libllmlang_native_{expected}.so"));
+    let copy = Path::new(provider["artifact"].as_str().unwrap());
+    assert_eq!(digest(copy), expected);
+    fs::remove_file(so).unwrap();
+    // The direct provider travels with the consumer. The platform loader
+    // searches for the provider's dependency using its ordinary policy.
+    let relocated = fixtures.path().join("relocated");
+    fs::create_dir(&relocated).unwrap();
+    let library = relocated.join("libclient.so");
+    fs::copy(built["artifact"].as_str().unwrap(), &library).unwrap();
+    fs::copy(copy, relocated.join(copy.file_name().unwrap())).unwrap();
+    let client = relocated.join("client");
+    fs::write(&source, "#include <errno.h>\nextern int llmlang_c_multiply(int);\n\
+        int main(void) { errno = 17; return llmlang_c_multiply(6) != 42 || errno != 17 \
+            || llmlang_c_multiply(3) != 21 || errno != 17; }").unwrap();
+    assert!(Command::new("cc").arg(&source).arg(&library)
+        .arg("-o").arg(&client).status().unwrap().success());
+    let run = Command::new(&client)
+        .current_dir(fixtures.path())
+        .env("LD_LIBRARY_PATH", &dependencies)
+        .output().unwrap();
+    assert!(run.status.success(), "{}", String::from_utf8_lossy(&run.stderr));
+}
