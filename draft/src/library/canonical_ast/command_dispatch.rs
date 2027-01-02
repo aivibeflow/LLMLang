@@ -126,7 +126,7 @@ pub(crate) fn project(
                     branch(wrong(14, prototype.as_bytes()), vec![reject.clone()]),
                     branch(wrong(3, signature.as_bytes()), vec![reject.clone()]),
                     branch(
-                        wrong(2, super::bootstrap_stdio_forward::stdio_contract().as_bytes()),
+                        wrong(2, crate::named_function_text::empty_function_contract().as_bytes()),
                         vec![reject.clone()],
                     ),
                     branch(wrong(4, expected_links), vec![reject.clone()]),

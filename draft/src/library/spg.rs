@@ -861,16 +861,6 @@ fn check_semantic_record_in(
                     resolve_function_signature(manifest, &function.function_signature_hash,
                         canonical_ast::ordinary_project_helper::SIGNATURE)?;
                 }
-                if function.canonical_body["body"]["kind"] == canonical_ast::ordinary_launcher::KIND {
-                    if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
-                        || (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux")
-                        || function.named_text.is_none()
-                    {
-                        return Err(invalid("functions: ordinary launcher requires a named Linux x86-64 record"));
-                    }
-                    resolve_function_signature(manifest, &function.function_signature_hash,
-                        canonical_ast::ordinary_launcher::SIGNATURE)?;
-                }
                 if function.canonical_body["body"]["kind"] == canonical_ast::byte_program::KIND {
                     if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
                         || !crate::canonical_ast::byte_program::refusal::admitted(&function.provided_contract_hash)
@@ -922,25 +912,6 @@ fn check_semantic_record_in(
                 }
                 canonical_ast::foreign_tail::check_admission(manifest, &function)?;
                 canonical_ast::file_seek_active::check_admission(manifest, &function)?;
-                if canonical_ast::bootstrap_stdio_forward::ordinary(&function.canonical_body).is_some() {
-                    let forward = canonical_ast::bootstrap_stdio_forward::Forward::from_body(&function.canonical_body)?;
-                    // The named operation fixes the exact forwarding prototype.
-                    // Archive checks also bind its retained public signature.
-                    let prototype = function.named_text.as_ref().and_then(|named| named.scalar_signature.as_deref())
-                        .ok_or_else(|| invalid("missing concrete bootstrap stdio signature"))?;
-                    let concrete = resolve_function_signature(manifest, &function.function_signature_hash, prototype)?;
-                    forward.check_concrete(&concrete.typed)?;
-                    if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
-                        || (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux")
-                        || function.named_text.is_none()
-                        || function.provided_contract_hash != canonical_ast::bootstrap_stdio_forward::stdio_contract()
-                    {
-                        return Err(invalid("functions: ordinary bootstrap stdio requires named Linux source and exact prototype and contract"));
-                    }
-                }
-                if function.canonical_body["body"]["kind"] == canonical_ast::bootstrap_stdio_forward::KIND {
-                    return Err(invalid("functions: active bootstrap stdio forward is available only for comparison"));
-                }
                 if matches!(function.canonical_body["body"]["kind"].as_str(), Some("checked_c_string" | canonical_ast::byte_join::KIND))
                     && (manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
                         || (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux")
@@ -1072,7 +1043,7 @@ fn check_semantic_record_in(
                         || matches!(text.decimal_emitter_calls(), Ok(Some(_))));
                 let bootstrap_emitter = source_emitter || specialized && manifest.language_version == CALLABLE_EFFECTS_LANGUAGE_VERSION
                     && (function.arch.as_str(), function.os.as_str()) == ("x86_64", "linux")
-                    && function.named_text.as_ref().is_some_and(|text| text.has_bootstrap_emitter_shape());
+                    && function.named_text.as_ref().is_some_and(|text| text.has_byte_emitter_shape());
                 if function.canonical_body["body"]["result"].as_str().is_some_and(|result| result.starts_with("Result<Record_")) {
                     let text = function.named_text.as_ref()
                         .ok_or_else(|| invalid("owned record Result requires named body text"))?;
@@ -1080,8 +1051,7 @@ fn check_semantic_record_in(
                         return Err(invalid("owned record Result requires its exact move body"));
                     }
                 }
-                let launch_arguments = function.canonical_body["body"]["parameters"] == serde_json::json!(["LaunchArgs"])
-                    && function.canonical_body["body"]["kind"] != canonical_ast::ordinary_launcher::KIND;
+                let launch_arguments = function.canonical_body["body"]["parameters"] == serde_json::json!(["LaunchArgs"]);
                 if launch_arguments {
                     if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
                         || (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux")
@@ -1270,9 +1240,6 @@ fn check_local_rows(package: &Package, scoped: Option<&Stage<'_>>) -> Result<()>
         for (key, row) in functions {
             check_semantic_record_in(WireProfile::Unified, &package.manifest, "functions", key, row,
                 true, selected_row(scoped, "functions", key))?;
-            if canonical_ast::bootstrap_stdio_forward::ordinary(&row["canonical_body"]).is_some() {
-                canonical_ast::bootstrap_stdio_forward::Forward::check_ordinary_archive(package, key, row)?;
-            }
             if row["canonical_body"]["body"]["kind"] == canonical_ast::errno_adapter::KIND {
                 let (_, calls) = canonical_ast::errno_adapter::Op::decode(&row["canonical_body"])?;
                 let edges = package.tables["verification_obligations"].values()

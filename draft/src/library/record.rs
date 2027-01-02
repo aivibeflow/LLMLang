@@ -378,8 +378,7 @@ pub(super) fn decode_function_with_lookup(
                                 &sig, text.text.as_deref().unwrap_or_default())))
                     || crate::canonical_ast::owned_text::Form::of_prototype(signature).is_some()
                     || crate::canonical_ast::c_string::prototype(signature).is_some()
-                    || (matches!(signature, crate::canonical_ast::ordinary_launcher::SIGNATURE
-                        | crate::canonical_ast::ordinary_run_frame::SIGNATURE
+                    || (matches!(signature, crate::canonical_ast::ordinary_run_frame::SIGNATURE
                         | crate::canonical_ast::ordinary_project_helper::SIGNATURE)
                         && !text.package_references.is_empty())
             });
@@ -811,7 +810,7 @@ mod unified_function_wire_tests {
     #[test]
     fn named_pointer_identity_replays_only_the_bound_argument() {
         use crate::{checked_callback, named_function_text::NamedFunctionText, FunctionSignature};
-        let contract = crate::canonical_ast::bootstrap_stdio_forward::stdio_contract();
+        let contract = crate::named_function_text::empty_function_contract();
         let body = checked_callback::pointer_body(false);
         for kind in ["CConstPtr<U8>", "CMutPtr<I32>", "CMutPtr<CMutPtr<Void>>"] {
             let signature = FunctionSignature { typed: json!({

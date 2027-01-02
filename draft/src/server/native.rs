@@ -488,7 +488,6 @@ pub(super) struct CallBindings {
     pub errno_adapters: BTreeMap<String, super::errno_adapter::Plan>,
     pub literal_writes: BTreeMap<String, super::write_loop::Plan>,
     pub stdio_entries: BTreeMap<String, super::stdio_entry::Plan>,
-    pub stdio_forwards: BTreeMap<String, super::bootstrap_stdio_forward::Plan>,
     pub reserved_renderers: BTreeMap<String, super::startup_frame::reserved_output::Plan>,
     pub layout_sizes: BTreeMap<String, super::layout_size::CheckedSize>,
     pub interfaces: BTreeMap<String, std::sync::Arc<Catalog>>,
@@ -2895,7 +2894,6 @@ pub(super) fn proof_call_names(
 #[cfg_attr(test, derive(Clone, Debug, Eq, PartialEq))]
 struct RuntimeRequirements {
     words: BTreeMap<String, llmlang_spg::target_word::WordReceipt>,
-    checked_bootstrap_prefix: bool,
     builtins: BTreeSet<String>,
     requires_std: bool,
     host_threads: bool,
@@ -3554,12 +3552,10 @@ pub(super) struct Output {
     pub file_closes: BTreeMap<String, Value>,
     pub file_opens: BTreeMap<String, Value>,
     pub file_seeks: BTreeMap<String, Value>,
-    pub stdio_forwards: BTreeMap<String, Value>,
     pub ordinary_validator: super::frame_validator::ordinary_output::CheckedOutput,
     pub reserved_renderers: super::frame_validator::ordinary_output::CheckedOutput,
     pub ordinary_frames: super::frame_validator::ordinary_output::CheckedOutput,
     pub ordinary_helpers: super::frame_validator::ordinary_output::CheckedOutput,
-    pub ordinary_launchers: super::frame_validator::ordinary_output::CheckedOutput,
     pub imports: BTreeMap<String, llmlang_spg::CImport>,
     // Keep the declared slots independently of resolved artifacts. Only
     // historical C imports may use archive lookup without a receipt.
@@ -3577,27 +3573,6 @@ pub(super) struct Output {
 }
 
 impl Output {
-    pub(super) fn require_stage0_executable(&self, freestanding: bool) -> Result<()> {
-        if self.executable
-            && self.freestanding == freestanding
-            && self.imports.is_empty()
-            && !self.hosted_errno
-            && !self.host_threads
-            && !self.local_tasks
-            && !self.stackful
-        {
-            return Ok(());
-        }
-        Err(ServerError::new(
-            "UnsupportedProfile",
-            if freestanding {
-                "Stage 0 requires a freestanding executable with no additional native link inputs"
-            } else {
-                "Stage 0 requires a hosted executable with no additional native link inputs"
-            },
-        ))
-    }
-
     pub(super) fn require_independent_runtime(&self) -> Result<()> {
         if self.freestanding {
             return Ok(());
@@ -3638,7 +3613,7 @@ fn link_package_calls(ir: &mut Value, caller: &str, bindings: &CallBindings) -> 
     Ok(())
 }
 
-pub(super) fn bootstrap_vector_providers(
+pub(super) fn selected_vector_providers(
     package: &Package, row: &Value, references: impl IntoIterator<Item = llmlang_spg::canonical_ast::PackageCall>,
     bindings: &CallBindings, target: Target<'_>, pending: &mut BTreeSet<String>,
 ) -> Result<Vec<ResolvedCall>> {
@@ -3753,12 +3728,6 @@ fn lower_body(
         pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
         return Ok((body, calls));
     }
-    if super::startup_frame::ordinary_launcher::covers(row) {
-        let (body, calls) = super::startup_frame::ordinary_launcher::lower(package, row, bindings, target)?;
-        requirements.requires_std = true;
-        pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
-        return Ok((body, calls));
-    }
     if super::startup_frame::project_helper::covers(row) {
         let (body, calls) = super::startup_frame::project_helper::lower(package, row, bindings, target)?;
         requirements.requires_std = true;
@@ -3864,32 +3833,8 @@ fn lower_body(
         // The pins replay the same callee target checks the scalar path
         // applies, so the exact-call admission stays profile-independent.
         if let Some([clone, append]) = super::unified_source::prefix_rewrite(package, row)? {
-            let selected = bootstrap_vector_providers(package, row, [clone, append], bindings, target, pending)?;
+            let selected = selected_vector_providers(package, row, [clone, append], bindings, target, pending)?;
             requirements.requires_std = true;
-            if requirements.checked_bootstrap_prefix {
-                return Ok((parse_quote!({
-                    let prefix = b"pub fn scalar";
-                    if source.len() <= prefix.len() || &source[..prefix.len()] != prefix {
-                        return Ok(Vec::new());
-                    }
-                    let suffix = &source[prefix.len()..];
-                    let header = b"fn pinned_";
-                    let separator = b"_";
-                    let size = header.len().checked_add(implementation.len())
-                        .and_then(|size| size.checked_add(separator.len()))
-                        .and_then(|size| size.checked_add(contract.len()))
-                        .and_then(|size| size.checked_add(suffix.len()))
-                        .ok_or(LlmlangError::ArithmeticOverflow)?;
-                    let mut output = Vec::new();
-                    output.try_reserve_exact(size).map_err(|_| LlmlangError::InvalidInput)?;
-                    output.extend_from_slice(header);
-                    output.extend_from_slice(implementation);
-                    output.extend_from_slice(separator);
-                    output.extend_from_slice(contract);
-                    output.extend_from_slice(suffix);
-                    Ok(output)
-                }), selected.into_iter().collect()));
-            }
             let clone = source_symbol(&selected[0].callee_impl_hash);
             let append = source_symbol(&selected[1].callee_impl_hash);
             return Ok((parse_quote!({
@@ -4202,11 +4147,11 @@ fn lower_body(
             }
             let calls = super::unified_source::byte_program_calls(package, &row["canonical_body"])?;
             let calls = if row["canonical_body"]["body"]["program"]["record"].is_object() {
-                super::bootstrap_row_projector::select_bindings(package, catalog, calls)?.into_iter().collect()
+                select_scoped_calls(package, catalog, calls)?.into_iter().collect()
             } else { calls };
             pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
             let refs = llmlang_spg::canonical_ast::byte_program::vectors(&row["canonical_body"]).map_err(validation)?;
-            let selected = bootstrap_vector_providers(package, row, refs, bindings, target, pending)?;
+            let selected = selected_vector_providers(package, row, refs, bindings, target, pending)?;
             requirements.requires_std |= !selected.is_empty();
             let symbols = selected.iter().map(|call| source_symbol(&call.callee_impl_hash)).collect::<Vec<_>>();
             let body = super::unified_source::lower_program(package, row, &symbols)?;
@@ -4225,18 +4170,11 @@ fn lower_body(
             return Ok((body, BTreeSet::new()));
         }
         let declaration = package.function_signature(row).map_err(validation)?;
-        if let Some(calls) = super::bootstrap_byte_emitter::row_calls(package, row, &declaration)? {
-            let vectors = bootstrap_vector_providers(package, row, calls.vectors.iter().cloned(), bindings, target, pending)?;
-            let body = super::bootstrap_byte_emitter::lower(&declaration, &calls.emitter, &calls.vectors, &vectors)?;
+        if let Some(calls) = super::byte_emitters::row_calls(package, row, &declaration)? {
+            let vectors = selected_vector_providers(package, row, calls.vectors.iter().cloned(), bindings, target, pending)?;
+            let body = super::byte_emitters::lower(&declaration, &calls.emitter, &calls.vectors, &vectors)?;
             requirements.requires_std = true;
-            let direct = if matches!(calls.emitter, super::bootstrap_byte_emitter::Emitter::RowProjector { .. } | super::bootstrap_byte_emitter::Emitter::GuardDispatch(_) | super::bootstrap_byte_emitter::Emitter::CommandDispatch { .. }) {
-                let caller = row["impl_hash"].as_str().ok_or_else(|| validation("missing row projector identity"))?;
-                let catalog = bindings.interfaces.get(caller)
-                    .ok_or_else(|| validation("missing row projector binding catalog"))?;
-                super::bootstrap_row_projector::select_bindings(package, catalog, calls.emitter.direct().iter().cloned())?
-            } else {
-                calls.emitter.direct().to_vec()
-            };
+            let direct = calls.emitter.direct().to_vec();
             return Ok((body, direct.into_iter().chain(vectors).collect()));
         }
         if let Some(call) = super::owned_byte_update::checked_row(package, row)? {
@@ -5238,11 +5176,6 @@ pub(super) fn lower(
         if export == &main_name {
             let unified = super::unified_source::is_unified_row(package, row) && !super::hosted::covers(row);
             let launch = if unified { super::launch_arguments::checked_row(package, row)? } else { None };
-            if unified && super::startup_frame::ordinary_launcher::covers(row) {
-                requirements.checked_bootstrap_prefix =
-                    llmlang_spg::canonical_ast::ordinary_launcher::uses_hosted_abi(&row["canonical_body"])
-                        .map_err(validation)?;
-            }
             let (body, resolved) = if row["canonical_body"]["body"]["kind"] == "literal_write_loop" {
                 let plan = bindings.literal_writes.get(implementation)
                     .ok_or_else(|| validation("missing literal write evidence"))?;
@@ -5343,14 +5276,7 @@ pub(super) fn lower(
                 &signature, body, owners.get(implementation).cloned().flatten(),
             )?;
             functions.push(function);
-            main_wrapper = if super::startup_frame::ordinary_launcher::covers(row)
-                && llmlang_spg::canonical_ast::ordinary_launcher::callable(&row["canonical_body"])
-                    .map_err(validation)?
-            {
-                super::startup_frame::ordinary_launcher::native_main(true).into_token_stream()
-            } else {
-                wrapper
-            };
+            main_wrapper = wrapper;
             requirements.requires_std |= requires_std;
         } else if is_syscall_wrapper(package_name, row) {
             let (_, name) = export
@@ -5468,68 +5394,6 @@ pub(super) fn lower(
                 item: plan.item.clone(),
             });
             pending.insert(plan.call.callee_impl_hash.clone());
-            resolved_calls.insert(implementation, BTreeSet::from([plan.call.clone()]));
-            continue;
-        }
-        if llmlang_spg::canonical_ast::bootstrap_stdio_forward::ordinary(&row["canonical_body"]).is_some() {
-            let plan = bindings.stdio_forwards.get(&implementation)
-                .ok_or_else(|| validation("bootstrap stdio has no replayed caller plan"))?;
-            let forward = llmlang_spg::canonical_ast::bootstrap_stdio_forward::Forward::from_body(&row["canonical_body"])
-                .map_err(validation)?;
-            let provider = &plan.call.callee_impl_hash;
-            let key = (implementation.clone(), forward.call);
-            if target != LINUX_X86_64 || plan.item().sig.ident != source_symbol(&implementation)
-                || bindings.package_links.get(&key) != Some(provider)
-                || bindings.dependent_bindings.get(&key) != plan.call.binding.as_ref()
-            {
-                return Err(validation("native bootstrap stdio differs from the exact selected call"));
-            }
-            use llmlang_spg::canonical_ast::bootstrap_stdio_forward::Operation;
-            match forward.operation {
-                Operation::Read => {
-                    let selected = bindings.file_transfers.get(provider)
-                        .ok_or_else(|| validation("bootstrap read is missing its selected reader"))?;
-                    plan.check_read_provider(selected)?;
-                }
-                Operation::WriteAll => {
-                    let selected = bindings.file_write_loops.get(provider)
-                        .ok_or_else(|| validation("bootstrap write_all is missing its selected loop"))?;
-                    plan.check_write_provider(selected)?;
-                    let proof = plan.write_proof()?;
-                    let cleanup = bindings.file_cleanups.get(&proof.cleanup)
-                        .ok_or_else(|| validation("bootstrap write_all is missing its selected cleanup"))?;
-                    if cleanup_provider(package, bindings, owners, &forward.file, target)? != proof.cleanup
-                        || owners.get(provider) != owners.get(&proof.cleanup)
-                        || cleanup.close != proof.close || cleanup.raw != proof.primitive
-                        || cleanup.close_return_hash != proof.cleanup_return_hash
-                    {
-                        return Err(validation("bootstrap write_all differs from its selected File cleanup"));
-                    }
-                }
-                Operation::Stdin | Operation::Stdout => {
-                    let proof = plan.acquisition_proof()?;
-                    let acquisition = bindings.file_acquisitions.get(provider)
-                        .ok_or_else(|| validation("bootstrap stdio forward is missing the selected acquisition"))?;
-                    let release = bindings.file_cleanups.get(&proof.cleanup)
-                        .ok_or_else(|| validation("bootstrap stdio forward is missing the selected cleanup"))?;
-                    if acquisition.cleanup != proof.cleanup || release.layout.declaration_hash() != proof.record
-                        || proof.evidence["acquisition_ownership_query_hash"] != acquisition.ownership_query_hash
-                        || proof.evidence["cleanup"] != acquisition.cleanup_evidence
-                        || owners.get(provider) != owners.get(&proof.cleanup)
-                        || cleanup_provider(package, bindings, owners, &proof.record, target)? != proof.cleanup
-                    {
-                        return Err(validation("native bootstrap acquisition differs from its selected provider or cleanup"));
-                    }
-                }
-            }
-            records.add_signature(&package.function_signature(row).map_err(validation)?.typed);
-            checked_arithmetic = true;
-            requirements.requires_std = true;
-            functions.push(native_record::Function {
-                owner: owners.get(&implementation).cloned().flatten(), name: plan.item().sig.ident.clone(),
-                public: public_sources.contains(&implementation), item: plan.item().clone(),
-            });
-            pending.insert(provider.clone());
             resolved_calls.insert(implementation, BTreeSet::from([plan.call.clone()]));
             continue;
         }
@@ -6010,8 +5874,7 @@ pub(super) fn lower(
                 && row["canonical_body"]["body"]["kind"] != llmlang_spg::named_function_text::parametric_move::KIND
                 && !super::unified_source::is_vector_push(row)
                 && !super::unified_source::is_vector_clone(row)
-                && (requirements.checked_bootstrap_prefix
-                    || super::unified_source::prefix_rewrite(package, row)?.is_none())
+                && super::unified_source::prefix_rewrite(package, row)?.is_none()
                 && !super::scalar_source::is_overflow_option(package, row)
                 && !super::unified_source::is_total_row(package, row)?
         } else if scalar {
@@ -6259,8 +6122,6 @@ pub(super) fn lower(
         .filter(|(implementation, _)| emitted.contains(*implementation)).peekable();
     let mut file_opens = BTreeMap::new();
     let mut file_seeks = BTreeMap::new();
-    let mut stdio_forwards = BTreeMap::new();
-    let mut emitted_stdio_forwards = bindings.stdio_forwards.iter().filter(|(id, _)| emitted.contains(*id)).peekable();
     let mut emitted_transfers = bindings.file_transfers.iter().filter(|(implementation, _)| emitted.contains(*implementation)).peekable();
     let mut emitted_write_loops = bindings.file_write_loops.iter()
         .filter(|(implementation, _)| emitted.contains(*implementation)).peekable();
@@ -6268,7 +6129,7 @@ pub(super) fn lower(
     let stdio_entry = main.and_then(|implementation| bindings.stdio_entries.get(implementation));
     if emitted_file_cleanups.peek().is_some() || emitted_acquisitions.peek().is_some() || emitted_transfers.peek().is_some()
         || emitted_write_loops.peek().is_some() || emitted_closes.peek().is_some()
-        || emitted_seeks.peek().is_some() || emitted_stdio_forwards.peek().is_some() || stdio_entry.is_some() || literal_write.is_some() || !bindings.errno_adapters.is_empty()
+        || emitted_seeks.peek().is_some() || stdio_entry.is_some() || literal_write.is_some() || !bindings.errno_adapters.is_empty()
     {
         use super::native_resource::affine::checked_release;
 
@@ -6325,54 +6186,6 @@ pub(super) fn lower(
             }
             file_seeks.insert(implementation.clone(), admission.check_assembled(&file)?);
         }
-        for (implementation, plan) in emitted_stdio_forwards {
-            let assembled = plan.check_assembled(&file, &resolved_calls, public_sources.contains(implementation))?;
-            let row = &package.tables["functions"][implementation];
-            use llmlang_spg::canonical_ast::bootstrap_stdio_forward::{ordinary, Operation};
-            let evidence = match ordinary(&row["canonical_body"]) {
-                Some(Operation::Read) => {
-                    let proof = plan.read_proof()?;
-                    let selected = bindings.file_transfers.get(&plan.call.callee_impl_hash)
-                        .ok_or_else(|| validation("assembled bootstrap read lost its selected reader"))?;
-                    plan.check_read_provider(selected)?;
-                    if !emitted.contains(&plan.call.callee_impl_hash)
-                        || resolved_calls.get(&selected.call.callee_impl_hash) != Some(&BTreeSet::from([selected.primitive.clone()]))
-                    {
-                        return Err(validation("assembled bootstrap read lost its selected syscall chain"));
-                    }
-                    json!({"status":"CHECKED_CONDITIONAL", "native":assembled, "borrowed_transfer":proof})
-                }
-                Some(Operation::WriteAll) => {
-                    let proof = plan.write_proof()?;
-                    let provider = &plan.call.callee_impl_hash;
-                    let selected = bindings.file_write_loops.get(provider)
-                        .ok_or_else(|| validation("assembled bootstrap writer lost its selected loop"))?;
-                    plan.check_write_provider(selected)?;
-                    let exact_edge = |from: &str, to: &ResolvedCall| {
-                        emitted.contains(from)
-                            && resolved_calls.get(from) == Some(&BTreeSet::from([to.clone()]))
-                    };
-                    if !exact_edge(&selected.call.callee_impl_hash, &proof.writer)
-                        || !exact_edge(&proof.writer.callee_impl_hash, &proof.primitive)
-                        || !exact_edge(&proof.cleanup, &proof.close)
-                        || !exact_edge(&proof.close.callee_impl_hash, &proof.primitive)
-                        || cleanups.get(&selected.operation.file) != Some(&proof.cleanup)
-                    {
-                        return Err(validation("assembled bootstrap write_all lost its syscall or selected cleanup chain"));
-                    }
-                    json!({"status":"CHECKED_CONDITIONAL", "native":assembled, "borrowed_transfer":proof.evidence})
-                }
-                Some(Operation::Stdin | Operation::Stdout) => {
-                    let proof = plan.acquisition_proof()?;
-                    if cleanups.get(&proof.record) != Some(&proof.cleanup) || !emitted.contains(&proof.cleanup) {
-                        return Err(validation("assembled bootstrap acquisition lost its selected provider-owned cleanup"));
-                    }
-                    json!({"status":"CHECKED_CONDITIONAL", "native":assembled, "ownership":proof.evidence})
-                }
-                None => return Err(validation("assembled bootstrap stdio has no ordinary operation")),
-            };
-            stdio_forwards.insert(implementation.clone(), evidence);
-        }
         for (implementation, plan) in emitted_transfers {
             let row = &package.tables["functions"][implementation];
             let operation = llmlang_spg::canonical_ast::file_transfer::FileTransfer::from_body(&row["canonical_body"])
@@ -6412,7 +6225,7 @@ pub(super) fn lower(
         scalar_runtime_free: requirements.builtins.is_empty()
             && !requirements.requires_std && !requirements.host_threads && !requirements.host_pthreads
             && !requirements.local_tasks && !requirements.stackful && !requirements.managed_regions
-            && !requirements.libc_errno && !requirements.checked_bootstrap_prefix,
+            && !requirements.libc_errno,
         source: translation_unit,
         executable: main.is_some(),
         freestanding,
@@ -6422,12 +6235,10 @@ pub(super) fn lower(
         file_closes,
         file_opens,
         file_seeks,
-        stdio_forwards,
         ordinary_validator,
         reserved_renderers,
         ordinary_frames: Default::default(),
         ordinary_helpers: Default::default(),
-        ordinary_launchers: Default::default(),
         words: requirements.words,
         native_slots,
         native_resolutions: resolutions,
@@ -6589,8 +6400,6 @@ pub(super) fn compile(
         .map_err(|_| validation("Rust compiler input changed after ordinary frame linkage check"))?;
     output.ordinary_helpers.check_input(checked_source.as_bytes(), target)
         .map_err(|_| validation("Rust compiler input changed after project_helper linkage check"))?;
-    output.ordinary_launchers.check_input(checked_source.as_bytes(), target)
-        .map_err(|_| validation("Rust compiler input changed after ordinary launcher linkage check"))?;
     fs::write(&source, &output.source)?;
     let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
     let mut compiler = Command::new(&rustc);
@@ -7164,4 +6973,45 @@ mod tests {
         .unwrap();
         assert!(Operation::Release.validate(&foreign_release).is_ok());
     }
+}
+
+pub(super) fn select_scoped_calls(
+    package: &Package,
+    catalog: &Catalog,
+    calls: impl IntoIterator<Item = ResolvedCall>,
+) -> Result<Vec<ResolvedCall>> {
+    calls
+        .into_iter()
+        .map(|mut call| {
+            let row = package.tables["functions"]
+                .get(&call.callee_impl_hash)
+                .ok_or_else(|| validation("missing scoped callee at binding selection"))?;
+            if llmlang_spg::target_scope(row).map_err(validation)? == ("", "") {
+                return Ok(call);
+            }
+            let mut matching = catalog.values().filter(|binding| {
+                binding.pin.required_contract_hash == call.required_contract_hash
+                    && binding
+                        .select(LINUX_X86_64, &package.tables["functions"])
+                        .is_ok_and(|(scope, implementation)| {
+                            scope == LINUX_X86_64 && implementation == call.callee_impl_hash
+                        })
+            });
+            let binding = matching
+                .next()
+                .ok_or_else(|| validation("missing exact selected scoped binding"))?;
+            if matching.next().is_some() {
+                return Err(validation("ambiguous exact selected scoped binding"));
+            }
+            call.binding = Some(crate::obligations::ResolvedBinding {
+                target_arch: "x86_64".into(),
+                target_os: "linux".into(),
+                binding_arch: "x86_64".into(),
+                binding_os: "linux".into(),
+                provider_inputs_hash: None,
+                interface: binding.pin.clone(),
+            });
+            Ok(call)
+        })
+        .collect()
 }

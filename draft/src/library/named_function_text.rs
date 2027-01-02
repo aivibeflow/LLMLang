@@ -134,7 +134,6 @@ fn contract_hash(declarations: &[Value]) -> Result<String> {
 pub mod checked_integer;
 pub mod sequence_empty;
 mod ordinary_project_helper;
-mod ordinary_launcher;
 mod layout_size;
 mod c_str_match;
 pub mod bounded_c_str;
@@ -173,7 +172,6 @@ mod file_transfer;
 mod file_write_all;
 mod file_read_exact_candidate;
 mod stdio_entry;
-mod bootstrap_stdio_forward;
 mod file_release;
 pub mod foreign_tail;
 mod checked_forward;
@@ -1786,7 +1784,7 @@ impl NamedFunctionText {
         Ok((text, envelope))
     }
 
-    pub fn from_bootstrap_emitter(
+    pub fn from_byte_emitter(
         tokens: TokenStream, signature: &FunctionSignature, clone: PackageCall, append: PackageCall,
     ) -> Result<(Self, AstEnvelope)> {
         let mut text = Self::from_source_tokens(tokens)?;
@@ -1905,11 +1903,11 @@ impl NamedFunctionText {
         Ok(Some((body, inputs)))
     }
 
-    pub fn has_bootstrap_emitter_shape(&self) -> bool {
-        if self.scalar_signature.is_some() && !self.package_references.is_empty() {
-            return self.vector_concat().is_ok_and(|body| body.is_some());
-        }
-        self.parse().is_ok_and(|(form, _)| matches!(form, Form::OffsetEmitter | Form::ReadEmitter | Form::RewriteValidator | Form::RewriteRenderer | Form::AuthenticatedRewrite | Form::LinkJoin | Form::LinkValidator | Form::RowProjector | Form::CallProjector | Form::GuardRewrite | Form::GuardDispatch | Form::FramingDecimal | Form::FramingJson | Form::CommandMulti | Form::CommandLeaf | Form::CommandFull | Form::CommandCombined | Form::LiteralChoice))
+    pub fn has_byte_emitter_shape(&self) -> bool {
+        self.is_framing_decimal()
+            || self.literal_choice().is_ok_and(|body| body.is_some())
+            || self.framing_json_call().is_ok_and(|call| call.is_some())
+            || self.vector_concat().is_ok_and(|body| body.is_some())
     }
 
     pub fn from_bootstrap_dispatch(
@@ -2745,17 +2743,11 @@ impl NamedFunctionText {
         if let Some(body) = self.stdio_entry_body(contract)? {
             return Ok(body);
         }
-        if let Some(body) = self.ordinary_launcher_body(contract, acquisition)? {
-            return Ok(body);
-        }
         if self.is_ordinary_scoped_syscall() {
             return Ok(serde_json::to_value(ordinary_syscall::wire_body(self)?)?);
         }
         if ordinary_validator::recognizes(self) {
             return Ok(serde_json::to_value(ordinary_validator::wire_body(self, contract)?)?);
-        }
-        if let Some(body) = self.bootstrap_stdio_forward_body(body_hash)? {
-            return Ok(body);
         }
         if let Some(body) = bounded_c_str::replay(self, contract)? { return Ok(body); }
         if let Some(body) = self.c_str_match()? { return Ok(serde_json::to_value(body)?); }

@@ -1,7 +1,7 @@
 //! Scoped Linux buffer I/O. The status convention distinguishes failure,
 //! saturation and EOF with an initialized prefix. No File escapes the scope.
 use super::{
-    bootstrap_stdio_forward::Operation, file_open_active as open, ordinary_run_frame as frame,
+    io_prototype::Operation, file_open_active as open, ordinary_run_frame as frame,
     PackageCall, AST_ENCODING_VERSION,
 };
 use crate::{invalid, Result};
@@ -63,7 +63,6 @@ pub(super) fn check_implementation(
     operation: Option<Operation>,
 ) -> Result<()> {
     use super::{
-        bootstrap_stdio_forward::Forward,
         file_acquisition::FileAcquisition,
         file_transfer::{FileTransfer, Mode},
         file_write_all::FileWriteAll,
@@ -146,17 +145,12 @@ pub(super) fn check_implementation(
         }
     };
     check_receiver(&file)?;
-    let forward = Forward {
-        read_rule: None,
-        operation,
-        call: call.clone(),
-        file,
-        transfer_error,
+    let record = json!({"struct_impl_hash":file});
+    let expected = if operation == Operation::WriteAll {
+        operation.borrowed_prototype(&concrete.typed, &record, transfer_error.as_deref(), outcome, Some(error))?
+    } else {
+        operation.prototype(&record, transfer_error.as_deref(), outcome, Some(error))?
     };
-    if operation == Operation::WriteAll {
-        return forward.check_concrete(&concrete.typed);
-    }
-    let expected = forward.typed_signature(outcome, Some(error))?;
     if crate::function_signature_text(&concrete.typed)? != expected {
         return Err(bad());
     }

@@ -198,7 +198,7 @@ pub(crate) fn check_admission(manifest: &crate::Manifest, function: &crate::sema
     if function.canonical_body["body"]["kind"] == KIND {
         let tail = Tail::decode(&function.canonical_body)?;
         if manifest.language_version != VERSION || (function.arch.as_str(), function.os.as_str()) != ("x86_64","linux")
-            || function.provided_contract_hash != super::bootstrap_stdio_forward::stdio_contract()
+            || function.provided_contract_hash != crate::named_function_text::empty_function_contract()
             || tail.reference.required_contract_hash != function.provided_contract_hash
             || function.named_text.is_none()
         {
@@ -249,7 +249,7 @@ mod tests {
     #[test]
     fn foreign_tail_binds_each_argument_once_and_rejects_extra_metadata() {
         let signature = "1".repeat(64);
-        let contract = super::super::bootstrap_stdio_forward::stdio_contract();
+        let contract = crate::named_function_text::empty_function_contract();
         let name = "vendor.adapt";
         let mut tail = Tail {
             reference: PackageCall {

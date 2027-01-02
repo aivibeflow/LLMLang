@@ -965,7 +965,7 @@ pub(super) fn lower(
     };
     let (params, code) = unit.vector(parameters, statements, None)?;
     if caller.member == Some(SourceTarget::Rust) {
-        let mut source = include_str!("../../server/bootstrap_vector_runtime.rs").to_owned();
+        let mut source = include_str!("../../server/vector_runtime.rs").to_owned();
         source.push_str(&unit.rust);
         return Ok((source, unit.helpers));
     }
@@ -1060,7 +1060,7 @@ fn quoted_renderer_walk() {
     ast.validate().unwrap();
     assert_eq!(ast.body, rewrite.project(copy,append).unwrap());
     let c = super::lower(&root,version,api,&stdlib,&builtin).unwrap();
-    let mut rust = include_str!("../../server/bootstrap_vector_runtime.rs").to_owned();
+    let mut rust = include_str!("../../server/vector_runtime.rs").to_owned();
     rust_control::function(&mut rust,"pub fn run",&ast.body.parameters,&Frame::default(),
         &ast.body.statements,Some(&[])).unwrap();
     if let Some(path) = std::env::var_os("TEST_QUOTED_RENDERER") {

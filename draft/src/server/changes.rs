@@ -429,6 +429,7 @@ fn apply_unified_import(
     if kind == llmlang_spg::unified_imports::ImportType::NativePackage {
         // U-IMP-1: the library is exactly the LLMLang package name, without
         // aliases; native-library names keep their logical spellings.
+        super::check_package_name(library)?;
         super::safe_name(library)?;
     }
     let version = match version {
@@ -2217,13 +2218,6 @@ pub(super) fn put_unified_function(
     let Some(source) = source.as_str() else {
         return Err(invalid("a unified-profile function requires a braced source body"));
     };
-    if let Some((server, caller)) = providers {
-        if let Some((named, body)) = super::bootstrap_stdio_forward::project(
-            server, caller, package, parsed, source, provided, (arch, os),
-        )? {
-            return stage_unified_function(package, parsed, body, provided, (arch, os), Some(named));
-        }
-    }
     let dispatch = dispatch_identifiers(source).map_err(crate::validation)?;
     if (arch, os) == ("", "") && dispatch.calls.contains(native::SLICE_LEN) {
         if let Some((_, caller)) = providers.filter(|(_, caller)| caller.name == owner) {
@@ -2417,18 +2411,6 @@ pub(super) fn put_unified_function(
         if (arch, os) != native::LINUX_X86_64 {
             return Err(invalid("LaunchArgs dispatch requires explicit Linux x86-64 scope"));
         }
-        let body = syn::parse_str::<syn::Block>(source).map_err(crate::validation)?;
-        if llmlang_spg::canonical_ast::bootstrap_launcher::check_ordinary_launch_source(&body).is_ok() {
-            super::launch_arguments::check_contract(package, provided)?;
-            if llmlang_spg::canonical_ast::ordinary_run_frame::source_owner(&body).map_err(crate::validation)? != owner {
-                return Err(invalid("launcher requires local dispatch bindings"));
-            }
-            let (named, canonical) = super::startup_frame::ordinary_launcher::author(
-                package, parsed, &body, provided,
-            )?;
-            return stage_unified_function(package, parsed, canonical, provided, (arch, os), Some(named));
-        }
-        super::startup_frame::launcher_receive::preflight(owner, package, &parsed.typed, source, provided)?;
         let source = super::launch_arguments::resolve_source(package, source)?;
         super::launch_arguments::check_path_prefix(package, owner, parameter, &source)?;
         let text = llmlang_spg::named_function_text::NamedFunctionText::from_launch_arguments(&source, parsed)
@@ -3201,25 +3183,13 @@ pub(super) fn put_unified_function(
         };
         return stage_unified_function(package, parsed, serde_json::to_value(ast)?, provided, (arch, os), named_text);
     }
-    if super::bootstrap_byte_emitter::signature(parsed)
-        && vectors()?.available()
-    {
+    if super::byte_emitters::signature(parsed) && vectors()?.available() && !llmlang_spg::named_function_text::NamedFunctionText::vector_concat_signature(parsed) {
         use llmlang_spg::named_function_text::NamedFunctionText;
         if let Ok(named) = syn::parse_str::<syn::Block>(source) {
             let tokens = named.to_token_stream();
-            if let Some(named) = NamedFunctionText::from_source_tokens(tokens.clone())
-                .ok()
-                .filter(NamedFunctionText::has_bootstrap_emitter_shape)
+            if let Some(named) = NamedFunctionText::from_source_tokens(tokens.clone()).ok()
+                .filter(|text| super::byte_emitters::supports(text).unwrap_or(false))
             {
-                // An incomplete projector is outside source scope before
-                // any replacement of its reader pin or lookup of imports.
-                // Preserve that refusal even when individual leaves qualify.
-                if (arch, os) != native::LINUX_X86_64
-                    && (named.row_projector_calls().map_err(crate::validation)?.is_some()
-                        || named.call_projector_calls().map_err(crate::validation)?.is_some())
-                {
-                    return Err(invalid("the exact bootstrap byte emitter requires Linux x86-64 scope"));
-                }
                 let clone = vectors()?.get(VectorOp::Clone)?;
                 let (text, envelope) = if named.literal_choice().map_err(crate::validation)?.is_some() {
                     NamedFunctionText::from_literal_choice(tokens, parsed, clone)
@@ -3227,29 +3197,13 @@ pub(super) fn put_unified_function(
                     let append = vectors()?.get(VectorOp::Extend)?;
                     let push = vectors()?.get(VectorOp::Push)?;
                     named.from_framing_json(parsed, [clone, append, push])
-                } else if llmlang_spg::function_signature_text(&parsed.typed)
-                    .is_ok_and(|text| text == llmlang_spg::canonical_ast::guard_projector::DISPATCH_SIGNATURE
-                        || text == llmlang_spg::canonical_ast::command_dispatch::SIGNATURE)
-                {
-                    NamedFunctionText::from_bootstrap_dispatch(tokens, parsed, clone)
+                } else if named.is_framing_decimal() {
+                    let push = vectors()?.get(VectorOp::Push)?;
+                    NamedFunctionText::from_byte_emitter(tokens, parsed, clone, push)
                 } else {
-                    let operation = if llmlang_spg::function_signature_text(&parsed.typed)
-                        .is_ok_and(|text| text == llmlang_spg::canonical_ast::framing_decimal::SIGNATURE)
-                    { VectorOp::Push } else { VectorOp::Extend };
-                    let second = vectors()?.get(operation)?;
-                    NamedFunctionText::from_bootstrap_emitter(tokens, parsed, clone, second)
+                    return Err(invalid("unsupported byte emitter source"));
                 }.map_err(crate::validation)?;
-                // Recheck the bound form so the guarded literal walk is
-                // replayed with the actual copy and append requirements.
-                if (arch, os) != native::LINUX_X86_64
-                    && !(llmlang_spg::source_member(arch, os) && (text.link_join().map_err(crate::validation)?.is_some()
-                        || text.link_validator().map_err(crate::validation)?.is_some()
-                        || text.checked_source_windows().map_err(crate::validation)?.is_some()
-                        || text.decimal_emitter_calls().map_err(crate::validation)?.is_some()))
-                {
-                    return Err(invalid("the exact bootstrap byte emitter requires Linux x86-64 scope"));
-                }
-                super::bootstrap_byte_emitter::check(package, parsed, provided, &text, (arch, os))?;
+                super::byte_emitters::check(package, provided, &text, (arch, os))?;
                 return stage_unified_function(package, parsed, serde_json::to_value(envelope)?,
                     provided, (arch, os), Some(text));
             }
@@ -3281,7 +3235,7 @@ pub(super) fn put_unified_function(
                 return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
             }
         };
-        super::bootstrap_byte_emitter::check(package, parsed, provided, &text, (arch, os))?;
+        super::byte_emitters::check(package, provided, &text, (arch, os))?;
         return stage_unified_function(package, parsed, serde_json::to_value(envelope)?,
             provided, (arch, os), Some(text));
     }
@@ -5450,9 +5404,6 @@ pub(crate) fn check_identities(owner: &str, package: &Package, selection: &Selec
     for row in package.tables["functions"].values() {
         if super::startup_frame::ordinary_output::covers(row) || super::startup_frame::project_helper::covers(row) {
             super::startup_frame::check_dispatch_owner(package, owner, row)?;
-        }
-        if super::startup_frame::ordinary_launcher::covers(row) {
-            super::startup_frame::ordinary_launcher::check_owner(package, owner, row)?;
         }
     }
     check_definition_identities(package)?;

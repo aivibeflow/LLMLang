@@ -333,7 +333,7 @@ impl Checker<'_> {
     }
 }
 
-use super::{ByteVectorOperation as VectorOp, bootstrap_stdio_forward::Operation as IoOp};
+use super::{ByteVectorOperation as VectorOp, io_prototype::Operation as IoOp};
 
 #[derive(Clone, Copy, Eq, PartialEq)]
 enum Role {

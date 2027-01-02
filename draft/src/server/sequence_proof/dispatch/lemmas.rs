@@ -329,7 +329,6 @@ impl Batch {
                 && pending["execution"] == "Unsupported"
                 && pending.get("root_proof") == Some(&Value::Null),
         )?;
-        crate::sequence_proof::returned::check_traces(&package, selected, pending)?;
         // Match the successful owner on every exit, the initialized prefix
         // on each ordinary failure and the absence of any successor on abort.
         endpoint::branch_paths(pending, selected)?;

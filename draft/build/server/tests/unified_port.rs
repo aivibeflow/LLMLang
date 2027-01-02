@@ -70,7 +70,7 @@ fn package_names_require_printable_ascii() {
     let packages = directory.path().join("packages");
     let unicode_package = packages.join("пакет");
     std::fs::create_dir_all(&unicode_package).unwrap();
-    let metadata = llmlang_spg::encode_object(&json!({"name":"пакет","selection":{}})).unwrap();
+    let metadata = llmlang_spg::encode_object(&json!({"name":"пакет","selection":{"version":null,"entry_point":null}})).unwrap();
     std::fs::write(unicode_package.join("package.pb"), metadata).unwrap();
     let mut server = Server::open_with_packages_dir(
         &directory.path().join("state"), StateStore::Memory, &packages,

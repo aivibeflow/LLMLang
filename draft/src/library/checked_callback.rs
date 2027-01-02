@@ -254,7 +254,7 @@ pub fn stage(package: &mut Package, a: Authored) -> Result<FunctionSignature> {
         json!({"parameters":[{"name":a.parameter.to_string(),"type":scalar}],"result":result});
     if a.pointer {
         shape["safety"] = json!("unsafe");
-        if !identity_shape(&shape) || pointer_shape(&shape) && a.contract != crate::canonical_ast::bootstrap_stdio_forward::stdio_contract() {
+        if !identity_shape(&shape) || pointer_shape(&shape) && a.contract != crate::named_function_text::empty_function_contract() {
             return Err(invalid("unsafe callback requires an exact identity shape and empty contract"));
         }
     } else {
@@ -301,7 +301,7 @@ pub(crate) fn check_signature(manifest: &Manifest, typed: &Value) -> Result<Opti
         .ok_or_else(|| invalid("checked callable must be the second parameter"))?;
     if manifest.language_version == crate::CALLABLE_EFFECTS_LANGUAGE_VERSION
         && identity_shape(typed) && typed["parameters"].as_array().map(Vec::len) == Some(2)
-        && (record_operand(typed).is_some() || pin.required_contract_hash == crate::canonical_ast::bootstrap_stdio_forward::stdio_contract())
+        && (record_operand(typed).is_some() || pin.required_contract_hash == crate::named_function_text::empty_function_contract())
     {
         return Ok(Some(pin));
     }
@@ -380,7 +380,7 @@ pub fn check_provider(
     }
     if identity_shape(typed) {
         if function.canonical_body != identity_body(record_operand(typed).is_some(), false)
-            || function.provided_contract_hash != crate::canonical_ast::bootstrap_stdio_forward::stdio_contract()
+            || function.provided_contract_hash != crate::named_function_text::empty_function_contract()
             || pin.required_contract_hash != function.provided_contract_hash
             || scalar_rules(graph, &pin.required_contract_hash, false)?
         {
@@ -523,7 +523,7 @@ pub(crate) fn check_graph(
                             return Err(invalid("expected portable contracted record transformation"));
                         }
                         crate::checked_record_transform::validate(tables,record,ast)?;
-                    } else if identity_shape(&shape) && (f.provided_contract_hash != crate::canonical_ast::bootstrap_stdio_forward::stdio_contract()
+                    } else if identity_shape(&shape) && (f.provided_contract_hash != crate::named_function_text::empty_function_contract()
                         || scalar_rules(graph, &f.provided_contract_hash, false)? || !f.arch.is_empty() || !f.os.is_empty())
                     {
                         return Err(invalid("checked identity forwarding requires a portable rule-free implementation"));

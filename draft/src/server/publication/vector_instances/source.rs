@@ -245,13 +245,6 @@ impl ClosureMembers {
             if json!(ordered) != dispatch.selection()["calls"] {
                 return Err(validation("changed ordered dispatch edges"));
             }
-            crate::bootstrap_row_projector::resolve_source(
-                &package,
-                &root.name,
-                self,
-                dispatch,
-                ordered.try_into().map_err(|_| unsupported())?,
-            )?;
             let mut sites = Vec::new();
             crate::dependency_upgrade::sites(&function.canonical_body, "", &mut sites)?;
             let mut actual = BTreeSet::new();

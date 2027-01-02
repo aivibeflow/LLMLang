@@ -1,6 +1,6 @@
 //! Typed projection of the closed, reserving Linux frame entry.
 
-use super::{bootstrap_stdio_forward::Operation as IoOperation, DirectCall, PackageCall, AST_ENCODING_VERSION, empty_length_contract};
+use super::{io_prototype::Operation as IoOperation, DirectCall, PackageCall, AST_ENCODING_VERSION, empty_length_contract};
 use crate::{invalid, Result};
 use quote::format_ident;
 use serde_json::{json, Value};
@@ -90,7 +90,7 @@ impl Acquisition<'_> {
                 .filter(|(record, _)| *record == owner)
                 .ok_or_else(|| invalid("write_all requires the acquired receiver and a shared slice"))?;
             crate::check_hash(transfer_error)?;
-            let expected = super::bootstrap_stdio_forward::Operation::WriteAll
+            let expected = super::io_prototype::Operation::WriteAll
                 .borrowed_prototype(&signature.typed, receiver, Some(transfer_error), None, None)?;
             check_key(call, &expected)?;
         }
@@ -150,7 +150,6 @@ impl Acquisition<'_> {
                 let body = &ast["body"];
                 match body["kind"].as_str() {
                     Some(KIND) => body["file"].clone(),
-                    Some(super::ordinary_launcher::KIND) => expanded(&body["receive"]["owner"]),
                     Some(super::file_buffer::KIND) => expanded(&body["file"]),
                     Some(crate::named_function_text::scoped_read::HELPER) => body["owner"].clone(),
                     _ => return Err(missing()),
@@ -241,7 +240,7 @@ pub(super) fn check_key(call: &PackageCall, prototype: &str) -> Result<()> {
 }
 
 pub(super) fn check_owner(call: &PackageCall, owner: &Value, error: &str) -> Result<()> {
-    let prototype = super::bootstrap_stdio_forward::Operation::Stdin
+    let prototype = super::io_prototype::Operation::Stdin
         .prototype(owner, None, None, Some(error))?;
     check_key(call, &prototype)
 }
@@ -731,12 +730,13 @@ pub(crate) fn test_requirement(
 pub(crate) fn test_operation(
     signatures: &mut crate::Rows,
     slot: &str,
-    operation: super::bootstrap_stdio_forward::Operation,
+    operation: super::io_prototype::Operation,
     owner: &Value,
     outcome: Option<&str>,
     error: &str,
 ) -> Result<PackageCall> {
-    use super::bootstrap_stdio_forward::{read_prefix, Operation, stdio_contract};
+    use super::{file_transfer::read_prefix, io_prototype::Operation};
+    use crate::named_function_text::empty_function_contract as stdio_contract;
     let contract = if operation == Operation::Read {
         read_prefix()
     } else {
@@ -794,7 +794,7 @@ fn acquisition_prototypes_follow_the_operands_even_with_misleading_names() -> Re
     let owner = json!({"struct_impl_hash":file});
     let stream = test_requirement(
         &mut rows, "vendor", "io.open", super::file_open_active::stdio_contract(),
-        super::bootstrap_stdio_forward::Operation::Stdout.prototype(&owner, None, None, Some(&error))?,
+        super::io_prototype::Operation::Stdout.prototype(&owner, None, None, Some(&error))?,
     )?;
     let selected = Acquisition::Signatures(&rows);
     assert_eq!(selected.open_result(&open, &options, &error)?.0, owner);
@@ -846,7 +846,7 @@ fn frame_checks_nominal_results_and_package_across_all_four_calls() -> Result<()
 
 #[cfg(test)]
 fn replay_frame(file: &Value) -> Result<()> {
-    use super::bootstrap_stdio_forward::Operation;
+    use super::io_prototype::Operation;
     let mut signatures = crate::Rows::new();
     let error = "22".repeat(32);
     let outcome = "33".repeat(32);

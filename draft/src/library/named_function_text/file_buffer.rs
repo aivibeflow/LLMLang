@@ -201,7 +201,7 @@ impl NamedFunctionText {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::canonical_ast::bootstrap_stdio_forward::Operation;
+    use crate::canonical_ast::io_prototype::Operation;
 
     fn rename(call: &PackageCall, name: &str) -> Result<PackageCall> {
         let mut result = call.clone();

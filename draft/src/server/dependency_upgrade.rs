@@ -1175,7 +1175,6 @@ impl Gate<'_> {
                 if caller != &scope.function().impl_hash {
                     continue;
                 }
-                bootstrap_byte_emitter::selected_dispatch_vectors(&owner_package, row, scope)?;
             }
             let mut calls = Vec::new();
             sites(&row["canonical_body"], "/canonical_body", &mut calls)?;
@@ -1188,7 +1187,7 @@ impl Gate<'_> {
             let bootstrap_vectors = staged.is_some() || super::stream_dispatch::covers(row) || byte_builder || super::startup_frame::reserved_output::covers(row)
                 || super::startup_frame::project_helper::covers(row)
                 || unified_source::prefix_rewrite(&owner_package, row)?.is_some()
-                || super::bootstrap_byte_emitter::row_calls(
+                || super::byte_emitters::row_calls(
                     &owner_package, row, &owner_package.function_signature(row).map_err(validation)?,
                 )?.is_some();
             let scope = llmlang_spg::target_scope(row).map_err(validation)?;
@@ -1581,7 +1580,6 @@ impl Gate<'_> {
                         if (super::stream_dispatch::covers(row) && super::stream_dispatch::uses_file(row, &call)?)
                             || super::file_buffer::covers(row)
                             || super::startup_frame::ordinary_output::covers(row)
-                            || super::startup_frame::ordinary_launcher::covers(row)
                         {
                             use llmlang_spg::canonical_ast::ordinary_run_frame as frame;
                             let buffer = super::file_buffer::covers(row) || super::stream_dispatch::covers(row);
@@ -1589,9 +1587,6 @@ impl Gate<'_> {
                                 frame::Frame::from_body(&row["canonical_body"])
                                     .and_then(|frame|frame.check_provider(&provider.package(), &call, function))
                                     .map_err(validation)?;
-                            } else if super::startup_frame::ordinary_launcher::covers(row) {
-                                llmlang_spg::canonical_ast::ordinary_launcher::selected_frame(row)
-                                    .and_then(|frame|frame.check_provider(&provider.package(), &call, function)).map_err(validation)?;
                             } else {
                                 super::file_buffer::check_provider(&provider.package(), row, &call, function)?;
                             }
@@ -1620,62 +1615,6 @@ impl Gate<'_> {
                             check["obligation"] = json!("caller_precondition");
                             return Err(ServerError::new("UnsupportedProfile",
                                 "the calling convention has no scalar proof of the required precondition"));
-                        }
-                        if let Some(operation) = llmlang_spg::canonical_ast::bootstrap_stdio_forward::ordinary(&row["canonical_body"]) {
-                            let plan = crate::bootstrap_stdio_forward::Plan::replay_staged(self.server, owner, caller, row)?;
-                            let expected = obligations::dependent_provider_inputs(version, &inputs["imports"])?;
-                            if target != native::LINUX_X86_64 || path != crate::bootstrap_stdio_forward::CALL_SITE
-                                || plan.call.callee_impl_hash != implementation
-                                || plan.call.required_contract_hash != call.required_contract_hash
-                                || plan.call.binding.as_ref().is_none_or(|actual| {
-                                    actual.interface != binding.pin || actual.provider_inputs_hash.as_deref() != Some(expected.as_str())
-                                })
-                            {
-                                return Err(validation("bootstrap stdio upgrade differs from its exact selected provider"));
-                            }
-                            check["obligation"] = json!("dependency_compatibility");
-                            if operation == llmlang_spg::canonical_ast::bootstrap_stdio_forward::Operation::Read {
-                                let proof = plan.read_proof()?;
-                                let catalog = proof["catalog_digest"].as_str()
-                                    .ok_or_else(|| validation("missing approved bootstrap reader catalog"))?;
-                                check["refinement_proof"] = json!("identical_selected_read_prefix");
-                                check["implementation_proof"] = json!({
-                                    "backend":"checked_bootstrap_read_tail", "status":"CHECKED_CONDITIONAL",
-                                    "obligation_hash":plan.obligation(&owner.manifest)?.0,
-                                    "read_query_hash":proof["query_hash"],
-                                });
-                                check["assumptions"] = json!([format!("sha256:{catalog}")]);
-                                return Ok(());
-                            }
-                            if operation == llmlang_spg::canonical_ast::bootstrap_stdio_forward::Operation::WriteAll {
-                                let proof = plan.write_proof()?;
-                                let catalog = proof.evidence["catalog_digest"].as_str()
-                                    .ok_or_else(|| validation("missing approved bootstrap writer catalog"))?;
-                                check["refinement_proof"] = json!("identical_empty_contract");
-                                check["implementation_proof"] = json!({
-                                    "backend":"checked_bootstrap_write_all_tail", "status":"CHECKED_CONDITIONAL",
-                                    "obligation_hash":plan.obligation(&owner.manifest)?.0,
-                                    "write_query_hash":proof.evidence["query_hash"],
-                                });
-                                check["assumptions"] = json!([format!("sha256:{catalog}")]);
-                                return Ok(());
-                            }
-                            let proof = plan.acquisition_proof()?;
-                            check["refinement_proof"] = json!("identical_empty_contract");
-                            let backend = if operation == llmlang_spg::canonical_ast::bootstrap_stdio_forward::Operation::Stdin {
-                                "checked_bootstrap_stdin_tail"
-                            } else {
-                                "checked_bootstrap_stdout_tail"
-                            };
-                            check["implementation_proof"] = json!({
-                                "backend":backend, "status":"CHECKED_CONDITIONAL",
-                                "obligation_hash":plan.obligation(&owner.manifest)?.0,
-                                "ownership_query_hash":proof.evidence["query_hash"],
-                            });
-                            let catalog = proof.evidence["catalog_digest"].as_str()
-                                .ok_or_else(|| validation("missing approved bootstrap acquisition catalog"))?;
-                            check["assumptions"] = json!([format!("sha256:{catalog}")]);
-                            return Ok(());
                         }
                         if let Some(proof) = errno_adapter::forward::proof(&owner_package, row)? {
                             if proof["required"] != json!(call) || missing_caller_proof {

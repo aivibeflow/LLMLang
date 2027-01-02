@@ -195,7 +195,7 @@ pub fn declaration(
             return Err(invalid("expected scoped File reader"));
         }
     } else if target["canonical_body"]["body"]["kind"] != KIND
-        && !text.has_bootstrap_emitter_shape()
+        && !text.has_byte_emitter_shape()
         && !text.is_framing_scan()
         && !text.framing_utf8_scan()
     {

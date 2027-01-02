@@ -36,7 +36,7 @@ fn expr(value: &E) -> String {
 
 fn init(value: &Init<'_>) -> String {
     match value {
-        Init::Copy(input) => format!("llmlang_bootstrap_vec_copy({})?", expr(input)),
+        Init::Copy(input) => format!("llmlang_vec_copy({})?", expr(input)),
         Init::Take(id) => format!("v{id}"),
     }
 }
@@ -48,7 +48,7 @@ pub(super) fn emit(code: &mut String, steps: &[Step<'_>]) {
             Step::Size(id, value) => writeln!(code, "let v{id}: usize = {};", expr(value)).unwrap(),
             Step::Owner(id, value) => writeln!(code, "let mut v{id} = {};", init(value)).unwrap(),
             Step::Append(id, input) => {
-                writeln!(code, "llmlang_bootstrap_vec_append(&mut v{id}, {})?;", expr(input)).unwrap();
+                writeln!(code, "llmlang_vec_append(&mut v{id}, {})?;", expr(input)).unwrap();
             }
             Step::Guard(condition, arm) => {
                 writeln!(code, "if {} {{", expr(condition)).unwrap();
@@ -68,7 +68,7 @@ pub(super) fn emit(code: &mut String, steps: &[Step<'_>]) {
 
 pub(super) fn render(count: u32, steps: &[Step<'_>]) -> String {
     let params = (0..count).map(|i| format!("v{i}: &[u8]")).collect::<Vec<_>>().join(", ");
-    let mut code = include_str!("../../server/bootstrap_vector_runtime.rs").to_owned();
+    let mut code = include_str!("../../server/vector_runtime.rs").to_owned();
     writeln!(code, "\npub fn run({params}) -> Result<Vec<u8>, ()> {{").unwrap();
     emit(&mut code, steps);
     code.push_str("}\n");

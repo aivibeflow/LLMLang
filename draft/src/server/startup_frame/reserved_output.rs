@@ -18,6 +18,7 @@ use syn::{Block, Item, ItemFn, Visibility};
 mod rust;
 
 #[cfg(test)]
+#[cfg(test)]
 pub(crate) const OWNER: &str = "bootstrap_rust_compiller";
 
 /// The bounded writer mutates the unique owned byte allocation and returns it

@@ -11,8 +11,6 @@ pub(crate) mod outcome_trace;
 mod framing;
 #[cfg(any(test, any()))]
 pub(crate) mod dispatch;
-#[cfg(any(test, any()))]
-pub(crate) mod returned;
 mod generation;
 mod selected;
 mod scan_inspection;

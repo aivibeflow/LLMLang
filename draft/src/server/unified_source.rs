@@ -572,9 +572,6 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
     if super::generic_arithmetic::unified(row) {
         return super::generic_arithmetic::checked_ir(package, row);
     }
-    if super::startup_frame::ordinary_launcher::covers(row) {
-        return super::startup_frame::ordinary_launcher::reference_ir(row);
-    }
     if super::startup_frame::project_helper::covers(row) {
         return super::startup_frame::project_helper::reference_ir(row);
     }
@@ -589,11 +586,6 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
     }
     if super::frame_validator::ordinary_covers(row) {
         return super::frame_validator::ordinary_reference_ir(package, row);
-    }
-    if llmlang_spg::canonical_ast::bootstrap_stdio_forward::ordinary(&row["canonical_body"]).is_some() {
-        let forward = llmlang_spg::canonical_ast::bootstrap_stdio_forward::Forward::from_body(&row["canonical_body"])
-            .map_err(validation)?;
-        return Ok(json!({"package_call": forward.call}));
     }
     if super::layout_size::covers(row) {
         super::layout_size::check_reference_ir(row)?;
@@ -722,7 +714,7 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
         super::utf8_transfer::checked_row(package, row)?;
         return Ok(json!([]));
     }
-    if let Some(calls) = super::bootstrap_byte_emitter::row_calls(package, row, &declaration)? {
+    if let Some(calls) = super::byte_emitters::row_calls(package, row, &declaration)? {
         let references: Vec<_> = calls.emitter.direct().iter().map(|call| json!({
             "callee_impl_hash": call.callee_impl_hash,
             "required_contract_hash": call.required_contract_hash,
@@ -957,7 +949,7 @@ pub(super) fn is_total_row(package: &Package, row: &Value) -> Result<bool> {
         return Ok(false);
     }
     if super::startup_frame::ordinary_output::covers(row)
-        || super::startup_frame::project_helper::covers(row) || super::startup_frame::ordinary_launcher::covers(row)
+        || super::startup_frame::project_helper::covers(row)
         || super::memory_read::kind(row).is_some()
         || SequenceProfile::decode(&row["canonical_body"]).is_some()
         || is_vector_extend(row) || is_vector_clone(row) || is_vector_push(row) || super::decimal_text::applies(row)
@@ -965,9 +957,6 @@ pub(super) fn is_total_row(package: &Package, row: &Value) -> Result<bool> {
         || super::owned_text::form(row).is_some() || super::owned_c_string::covers(row)
         || matches!(row["canonical_body"]["body"]["kind"].as_str(), Some("file_release" | "file_open" | "file_close" | "file_acquisition" | "file_read" | "file_write" | "file_write_all" | "file_seek" | "stdio_entry" | "literal_write_loop" | "linux_errno_adapter"))
     {
-        return Ok(false);
-    }
-    if llmlang_spg::canonical_ast::bootstrap_stdio_forward::ordinary(&row["canonical_body"]).is_some() {
         return Ok(false);
     }
     Ok(decode_row(package, row)?.body.callable_form

@@ -34,7 +34,7 @@ pub(super) fn read(names: &BTreeMap<String, String>, full: bool) -> Result<Route
     let mut keys = Vec::new();
     let mut signatures = Vec::new();
     let manifest = crate::canonical_ast::file_acquisition::manifest();
-    if full && value("__route_contract")? != crate::canonical_ast::bootstrap_stdio_forward::stdio_contract() {
+    if full && value("__route_contract")? != crate::named_function_text::empty_function_contract() {
         return Err(invalid("unexpected dispatch contract"));
     }
     for i in 0..20 {
@@ -244,7 +244,7 @@ fn dispatch_metadata_binds_each_selector_and_prototype() -> Result<()> {
     let digest = crate::signature::digest(&manifest, signature);
     names.insert(
         "__route_contract".into(),
-        bytes(crate::canonical_ast::bootstrap_stdio_forward::stdio_contract()),
+        bytes(crate::named_function_text::empty_function_contract()),
     );
     for i in 0..20 {
         names.insert(format!("__route_key{i}"), bytes(&format!("{i:064x}")));

@@ -14,7 +14,7 @@ pub(crate) fn identity_leaf(package: &Package, row: &Value) -> Result<()> {
     if !unified_source::is_unified_row(package, row)
         || !checked::identity_shape(&typed) || typed["parameters"].as_array().map(Vec::len) != Some(1)
         || row["canonical_body"] != checked::identity_body(checked::record_operand(&typed).is_some(), false)
-        || row["provided_contract_hash"] != llmlang_spg::canonical_ast::bootstrap_stdio_forward::stdio_contract()
+        || row["provided_contract_hash"] != llmlang_spg::named_function_text::empty_function_contract()
         || llmlang_spg::target_scope(row).map_err(validation)? != ("","")
     {
         return Err(validation("callback target requires exact rule-free identity"));
@@ -23,7 +23,7 @@ pub(crate) fn identity_leaf(package: &Package, row: &Value) -> Result<()> {
         package.foreign_layouts(llmlang_spg::LINUX_X86_64_C_ABI,
             std::iter::once(&typed["result"])).map_err(validation)?;
     }
-    changes::check_exact_function_contract(package, llmlang_spg::canonical_ast::bootstrap_stdio_forward::stdio_contract())
+    changes::check_exact_function_contract(package, llmlang_spg::named_function_text::empty_function_contract())
 }
 
 /// Only explicit unsafe forwarding sites can introduce these direct edges.
@@ -31,7 +31,7 @@ pub(crate) fn identity_leaf(package: &Package, row: &Value) -> Result<()> {
 pub(crate) fn identity_edge(package: &Package, caller: &str, edge: &obligations::ResolvedCall, callee: &Value) -> Result<bool> {
     use llmlang_spg::checked_callback as checked;
     let Some(row) = package.tables["functions"].get(caller) else { return Ok(false) };
-    let empty = llmlang_spg::canonical_ast::bootstrap_stdio_forward::stdio_contract();
+    let empty = llmlang_spg::named_function_text::empty_function_contract();
     let id = &edge.callee_impl_hash;
     if !package.is_unified_profile() || edge.binding.is_some() || edge.required_contract_hash != empty
         || callee["provided_contract_hash"] != empty || row["provided_contract_hash"] != empty
@@ -89,7 +89,7 @@ pub(crate) fn check(server: &Server, owner: &Program) -> Result<()> {
             .as_str()
             .ok_or_else(|| validation("missing wrapper contract"))?;
         if llmlang_spg::checked_callback::identity_shape(&typed) {
-            let empty = llmlang_spg::canonical_ast::bootstrap_stdio_forward::stdio_contract();
+            let empty = llmlang_spg::named_function_text::empty_function_contract();
             let imported_record = llmlang_spg::checked_callback::record_operand(&typed).is_some()
                 && matches!(&app.target, Target::PackageCall(_));
             if (requirement.required_contract_hash != empty && !imported_record) || provided != empty

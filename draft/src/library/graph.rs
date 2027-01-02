@@ -2397,12 +2397,6 @@ fn ast_pins<'a>(
                             pins.insert((Relation::Constant, "constants", Cow::Borrowed(pin_str(&ir["receive"][name])?)));
                         }
                     }
-                    "ordinary_compiler_launcher" => {
-                        compact_owner_pin(&ir["receive"]["owner"], pins)?;
-                    }
-                    "bootstrap_write_all_forward" => {
-                        pins.insert((Relation::Structure, "structures", Cow::Borrowed(pin_str(&ir["transfer_error"])?)));
-                    }
                     "scoped_file_buffer" => {
                         compact_owner_pin(&ir["file"], pins)?;
                         pins.insert((Relation::Constant, "constants", Cow::Borrowed(pin_str(&ir["error"])?)));

@@ -130,7 +130,7 @@ pub(super) fn selected_calls(
         return Err(validation("missing intrinsic length"));
     }
     let calls =
-        super::bootstrap_row_projector::select_bindings(package, catalog, direct(package, row)?)?;
+        native::select_scoped_calls(package, catalog, direct(package, row)?)?;
     let (_, imports) = dispatch::decode(&row["canonical_body"]).map_err(validation)?;
     let mut selected = super::file_buffer::select_io(
         package,
@@ -184,7 +184,7 @@ pub(super) fn lower(
     {
         return Err(validation("changed stream body or references"));
     }
-    calls.extend(native::bootstrap_vector_providers(
+    calls.extend(native::selected_vector_providers(
         package,
         row,
         split_imports(row, p.imports)?.1,

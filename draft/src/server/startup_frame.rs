@@ -26,9 +26,7 @@ pub(super) mod reserved_output;
 pub(super) mod ordinary_output;
 pub(super) mod project_helper;
 pub(super) mod output_spans;
-pub(super) mod ordinary_launcher;
 mod window_proof;
-pub(super) mod launcher_receive;
 const RECEIVE_CAPACITY: u64 = 1285;
 
 #[cfg(test)]
@@ -566,7 +564,6 @@ pub(super) fn with_io_selection(
     owner: &Program,
     mut error: ServerError,
 ) -> ServerError {
-    launcher_receive::with_provider_selection(server, owner, &mut error);
     renderer_source::with_provider_selection(server, owner, &mut error);
     error
 }

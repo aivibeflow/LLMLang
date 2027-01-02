@@ -456,7 +456,7 @@ pub(super) fn proof_signature(
     if super::errno_adapter::covers(row) {
         return Err(llmlang_spg::Error::Invalid("errno access requires conditional storage and syscall verification".into()));
     }
-    if super::startup_frame::ordinary_output::covers(row) || super::startup_frame::project_helper::covers(row) || super::startup_frame::ordinary_launcher::covers(row) {
+    if super::startup_frame::ordinary_output::covers(row) || super::startup_frame::project_helper::covers(row) {
         return Err(llmlang_spg::Error::Invalid(
             "ordinary compiler projection uses checked linked resource verification".into(),
         ));

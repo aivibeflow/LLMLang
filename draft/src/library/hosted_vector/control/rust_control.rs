@@ -108,11 +108,11 @@ fn block(code: &mut String, statements: &[S], vector: bool) -> Result<()> {
             }
             S::Let { id, ty, initializer: E::PackageCall { arguments, .. } } if vector && *ty == owner_type() => {
                 let [input] = arguments.as_slice() else { return Err(invalid("expected one copy input")); };
-                writeln!(code, "let mut v{id} = llmlang_bootstrap_vec_copy({})?;", expr(input)?).unwrap();
+                writeln!(code, "let mut v{id} = llmlang_vec_copy({})?;", expr(input)?).unwrap();
             }
             S::Discard { value: E::PackageCall { arguments, .. } } if vector => {
                 let [E::Binding { id }, input] = arguments.as_slice() else { return Err(invalid("expected loop append")); };
-                writeln!(code, "llmlang_bootstrap_vec_append(&mut v{id}, {})?;", expr(input)?).unwrap();
+                writeln!(code, "llmlang_vec_append(&mut v{id}, {})?;", expr(input)?).unwrap();
             }
             S::Let { id, initializer, .. } => {
                 writeln!(code, "let mut v{id} = {};", expr(initializer)?).unwrap();
@@ -194,7 +194,7 @@ fn block(code: &mut String, statements: &[S], vector: bool) -> Result<()> {
             }
             S::Return { value: E::PackageCall { arguments, .. } } if vector => {
                 let [input] = arguments.as_slice() else { return Err(invalid("expected one vector input")); };
-                writeln!(code, "return llmlang_bootstrap_vec_copy({});", expr(input)?).unwrap();
+                writeln!(code, "return llmlang_vec_copy({});", expr(input)?).unwrap();
             }
             _ => return Err(invalid("unsupported Rust control statement")),
         }

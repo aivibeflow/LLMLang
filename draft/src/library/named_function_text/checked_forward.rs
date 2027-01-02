@@ -158,7 +158,7 @@ impl NamedFunctionText {
         let signature = self.signature_for_forwarding()?;
         let (expected, body) = project(&self.text, &signature, &self.package_references)?;
         if !crate::checked_record_transform::covers(&body) && checked::identity_shape(&signature.typed)
-            && contract != crate::canonical_ast::bootstrap_stdio_forward::stdio_contract()
+            && contract != crate::named_function_text::empty_function_contract()
         {
             return Err(invalid("identity forwarding requires the empty contract"));
         }

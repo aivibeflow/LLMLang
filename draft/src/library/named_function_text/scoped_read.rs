@@ -498,7 +498,7 @@ pub(super) fn replay(
 mod tests {
     use crate::named_function_text::scoped_callees;
     use super::*;
-    use crate::canonical_ast::{bootstrap_stdio_forward as forward, file_open_active};
+    use crate::canonical_ast::{io_prototype as forward, file_open_active};
     use crate::semantic_identity::{body_hash, SemanticFunction};
 
     fn fixture_types() -> Types {
@@ -785,7 +785,7 @@ mod tests {
         }
         let mut stale = named.clone();
         let read = &mut stale.package_references[1];
-        read.required_contract_hash = forward::read_prefix().into();
+        read.required_contract_hash = crate::canonical_ast::file_transfer::read_prefix().into();
         read.required_interface_hash = crate::semantic_identity::interface_hash(
             &read.qualified_interface, &read.required_contract_hash, &read.function_signature_hash,
         )?;

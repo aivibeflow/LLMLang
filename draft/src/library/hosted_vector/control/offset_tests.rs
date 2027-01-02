@@ -30,7 +30,7 @@ fn render(
     let steps = [Step::Owner(100, Init::Copy(&a)), Step::Append(100, &b),
                  Step::Exit(Init::Take(100), vec![])];
     if caller.member == Some(SourceTarget::Rust) {
-        let mut src = include_str!("../../../server/bootstrap_vector_runtime.rs").to_string();
+        let mut src = include_str!("../../../server/vector_runtime.rs").to_string();
         src.push_str(&unit.rust);
         rust_control::function(&mut src, "pub fn run", parameters, &frame, region, Some(&steps))?;
         Ok(src)

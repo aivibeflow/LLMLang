@@ -81,7 +81,7 @@ pub(crate) fn pointer_proof(
     interface: &str,
     public: &str,
 ) -> Result<Value> {
-    let empty = llmlang_spg::canonical_ast::bootstrap_stdio_forward::stdio_contract();
+    let empty = llmlang_spg::named_function_text::empty_function_contract();
     if interface != call.required_interface_hash
         || public != empty
         || call.required_contract_hash != empty

@@ -580,7 +580,7 @@ mod tests {
                    "201e985bb3457f591efe0449391cf7db5da97e9d5e78814c7719ee92297dae34");
         let mut archived = ast.clone();
         archived["body"]["statements"][0]["value"]["reference"]["impl_hash"] =
-            json!(super::super::bootstrap_launcher::v1_markers()[0]);
+            json!("ab".repeat(32));
         assert!(body_hash(&archived).is_err());
         for key in ["impl_hash", "required_contract_hash"] {
             let mut changed = ast.clone();

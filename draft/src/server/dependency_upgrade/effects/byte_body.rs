@@ -2,7 +2,7 @@
 //! separate from the proof, provider, lowering and eligibility machinery.
 use super::*;
 use llmlang_spg::canonical_ast::{
-    self as ast, ordinary_launcher, ordinary_project_helper, ordinary_run_frame, BodyType as T,
+    self as ast, ordinary_project_helper, ordinary_run_frame, BodyType as T,
     DirectCallSignature as Direct, Expression as E, OwnerBorrow, PackageCallSignature as Import,
     Pattern, Place, ScalarType as S, Statement as St, WordType,
 };
@@ -14,7 +14,7 @@ pub(super) fn covers(row: &Value) -> bool {
     let b = &row["canonical_body"]["body"];
     match b["kind"].as_str() {
         Some(
-            ordinary_launcher::KIND | ordinary_project_helper::KIND | ordinary_run_frame::KIND,
+            ordinary_project_helper::KIND | ordinary_run_frame::KIND,
         ) => true,
         // A shared byte input may be paired with a separate output
         // slice or an exclusive allocation loan. Destination-only writers
@@ -127,7 +127,6 @@ fn analyze(
     // their entire payload and declaration before using any operation facts.
     if let Some(kind) = b["kind"].as_str() {
         let signature = match kind {
-            ordinary_launcher::KIND => ordinary_launcher::SIGNATURE,
             ordinary_project_helper::KIND => ordinary_project_helper::SIGNATURE,
             ordinary_run_frame::KIND => ordinary_run_frame::SIGNATURE,
             _ => return Err(unsupported("aggregate operation")),

@@ -212,7 +212,7 @@ impl Model {
 /// A retained predicate is type-checked before any concrete callback
 /// is bound. Projection and provider proof still run at the application.
 pub(crate) fn check_requirement(package: &Package, shape: &Value, pin: &str) -> Result<()> {
-    if pin != llmlang_spg::canonical_ast::bootstrap_stdio_forward::stdio_contract() {
+    if pin != llmlang_spg::named_function_text::empty_function_contract() {
         Model::for_signature(package, shape, None)?.clauses(package, pin, false)?;
     }
     Ok(())

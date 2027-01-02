@@ -65,16 +65,9 @@ pub mod file_buffer;
 pub mod foreign_tail;
 pub mod dispatch;
 pub mod file_open_active;
-pub mod bootstrap_stdio_forward;
-pub mod bootstrap_launcher;
+mod io_prototype;
 pub mod ordinary_run_frame;
 pub mod ordinary_project_helper;
-pub mod owned_linux_projection;
-pub mod bootstrap_source_tokens;
-pub mod bootstrap_callable;
-mod bootstrap_callable_typed;
-mod bootstrap_hosted_callable;
-pub mod ordinary_launcher;
 pub mod stdio_entry;
 pub mod hosted;
 pub mod errno_adapter;
@@ -219,9 +212,6 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
     } else if ast["body"]["kind"] == ordinary_project_helper::KIND {
         ordinary_project_helper::requirement(ast)?;
         ast.clone()
-    } else if ast["body"]["kind"] == ordinary_launcher::KIND {
-        ordinary_launcher::requirements(ast)?;
-        ast.clone()
     } else if let Some(profile) = borrowed_iterators::Profile::decode(ast) {
         profile.body()
     } else if ast["body"]["kind"] == byte_program::KIND {
@@ -244,8 +234,7 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         foreign_tail::Tail::decode(ast)?.body()?
     } else if ast["body"]["kind"] == file_seek_active::KIND {
         file_seek_active::canonical_body(ast)?
-    } else if ast["body"]["kind"] == bootstrap_stdio_forward::KIND || bootstrap_stdio_forward::ordinary(ast).is_some() {
-        bootstrap_stdio_forward::canonical_body(ast)?
+
     } else if let Some(op) = byte_output::Operation::decode(ast) {
         op.body()
     } else if ast["body"]["kind"] == hosted::KIND {

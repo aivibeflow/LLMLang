@@ -662,22 +662,8 @@ pub(super) fn job(package: &Package, pin: &str, row: &Value) -> Result<Option<Va
         if unified_source::is_vector_clone(row) {
             return Ok(None);
         }
-        let signature = package.function_signature(row).map_err(validation)?;
-        if let Some(calls) = super::bootstrap_byte_emitter::row_calls(package, row, &signature)? {
-            use super::bootstrap_byte_emitter::Emitter;
-            match calls.emitter {
-                Emitter::Rewrite(rewrite) if rewrite.preserve_quotes => "quoted_windows",
-                Emitter::Rewrite(_) => "replacement_windows",
-                Emitter::LinkJoin { .. } => "emit_join",
-                Emitter::LinkValidator { .. } => "emit_validator",
-                Emitter::Token { read: false, .. } => "emit_offset",
-                Emitter::Token { read: true, .. } => "emit_read",
-                _ => return Err(invalid()),
-            }
-        } else {
-            unified_source::prefix_rewrite(package, row)?.ok_or_else(invalid)?;
-            "rewrite_prefix"
-        }
+        unified_source::prefix_rewrite(package, row)?.ok_or_else(invalid)?;
+        "rewrite_prefix"
     } else {
         if row["named_text"].is_null() || row["arch"] != "x86_64" || row["os"] != "linux" {
             return Ok(None);
