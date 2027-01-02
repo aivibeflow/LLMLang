@@ -1198,6 +1198,12 @@ fn integer_initializer(expr: &Expr, target: &str, context: SourceContext<'_>) ->
                     "conversion target must match the binding type",
                 ));
             }
+            if target == "u8" {
+                if !call.attrs.is_empty() || call.args.len() != 1 {
+                    return Err(diagnostic(call.span(), "expected narrow_u8(value)"));
+                }
+                return integer_conversion(expr.span(), target, "runtime", &call.args[0], context);
+            }
             if !call.attrs.is_empty() || call.args.len() != 2 {
                 return Err(diagnostic(
                     call.span(),
@@ -2129,8 +2135,7 @@ pub(crate) mod canonical_ast_tests {
     fn canonical_integer_conversion_preserves_policy_and_replay_outcomes() {
         for (initializer, mode) in [
             ("a", ConversionMode::Proof),
-            ("narrow_u8(a, runtime)", ConversionMode::Runtime),
-            ("narrow_u8(a, disable)", ConversionMode::Disable),
+            ("narrow_u8(a)", ConversionMode::Runtime),
         ] {
             let source = format!("{{ let b: U8 = {}; return b; }}", initializer);
             let ir = lower(&source, llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION).unwrap();

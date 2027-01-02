@@ -239,17 +239,20 @@ fn call_pins<'a>(node: &'a Value, pins: &mut BTreeSet<Pair<'a>>) -> Result<()> {
 
 fn explicit_conversions<'a>(
     body: &'a [Value],
-    conversions: &mut BTreeMap<&'a str, &'a str>,
+    conversions: &mut BTreeMap<&'a str, (&'a str, &'a str)>,
 ) -> Result<()> {
     for statement in body {
         match list(statement)? {
             [tag, binding, value] if tag == "let" || tag == "let_mut" => {
-                if let Some([tag, _, level, _, _, _]) = value.as_array().map(Vec::as_slice) {
+                if let Some([tag, target, level, _, _, _]) = value.as_array().map(Vec::as_slice) {
                     if tag == "integer_conversion"
                         && matches!(level.as_str(), Some("runtime" | "disable"))
                     {
+                        if target == "u8" && level == "disable" {
+                            return Err(invalid("narrow_u8 requires a range check"));
+                        }
                         let binding = string(binding)?;
-                        if conversions.insert(binding, string(level)?).is_some() {
+                        if conversions.insert(binding, (string(target)?, string(level)?)).is_some() {
                             return Err(invalid(format!(
                                 "explicit conversion binding {binding:?} must be unique"
                             )));
@@ -283,6 +286,12 @@ fn check_conversion_modes(body: &Value, rules: &[&Value]) -> Result<()> {
     }
     let mut explicit = BTreeMap::new();
     explicit_conversions(list(body)?, &mut explicit)?;
+    let explicit: BTreeMap<_, _> = explicit.into_iter().map(|(binding, (target, level))| {
+        if target == "u8" {
+            declared.entry(binding).or_insert("runtime");
+        }
+        (binding, level)
+    }).collect();
     if explicit != declared {
         return Err(invalid(format!(
             "explicit integer conversions must match provided conversion_check rules (code: {explicit:?}, contract: {declared:?})"

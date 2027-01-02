@@ -132,6 +132,10 @@ fn render_body(value: &Value, packages: bool, words: bool) -> Result<String> {
                             let initializer = match mode.as_str() {
                                 Some("proof") if target == "iword" || target == "uword" => format!("{operand} as {spelling}"),
                                 Some("proof") => operand,
+                                Some("runtime") if target == "u8" => format!("narrow_u8({operand})"),
+                                Some("disable") if target == "u8" => {
+                                    return Err(invalid("narrow_u8 requires a range check"));
+                                }
                                 Some(mode @ ("runtime" | "disable")) if target != "usize" => {
                                     format!("narrow_{}({operand}, {mode})", target.as_str().unwrap())
                                 }
@@ -465,6 +469,12 @@ fn initializer(expr: &Expr, target: &str, paths: &PackagePaths<'_>) -> Result<Va
             if path.path.is_ident(&format!("narrow_{target}")))
         {
             let mut arguments = call.args.iter();
+            if target == "u8" {
+                let (Some(operand), None) = (arguments.next(), arguments.next()) else {
+                    return Err(invalid("expected narrow_u8(value)"));
+                };
+                return Ok(conversion(target, "runtime", expression(operand, paths)?));
+            }
             if let (Some(operand), Some(Expr::Path(mode)), None) =
                 (arguments.next(), arguments.next(), arguments.next())
             {

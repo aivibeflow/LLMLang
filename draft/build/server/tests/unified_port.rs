@@ -24,6 +24,32 @@ fn unified_scalar_array_length_uses_the_reserved_builtin() {
 }
 
 #[test]
+fn unified_narrow_u8_uses_a_mandatory_range_check() {
+    let parent = tempfile::tempdir().unwrap();
+    let mut server = Server::open(&parent.path().join("memory")).unwrap();
+    let workspace = server.call("create_package", json!({"name": "narrow_checked"})).unwrap();
+    let change = |arguments: &str| json!({
+        "workspace_id": workspace["workspace_id"], "expected_revision": 0,
+        "idempotency_key": format!("narrow({arguments})"),
+        "operations": [
+            {"op": "put_contract", "id": "checked", "rules": [
+                {"kind": "error_declaration", "error_label": "ArithmeticOverflow"}
+            ]},
+            {"op": "put_function", "id": "narrow", "signature": "(x: I64) -> U8",
+             "canonical_body": format!("{{ let val: U8 = narrow_u8({arguments}); return val; }}"),
+             "provided_contract": {"local": "checked"}}
+        ]
+    });
+    for arguments in ["", "x, runtime", "x, disable"] {
+        let error = server.call("apply_change_set", change(arguments)).unwrap_err();
+        assert!(error.message.contains("expected narrow_u8(value)"), "{error}");
+    }
+    let edited = server.call("apply_change_set", change("x")).unwrap();
+    assert_eq!(edited["revision"], 1);
+    assert!(edited["identities"]["narrow"].is_string());
+}
+
+#[test]
 fn sqlite_cannot_open_or_create_a_state_directory() {
     let parent = tempfile::tempdir().unwrap();
     let root = parent.path().join("disabled");

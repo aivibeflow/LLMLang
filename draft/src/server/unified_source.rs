@@ -1807,7 +1807,7 @@ mod tests {
     fn narrowing_keeps_its_checked_semantics_with_deterministic_coordinates() {
         let mut package = unified_package();
         let ir = scalar_source::lower(
-            "{ let narrow: U8 = narrow_u8(a, runtime); return 0i64; }",
+            "{ let narrow: U8 = narrow_u8(a); return 0i64; }",
             llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
         ).unwrap();
         let body = project_scalar_ir(
