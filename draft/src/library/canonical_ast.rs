@@ -53,7 +53,7 @@ pub mod file_write_all;
 pub mod memory_read;
 pub(crate) mod file_read_exact_candidate;
 mod file_open;
-mod file_seek;
+mod seek_source;
 pub mod file_seek_active;
 pub mod file_buffer;
 pub mod foreign_tail;

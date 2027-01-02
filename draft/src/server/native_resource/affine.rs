@@ -30,6 +30,36 @@ use std::{
     rc::Rc,
 };
 
+/// Verify that paths borrowing an incoming resource return the same owner.
+pub(crate) fn check_borrowed_exits(
+    record: &str,
+    paths: impl IntoIterator<Item = Option<ReceiverMode>>,
+) -> crate::Result<()> {
+    let rejected = |error| crate::validation(format!("invalid borrowed resource exit: {error:?}"));
+    let mut entry = Checker::for_record(record)?;
+    let boundary = AdmittedAcquisition { kind: "incoming owner" };
+    entry.acquire(&boundary, AcquisitionOutcome::Acquired("owner")).map_err(rejected)?;
+    let owner = entry.use_binding("owner").map_err(rejected)?;
+    let joined = entry.join(paths, |state, mode| {
+        if let Some(mode) = mode {
+            state.enter_scope();
+            state.borrow("owner", "loan", mode)?;
+            if state.use_binding("loan")? != owner {
+                return Err(Error::Unavailable);
+            }
+            state.exit_scope()?;
+        }
+        if state.unloaned_owner("owner")?.1 != owner {
+            return Err(Error::Unavailable);
+        }
+        Ok(())
+    }).map_err(rejected)?.ok_or_else(|| crate::validation("missing borrowed resource exits"))?;
+    if joined.unloaned_owner("owner").map_err(rejected)?.1 != owner {
+        return Err(crate::validation("borrowed resource changed across branches"));
+    }
+    Ok(())
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 struct Resource {
     kind: &'static str,

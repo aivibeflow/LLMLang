@@ -5,8 +5,9 @@
 //! separately. This checker does not certify Rust compilation, kernel execution, or termination.
 
 use super::{
-    check_item, file_seek_active, hash, validation, ErrnoArm, File, NativeFileSeek, Result,
+    check_item, file_seek_active, hash, validation, File, NativeFileSeek, Result,
 };
+use llmlang_spg::canonical_ast::file_transfer::ErrnoArm;
 use quote::ToTokens;
 use serde::Serialize;
 use serde_json::{json, Value};
@@ -228,16 +229,20 @@ pub(super) fn prove(plan: &NativeFileSeek, assembled: &File) -> Result<Value> {
         "llmlang-file-seek-assembled-rust/v1",
         assembled.to_token_stream().to_string(),
     ))?;
-    let typed = &plan.candidate.canonical_body["body"];
-    let arms = serde_json::from_value::<Vec<ErrnoArm>>(typed["errno"].clone())?;
-    let fallback = typed["otherwise"]
-        .as_str()
-        .ok_or_else(|| validation("missing typed File seek fallback"))?;
-    let regions = signed_partition(&arms, fallback)?;
-
-    // The closed branches passed both typed decoding and independent emitted-item checking.
-    // Partition Start at the exact guard. Each of the three call paths preserves the offset value.
-    let max_start = i64::MAX as u64;
+    let cases = &plan.operation.cases;
+    let regions = signed_partition(&cases.errno, &cases.otherwise)?;
+    let mut paths = Vec::new();
+    for arm in &cases.origins {
+        if let (Some(maximum), Some(variant)) = (arm.maximum, &arm.above_maximum) {
+            paths.push(json!({"from": arm.from, "input_type": "U64", "first": 0, "last": maximum,
+                "offset": "same_value_as_I64", "origin_word": arm.word, "descriptor_reads": 1, "calls": 1}));
+            paths.push(json!({"from": arm.from, "input_type": "U64", "first": maximum + 1, "last": u64::MAX,
+                "outcome": {"outer_ok": {"io_error": variant}}, "descriptor_reads": 0, "calls": 0}));
+        } else {
+            paths.push(json!({"from": arm.from, "input_type": "I64", "first": i64::MIN, "last": i64::MAX,
+                "offset": "signed_identity", "origin_word": arm.word, "descriptor_reads": 1, "calls": 1}));
+        }
+    }
     let mut proof = json!({
         "schema": DOMAIN,
         "status": "CHECKED_CONDITIONAL_RETURN_MODEL",
@@ -253,16 +258,7 @@ pub(super) fn prove(plan: &NativeFileSeek, assembled: &File) -> Result<Value> {
         "primitive": plan.primitive,
         "primitive_obligation_hash": plan.evidence["primitive_obligation"]["obligation_hash"],
         "kernel_premise": plan.evidence["provider_premise"],
-        "paths": [
-            {"from": "Start", "input_type": "U64", "first": 0, "last": max_start,
-             "offset": "same_value_as_I64", "origin_word": 0, "descriptor_reads": 1, "calls": 1},
-            {"from": "Start", "input_type": "U64", "first": max_start + 1, "last": u64::MAX,
-             "outcome": {"outer_ok": {"io_error": "InvalidInput"}}, "descriptor_reads": 0, "calls": 0},
-            {"from": "Current", "input_type": "I64", "first": i64::MIN, "last": i64::MAX,
-             "offset": "signed_identity", "origin_word": 1, "descriptor_reads": 1, "calls": 1},
-            {"from": "End", "input_type": "I64", "first": i64::MIN, "last": i64::MAX,
-             "offset": "signed_identity", "origin_word": 2, "descriptor_reads": 1, "calls": 1}
-        ],
+        "paths": paths,
         "descriptor_frame": {
             "field": plan.operation.descriptor_field,
             "native_operand": "I32 low 32 bits as U32",

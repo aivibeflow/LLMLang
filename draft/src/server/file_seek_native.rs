@@ -13,7 +13,6 @@ use crate::{
 use llmlang_spg::{
     canonical_ast::{
         file_seek_active::{self, FileSeek},
-        file_transfer::ErrnoArm,
     },
     semantic_identity::SemanticFunction,
     structure_layout::ExactLayout,
@@ -212,6 +211,16 @@ pub(super) fn derive(
         &wrapper.provided_contract_hash,
         &call,
     )?;
+    let mut returning_paths = operation.cases.origins.iter().filter_map(|arm| {
+        let outcome = arm.above_maximum.as_ref()?;
+        Some(json!({"case": format!("oversized_{}", arm.from.to_ascii_lowercase()),
+            "calls": 0, "outcome": outcome, "descriptor": "preserved"}))
+    }).collect::<Vec<_>>();
+    returning_paths.extend([
+        json!({"case": "checked_provider_error", "calls": 1, "outcome": "propagated", "descriptor": "preserved"}),
+        json!({"case": "negative_word", "calls": 1, "outcome": "ordered_domain_error", "descriptor": "preserved"}),
+        json!({"case": "nonnegative_word", "calls": 1, "outcome": "U64", "descriptor": "preserved"}),
+    ]);
     let mut evidence = json!({
         "status": "CHECKED_NATIVE_CALLER_COMPARISON", "caller_impl_hash": candidate.impl_hash,
         "caller_body_hash": candidate.body_hash, "function_signature_hash": candidate.function_signature_hash,
@@ -221,12 +230,7 @@ pub(super) fn derive(
         "lseek": call, "primitive": primitive, "provider_inputs": inputs, "provider_premise": premise,
         "primitive_obligation": stored, "candidate_call_compatibility": caller_obligation,
         "provider_lowering_hash": wrapper_hash, "caller_rust": item.to_token_stream().to_string(),
-        "returning_paths": [
-            {"case": "oversized_start", "calls": 0, "outcome": "InvalidInput", "descriptor": "preserved"},
-            {"case": "checked_provider_error", "calls": 1, "outcome": "propagated", "descriptor": "preserved"},
-            {"case": "negative_word", "calls": 1, "outcome": "ordered_domain_error", "descriptor": "preserved"},
-            {"case": "nonnegative_word", "calls": 1, "outcome": "U64", "descriptor": "preserved"},
-        ],
+        "returning_paths": returning_paths,
         "kernel_effect_scope": "shared_open_file_description_only_under_the_provider_premise",
     });
     evidence["query_hash"] = json!(hash(&(
@@ -265,56 +269,30 @@ fn wrapper_hash(primitive: &ResolvedCall, actual: &Block) -> Result<String> {
 }
 
 fn emit(candidate: &SemanticFunction, operation: &FileSeek, call: &ResolvedCall) -> Result<ItemFn> {
-    let body = &candidate.canonical_body["body"];
     let name = native::source_symbol(&candidate.impl_hash);
     let file = native_record::symbol(&operation.record_impl_hash);
-    let from = native_constant::symbol(pin(&body["from"]["constant_hash"])?);
-    let error = native_constant::symbol(pin(&body["error"]["constant_hash"])?);
+    let from = native_constant::symbol(&operation.origin_type);
+    let error = native_constant::symbol(&operation.error_type);
     let provider = native::source_symbol(&call.callee_impl_hash);
-    let origins = body["origins"]
-        .as_array()
-        .ok_or_else(|| validation("missing typed seek origins"))?;
-    let origins = origins
-        .iter()
-        .map(|arm| -> Result<_> {
-            let variant: syn::Ident = syn::parse_str(
-                arm["from"]
-                    .as_str()
-                    .ok_or_else(|| validation("missing seek origin"))?,
-            )
-            .map_err(validation)?;
-            let word = arm["word"]
-                .as_u64()
-                .and_then(|word| u32::try_from(word).ok())
-                .ok_or_else(|| validation("missing seek origin word"))?;
-            if let Some(maximum) = arm["maximum"].as_u64() {
-                let rejected: syn::Ident = syn::parse_str(
-                    arm["above_maximum"]
-                        .as_str()
-                        .ok_or_else(|| validation("missing rejected seek origin"))?,
-                )
-                .map_err(validation)?;
-                Ok(quote!(#from::#variant(offset) => {
+    let origins = operation.cases.origins.iter().map(|arm| {
+        let variant = format_ident!("{}", arm.from);
+        let word = arm.word;
+        if let (Some(maximum), Some(rejected)) = (arm.maximum, &arm.above_maximum) {
+            let rejected = format_ident!("{rejected}");
+            quote!(#from::#variant(offset) => {
                 if offset > #maximum { return Ok(Err(#error::#rejected)); }
                 (offset as i64, #word)
-            },))
-            } else {
-                Ok(quote!(#from::#variant(offset) => (offset, #word),))
-            }
-        })
-        .collect::<Result<Vec<_>>>()?;
-    let arms: Vec<ErrnoArm> = serde_json::from_value(body["errno"].clone())?;
-    let errors = arms.iter().map(|arm| {
+            },)
+        } else {
+            quote!(#from::#variant(offset) => (offset, #word),)
+        }
+    });
+    let errors = operation.cases.errno.iter().map(|arm| {
         let variant = format_ident!("{}", arm.variant);
         let values = &arm.values;
         quote!(#(#values)|* => #error::#variant,)
     });
-    let otherwise = format_ident!(
-        "{}",
-        body["otherwise"]
-            .as_str()
-            .ok_or_else(|| validation("missing seek error fallback"))?
-    );
+    let otherwise = format_ident!("{}", operation.cases.otherwise);
     Ok(parse_quote! {
         pub(crate) fn #name(file: &mut #file, from: #from) -> Result<Result<u64, #error>, LlmlangError> {
             let (offset, origin) = match from { #(#origins)* };
@@ -327,44 +305,14 @@ fn emit(candidate: &SemanticFunction, operation: &FileSeek, call: &ResolvedCall)
     })
 }
 
-/// Compare the full emitted item independently of the typed branch iteration used to lower it.
+/// Bind the assembled item to the selected provider and canonical cases.
 fn check_item(
     candidate: &SemanticFunction,
     operation: &FileSeek,
     call: &ResolvedCall,
     item: &ItemFn,
 ) -> Result<()> {
-    let body = &candidate.canonical_body["body"];
-    let name = native::source_symbol(&candidate.impl_hash);
-    let file = native_record::symbol(&operation.record_impl_hash);
-    let from = native_constant::symbol(pin(&body["from"]["constant_hash"])?);
-    let error = native_constant::symbol(pin(&body["error"]["constant_hash"])?);
-    let provider = native::source_symbol(&call.callee_impl_hash);
-    let expected: ItemFn = parse_quote! {
-        pub(crate) fn #name(file: &mut #file, from: #from) -> Result<Result<u64, #error>, LlmlangError> {
-            let (offset, origin) = match from {
-                #from::Start(offset) => {
-                    if offset > 9223372036854775807u64 { return Ok(Err(#error::InvalidInput)); }
-                    (offset as i64, 0u32)
-                },
-                #from::Current(offset) => (offset, 1u32),
-                #from::End(offset) => (offset, 2u32),
-            };
-            let position = #provider(file.__llmlang_resource_get() as u32, offset, origin)?;
-            if position < 0i64 {
-                return Ok(Err(match position {
-                    -22i64 | -75i64 => #error::InvalidInput,
-                    -29i64 => #error::Unsupported,
-                    -1i64 | -13i64 | -30i64 => #error::PermissionDenied,
-                    -4i64 => #error::Interrupted,
-                    -28i64 | -122i64 => #error::StorageFull,
-                    -38i64 | -95i64 => #error::Unsupported,
-                    _ => #error::Other,
-                }));
-            }
-            Ok(Ok(position as u64))
-        }
-    };
+    let expected = emit(candidate, operation, call)?;
     if item.to_token_stream().to_string() != expected.to_token_stream().to_string() {
         return Err(validation(
             "emitted File seek changed the borrowed receiver, no-call guard or signed outcomes",
@@ -475,6 +423,16 @@ impl NativeFileSeek {
                 "assembled File seek must borrow exactly the selected descriptor field",
             ));
         }
+        // The assembled caller and getter establish exactly one read on
+        // calling paths. The reviewed provider supplies the non-consuming effect.
+        let cases = &self.operation.cases;
+        let calls = cases.origins.iter().map(|_| {
+            Some(llmlang_spg::structure::ReceiverMode::Shared)
+        });
+        let guards = cases.origins.iter().filter(|arm| arm.maximum.is_some()).map(|_| None);
+        crate::native_resource::affine::check_borrowed_exits(
+            self.layout.declaration_hash(), calls.chain(guards),
+        )?;
         Ok(
             json!({"status": "CHECKED_ASSEMBLED_NATIVE_COMPARISON", "caller_query_hash": self.evidence["query_hash"],
             "layout_hash": self.layout.layout_hash(), "cleanup_implementation": self.cleanup,

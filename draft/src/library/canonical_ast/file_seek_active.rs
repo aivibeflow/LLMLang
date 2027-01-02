@@ -1,13 +1,15 @@
 //! Exact Linux File seek caller with its ordinary lseek package requirement.
 
-use super::{file_seek, scoped_syscall::DescriptorUse, PackageCall, AST_ENCODING_VERSION};
+use super::{file_transfer::ErrnoArm, scoped_syscall::DescriptorUse, seek_source, PackageCall, AST_ENCODING_VERSION};
 use crate::{
     invalid,
     semantic_identity::interface_hash,
     structure::{receiver_type, ReceiverMode},
     FunctionSignature, Result,
 };
+use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
+use std::collections::BTreeSet;
 
 pub const KIND: &str = "file_seek";
 fn seek_contract() -> &'static str {
@@ -22,7 +24,63 @@ pub struct FileSeek {
     pub origin_type: String,
     pub error_type: String,
     pub lseek: PackageCall,
+    pub cases: SeekCases,
 }
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SeekCases {
+    pub origins: Vec<SeekOrigin>,
+    pub errno: Vec<ErrnoArm>,
+    pub otherwise: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SeekOrigin {
+    pub from: String,
+    pub word: u32,
+    pub offset: Offset,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub maximum: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub above_maximum: Option<String>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Offset {
+    SignedIdentity,
+    U64ToI64,
+}
+
+impl SeekCases {
+    fn validate(&self) -> Result<()> {
+        let mut origins = BTreeSet::new();
+        if self.origins.is_empty() || !self.origins.iter().all(|arm| {
+            crate::structure::identifier(&arm.from)
+                && origins.insert(&arm.from)
+                && match (arm.offset, arm.maximum, &arm.above_maximum) {
+                    (Offset::SignedIdentity, None, None) => true,
+                    (Offset::U64ToI64, Some(maximum), Some(error)) =>
+                        i64::try_from(maximum).is_ok() && crate::structure::identifier(error),
+                    _ => false,
+                }
+        }) {
+            return Err(invalid("invalid or overlapping seek origin cases"));
+        }
+        let mut words = BTreeSet::new();
+        if !crate::structure::identifier(&self.otherwise)
+            || !self.errno.iter().all(|arm| {
+                crate::structure::identifier(&arm.variant) && !arm.values.is_empty()
+                    && arm.values.iter().all(|&word| word < 0 && words.insert(word))
+            })
+        {
+            return Err(invalid("invalid or overlapping seek error cases"));
+        }
+        Ok(())
+    }
+}
+
 
 fn nominal(value: &Value) -> Result<&str> {
     let pin = value["constant_hash"].as_str().ok_or_else(|| invalid("missing nominal type"))?;
@@ -78,6 +136,7 @@ fn body(operation: &FileSeek) -> Result<Value> {
     if !crate::structure::identifier(&operation.descriptor_field) {
         return Err(invalid("invalid seek descriptor slot"));
     }
+    operation.cases.validate()?;
     Ok(json!({
         "encoding_version": AST_ENCODING_VERSION,
         "body": {
@@ -89,27 +148,15 @@ fn body(operation: &FileSeek) -> Result<Value> {
             "from": {"constant_hash": operation.origin_type},
             "error": {"constant_hash": operation.error_type},
             "seek": {"kind": "package_call", "reference": operation.lseek},
-            "origins": [
-                {"from": "Start", "word": 0, "offset": "u64_to_i64", "maximum": i64::MAX,
-                 "above_maximum": "InvalidInput"},
-                {"from": "Current", "word": 1, "offset": "signed_identity"},
-                {"from": "End", "word": 2, "offset": "signed_identity"}
-            ],
+            "origins": operation.cases.origins,
             "operands": [
                 {"descriptor_parameter": 0, "receiver": "exclusive", "type": "u32"},
                 {"offset": "i64"},
                 {"origin": "u32"}
             ],
             "result": {"negative": "map_errno", "nonnegative": "convert_i64_to_u64"},
-            "errno": [
-                {"values": [-22, -75], "variant": "InvalidInput"},
-                {"values": [-29], "variant": "Unsupported"},
-                {"values": [-1, -13, -30], "variant": "PermissionDenied"},
-                {"values": [-4], "variant": "Interrupted"},
-                {"values": [-28, -122], "variant": "StorageFull"},
-                {"values": [-38, -95], "variant": "Unsupported"}
-            ],
-            "otherwise": "Other"
+            "errno": operation.cases.errno,
+            "otherwise": operation.cases.otherwise
         }
     }))
 }
@@ -138,14 +185,15 @@ pub(crate) fn project_named(
     let record_impl_hash = receiver(&signature.typed)?.to_owned();
     check_lseek(&lseek)?;
     let (origin, error) = nominal_types(&signature.typed)?;
+    let (text, cases) = seek_source::project(source, &signature.typed, &lseek, origin, error)?;
     let operation = FileSeek {
         record_impl_hash,
         origin_type: origin.into(),
         error_type: error.into(),
         descriptor_field: field.into(),
         lseek,
+        cases,
     };
-    let text = file_seek::linux_text(source, &signature.typed, &operation.lseek)?;
     Ok((text, body(&operation)?))
 }
 
@@ -170,14 +218,16 @@ impl FileSeek {
         };
         let origins = variants(&self.origin_type)?;
         let errors = variants(&self.error_type)?;
-        let ast = body(self)?;
-        let branches = ast["body"]["origins"].as_array().unwrap();
-        if origins.len() != branches.len() || !branches.iter().all(|branch| {
-            let payload = if branch["offset"] == "signed_identity" { "I64" } else { "U64" };
-            origins.iter().any(|v| v.name == branch["from"] && v.payload == [payload])
-        }) || !ast["body"]["errno"].as_array().unwrap().iter().map(|arm| &arm["variant"])
-            .chain(std::iter::once(&ast["body"]["otherwise"]))
-            .all(|variant| errors.iter().any(|v| variant == &v.name && v.payload.is_empty()))
+        if origins.len() != self.cases.origins.len() || !self.cases.origins.iter().all(|branch| {
+            let payload = match branch.offset {
+                Offset::SignedIdentity => "I64",
+                Offset::U64ToI64 => "U64",
+            };
+            origins.iter().any(|v| v.name == branch.from && v.payload == [payload])
+        }) || !self.cases.errno.iter().map(|arm| &arm.variant)
+            .chain(self.cases.origins.iter().filter_map(|arm| arm.above_maximum.as_ref()))
+            .chain(std::iter::once(&self.cases.otherwise))
+            .all(|variant| errors.iter().any(|v| &v.name == variant && v.payload.is_empty()))
         {
             return Err(invalid("seek patterns differ from the selected enum declarations"));
         }
@@ -211,6 +261,12 @@ fn decode(ast: &Value) -> Result<(FileSeek, Value)> {
         origin_type: nominal(&node["from"])?.into(),
         error_type: nominal(&node["error"])?.into(),
         lseek,
+        cases: SeekCases {
+            origins: serde_json::from_value(node["origins"].clone())?,
+            errno: serde_json::from_value(node["errno"].clone())?,
+            otherwise: node["otherwise"].as_str()
+                .ok_or_else(|| invalid("missing seek error fallback"))?.into(),
+        },
     };
     let canonical = body(&operation)?;
     if *ast != canonical {

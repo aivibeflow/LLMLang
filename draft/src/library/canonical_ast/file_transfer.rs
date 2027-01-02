@@ -390,7 +390,7 @@ fn variant_name(name: &str) -> bool {
 }
 
 /// Decode a side-effect-free mapping while retaining the order of its arms.
-fn errno_mapping(mapping: &ExprMatch, result: &Ident, error: &Ident) -> Option<(Vec<ErrnoArm>, String)> {
+pub(super) fn errno_mapping(mapping: &ExprMatch, result: &Ident, error: &Ident) -> Option<(Vec<ErrnoArm>, String)> {
     let Expr::Path(selector) = mapping.expr.as_ref() else {
         return None;
     };
