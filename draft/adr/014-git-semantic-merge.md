@@ -26,7 +26,6 @@ Apply the [release migration policy](079-release-only-package-migration.md) to h
 1. **Use one dump and one index per table in each package.** Each table declared by the selected dump profile has its own table-specific data file and separate index file, including an empty pair for a table with no rows. Each data file contains only that table's framed Protobuf records. The profile defines stable file names and record order. Record framing and independent compression follow the frame and record requirements above.
 2. **Store the exact LLMLang language version in a separate package manifest file.** The package has one manifest with a required `language_version` field. The loader validates it and the component registry digest before loading table records under the current language definition. Reject a missing, invalid, or unsupported version. Table indexes use the package-wide version from the manifest. The physical index and Protobuf encoding remain governed by the repository profile.
 3. **Index records by Content Hash and byte offset.** Each entry maps the record's Content Hash to its zero-based byte offset from the beginning of that table's data file. The offset points to the start of the record frame. The table file is determined by the index's companion file, and the compressed length is read from the frame header. A validated cache can be checked by hash before opening the data file. On a cache miss, validate the offset and frame bounds, decode the record, and verify its Content Hash. A frame scan must reproduce the index from the verified records and the profile selected from the package manifest.
-4. **Expose an opt-in JSON text dump on both save and load.** Both operations accept a Boolean option, `write_text_dump`, defaulting to `false`. When enabled on save, emit an additional JSON file per table from the same Protobuf messages used to write the binary dump. When enabled on load, emit the corresponding files from the successfully decoded and validated Protobuf messages. Preserve table record order. Expose the decoded `canonicalBody` and `selectedManifest` as logical values. Use a separate output destination on load so that a text export never edits the input package. With the option disabled, neither operation emits JSON. JSON text dumps are auxiliary outputs and do not affect canonical package bytes, indexes, semantic hashes, or binary loading.
 
 ## Unified storage format
 
@@ -47,8 +46,7 @@ The unified repository stores structured objects as Protobuf, including
 nested operands, declarations and version selections. It never wraps a
 serialized JSON object in a string or bytes field. Keep the canonical
 preimage rules for each hash. Reconstruct those bytes from validated
-logical values. JSON for MCP, optional readable table views and diagnostic
-reports remains independent of storage.
+logical values. MCP and diagnostic reports can present these logical values independently of storage.
 
 | Unified file or field | Protobuf message and constraints |
 | --- | --- |
@@ -160,12 +158,11 @@ or generates `arg_N` from its zero-based position.
 
 The [current schema](https://github.com/aivibeflow/LLMLang-neuroslope/blob/fa48200a20f0bf6462a2052d66670275467b5ea9/draft/build/library/proto/spg.proto) defines all field numbers and message types.
 Reject unsupported profile and edition combinations before reading
-any tables. Historical text dumps use ProtoJSON. For unified bodies and version selections,
-the text export and MCP inspector expose the decoded logical values.
+any tables. The MCP inspector exposes decoded logical values for unified bodies and version selections.
 
 ## Alternatives and consequences
 
-A shared dump can reduce file count, at the cost of tracking the table or record kind for each lookup. Per-table files allow independent reads and index rebuilds and increase the number of files in a package. An always-on JSON export would make every save and load perform additional serialization and I/O. The flag lets tests and debugging tools request the readable output explicitly.
+A shared dump can reduce file count, at the cost of tracking the table or record kind for each lookup. Per-table files allow independent reads and index rebuilds and increase the number of files in a package.
 
 Fixed-width entries remove hex and decimal parsing and permit direct byte
 addressing. They do not prevent an insertion near the start of the dump
@@ -177,7 +174,6 @@ additional partitioning. [RT-27 storage requirements](../../research/toolchain-a
 
 - Round-trip a package with several tables, including an empty table. Verify that each index resolves only records in its companion file and that rebuilding it yields the same entries.
 - Reject a missing manifest or an invalid or unsupported manifest language version. Reject offsets outside the file, malformed frames, and record hash mismatches.
-- Check both flag settings on save and load. Confirm that the flag is off by default, that enabled exports represent the same messages in the same order, and that enabling JSON leaves the manifest, binary dump, and index bytes identical.
 - Round-trip the two-field unified manifest. Reject field 1 even when its value matches the edition. Check that the selected manifest retains its edition and that an unchanged selection reproduces the same VersionHash.
 - Exercise format compatibility only for supported releases. Reject unsupported input in full-package load, graph load, indexed lookup and rebuild.
 - For `index-v1` compare two independent encoders on zero, one and a million entries. Check the empty index bytes `4c 4c 49 58 01 00 00 00 00 00 00 00 00 00 00 00`, reversed input order, nonmonotone offsets and a frame beyond 4 GiB. Exercise each malformed case above, including a count that would overflow the file-size computation.

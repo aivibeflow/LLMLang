@@ -86,11 +86,7 @@ Reject a missing value arm, a value arm incompatible with the scalar type,
 or a numeric value outside its declared type. The textual digest encoding
 remains 64 lowercase hexadecimal digits.
 
-Text-dump mode emits the wire message's ProtoJSON in `constants.json`,
-including its `canonicalDeclaration.literal` or
-`canonicalDeclaration.enumeration` field. Scalar IDs appear as Protobuf
-enum names. The 64-bit values appear as decimal strings. MCP and graph
-operations continue to expose the logical `kind`, `type`, `value`,
+MCP and graph operations expose the logical `kind`, `type`, `value`,
 `copy_policy`, and `variants` form described above.
 
 Profile v15 includes both the constants and exports dump and index files,

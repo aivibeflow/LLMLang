@@ -31,7 +31,7 @@ dispatch. This proposal leaves current package profiles unchanged.
 ### Package representation
 
 Extend the existing contracts table in a future profile. Keep its dump,
-index, optional ProtoJSON projection and separate contract rules table.
+index and separate contract rules table.
 The following is the complete proposed record and its new nested types.
 StateSignature and ContractReview retain their existing wire definitions.
 
