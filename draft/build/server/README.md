@@ -55,6 +55,12 @@ projector, or declare a foreign symbol through an explicit import. The
 projectors select types and resolve references from the package. Function
 bodies outside those supported forms produce an authoring error.
 
+Verification and native builds replay function bodies through the same
+typed projectors used for authoring. Existing package records can still be
+inspected in the catalog. Verification or a build returns
+`UnsupportedProfile` if a reached function uses an unsupported body or
+declares a native resource effect for which the common verifier has no model.
+
 Publication and import identities are taken from verified input data.
 Select scalar verification executables through `BOOGIE` and `Z3` or
 `PATH`. The backend fingerprints the actual tools. Native compilation uses

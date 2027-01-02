@@ -145,3 +145,39 @@ fn foreign_functions_are_declared_by_package_imports() {
     assert_eq!(authored["revision"], 1);
     assert!(authored["identities"]["vendor_call"].is_string());
 }
+
+#[test]
+fn resource_effect_declarations_remain_inspectable_but_cannot_be_published() {
+    let directory = tempfile::tempdir().unwrap();
+    let mut server = Server::open(&directory.path().join("memory")).unwrap();
+    let workspace = server.call("create_package", json!({"name": "native_resource_test"})).unwrap();
+    let id = &workspace["workspace_id"];
+    let authored = server.call("apply_change_set", json!({
+        "workspace_id": id,
+        "expected_revision": 0,
+        "idempotency_key": "native-effect",
+        "operations": [
+            {"op": "put_import", "library": "System", "type": "shared_library_only"},
+            {"op": "put_contract", "id": "released",
+             "rules": [{"kind": "foreign_effect", "predicate": "close_descriptor"}]},
+            {"op": "put_function", "id": "release", "signature": "unsafe (fd: I32) -> I32",
+             "arch": "aarch64", "os": "macos",
+             "canonical_body": {"foreign": {"library": "System", "type": "shared_library_only",
+                                           "symbol": "close", "callingConvention": "C"}},
+             "provided_contract": {"local": "released"}},
+            {"op": "put_interface", "id": "api", "name": "native_resource_test.release",
+             "signature": "unsafe (fd: I32) -> I32", "public_contract": {"local": "released"}},
+            {"op": "bind", "interface": {"local": "api"}, "implementation": {"local": "release"},
+             "arch": "aarch64", "os": "macos", "expected_implementation": null}
+        ]
+    })).unwrap();
+    let selection = json!({"workspace_id": id, "expected_revision": authored["revision"]});
+    for tool in ["verify_workspace", "commit_workspace"] {
+        let error = server.call(tool, selection.clone()).unwrap_err();
+        assert_eq!(error.code, "UnsupportedProfile", "{tool}: {error}");
+        assert!(error.message.contains("native resource effects"), "{error}");
+    }
+    let workspace = server.call("inspect_workspace", json!({"workspace_id": id})).unwrap();
+    assert_eq!(workspace["revision"], authored["revision"]);
+    assert_eq!(server.call("inspect_spg", json!({})).unwrap()["packages"], json!([]));
+}

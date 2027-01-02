@@ -276,6 +276,10 @@ pub(super) fn resolve_scoped_declaration(
     scoped: Option<&ForeignSlot>,
 ) -> Result<(CImport, ResolvedNativeImport)> {
     let classified = declaration_abi(package, row, target, scoped)?;
+    if classified.effect.is_some() {
+        return Err(ServerError::new("UnsupportedProfile",
+            "native resource effects require a contract model"));
+    }
     let declaration = &classified.declaration;
     let slot = &classified.slot;
     let abi = classified.contract.target_abi;

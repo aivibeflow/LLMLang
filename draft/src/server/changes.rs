@@ -2357,7 +2357,7 @@ fn check_foreign_scalar_predicates(
 /// target scope; no provider object, ABI or import hash is stored
 /// (U-FN-6, U-IMP-5) — the concrete target ABI and the selected artifact
 /// belong to resolution.
-fn put_unified_foreign_declaration(
+pub(super) fn put_unified_foreign_declaration(
     package: &mut Package,
     parsed: &llmlang_spg::FunctionSignature,
     declaration: llmlang_spg::unified_imports::ForeignDeclaration,

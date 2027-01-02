@@ -331,20 +331,8 @@ impl CImport {
             return Err(invalid("C imports require an admitted ABI and its exact function target"));
         }
         validate_symbol(&self.symbol)?;
-        let system = matches!(self.linkage, CImportLinkage::SystemLibrary);
         if self.effect.is_some() && self.abi != MACOS_AARCH64_C_ABI {
             return Err(invalid("C import effects require a macOS aarch64 C provider"));
-        }
-        if system && self.effect.is_some() {
-            let effect = match (self.library.as_str(), self.symbol.as_str()) {
-                ("System", "open" | "fcntl") => CImportEffect::AcquireDescriptor,
-                ("System", "close") => CImportEffect::CloseDescriptor,
-                ("System", "read") => CImportEffect::ReadPrefix,
-                _ => return Err(invalid("unrecognized system C import effect")),
-            };
-            if self.effect != Some(effect) {
-                return Err(invalid("system C import effect does not match its symbol"));
-            }
         }
         if self.call_abi.is_some() && self.abi != MACOS_AARCH64_C_ABI {
             return Err(invalid("explicit C call ABI is available on macOS aarch64"));
@@ -449,27 +437,17 @@ impl CImport {
         if (has_slice || self.effect.is_some() || self.call_abi.is_some()) && signature.typed["safety"] != "unsafe" {
             return Err(invalid("C imports with borrowed slices or native effects must be explicitly unsafe"));
         }
-        let valid_effect = if matches!(self.linkage, CImportLinkage::SystemLibrary) && self.effect.is_some() {
-            let kinds = parameters.iter().map(|parameter| parameter["type"].as_str().unwrap_or_default())
-                .collect::<Vec<_>>();
-            let abi = self.call_abi.as_ref();
-            match self.symbol.as_str() {
-                "open" => result == "I32" && kinds == ["ByteSlice", "I32", "I32"]
-                    && abi.is_some_and(|abi| abi.pointer_only == [0] && abi.variadic_after == Some(2)),
-                "fcntl" => result == "I32" && kinds == ["I32", "I32", "I32"]
-                    && abi.is_some_and(|abi| abi.pointer_only.is_empty() && abi.variadic_after == Some(2)),
-                "close" => result == "I32" && kinds == ["I32"] && abi.is_none(),
-                "read" => result == "I64" && kinds == ["I32", "&mut [U8]"] && abi.is_none(),
-                _ => false,
-            }
-        } else {
-            match self.effect {
-                None => true,
-                Some(CImportEffect::AcquireDescriptor) => result == "AbiResult",
-                Some(CImportEffect::CloseDescriptor) => result == "AbiResult"
-                    && matches!(parameters.as_slice(), [fd] if fd["type"] == "I32"),
-                Some(CImportEffect::ReadPrefix) => result == "AbiResult" && mutable_slices == 1,
-            }
+        // The declaration describes a result channel. Its symbol name does
+        // not establish that the provider implements the declared effect.
+        let system = self.linkage == CImportLinkage::SystemLibrary;
+        let descriptor_status = if system { "I32" } else { "AbiResult" };
+        let prefix_status = if system { "I64" } else { "AbiResult" };
+        let valid_effect = match self.effect {
+            None => true,
+            Some(CImportEffect::AcquireDescriptor) => result == descriptor_status,
+            Some(CImportEffect::CloseDescriptor) => result == descriptor_status
+                && matches!(parameters.as_slice(), [fd] if fd["type"] == "I32"),
+            Some(CImportEffect::ReadPrefix) => result == prefix_status && mutable_slices == 1,
         };
         if !valid_effect {
             return Err(invalid("C import signature does not match the declared effect"));

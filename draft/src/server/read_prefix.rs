@@ -9,31 +9,9 @@ use llmlang_spg::structure::{
 };
 use quote::ToTokens;
 use serde_json::{json, Value};
-use syn::{parse_quote, Block, Expr, Ident, Lit, Pat, Stmt};
+use syn::{parse_quote, Block, Expr, Ident, Pat, Stmt};
 
 pub(crate) mod native_transfer;
-
-pub(super) enum Proof {
-    Proved,
-    WritesSuffix { value: u8 },
-}
-
-/// The short-read observation used for the suffix-store counterexample.
-pub(super) const SUFFIX_WITNESS: (u64, i64, u64) = (2, 1, 1);
-
-pub(super) struct DarwinRead<'a> {
-    pub symbol: &'a str,
-    pub errno: Option<&'a str>,
-}
-
-pub(super) fn darwin_errno_accessor(package: &Package, row: &Value) -> Result<bool> {
-    let Some(import) = package.c_import(row).map_err(validation)? else { return Ok(false) };
-    let signature = package.function_signature(row).map_err(validation)?.typed;
-    Ok(import.library == "System" && import.symbol == "__error"
-        && import.call_abi.is_none() && signature["safety"] == "unsafe"
-        && signature["result"] == "CMutPtr<I32>"
-        && signature["parameters"].as_array().is_some_and(Vec::is_empty))
-}
 
 /// Recognize the rule syntax in both obligations and reported evidence.
 /// Only the typed check below can bind this operand to a destination.
@@ -42,29 +20,13 @@ pub(super) fn operand(evidence: &Value) -> Option<&str> {
 }
 
 /// One proof may serve several roles only for the same postcondition.
+#[cfg(test)]
 pub(super) fn destination<'a>(rules: impl Iterator<Item = &'a Value>) -> Option<&'a str> {
     let mut names = rules.map(|rule| {
         if rule["kind"] == "ensures" { operand(rule) } else { None }
     });
     let first = names.next()??;
     names.all(|name| name == Some(first)).then_some(first)
-}
-
-/// The caller checks the intrinsic slice length operation and the exact target boundary.
-pub(super) fn check(
-    package: &Package, row: &Value, destination: &str, profile: ResourceProfile, foreign_read: Option<DarwinRead<'_>>,
-) -> Result<Option<Proof>> {
-    let signature = package.function_signature(row).map_err(validation)?.typed;
-    if signature.get("callable_kind").is_some()
-        || signature.get("type_parameters").is_some()
-        || native::requires_unsafe_call(&package.manifest.language_version, &signature, row)
-    {
-        return Ok(None);
-    }
-    if signature["parameters"][1]["name"].as_str() != Some(destination) {
-        return Ok(None);
-    }
-    Ok(prove(package, &signature, row, profile, foreign_read))
 }
 
 /// Bind the complete stored contract at both authoring and linked replay.
@@ -78,13 +40,6 @@ pub(super) fn file_rule<'a>(package: &'a Package, contract: &str, signature: &Va
         return Err(validation("File read requires one prefix rule bound to its destination"));
     }
     Ok(rule)
-}
-
-/// Reuse the source-shape check during unified authoring. The caller still
-/// has to admit the exact syscall provider and prove the transfer bound.
-pub(super) fn check_linux_source(package: &Package, signature: &Value, source: &str) -> Option<Proof> {
-    prove(package, signature, &serde_json::json!({"canonical_body": source}),
-        ResourceProfile::LinuxFileDescriptor, None)
 }
 
 /// Checked source, dependency and native item for an exact Linux File transfer.
@@ -175,7 +130,7 @@ pub(super) fn derive(server: &Server, owner: &Program, implementation: &str, row
     let (rule, predicate) = match mode {
         Mode::Read => {
             let rule = file_rule(&package, contract, &signature.typed)?;
-            if !matches!(check_linux_source(&package, &signature.typed, &named.text), Some(Proof::Proved)) {
+            if check_linux_source(&package, &signature.typed, &named.text).is_none() {
                 return Err(validation("File read source cannot establish its single prefix contract"));
             }
             (rule["rule_hash"].clone(), rule["predicate"].clone())
@@ -257,9 +212,7 @@ fn check_write_types(package: &Package, write: &FileTransfer) -> Result<()> {
     Ok(())
 }
 
-pub(super) fn prove(
-    package: &Package, signature: &Value, row: &Value, profile: ResourceProfile, foreign_read: Option<DarwinRead<'_>>,
-) -> Option<Proof> {
+fn check_linux_source(package: &Package, signature: &Value, source: &str) -> Option<()> {
     let [file, dst] = signature["parameters"].as_array()?.as_slice() else {
         return None;
     };
@@ -274,7 +227,7 @@ pub(super) fn prove(
         package.tables["structures"].get(record)?["canonical_declaration"].clone(),
     )
     .ok()?;
-    if declaration.resource?.profile != profile {
+    if declaration.resource?.profile != ResourceProfile::LinuxFileDescriptor {
         return None;
     }
     let MemberType::Constant {
@@ -301,7 +254,7 @@ pub(super) fn prove(
         error["constant_hash"].as_str()?,
         &[("InvalidAccess", &[])],
     )?;
-    let mut body: Block = syn::parse_str(row["canonical_body"].as_str()?).ok()?;
+    let mut body: Block = syn::parse_str(source).ok()?;
 
     // Check every errno arm before removing it from the comparison copy.
     // Keep the selector in scope so its binding is checked with the whole body.
@@ -317,13 +270,6 @@ pub(super) fn prove(
     let mapping = err.args.first_mut()?;
     let Expr::Match(errors) = mapping else {
         return None;
-    };
-    let errno = foreign_read.as_ref().and_then(|read| read.errno)
-        .map(syn::parse_str::<syn::Path>).transpose().ok()?;
-    let selector: Expr = if let Some(errno) = &errno {
-        parse_quote!(unsafe { *#errno() } as I64)
-    } else {
-        parse_quote!(result)
     };
     if !errors.attrs.is_empty()
         || !errors
@@ -344,72 +290,25 @@ pub(super) fn prove(
     }
     errors.arms.clear();
 
-    let read: Expr = match profile {
-        ResourceProfile::LinuxFileDescriptor => {
-            let required = Mode::Read.descriptor_use();
-            let (paths, _) = crate::scalar_source::qualified_calls(row["canonical_body"].as_str()?);
-            let path = crate::changes::descriptor_path(&paths, required).ok()??;
-            let read = llmlang_spg::linux_review::path(required.reviewed_role(path)?).ok()?;
-            parse_quote!(unsafe { #read(resource::get(file) as U32, dst, count) } as I64)
-        }
-        ResourceProfile::DarwinFileDescriptor => {
-            let read = syn::parse_str::<syn::Path>(foreign_read?.symbol).ok()?;
-            if errno.is_some() {
-                parse_quote!(unsafe {
-                    #read(resource::get(file), &mut dst[..if count > 2147483647 { 2147483647 } else { count }])
-                } as I64)
-            } else {
-                parse_quote!(unsafe { #read(resource::get(file), dst) } as I64)
-            }
-        }
-    };
-    let mut expected: Block = parse_quote!({
+    let required = Mode::Read.descriptor_use();
+    let (paths, _) = crate::scalar_source::qualified_calls(source);
+    let path = crate::changes::descriptor_path(&paths, required).ok()??;
+    let read = llmlang_spg::linux_review::path(required.reviewed_role(path)?).ok()?;
+    let expected: Block = parse_quote!({
         let count = slice::len(dst);
         if count == 0 { return Ok(#outcome::EmptyRequest); }
         if file.access == #access::WriteOnly { return Err(#error::InvalidAccess); }
-        let result = #read;
-        if result < 0i64 { return Err(match #selector {}); }
+        let result = unsafe { #read(resource::get(file) as U32, dst, count) } as I64;
+        if result < 0i64 { return Err(match result {}); }
         if result == 0i64 { return Ok(#outcome::Eof); }
         Ok(#outcome::Bytes(result as U64))
     });
-    // A one-byte read for a two-byte request reaches the suffix store.
-    // Compare that statement in its original scope, including all three operands.
-    let proof = if body.stmts.len() == 8 {
-        let (store, value) = suffix_store(body.stmts.get(6)?, package.is_unified_profile())?;
-        expected.stmts.insert(6, store);
-        Proof::WritesSuffix { value }
-    } else {
-        Proof::Proved
-    };
     let matches = if lexical {
         Mode::Read.matches_bound_block(signature, &body, expected)
     } else {
         body.to_token_stream().to_string() == expected.to_token_stream().to_string()
     };
-    matches.then_some(proof)
-}
-
-fn suffix_store(statement: &Stmt, unified: bool) -> Option<(Stmt, u8)> {
-    let Stmt::Expr(Expr::If(guard), _) = statement else {
-        return None;
-    };
-    let [Stmt::Expr(Expr::Assign(write), Some(_))] = guard.then_branch.stmts.as_slice() else {
-        return None;
-    };
-    let Expr::Lit(literal) = write.right.as_ref() else {
-        return None;
-    };
-    let Lit::Int(value) = &literal.lit else {
-        return None;
-    };
-    if !literal.attrs.is_empty() || !matches!(value.suffix(), "" | "u8") {
-        return None;
-    }
-    let index: syn::Ident = if unified { parse_quote!(USize) } else { parse_quote!(Usize) };
-    let expected: Stmt = parse_quote! {
-        if result < count as I64 { dst[result as #index] = #value; }
-    };
-    Some((expected, value.base10_parse().ok()?))
+    matches.then_some(())
 }
 
 fn enum_symbol(package: &Package, hash: &str, required: &[(&str, &[&str])]) -> Option<Ident> {

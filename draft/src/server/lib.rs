@@ -24,6 +24,7 @@ mod builtin;
 mod callable_source;
 mod changes;
 mod completion;
+mod common_execution;
 mod completion_protocol;
 mod concurrency_checks;
 mod concurrency_execution;
@@ -327,14 +328,6 @@ struct Workspace {
     reports: BTreeMap<u64, Value>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     previous_certificates: Option<verification_runs::PreviousCertificates>,
-}
-
-#[derive(Default)]
-struct FileResourceChecks {
-    descriptor_transfers: BTreeMap<String, Value>,
-    closes: BTreeMap<String, Value>,
-    opens: BTreeMap<String, Value>,
-    seeks: BTreeMap<String, Value>,
 }
 
 impl Workspace {
@@ -1081,7 +1074,6 @@ impl Server {
         obligations::replace(&mut program.tables, std::sync::Arc::unwrap_or_clone(rows));
         self.validate(program)?;
         dependency_upgrade::callbacks::check(self, program)?;
-        self.check_linked_publication_outputs(program)?;
         Ok(())
     }
 
@@ -1890,63 +1882,6 @@ impl Server {
         )
     }
 
-    /// Require the checked Linux output for each File resource operation owned by a publication.
-    fn check_file_resource_output(&self, program: &Program, package: &Package) -> Result<FileResourceChecks> {
-        let mut resources = program.tables["functions"].iter()
-            .filter(|(_, row)| stream_dispatch::covers(row) || file_buffer::covers(row) || matches!(row["canonical_body"]["body"]["kind"].as_str(),
-                Some("file_release" | "file_open" | "file_close" | "file_seek" | "file_acquisition" | "file_read" | "file_write" | "file_write_all" | "stdio_entry" | "literal_write_loop" | "linux_errno_adapter"))).peekable();
-        if resources.peek().is_none() {
-            return Ok(FileResourceChecks::default());
-        }
-        let (output, _) = self.native_output_for(program, &mut package.clone(), native::LINUX_X86_64, false,
-            RuntimeProfile::Auto, None, #[cfg(test)] None)?;
-        let mut descriptor_transfers = BTreeMap::new();
-        let mut local = None;
-        for (implementation, row) in resources {
-            let expected = match row["canonical_body"]["body"]["kind"].as_str() {
-                Some(llmlang_spg::canonical_ast::dispatch::KIND) => {
-                    let (direct, imports) = llmlang_spg::canonical_ast::dispatch::decode(&row["canonical_body"]).map_err(validation)?;
-                    direct.len() + imports.len()
-                }
-                Some("linux_errno_adapter") => errno_adapter::Op::decode(&row["canonical_body"]).map_err(validation)?.1.len(),
-                Some("stdio_entry") if row["canonical_body"]["body"]["extra"].is_array() =>
-                    2 + row["canonical_body"]["body"]["extra"].as_array().unwrap().len()
-                        + row["canonical_body"]["body"]["local"].as_array().map_or(0, Vec::len),
-                Some("stdio_entry") if row["canonical_body"]["body"]["join"].is_object() => 3,
-                Some("stdio_entry" | llmlang_spg::canonical_ast::file_buffer::KIND) => 2,
-                Some("file_open") if output.file_opens.contains_key(implementation) => 4,
-                Some("file_open") => return Err(validation("missing checked assembled File open")),
-                _ => 1,
-            };
-            if !output.calls.get(implementation).is_some_and(|calls| calls.len() == expected) {
-                return Err(validation("File resource publication requires its checked operation in the Linux output"));
-            }
-            if row["canonical_body"]["body"]["kind"] == "file_acquisition" {
-                // Reconstruct from the owning graph after native assembly checks.
-                let plan = native_resource::stdio_shape::replay_acquisition(
-                    self, program, local.get_or_insert_with(|| program.package()), implementation, row)?;
-                if output.calls.get(implementation) != Some(&BTreeSet::from([plan.call.clone()]))
-                    || output.calls.get(&plan.call.callee_impl_hash) != Some(&BTreeSet::from([plan.raw.clone()])) {
-                    return Err(validation("descriptor transfer lost its exact emitted fcntl path"));
-                }
-                let evidence = native_resource::affine::descriptor_transfer::compose(
-                    implementation, &plan, &output.file_closes, &output.file_seeks)?;
-                descriptor_transfers.insert(implementation.clone(), evidence);
-            }
-            if row["canonical_body"]["body"]["kind"] == "file_close"
-                && !output.file_closes.contains_key(implementation)
-            {
-                return Err(validation("File close publication requires its checked assembled operation"));
-            }
-            if row["canonical_body"]["body"]["kind"] == "file_seek"
-                && !output.file_seeks.contains_key(implementation)
-            {
-                return Err(validation("File seek publication requires its checked assembled operation"));
-            }
-        }
-        Ok(FileResourceChecks { descriptor_transfers, opens: output.file_opens, closes: output.file_closes, seeks: output.file_seeks })
-    }
-
     /// Require the jointly checked Linux output before committing or importing a selected size query.
     fn check_layout_size_output(&self, program: &Program, package: &Package) -> Result<()> {
         let sites = program.tables["functions"].iter().filter(|(_, row)| layout_size::covers(row))
@@ -1967,46 +1902,6 @@ impl Server {
             }
         }
         Ok(())
-    }
-
-    /// Replay the checked compiler functions on the same selected Linux Rust unit.
-    fn check_linked_publication_outputs(
-        &self, program: &Program,
-    ) -> Result<(Rows, Rows, Rows, Rows)> {
-        let functions = &program.tables["functions"];
-        let mut validators = functions.iter()
-            .filter(|(_, row)| frame_validator::ordinary_covers(row)).map(|(id, _)| id).peekable();
-        let mut renderers = functions.iter()
-            .filter(|(_, row)| startup_frame::reserved_output::covers(row)).map(|(id, _)| id).peekable();
-        let mut frames = functions.iter()
-            .filter(|(_, row)| startup_frame::ordinary_output::covers(row)).map(|(id, _)| id).peekable();
-        let mut helpers = functions.iter()
-            .filter(|(_, row)| startup_frame::project_helper::covers(row)).map(|(id, _)| id).peekable();
-        if validators.peek().is_none() && renderers.peek().is_none() && frames.peek().is_none() && helpers.peek().is_none() {
-            return Ok(Default::default());
-        }
-        let target = native::LINUX_X86_64;
-        let members = publication::target_members(self, program, target, false)?;
-        let dependencies = self.selected_providers(&members)?;
-        let mut package = self.combine_selected(program, &dependencies)?;
-        let (output, _) = self.native_output_selected(
-            program, &mut package, target, false, RuntimeProfile::Auto, None,
-            Some((&dependencies, members)), None, #[cfg(test)] None,
-        )?;
-        if validators.any(|id| !output.ordinary_validator.subjects.contains_key(id)) {
-            return Err(validation("ordinary validator requires checked output in the selected Linux closure"));
-        }
-        if renderers.any(|id| !output.reserved_renderers.subjects.contains_key(id)) {
-            return Err(validation("reserved renderer requires checked output in the selected Linux closure"));
-        }
-        if frames.any(|id| !output.ordinary_frames.subjects.contains_key(id)) {
-            return Err(validation("ordinary run_frame requires checked output in the selected Linux closure"));
-        }
-        if helpers.any(|id| !output.ordinary_helpers.subjects.contains_key(id)) {
-            return Err(validation("project_helper requires checked output in the selected Linux closure"));
-        }
-        Ok((output.ordinary_validator.subjects, output.reserved_renderers.subjects,
-            output.ordinary_frames.subjects, output.ordinary_helpers.subjects))
     }
 
     fn selected_providers(&self, members: &publication::ClosureMembers) -> Result<BTreeMap<String, &Program>> {
@@ -3065,6 +2960,9 @@ impl Server {
                 &resolved
             }
         };
+        if action == "verify" {
+            common_execution::check_reachable(program, package, dependencies, roots)?;
+        }
         let key = Self::selected_generator_inputs(domain, program, roots,
             Some(&package.tables["verification_obligations"]), dependencies)?;
         // The build's proof context is tied to the selected bytes and ABI.
@@ -3193,6 +3091,9 @@ impl Server {
         roots: Option<&BTreeSet<&str>>, dependencies: &BTreeMap<String, &Program>,
         prove_provider_roots: bool, conditions_cache: &proof_derivations::Derivations<String>,
     ) -> Result<VerificationPlan> {
+        if action == "verify" {
+            common_execution::check_reachable(program, package, dependencies, roots)?;
+        }
         // The named compositions retain the abort requirement. Resolve the
         // selected wrapper in the linked proof view, where its implementation
         // and its admission evidence are available together.
@@ -3421,81 +3322,6 @@ impl Server {
                     rules_by_contract.entry(id).or_default().push(rule);
                 }
             }
-            let mut prefix_proofs = BTreeMap::new();
-            for (&implementation, checks) in &obligations {
-                let rules = checks.iter().filter_map(|check| {
-                    rules_by_contract.get(check["contract_hash"].as_str()?)
-                }).flatten();
-                let Some(destination) = read_prefix::destination(rules.copied()) else {
-                    continue;
-                };
-                use llmlang_spg::structure::ResourceProfile;
-                let premise = syscalls.read_prefix_assumption(implementation)
-                    .map(|boundary| (
-                        ResourceProfile::LinuxFileDescriptor, "syscall_contract_hash", boundary,
-                        proof_platform::Fact::LinuxX86_64Syscall,
-                    ))
-                    .or_else(|| boundaries.rows.iter().find(|boundary| {
-                        boundary["status"] == "ASSUMED"
-                            && boundary["target"] == json!({"arch": "aarch64", "os": "macos"})
-                            && boundary["primitive"] == "c_import"
-                            && boundary["primitive_contract"]["declaration"]["effect"] == "read_prefix"
-                            && syscall_contracts::records_call_from(boundary, implementation)
-                    }).map(|boundary| (
-                        ResourceProfile::DarwinFileDescriptor, "primitive_contract_hash", boundary,
-                        proof_platform::Fact::MacosAarch64DescriptorRead,
-                    )));
-                let Some((profile, premise_kind, native_read, fact)) = premise else { continue };
-                if !catalogs.interfaces.get(implementation).is_some_and(|catalog| {
-                    native::slice_len_is_intrinsic(&package.manifest.language_version, catalog)
-                }) {
-                    continue;
-                }
-                let callees = &edges[implementation];
-                let read_id = native_read["implementation_hash"].as_str().expect("read boundary identity");
-                let row = &package.tables["functions"][implementation];
-                let foreign_calls = if profile == ResourceProfile::DarwinFileDescriptor {
-                    native::proof_call_names(&program.name, package, row, &catalogs)?
-                } else {
-                    BTreeMap::new()
-                };
-                let read_name = foreign_calls.iter().find_map(|(name, (id, _))| {
-                    (id == read_id).then_some(name.as_str())
-                });
-                let direct_darwin = profile == ResourceProfile::DarwinFileDescriptor
-                    && native_read["primitive_contract"]["declaration"]["linkage"] == "system_library";
-                if !callees.contains(&read_id) || callees.len() != if direct_darwin { 2 } else { 1 } {
-                    continue;
-                }
-                let (errno_name, errno_boundary) = if direct_darwin {
-                    let errno = *callees.iter().find(|&&id| id != read_id).expect("other callee");
-                    if !read_prefix::darwin_errno_accessor(package, &package.tables["functions"][errno])? {
-                        continue;
-                    }
-                    let Some(name) = foreign_calls.iter().find_map(|(name, (id, _))| {
-                        (id == errno).then_some(name.as_str())
-                    }) else { continue };
-                    let Some(boundary) = boundaries.rows.iter().find(|boundary| {
-                        boundary["primitive"] == "c_import" && boundary["status"] == "ASSUMED"
-                            && boundary["implementation_hash"] == errno
-                            && syscall_contracts::records_call_from(boundary, implementation)
-                    }) else { continue };
-                    (Some(name), Some(boundary))
-                } else {
-                    (None, None)
-                };
-                let foreign_read = read_name.map(|symbol| read_prefix::DarwinRead { symbol, errno: errno_name });
-                if let Some(proof) = read_prefix::check(package, row, destination, profile, foreign_read)? {
-                    let (len, result, index) = read_prefix::SUFFIX_WITNESS;
-                    if profile == ResourceProfile::LinuxFileDescriptor
-                        && matches!(proof, read_prefix::Proof::WritesSuffix { .. })
-                        && !syscalls.read_preserves_byte(read_id, len, result, index)
-                    {
-                        continue;
-                    }
-                    prefix_proofs.insert(implementation, (proof, premise_kind, native_read, errno_boundary, fact));
-                }
-            }
             let mut state_checks = BTreeSet::new();
             let state_declarations = llmlang_spg::state_contract::supports_declarations(&program.manifest.language_version);
             if roots.is_none() && state_declarations {
@@ -3619,7 +3445,7 @@ impl Server {
                     )?;
                     // Checked File transfers borrow their receiver for the whole body.
                     // They cannot construct, move or implicitly dispose of that File.
-                    if (cleanup_scope.contains(hash) && !prefix_proofs.contains_key(hash)
+                    if (cleanup_scope.contains(hash)
                         && !checked_file_transfers.contains_key(hash)) || !checks.is_empty()
                     {
                         let row = &package.tables["functions"][hash];
@@ -4022,31 +3848,6 @@ impl Server {
                         let catalog = catalogs.interfaces.get(hash)
                             .ok_or_else(|| validation("missing completion binding catalog"))?;
                         concurrency_jobs.push(completion::job(package, hash, &check, rules, &boundaries, catalog)?);
-                    } else if let Some((proof, premise_kind, native_read, errno_boundary, fact)) = prefix_proofs.get(hash) {
-                        platform_premises.extend(proof_platform::Premise::from_check(hash, &check, *fact));
-                        if let Some(rule) = rules.first() {
-                            check["implementation_hash"] = json!(hash);
-                            check["rule_hash"] = rule["rule_hash"].clone();
-                            check["predicate"] = rule["predicate"].clone();
-                            check[*premise_kind] = native_read[*premise_kind].clone();
-                            if let Some(boundary) = errno_boundary {
-                                check["errno_primitive_contract_hash"] = boundary["primitive_contract_hash"].clone();
-                            }
-                            match proof {
-                                read_prefix::Proof::Proved => {
-                                    check["status"] = json!("PROVED_UNDER_ASSUMPTION");
-                                }
-                                read_prefix::Proof::WritesSuffix { value } => {
-                                    check["status"] = json!("REJECTED");
-                                    let (len, result, index) = read_prefix::SUFFIX_WITNESS;
-                                    check["counterexample"] = json!({
-                                        "dst_len": len, "bytes_read": result, "index": index,
-                                        "value_before": u8::from(*value == 0), "value_after": value,
-                                    });
-                                }
-                            }
-                            syscall_checks.push(check);
-                        }
                     } else if let Some(job) = sequence_proof::job(
                         conditions_cache,
                         source_owner.as_ref().unwrap_or(package), hash, &check, rules, &boundaries,
@@ -4874,6 +4675,7 @@ impl Server {
         stats: &cache_stats::Scope, fresh: Option<&verification_runs::Fresh>,
     ) -> Result<RevisionVerification> {
         let program = &workspace.program;
+        common_execution::check_program(program, |_| true)?;
         workspace.policies.validate(self, program)?;
         let package = run_timing::measure("admission", "validate revision", || {
             self.validate_in(program, Some(views))
@@ -4882,6 +4684,7 @@ impl Server {
         run_timing::measure("admission", "live inputs", || {
             self.check_live_inputs(program)
         })?;
+        common_execution::check_reachable(program, &package, &self.dependency_packages(program)?, None)?;
         // The same closure check runs again on the final stamped candidate.
         let checked = run_timing::measure("mcp-stage", "verify_revision/publication gate", || {
             publication::check_revision_projection(self, program, Some(views))
@@ -4946,155 +4749,6 @@ impl Server {
         };
         if report["ok"] == true {
             self.check_layout_size_output(program, &package)?;
-            let (checked, reserved, frames, helpers) = self.check_linked_publication_outputs(program)?;
-            if !checked.is_empty() {
-                if let Some(ids) = report["report"]["no_behavioral_obligations"].as_array_mut() {
-                    ids.retain(|id| !id.as_str().is_some_and(|id| checked.contains_key(id)));
-                }
-                report["report"]["ordinary_frame_validator"] = json!(checked);
-            }
-            if !reserved.is_empty() {
-                if let Some(ids) = report["report"]["no_behavioral_obligations"].as_array_mut() {
-                    ids.retain(|id| !id.as_str().is_some_and(|id| reserved.contains_key(id)));
-                }
-                report["report"]["ordinary_reserved_renderer"] = json!(reserved);
-            }
-            if !frames.is_empty() {
-                if let Some(ids) = report["report"]["no_behavioral_obligations"].as_array_mut() {
-                    ids.retain(|id| !id.as_str().is_some_and(|id| frames.contains_key(id)));
-                }
-                report["report"]["ordinary_run_frame"] = json!(frames);
-            }
-            if !helpers.is_empty() {
-                if let Some(ids) = report["report"]["no_behavioral_obligations"].as_array_mut() {
-                    ids.retain(|id| !id.as_str().is_some_and(|id| helpers.contains_key(id)));
-                }
-                report["report"]["ordinary_project_helper"] = json!(helpers);
-            }
-        }
-        // Replay the conditional obligation and require the checked associated output for publication.
-        let mut local = None;
-        let mut staged_cleanups = BTreeMap::new();
-        let mut all_bound = true;
-        for (implementation, row) in &program.tables["functions"] {
-            if row["canonical_body"]["body"]["kind"] != "file_release" {
-                continue;
-            }
-            let local = local.get_or_insert_with(|| program.package());
-            if let Some((replay, selected)) = native_resource::stdio_shape::replay_staged(self, program, local, implementation, row)? {
-                native_resource::stdio_shape::check_staged_obligation(local, implementation, &replay)?;
-                all_bound &= selected.is_some();
-                staged_cleanups.insert(implementation, replay);
-            }
-        }
-        let acquisitions = program.tables["functions"].values()
-            .any(|row| row["canonical_body"]["body"]["kind"] == "file_acquisition");
-        let closes = program.tables["functions"].values()
-            .any(|row| row["canonical_body"]["body"]["kind"] == "file_close");
-        let opens = program.tables["functions"].values()
-            .any(|row| row["canonical_body"]["body"]["kind"] == "file_open");
-        let seeks = program.tables["functions"].values()
-            .any(|row| row["canonical_body"]["body"]["kind"] == "file_seek");
-        let reads = program.tables["functions"].values()
-            .any(|row| row["canonical_body"]["body"]["kind"] == "file_read");
-        let writes = program.tables["functions"].values()
-            .any(|row| row["canonical_body"]["body"]["kind"] == "file_write");
-        let mut write_loops = BTreeMap::new();
-        let mut literal_writes = BTreeMap::new();
-        let mut stdio_entries = BTreeMap::new();
-        for (id, row) in &program.tables["functions"] {
-            if llmlang_spg::canonical_ast::file_write_all::FileWriteAll::covers(row) {
-                let plan = write_all::replay(self, program, id, row)?;
-                write_loops.insert(id.clone(), json!({"source": plan.evidence, "native": plan.native}));
-            }
-            if row["canonical_body"]["body"]["kind"] == "literal_write_loop" {
-                literal_writes.insert(id.clone(), write_loop::replay(self, program, id, row)?.evidence);
-            }
-            if row["canonical_body"]["body"]["kind"] == "stdio_entry" {
-                let plan = stdio_entry::replay(self, program, id, row)?;
-                stdio_entries.insert(id.clone(), plan.evidence);
-            }
-        }
-        let buffers = program.tables["functions"].values().any(|row| file_buffer::covers(row) || stream_dispatch::covers(row));
-        if buffers || program.tables["functions"].values().any(errno_adapter::covers) || acquisitions || opens || closes || seeks || reads || writes || !staged_cleanups.is_empty() || !write_loops.is_empty() || !stdio_entries.is_empty() || !literal_writes.is_empty() {
-            report["report"]["file_cleanup"] = json!(staged_cleanups);
-            if report["ok"] == true {
-                if all_bound {
-                    let checked = self.check_file_resource_output(program, &package)?;
-                    if buffers {
-                        report["report"]["file_buffer_native_source"] = json!("CHECKED_CONDITIONAL");
-                    }
-                    if closes {
-                        report["report"]["file_close_native_source"] = json!("CHECKED_CONDITIONAL");
-                        report["report"]["file_close"] = json!(checked.closes);
-                    }
-                    if opens {
-                        report["report"]["file_open_native_source"] = json!("CHECKED_CONDITIONAL");
-                        report["report"]["file_open"] = json!(checked.opens);
-                    }
-                    if seeks {
-                        report["report"]["file_seek_native_source"] = json!("CHECKED_CONDITIONAL");
-                        report["report"]["file_seek"] = json!(checked.seeks);
-                    }
-                    if let Some(ids) = report["report"]["no_behavioral_obligations"].as_array_mut() {
-                        ids.retain(|id| !id.as_str().is_some_and(|id| {
-                            checked.opens.contains_key(id) || checked.closes.contains_key(id) || checked.seeks.contains_key(id)
-                        }));
-                    }
-                    report["report"]["file_cleanup_native_source"] = json!("CHECKED");
-                    if acquisitions {
-                        report["report"]["file_acquisition_native_source"] = json!("CHECKED_CONDITIONAL");
-                        report["report"]["descriptor_transfers"] = json!(checked.descriptor_transfers);
-                    }
-                    if reads {
-                        report["report"]["file_read_native_source"] = json!("CHECKED_CONDITIONAL");
-                    }
-                    if writes {
-                        report["report"]["file_write_native_source"] = json!("CHECKED_CONDITIONAL");
-                    }
-                    if !write_loops.is_empty() {
-                        report["report"]["file_write_all_native_source"] = json!("CHECKED_CONDITIONAL");
-                        report["report"]["file_write_all"] = json!(write_loops);
-                        if let Some(ids) = report["report"]["no_behavioral_obligations"].as_array_mut() {
-                            ids.retain(|id| !id.as_str().is_some_and(|id| write_loops.contains_key(id)));
-                        }
-                    }
-                    if !literal_writes.is_empty() {
-                        report["report"]["literal_write_loop"] = json!(literal_writes);
-                    }
-                    if !stdio_entries.is_empty() {
-                        report["report"]["stdio_entry_native_source"] = json!("CHECKED_CONDITIONAL");
-                        report["report"]["stdio_entry"] = json!(stdio_entries);
-                        if let Some(ids) = report["report"]["no_behavioral_obligations"].as_array_mut() {
-                            ids.retain(|id| !id.as_str().is_some_and(|id| stdio_entries.contains_key(id)));
-                        }
-                    }
-                } else {
-                    report["ok"] = json!(false);
-                    report["report"]["status"] = json!("UNSUPPORTED");
-                    report["message"] = json!("File release publication requires its checked associated binding");
-                }
-            }
-        }
-        if report["ok"] == true
-            && (byte_update::missing_proof(
-                &package, program.tables["functions"].keys().map(String::as_str), &report["report"],
-            )? || owned_byte_update::missing_proof(
-                &package, program.tables["functions"].keys().map(String::as_str), &report["report"],
-            )? || fallible_copy::missing_proof(
-                &package, program.tables["functions"].keys().map(String::as_str), &report["report"],
-            )?)
-        {
-            report["ok"] = json!(false);
-            report["report"]["status"] = json!("REJECTED");
-            report["message"] = json!("byte operation requires its exact body and local provider proofs");
-        }
-        if report["ok"] == true
-            && sequence_proof::missing_record_suffix_evidence(&package, &program.tables["functions"], &report["report"])?
-        {
-            report["ok"] = json!(false);
-            report["report"]["status"] = json!("REJECTED");
-            report["message"] = json!("record suffix requires verified body conformance for its exact contract");
         }
         let cases = process_contract::cases(program, &package)?;
         if !cases.is_empty() {
@@ -5532,8 +5186,8 @@ impl Server {
         // through import admission. End the borrow before activation.
         let views = publication::Views::new(self, &program);
         let mut accepted = None;
-        let (ordinary_validator, reserved_renderers, ordinary_frames, ordinary_helpers) = views.during(|| {
-            let package = run_timing::measure("mcp-stage", "import_package/validate loaded program", || {
+        views.during(|| {
+            run_timing::measure("mcp-stage", "import_package/validate loaded program", || {
                 self.validate_in(&program, Some(&views))
             })?;
             // Plan item 062: an imported unified package reconstructs its
@@ -5545,9 +5199,6 @@ impl Server {
                 publication::check_import(self, &program)
             })?;
             self.check_live_inputs(&program)?;
-            self.check_file_resource_output(&program, &package)?;
-            self.check_layout_size_output(&program, &package)?;
-            let outputs = self.check_linked_publication_outputs(&program)?;
             if !self.active_policies.is_empty() {
                 let previous = if program.unified {
                     self.active_unified(&program.name)?.map_or("", |(id, _)| id.as_str())
@@ -5581,7 +5232,7 @@ impl Server {
                     }
                 }
             }
-            Ok::<_, ServerError>(outputs)
+            Ok::<_, ServerError>(())
         })?;
         drop(views);
         let mut next = self.state.clone();
@@ -5606,18 +5257,6 @@ impl Server {
             self.active_policies.describe(&mut response);
         }
         published.describe_publication(&mut response)?;
-        if !ordinary_validator.is_empty() {
-            response["ordinary_frame_validator"] = json!(ordinary_validator);
-        }
-        if !reserved_renderers.is_empty() {
-            response["ordinary_reserved_renderer"] = json!(reserved_renderers);
-        }
-        if !ordinary_frames.is_empty() {
-            response["ordinary_run_frame"] = json!(ordinary_frames);
-        }
-        if !ordinary_helpers.is_empty() {
-            response["ordinary_project_helper"] = json!(ordinary_helpers);
-        }
         Ok(response)
     }
 
@@ -5787,22 +5426,16 @@ impl Server {
                 ))
             }
         };
-        let pinned_heavy_loop = match (
-            args.pinned_heavy_loop.as_deref(), args.pinned_heavy_quantum_ns, args.pinned_heavy_policy,
-        ) {
-            (Some(export), quantum_ns, policy) => Some(native::PinnedHeavyLoop::new(export, quantum_ns, policy)?),
-            (None, _, Some(_)) => return Err(validation("pinned_heavy_policy requires pinned_heavy_loop")),
-            (None, Some(_), None) => return Err(validation("pinned_heavy_quantum_ns requires pinned_heavy_loop")),
-            (None, None, None) => None,
-        };
+        if args.pinned_heavy_loop.is_some() || args.pinned_heavy_quantum_ns.is_some()
+            || args.pinned_heavy_policy.is_some()
+        {
+            return Err(ServerError::new("UnsupportedProfile",
+                "the common execution profile does not admit a specialized native runtime"));
+        }
+        let pinned_heavy_loop = None;
         let c_shared = args.artifact_kind == ArtifactKind::CShared;
         if target == native::MACOS_AARCH64 && (c_shared || args.runtime_profile == RuntimeProfile::Independent) {
             return Err(ServerError::new("UnsupportedProfile", "macos-aarch64 requires a hosted native artifact"));
-        }
-        if pinned_heavy_loop.is_some()
-            && (target != native::LINUX_X86_64 || c_shared || args.runtime_profile == RuntimeProfile::Independent)
-        {
-            return Err(ServerError::new("UnsupportedProfile", "pinned heavy loop requires a hosted Linux x86-64 executable"));
         }
         let area = tempfile::tempdir_in(self.root.join("artifacts"))?;
         let staged = area.path().join("program");
@@ -5820,6 +5453,9 @@ impl Server {
             changes::check_identities(&program.name, &program.package(), &program.selection)?;
             let members = publication::target_members(self, program, target, c_shared)?;
             dependencies = self.selected_providers(&members)?;
+            for owner in std::iter::once(program).chain(dependencies.values().copied()) {
+                common_execution::check_program(owner, |id| members.selects_function(&owner.name, id))?;
+            }
             for owner in std::iter::once(program).chain(dependencies.values().copied()) {
                 feature_contexts.extend(dependency_upgrade::effects::check_limits(self,owner,Some((target,&members)))?);
             }

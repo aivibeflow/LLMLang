@@ -250,6 +250,10 @@ pub(super) fn resolve<'a>(
         };
         let target = json!({"arch": arch, "os": os});
         let foreign = package.c_import(function).map_err(super::validation)?;
+        if foreign.as_ref().is_some_and(|declaration| declaration.effect.is_some()) {
+            return Err(ServerError::new("UnsupportedProfile",
+                "native resource effects require a contract model"));
+        }
         let wrapper = if package.is_unified_profile() {
             super::unified_source::primitive_name(function)?
         } else {
