@@ -1,0 +1,40 @@
+HR
+package_name:builtinRS
+registry_digest:@64a50c5cad2271810f9ecff0975bde5612169244229c7238552fab32ab6c24dfRß
+rowsHR∂
+Å6c2e1f4699640d988272bb0b46b08d175e0355a417c32d9cb902cf85869c0788:70959573eee9cfd004dbdd29651a9776fec5e1d321c47abaa2ba64e363da9a4bHR[
+analysis_context_digest:@70959573eee9cfd004dbdd29651a9776fec5e1d321c47abaa2ba64e363da9a4bRW
+diagnostics@RF:DValidationFailed: generic signatures are outside the scalar fragmentR
+direct_featuresRM
+	impl_hash:@6c2e1f4699640d988272bb0b46b08d175e0355a417c32d9cb902cf85869c0788R
+status:
+incompleteRÔ
+Å884ee7f904dcd0742d137052d1ea8175cc2293c094f7e7e734ddac80de33853c:48bd0310ba57bd0d74a17893f5be984b8b07bde5106ce091df7a8a2afcef23b9HR[
+analysis_context_digest:@48bd0310ba57bd0d74a17893f5be984b8b07bde5106ce091df7a8a2afcef23b9Rè
+diagnostics@R~:|ValidationFailed: unsupported callback helper effect or ABI 884ee7f904dcd0742d137052d1ea8175cc2293c094f7e7e734ddac80de33853cR
+direct_featuresRM
+	impl_hash:@884ee7f904dcd0742d137052d1ea8175cc2293c094f7e7e734ddac80de33853cR
+status:
+incompleteRÔ
+Åb76097e034c03cce2724661c960d80c11e1a0c85eb6ef61ae1253ed1167a6c35:67fde92c1c9178bcfbc54b8bae83225b120dd77c9d1516c40bf26245a3af6812HR[
+analysis_context_digest:@67fde92c1c9178bcfbc54b8bae83225b120dd77c9d1516c40bf26245a3af6812Rè
+diagnostics@R~:|ValidationFailed: unsupported callback helper effect or ABI b76097e034c03cce2724661c960d80c11e1a0c85eb6ef61ae1253ed1167a6c35R
+direct_featuresRM
+	impl_hash:@b76097e034c03cce2724661c960d80c11e1a0c85eb6ef61ae1253ed1167a6c35R
+status:
+incompleteR•
+Åce5b2cc037a78a5b851103aef25bad0351b69aaed9f8f3365ce457c2df032188:47478a0ca37baeafca809a87ca0aeeb8c92f4cc83e3d9c14d8227086a76709b3HR[
+analysis_context_digest:@47478a0ca37baeafca809a87ca0aeeb8c92f4cc83e3d9c14d8227086a76709b3RF
+diagnostics@R5:3ValidationFailed: unsupported scalar signature typeR
+direct_featuresRM
+	impl_hash:@ce5b2cc037a78a5b851103aef25bad0351b69aaed9f8f3365ce457c2df032188R
+status:
+incompleteR◊
+Åf6acfcb53906671dea32eb9974e4f7981fe5dddb5bd153cdb4f3d55f933f917c:90f25a9d75f8b3322f6a035e14c961eea97def52d73fc69a3daf8c73694eb1d0HR[
+analysis_context_digest:@90f25a9d75f8b3322f6a035e14c961eea97def52d73fc69a3daf8c73694eb1d0Rx
+diagnostics@Rg:eValidationFailed: the unified AST lowering does not support the primitive_call node in this incrementR
+direct_featuresRM
+	impl_hash:@f6acfcb53906671dea32eb9974e4f7981fe5dddb5bd153cdb4f3d55f933f917cR
+status:
+incompleteRP
+version_hash:@ddfd64b228683b9f20d4cf3b5eb7287e1c7538f73f6adcd2c413cbe51a0ed9f1
