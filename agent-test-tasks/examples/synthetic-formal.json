@@ -1,0 +1,41 @@
+[
+  {
+    "run_id": "demo-joint-01",
+    "task_id": "T51",
+    "candidate_sha256": "4b317db047fe6251da1d9a46e3d835f59397a7462888a75530b03282067848e9",
+    "report_sha256": "d96680f3166328251bd6d139a234c594a4bea6fbf7f55c83cd3f903fcd93a4b0",
+    "bundle_sha256": "324b7089f24bf639430685b1ad1a367b8fb0bcdb6d46674dd36c9a53f2cf82f7",
+    "claims": {
+      "binding": "checked",
+      "nonvacuity": "checked",
+      "controls": "checked",
+      "replay": "checked",
+      "projection": "checked",
+      "tlc_safety": "checked",
+      "tlc_progress": "checked",
+      "lean": "checked",
+      "correspondence": "failed",
+      "composition": "not_run"
+    },
+    "assumptions": {
+      "lean.kernel": "foundation",
+      "client.progress": "environment"
+    },
+    "mutants": {
+      "stale.publish": "killed",
+      "reorder": "survived"
+    },
+    "witnesses": {
+      "stale.publish": "reproduced"
+    },
+    "stale": {
+      "changed.guard": "rejected"
+    },
+    "faulty": {
+      "bad.bridge": "rejected"
+    },
+    "verify_ms": 445,
+    "cpu_ms": 600,
+    "peak_rss_bytes": 134217728
+  }
+]

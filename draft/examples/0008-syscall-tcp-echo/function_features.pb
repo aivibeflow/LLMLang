@@ -1,0 +1,59 @@
+HR%
+package_name:0008-syscall-tcp-echoRS
+registry_digest:@64a50c5cad2271810f9ecff0975bde5612169244229c7238552fab32ab6c24dfRÊ
+rowsHR˝
+Å24a122615d09f5766978ab1e49ab01eea8358e7d169086b71016622b5f06152e:fcb164e4540a6f265fd82c74364e7491db669d5148094826bedf7c5a4929b87bHR[
+analysis_context_digest:@fcb164e4540a6f265fd82c74364e7491db669d5148094826bedf7c5a4929b87bR
+diagnostics@R$
+direct_features@R:lang.type.i64RM
+	impl_hash:@24a122615d09f5766978ab1e49ab01eea8358e7d169086b71016622b5f06152eR
+status:completeR˝
+Å5bb147636f35ed92950fb5e513f15d08538306453d99f8da28d024a123c2c3a0:71565a6a1684f2eae2842d316cbffef450462678d05265d18c4eaa7fda910a86HR[
+analysis_context_digest:@71565a6a1684f2eae2842d316cbffef450462678d05265d18c4eaa7fda910a86R
+diagnostics@R$
+direct_features@R:lang.type.i64RM
+	impl_hash:@5bb147636f35ed92950fb5e513f15d08538306453d99f8da28d024a123c2c3a0R
+status:completeR˝
+Å7179cdb38f3891963309b353c59174b94cba7eaa408a7f51b05e2d394fac2242:0bd2e9844526d9bc8a08aa296a67cbde3d00c0d97427af7eda2736839fe9b4acHR[
+analysis_context_digest:@0bd2e9844526d9bc8a08aa296a67cbde3d00c0d97427af7eda2736839fe9b4acR
+diagnostics@R$
+direct_features@R:lang.type.i64RM
+	impl_hash:@7179cdb38f3891963309b353c59174b94cba7eaa408a7f51b05e2d394fac2242R
+status:completeRÏ
+Å88dbc98fd2e512c60e7d51a01e849511052bb94bb374ed64baf4a0db06ea7ece:360e84433048ffecc29dc93ad910eb957970134083fd30496cc708d3e2a3b596HR[
+analysis_context_digest:@360e84433048ffecc29dc93ad910eb957970134083fd30496cc708d3e2a3b596R
+diagnostics@R
+direct_features@RM
+	impl_hash:@88dbc98fd2e512c60e7d51a01e849511052bb94bb374ed64baf4a0db06ea7eceR
+status:completeR˝
+Å92225b0011b910337c2ea3493dcb1908b40f77e2b0d8c02ba6ed0da9ee22e315:9f4d68acfb5112b8da812ff05d2a8d2e643b7251da8ff6fa71ddd5def9c9510dHR[
+analysis_context_digest:@9f4d68acfb5112b8da812ff05d2a8d2e643b7251da8ff6fa71ddd5def9c9510dR
+diagnostics@R$
+direct_features@R:lang.type.i64RM
+	impl_hash:@92225b0011b910337c2ea3493dcb1908b40f77e2b0d8c02ba6ed0da9ee22e315R
+status:completeR˝
+Åac4078755e00a1e819eb2e6695b43178a0419ad936a6dc243d7621be098424e3:443a4577dd8cfaa6bfe7cb8eb46da343e07832dcd97eb521c41c92ff20676eeaHR[
+analysis_context_digest:@443a4577dd8cfaa6bfe7cb8eb46da343e07832dcd97eb521c41c92ff20676eeaR
+diagnostics@R$
+direct_features@R:lang.type.i64RM
+	impl_hash:@ac4078755e00a1e819eb2e6695b43178a0419ad936a6dc243d7621be098424e3R
+status:completeR˝
+Åce324a1a9e3f2154ac69eb111c48b12de9b2844a605d384af2b4fb5562b9ea36:692a88c2f06051da9760ac081334f0565ba3f55433ac7010ba4f1944b1b8c24aHR[
+analysis_context_digest:@692a88c2f06051da9760ac081334f0565ba3f55433ac7010ba4f1944b1b8c24aR
+diagnostics@R$
+direct_features@R:lang.type.i64RM
+	impl_hash:@ce324a1a9e3f2154ac69eb111c48b12de9b2844a605d384af2b4fb5562b9ea36R
+status:completeRÏ
+Åd7e9c918f0ada4135694326e07eb0e2282f94cdde66de946417ae2e67cbd2401:93fd6dae02a739474f63a282bc14091508dc434f3e8ce193d5c3fed6e526067eHR[
+analysis_context_digest:@93fd6dae02a739474f63a282bc14091508dc434f3e8ce193d5c3fed6e526067eR
+diagnostics@R
+direct_features@RM
+	impl_hash:@d7e9c918f0ada4135694326e07eb0e2282f94cdde66de946417ae2e67cbd2401R
+status:completeR˝
+Åde4d1086d200afee067096777bf0178a1f243e411f60255ddaa74707f3f873c7:f402d66e5c74e997fb61848dd9c4c006e512cc614bedabea38efc27e81cda42dHR[
+analysis_context_digest:@f402d66e5c74e997fb61848dd9c4c006e512cc614bedabea38efc27e81cda42dR
+diagnostics@R$
+direct_features@R:lang.type.i64RM
+	impl_hash:@de4d1086d200afee067096777bf0178a1f243e411f60255ddaa74707f3f873c7R
+status:completeRP
+version_hash:@50318bdcdfb893cca419f0a45a8a26350e67b301c7200351b935f7ca234cae51

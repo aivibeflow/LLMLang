@@ -1,0 +1,75 @@
+{
+  "reference": {
+    "examples": {
+      "total": 6,
+      "failures": 0,
+      "first_mismatch": null
+    },
+    "quote": {
+      "total": 80040,
+      "failures": 0,
+      "first_mismatch": null
+    },
+    "rebate": {
+      "total": 80002,
+      "failures": 0,
+      "first_mismatch": null
+    }
+  },
+  "nearest_half_up": {
+    "examples": {
+      "total": 6,
+      "failures": 0,
+      "first_mismatch": null
+    },
+    "quote": {
+      "total": 80040,
+      "failures": 4191,
+      "first_mismatch": {
+        "inputs": [
+          1,
+          6,
+          true
+        ],
+        "expected": 6,
+        "actual": 5
+      }
+    },
+    "rebate": {
+      "total": 80002,
+      "failures": 1398,
+      "first_mismatch": {
+        "inputs": [
+          6,
+          true
+        ],
+        "expected": 0,
+        "actual": 1
+      }
+    }
+  },
+  "early_cap": {
+    "examples": {
+      "total": 6,
+      "failures": 0,
+      "first_mismatch": null
+    },
+    "quote": {
+      "total": 80040,
+      "failures": 0,
+      "first_mismatch": null
+    },
+    "rebate": {
+      "total": 80002,
+      "failures": 1,
+      "first_mismatch": {
+        "inputs": [
+          2999,
+          true
+        ],
+        "expected": 249,
+        "actual": 250
+      }
+    }
+  }
+}

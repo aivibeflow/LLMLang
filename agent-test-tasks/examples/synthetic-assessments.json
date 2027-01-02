@@ -1,0 +1,24 @@
+[
+  {
+    "run_id": "synthetic-01",
+    "candidate_sha256": "e3bfd5b68341712e99f92907ed0b73f0c62dea882c01a95611a626682fc839be",
+    "report_sha256": "6cc856586d5e078280115dcd8c3f6f13450557f7931695063d44f465f8235a66",
+    "first_sha256": "5c4e6f136155e85c601777626f7582033366f0395f3c19692abc2e4c5baf6df9",
+    "initial": "defective",
+    "defects": {
+      "max_quantity": "caught"
+    },
+    "rules": {
+      "input_range": "aligned",
+      "exact_product": "aligned"
+    },
+    "mutants": {
+      "exclusive_max": "killed",
+      "plus_one": "killed"
+    },
+    "repairs": {
+      "max_quantity": "fixed"
+    },
+    "regression": "no"
+  }
+]

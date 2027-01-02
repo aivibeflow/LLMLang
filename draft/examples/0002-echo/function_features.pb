@@ -1,0 +1,12 @@
+HR
+package_name:	0002-echoRS
+registry_digest:@64a50c5cad2271810f9ecff0975bde5612169244229c7238552fab32ab6c24dfR∞
+rowsHR•
+Å39bbc1eea96c4de36f3cdd98363de248431da3613648d0822811b73e963dc518:e0425f8184ca00ee2b1faeb6789ff1544bf9eeb90d398da2305dbaddcf36dcc1HR[
+analysis_context_digest:@e0425f8184ca00ee2b1faeb6789ff1544bf9eeb90d398da2305dbaddcf36dcc1RF
+diagnostics@R5:3ValidationFailed: unsupported scalar signature typeR
+direct_featuresRM
+	impl_hash:@39bbc1eea96c4de36f3cdd98363de248431da3613648d0822811b73e963dc518R
+status:
+incompleteRP
+version_hash:@cc4dc3fd08afd91481ac206a93102e803d61f3871a5ff7f9cd6722911f7bd5ae

@@ -1,0 +1,11 @@
+HR(
+package_name:0009-syscall-hello-worldRS
+registry_digest:@64a50c5cad2271810f9ecff0975bde5612169244229c7238552fab32ab6c24dfRô
+rowsHRé
+Å0a14d31dd70c2fa3441705f2b330f0d602a5a57156d091c537f5ba04478e3222:5378d8d4e5be0c637c7860cb1f10f8580d4e81932dabefc8367f5353ef6a1f4dHR[
+analysis_context_digest:@5378d8d4e5be0c637c7860cb1f10f8580d4e81932dabefc8367f5353ef6a1f4dR
+diagnostics@R5
+direct_features@R:lang.type.i64R:lang.type.u64RM
+	impl_hash:@0a14d31dd70c2fa3441705f2b330f0d602a5a57156d091c537f5ba04478e3222R
+status:completeRP
+version_hash:@c0112ee2e3c1d84bcf1e14192ed9df4127707444247e17d9d5d46dbf96877e4a
